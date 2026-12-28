@@ -48,7 +48,7 @@ Our [market research](docs/research/00-market-research-synthesis.md) covers 20+ 
 
 | Path | What it is |
 |---|---|
-| [`apps/web`](apps/web) | TanStack Start 1.170 + Vite 8 + React 19 site/API deployed to Cloudflare Workers |
+| [`apps/web`](apps/web) | TanStack Start 1.170 + Vite 8 + React 19 site/API deployed to Cloudflare Workers (live at [pinloom.widget-chat.workers.dev](https://pinloom.widget-chat.workers.dev)) |
 | [`apps/web/src/routes/index.tsx`](apps/web/src/routes/index.tsx) | Landing page: hero, problem, live demo, how it works, features, agent handoff, performance, integrations, comparison, pricing, FAQ, final CTA |
 | [`apps/web/src/components/InteractiveDemo.tsx`](apps/web/src/components/InteractiveDemo.tsx) | Clickable no-signup demo: pick element → comment → send → studio inbox → fix packet → resolve |
 | [`apps/web/src/routes/api/checkout.ts`](apps/web/src/routes/api/checkout.ts) | Dodo Payments hosted-checkout creator (graceful 503 + UI fallback when unconfigured) |

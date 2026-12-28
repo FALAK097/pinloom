@@ -237,7 +237,7 @@ Store hashes of review tokens and API keys; never store plaintext tokens. Encryp
 
 `DODO_PAYMENTS_ENVIRONMENT` (`test_mode` | `live_mode`), `DODO_PAYMENTS_API_KEY` (`dodo_test_`/`dodo_live_` prefix must match environment), `DODO_PAYMENTS_WEBHOOK_KEY` (`whsec_...`), `DODO_STUDIO_MONTHLY_PRODUCT_ID`, `DODO_STUDIO_ANNUAL_PRODUCT_ID`, `DODO_AGENCY_MONTHLY_PRODUCT_ID`, `DODO_AGENCY_ANNUAL_PRODUCT_ID`, `APP_URL`.
 
-Phase 0 uses only the first six (not the webhook key). Without creds, `/api/checkout` returns 503 and the UI shows the founding-studios dialog. Self-hosters can leave billing disabled.
+Phase 0 uses `DODO_PAYMENTS_ENVIRONMENT`, `DODO_PAYMENTS_API_KEY` and the four product IDs — not the webhook key. Without creds, `/api/checkout` returns 503 and the UI shows the founding-studios dialog. Self-hosters can leave billing disabled.
 
 ### 7.3 Dodo dashboard checklist (owner)
 
@@ -327,12 +327,12 @@ Local Dodo secrets can go in `apps/web/.dev.vars` (see `.dev.vars.example`); nev
 ## 12. Deployment (owner runbook)
 
 1. Register `pinloom.dev`; add the zone to Cloudflare. Add `feedback.morrowoodstudio.dev` / `pinloom.dev` custom domain to the Worker route once deployed.
-2. `cd apps/web && pnpm build && pnpm deploy` — confirm `cf` is authenticated with an account that can deploy Workers. First deploy produces a `pinloom.<subdomain>.workers.dev` URL.
+2. `pnpm deploy` from the repo root (or `pnpm --filter @pinloom/web deploy`) — confirm `cf` is authenticated with an account that can deploy Workers. The first deploy is live at **https://pinloom.widget-chat.workers.dev**; attach `pinloom.dev` as a custom domain once registered.
 3. Set Cloudflare vars/secrets (`APP_URL=https://pinloom.dev`, Dodo keys/product IDs when available).
 4. Create Dodo products + webhook (Phase 2) and verify test-mode purchase end to end.
 5. Only after Phase 1 is live, switch the docs status banner and landing “shipped” claims from contract to live.
 
-**Current known gaps for deploy:** `pinloom.dev` is not yet registered; the GitHub repo is not yet pushed; Dodo test/live keys are not configured in this environment; Phase 1 widget is not built. The site is a complete Phase 0 marketing/contract site and clearly labels what is next.
+**Current state:** Cloudflare Worker `pinloom` is deployed at https://pinloom.widget-chat.workers.dev; the public repo is https://github.com/FALAK097/pinloom (MIT). `pinloom.dev` is not yet registered/attached; Dodo test/live keys are not configured in this environment; Phase 1 widget is not built. The site is a complete Phase 0 marketing/contract site and clearly labels what is next.
 
 ---
 
