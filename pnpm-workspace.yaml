@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+
+allowBuilds:
+  esbuild: true
+  lightningcss: true
+  sharp: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - "@fontsource-variable/bricolage-grotesque@6.0.2"

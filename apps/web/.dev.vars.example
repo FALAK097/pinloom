@@ -1,0 +1,24 @@
+# Copy to apps/web/.dev.vars for local `pnpm dev`. Never commit .dev.vars.
+# Cloudflare Vite plugin/workerd reads these as bindings; `vite dev` injects them into cloudflare:workers env.
+
+APP_URL="http://localhost:3000"
+
+# Leave these empty to exercise the "Founding studios are opening" checkout fallback.
+DODO_PAYMENTS_ENVIRONMENT="test_mode"
+DODO_PAYMENTS_API_KEY=""
+DODO_PAYMENTS_WEBHOOK_KEY=""
+DODO_STUDIO_MONTHLY_PRODUCT_ID=""
+DODO_STUDIO_ANNUAL_PRODUCT_ID=""
+DODO_AGENCY_MONTHLY_PRODUCT_ID=""
+DODO_AGENCY_ANNUAL_PRODUCT_ID=""
+
+# Phase 1
+RESEND_API_KEY=""
+EMAIL_FROM=""
+REVIEW_TOKEN_SECRET=""
+INTEGRATION_ENCRYPTION_KEY=""
+TURNSTILE_SECRET_KEY=""
+TURNSTILE_SITE_KEY=""
+
+# Phase 3
+COMPOSIO_API_KEY=""

@@ -1,0 +1,16 @@
+{
+  "name": "Pinloom",
+  "short_name": "Pinloom",
+  "description": "Open-source client feedback that lands on the exact element and closes the loop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F3EB",
+  "theme_color": "#14151A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
