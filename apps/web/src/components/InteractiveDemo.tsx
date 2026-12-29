@@ -485,7 +485,7 @@ export function InteractiveDemo() {
                     </SiteTarget>
                     <SiteTarget
                       id="hero-title"
-                      as="h1"
+                      as="p"
                       className="ds-title"
                       picking={picking}
                       active={composerFor === 'hero-title'}

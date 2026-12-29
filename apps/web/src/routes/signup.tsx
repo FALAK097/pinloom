@@ -18,6 +18,7 @@ import {
   signup,
   type BillingInterval,
 } from '../lib/dashboard-client'
+import { buildHead } from '../lib/seo'
 
 type AuthSearch = {
   plan?: 'pro'
@@ -49,9 +50,14 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
 
 export const Route = createFileRoute('/signup')({
   validateSearch: (search: Record<string, unknown>): AuthSearch => validateAuthSearch(search),
-  head: () => ({
-    meta: [{ title: 'Create an account | Pinloom' }],
-  }),
+  head: () =>
+    buildHead({
+      title: 'Create an account | Pinloom',
+      description:
+        'Create a free Pinloom account for one live site, 20 notes a month, unlimited client reviewers, one integration, and AI-ready fix packets.',
+      path: '/signup',
+      robots: 'noindex, follow',
+    }),
   component: SignupPage,
 })
 

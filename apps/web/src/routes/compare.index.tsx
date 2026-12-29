@@ -11,7 +11,21 @@ import {
   comparisons,
   type ComparisonCategory,
 } from '../lib/comparisons'
+import { COMPARE_INDEX_FAQS } from '../lib/faqs'
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildHead,
+  faqPageSchema,
+  graphSchema,
+  itemListSchema,
+  webPageSchema,
+} from '../lib/seo'
 import { site } from '../lib/site'
+
+const COMPARE_INDEX_TITLE = 'Compare Pinloom · Visual Website Feedback Alternatives'
+const COMPARE_INDEX_DESCRIPTION =
+  'Compare Pinloom against Pastel, Marker.io, BugHerd, Markup.io, Ruttl, Userback, Usersnap, Feedbucket, Agentation, and Loom & Email on price, features, and MCP.'
 
 const highlights = [
   'MIT open source & self-hostable',
@@ -22,19 +36,33 @@ const highlights = [
 ] as const
 
 export const Route = createFileRoute('/compare/')({
-  head: () => ({
-    meta: [
-      { title: 'Compare Pinloom · All alternatives side by side' },
-      {
-        name: 'description',
-        content:
-          'Honest side-by-side comparisons of Pinloom against Pastel, Marker.io, BugHerd, Markup.io, Ruttl, Userback, Usersnap, Feedbucket, Agentation, and Loom & Email.',
-      },
-      { property: 'og:title', content: 'Compare Pinloom · All alternatives' },
-      { property: 'og:url', content: `${site.url}/compare` },
-    ],
-    links: [{ rel: 'canonical', href: `${site.url}/compare` }],
-  }),
+  head: () =>
+    buildHead({
+      title: COMPARE_INDEX_TITLE,
+      description: COMPARE_INDEX_DESCRIPTION,
+      path: '/compare',
+      jsonLd: graphSchema([
+        webPageSchema({
+          type: 'CollectionPage',
+          name: COMPARE_INDEX_TITLE,
+          description: COMPARE_INDEX_DESCRIPTION,
+          path: '/compare',
+        }),
+        itemListSchema(
+          'Pinloom visual website feedback comparisons',
+          comparisons.map((c) => ({
+            name: c.title,
+            path: `/compare/${c.slug}`,
+            description: c.summary,
+          })),
+        ),
+        faqPageSchema(COMPARE_INDEX_FAQS, absoluteUrl('/compare')),
+        breadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Comparisons', path: '/compare' },
+        ]),
+      ]),
+    }),
   component: CompareIndexPage,
 })
 
@@ -133,6 +161,129 @@ function CompareIndexPage() {
                 </div>
               </Link>
             ))}
+          </div>
+        </SectionBand>
+
+        <SectionBand spacing="tight" bleed="surface" aria-labelledby="compare-matrix-title">
+          <div className="center-head">
+            <span className="section-pill">Quick compare</span>
+            <h2 id="compare-matrix-title" className="section-title">
+              At-a-glance comparison matrix.
+            </h2>
+            <p className="section-lede">
+              Pricing, free plans, open-source licensing, and AI coding agent handoff across all{' '}
+              {comparisons.length} alternatives.
+            </p>
+          </div>
+
+          <div
+            className="compare-matrix-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="At-a-glance visual website feedback comparison matrix"
+          >
+            <table className="compare-matrix">
+              <thead>
+                <tr>
+                  <th scope="col">Tool</th>
+                  <th scope="col">Free forever</th>
+                  <th scope="col">Paid starting price</th>
+                  <th scope="col">Open source</th>
+                  <th scope="col">AI / MCP handoff</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="is-pinloom">
+                  <th scope="row">
+                    <span className="compare-col-brand">
+                      <span className="compare-col-dot" aria-hidden="true" />
+                      Pinloom
+                    </span>
+                  </th>
+                  <td>Yes (1 site, 20/mo)</td>
+                  <td>$10/mo ($70/yr)</td>
+                  <td>Yes (MIT)</td>
+                  <td>Fix packets + MCP</td>
+                </tr>
+                {comparisons.map((item) => (
+                  <tr key={item.slug}>
+                    <th scope="row">
+                      <Link
+                        to="/compare/$slug"
+                        params={{ slug: item.slug }}
+                        className="text-link"
+                      >
+                        {item.name}
+                      </Link>
+                    </th>
+                    <td>{item.quickFacts.freeForever}</td>
+                    <td>{item.quickFacts.startingPaid}</td>
+                    <td>{item.quickFacts.openSource}</td>
+                    <td>{item.quickFacts.mcpReady}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p className="compare-foot">
+            Facts checked against public pricing pages on{' '}
+            {comparisons[0]?.checked ?? '29 December 2026'}. Select any tool above for the full
+            breakdown and source link.
+          </p>
+
+          <div className="showcase-stack-links" aria-label="Related guides">
+            <Link to="/use-cases" className="showcase-stack-pill">
+              Stack &amp; team guides
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+            <Link to="/agents" className="showcase-stack-pill">
+              Pinloom for AI agents
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
+          </div>
+        </SectionBand>
+
+        <SectionBand
+          spacing="hero"
+          className="compare-faq-section"
+          aria-labelledby="compare-index-faq-title"
+        >
+          <div className="faq-grid">
+            <div className="faq-intro">
+              <span className="section-pill">Questions</span>
+              <h2 id="compare-index-faq-title" className="section-title">
+                Questions about switching.
+              </h2>
+              <p className="section-lede">
+                Comparing tools for an upcoming client build? Email{' '}
+                <a className="text-link" href={`mailto:${site.email}`}>
+                  {site.email}
+                </a>{' '}
+                anytime.
+              </p>
+            </div>
+
+            <div className="faq-list">
+              {COMPARE_INDEX_FAQS.map((faq, index) => (
+                <details className="faq-item" key={faq.q} open={index === 0}>
+                  <summary>
+                    {faq.q}
+                    <span className="faq-plus" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path
+                          d="M6 1.5V10.5M1.5 6H10.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </span>
+                  </summary>
+                  <p className="faq-answer">{faq.a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </SectionBand>
       </LandingContainer>

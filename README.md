@@ -8,8 +8,12 @@
 
 <p align="center">
   <a href="https://pinloom.morrowoodstudio.dev">Website</a> ·
-  <a href="https://pinloom.morrowoodstudio.dev/signup">Start free</a> ·
-  <a href="https://pinloom.morrowoodstudio.dev/login">Sign in</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/agents">AI Agents</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/compare">Compare</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/use-cases">Use Cases</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/llms.txt">llms.txt</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/SKILL.md">SKILL.md</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/.well-known/mcp.json">mcp.json</a> ·
   <a href="https://github.com/FALAK097/pinloom">GitHub</a>
 </p>
 
@@ -23,7 +27,7 @@ Runs in production at **https://pinloom.morrowoodstudio.dev** on Cloudflare Work
 - **Real context, not a screenshot scavenger hunt.** Pinloom captures the page URL, selector, element text, element HTML, viewport and browser. It never reads input values, passwords, cookies or keystrokes.
 - **Studio inbox with a closed loop.** Reply, resolve and let the client see status on the same review link. Copy a whole note or round as structured markdown for your agent.
 - **Delivery where you work.** Direct email, Slack and Google Chat webhooks on every paid plan. Pro adds Composio app connections (Gmail, Slack, Linear, GitHub, Notion, Jira) with one-click OAuth. Connected Gmail is also used as the email sender when no Resend key is configured.
-- **Tiny widget.** Vanilla TypeScript, open Shadow DOM, zero runtime dependencies, 14.4 KB gzipped. It stays hidden on normal site visits and only activates with a valid review token.
+- **Tiny widget.** Vanilla TypeScript, open Shadow DOM, zero runtime dependencies, 15.2 KB gzipped. It stays hidden on normal site visits and only activates with a valid review token.
 - **Real billing.** Dodo Payments handles checkout, subscriptions, tax, local currency, the customer portal and webhooks. Free and Pro limits are enforced server side.
 
 ## Stack
@@ -36,7 +40,7 @@ Runs in production at **https://pinloom.morrowoodstudio.dev** on Cloudflare Work
 | Billing | Dodo Payments 2.68 (hosted checkout, webhooks, customer portal) |
 | Integrations | Direct email/Slack/Google Chat + Composio 0.36 (OAuth app connections, Gmail delivery fallback) |
 | Widget | `packages/widget`, vanilla TypeScript + open Shadow DOM, built with esbuild |
-| Fonts | Bricolage Grotesque, Instrument Sans, Geist Mono via Fontsource |
+| Fonts | Figtree Variable, Geist Mono Variable via Fontsource |
 
 No Next.js. No server-side proxy of client sites.
 
@@ -116,8 +120,28 @@ API routes live under:
 - `/api/auth/*`
 - `/api/app/projects*`, `/api/app/review-links/*`, `/api/app/notes*`, `/api/app/integrations*`, `/api/app/composio`
 - `/api/v1/review`, `/api/v1/review/notes` (public, token-scoped, CORS)
+- `/api/mcp` (stateless Streamable HTTP remote MCP server, Pro Bearer token `plm_*`)
 - `/api/checkout`, `/api/billing/portal`, `/api/webhooks/dodo`
 - `/api/integrations/composio/callback`
+
+## MCP server & AI agent discovery
+
+Pro workspaces expose a stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with a workspace-scoped `Authorization: Bearer plm_*` token created in Settings → Agent access.
+
+Five workspace-scoped tools are registered:
+
+- `list_projects` (read-only) — list active projects with ids, URLs, open & total note counts
+- `list_notes` (read-only) — filter notes by `projectId`, `status` (`open` | `resolved` | `all`), and `limit` (1–50)
+- `get_fix_packet` (read-only) — build a structured Markdown fix packet by `noteIds` or `projectId` + `status`
+- `reply_to_note` (write) — post a studio reply (`noteId`, `body` up to 4000 chars)
+- `resolve_note` (write, idempotent) — mark a note resolved (`noteId`, optional `summary` up to 2000 chars)
+
+Machine-readable discovery files live under `apps/web/public/`:
+
+- [`llms.txt`](apps/web/public/llms.txt) and [`llms-full.txt`](apps/web/public/llms-full.txt)
+- [`SKILL.md`](apps/web/public/SKILL.md) (setup snippets for Claude Code, Cursor, Codex & safe workflow rules)
+- [`.well-known/mcp.json`](apps/web/public/.well-known/mcp.json) (SEP-2127 MCP Server Card)
+- [`.well-known/agent-card.json`](apps/web/public/.well-known/agent-card.json) (A2A Agent Card)
 
 ## Plans
 

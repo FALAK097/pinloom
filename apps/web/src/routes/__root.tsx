@@ -2,6 +2,7 @@ import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { NotFoundPage, RouteErrorPage } from '../components/ErrorPages'
+import { site } from '../lib/site'
 import appCss from '../styles.css?url'
 
 export const Route = createRootRoute({
@@ -11,36 +12,40 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'theme-color', content: '#FFFFFF' },
       { name: 'color-scheme', content: 'light' },
-      { title: 'Pinloom · Client feedback, pinned to the exact spot' },
-      {
-        name: 'description',
-        content:
-          'Open-source client feedback for web studios. Point at the exact element, send a fix-ready note, and close the loop by email, Slack, Google Chat, or your coding agent.',
-      },
+      { name: 'application-name', content: site.name },
+      { name: 'author', content: site.studioName },
+      { title: site.title },
+      { name: 'description', content: site.description },
       { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Pinloom' },
-      { property: 'og:title', content: 'Pinloom · Client feedback, pinned to the exact spot' },
-      {
-        property: 'og:description',
-        content: 'Client feedback for web studios, pinned to the exact spot.',
-      },
-      { property: 'og:url', content: 'https://pinloom.morrowoodstudio.dev' },
-      { property: 'og:image', content: 'https://pinloom.morrowoodstudio.dev/og.png' },
+      { property: 'og:site_name', content: site.name },
+      { property: 'og:locale', content: site.locale },
+      { property: 'og:title', content: site.title },
+      { property: 'og:description', content: site.description },
+      { property: 'og:url', content: `${site.url}/` },
+      { property: 'og:image', content: site.ogImage },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
+      { property: 'og:image:alt', content: site.ogImageAlt },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'Pinloom · Client feedback, pinned to the exact spot' },
-      {
-        name: 'twitter:description',
-        content: 'Client feedback for web studios, pinned to the exact spot.',
-      },
-      { name: 'twitter:image', content: 'https://pinloom.morrowoodstudio.dev/og.png' },
+      { name: 'twitter:site', content: site.twitter },
+      { name: 'twitter:creator', content: site.twitter },
+      { name: 'twitter:title', content: site.title },
+      { name: 'twitter:description', content: site.description },
+      { name: 'twitter:image', content: site.ogImage },
+      { name: 'twitter:image:alt', content: site.ogImageAlt },
     ],
     links: [
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'manifest', href: '/site.webmanifest' },
-      { rel: 'preconnect', href: 'https://github.com' },
+      { rel: 'alternate', type: 'text/markdown', title: 'Pinloom LLMs Index', href: '/llms.txt' },
+      {
+        rel: 'alternate',
+        type: 'text/markdown',
+        title: 'Pinloom Full Documentation for AI Agents',
+        href: '/llms-full.txt',
+      },
+      { rel: 'alternate', type: 'text/markdown', title: 'Pinloom Agent Skill', href: '/SKILL.md' },
       { rel: 'stylesheet', href: appCss },
     ],
   }),

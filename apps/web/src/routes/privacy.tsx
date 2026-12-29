@@ -3,20 +3,31 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Container } from '../components/Container'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
+import { breadcrumbSchema, buildHead, graphSchema, webPageSchema } from '../lib/seo'
 import { site } from '../lib/site'
 
+const PRIVACY_TITLE = 'Privacy Policy · Pinloom Website Feedback Tool'
+const PRIVACY_DESCRIPTION =
+  'Read how Pinloom handles website feedback notes, reviewer metadata, Cloudflare storage, Dodo Payments billing, and Composio app integrations.'
+
 export const Route = createFileRoute('/privacy')({
-  head: () => ({
-    meta: [
-      { title: 'Privacy · Pinloom' },
-      {
-        name: 'description',
-        content: 'How Pinloom handles feedback data, billing, and integrations.',
-      },
-      { property: 'og:url', content: `${site.url}/privacy` },
-    ],
-    links: [{ rel: 'canonical', href: `${site.url}/privacy` }],
-  }),
+  head: () =>
+    buildHead({
+      title: PRIVACY_TITLE,
+      description: PRIVACY_DESCRIPTION,
+      path: '/privacy',
+      jsonLd: graphSchema([
+        webPageSchema({
+          name: PRIVACY_TITLE,
+          description: PRIVACY_DESCRIPTION,
+          path: '/privacy',
+        }),
+        breadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Privacy', path: '/privacy' },
+        ]),
+      ]),
+    }),
   component: PrivacyPage,
 })
 

@@ -6,7 +6,10 @@ import { Container } from '../components/Container'
 
 export const Route = createFileRoute('/status/$token')({
   head: () => ({
-    meta: [{ title: 'Review status | Pinloom' }],
+    meta: [
+      { title: 'Review status | Pinloom' },
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
   }),
   component: ClientStatusPage,
 })

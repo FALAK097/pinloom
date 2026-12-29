@@ -20,9 +20,22 @@ import { RadialGlow } from '../components/gradients/radial-glow'
 import { AiAgentTerminalMockup } from '../components/ProductMockups'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
+import { AGENT_FAQS } from '../lib/faqs'
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildHead,
+  faqPageSchema,
+  graphSchema,
+  howToSchema,
+  webPageSchema,
+} from '../lib/seo'
 import { site } from '../lib/site'
 
 const MCP_URL = `${site.url}/api/mcp`
+const AGENTS_TITLE = 'Visual Website Feedback for AI Agents (MCP) · Pinloom'
+const AGENTS_DESCRIPTION =
+  'Connect Claude Code, Cursor, or Codex to live client website feedback over MCP. Clients pin notes with zero login; agents pull exact selectors and fix packets.'
 
 const AGENT_PINS = [
   {
@@ -94,11 +107,36 @@ Tighten the line-height above this heading on desktop.
 Find the element with \`document.querySelector("h1.hero-title")\`.`
 
 const MCP_TOOLS = [
-  { name: 'list_projects', desc: 'List every active client site in your studio workspace.' },
-  { name: 'list_notes', desc: 'Filter open or resolved pinned notes by project and status.' },
-  { name: 'get_fix_packet', desc: 'Return a structured markdown fix packet with selectors and context.' },
-  { name: 'reply_note', desc: 'Post a clear studio reply straight onto the shared client link.' },
-  { name: 'resolve_note', desc: 'Mark a pinned note resolved once your diff is shipped.' },
+  {
+    name: 'list_projects',
+    access: 'Read-only',
+    params: 'No parameters',
+    desc: 'List every active client site in your studio workspace with ids, site URLs, and note counts.',
+  },
+  {
+    name: 'list_notes',
+    access: 'Read-only',
+    params: 'projectId?, status?, limit?',
+    desc: 'Filter open, resolved, or all pinned notes by project and status (up to 50 notes per call).',
+  },
+  {
+    name: 'get_fix_packet',
+    access: 'Read-only',
+    params: 'noteIds?, projectId?, status?',
+    desc: 'Return a structured markdown fix packet with selectors, HTML, URLs, viewports, and threads.',
+  },
+  {
+    name: 'reply_to_note',
+    access: 'Write',
+    params: 'noteId, body',
+    desc: 'Post a clear studio reply straight onto the shared client review link conversation.',
+  },
+  {
+    name: 'resolve_note',
+    access: 'Write · Idempotent',
+    params: 'noteId, summary?',
+    desc: 'Mark a pinned note resolved and optionally record a short summary once your diff ships.',
+  },
 ] as const
 
 const CAPABILITIES = [
@@ -134,51 +172,49 @@ const CAPABILITIES = [
   },
 ] as const
 
-const AGENT_FAQS = [
-  {
-    q: 'Do clients need an account or AI tool?',
-    a: 'No. Clients open one private review link, click an element, and leave a note in plain language. All agent workflows stay strictly inside your studio.',
-  },
-  {
-    q: 'Which coding agents work with Pinloom?',
-    a: 'Any agent that accepts markdown or MCP: Claude Code, Cursor, Codex, and custom HTTP MCP clients. You can also copy the markdown fix packet into any chat.',
-  },
-  {
-    q: 'How does authentication work for MCP?',
-    a: 'Generate a scoped API token in Settings → Agent access. Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.',
-  },
-  {
-    q: 'Can I try fix packets on the Free plan?',
-    a: 'Yes. Structured markdown fix packets are included on Free forever. Remote MCP access and API tokens are included on Pro ($10/mo or $70/yr).',
-  },
-  {
-    q: 'Does my agent deploy or resolve notes without me?',
-    a: 'Only when you ask it to. You decide when to pull open notes, review the diff, reply to your client, and mark items resolved.',
-  },
-  {
-    q: 'Can I self-host the MCP server too?',
-    a: 'Yes. The entire Pinloom app and remote MCP endpoint are MIT open source and deploy directly to your own Cloudflare account.',
-  },
-] as const
-
 export const Route = createFileRoute('/agents')({
-  head: () => ({
-    meta: [
-      { title: 'Pinloom for AI Agents · Feedback your coding agent can act on' },
-      {
-        name: 'description',
-        content:
-          'Collect client feedback on live websites with zero client logins, then hand structured fix packets or connect Claude Code, Cursor, and Codex directly over MCP.',
-      },
-      { property: 'og:title', content: 'Pinloom for AI Agents' },
-      {
-        property: 'og:description',
-        content: 'Share one link, get pinned client notes, and let your coding agent fix them over MCP.',
-      },
-      { property: 'og:url', content: `${site.url}/agents` },
-    ],
-    links: [{ rel: 'canonical', href: `${site.url}/agents` }],
-  }),
+  head: () =>
+    buildHead({
+      title: AGENTS_TITLE,
+      description: AGENTS_DESCRIPTION,
+      path: '/agents',
+      jsonLd: graphSchema([
+        webPageSchema({
+          type: 'TechArticle',
+          name: 'Visual Website Feedback for AI Agents (MCP)',
+          description: AGENTS_DESCRIPTION,
+          path: '/agents',
+        }),
+        howToSchema({
+          name: 'Connect Claude Code, Cursor, or Codex to Pinloom MCP',
+          description:
+            'Connect your AI coding agent to Pinloom’s remote Streamable HTTP MCP server to read client pins, reply on the review link, and resolve items.',
+          steps: [
+            {
+              name: 'Create a scoped API token',
+              text: 'Open Settings → Agent access in your Pinloom workspace on Pro and generate a workspace-scoped Bearer token (plm_*).',
+            },
+            {
+              name: 'Register the remote MCP endpoint',
+              text: `Add ${MCP_URL} with your Authorization: Bearer plm_your_token header in Claude Code, Cursor, or Codex.`,
+            },
+            {
+              name: 'Pull notes and fix packets',
+              text: 'Call list_projects, list_notes, and get_fix_packet to inspect CSS selectors, element HTML, page URLs, viewports, and client notes.',
+            },
+            {
+              name: 'Reply and resolve live',
+              text: 'After shipping the fix, post an update with reply_to_note and mark the item done with resolve_note so the client sees live progress.',
+            },
+          ],
+        }),
+        faqPageSchema(AGENT_FAQS, absoluteUrl('/agents')),
+        breadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'AI agents', path: '/agents' },
+        ]),
+      ]),
+    }),
   component: AgentsPage,
 })
 
@@ -290,6 +326,19 @@ function AgentsPage() {
               </div>
             </div>
           </div>
+
+          <aside className="aeo-summary-card" aria-label="Quick answer">
+            <span className="aeo-summary-label">Quick answer</span>
+            <p>
+              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
+              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
+              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
+              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
+              and self-hostable on Cloudflare.
+            </p>
+          </aside>
         </SectionBand>
 
         {/* Problem */}
@@ -374,6 +423,19 @@ function AgentsPage() {
               </div>
             </div>
           </div>
+
+          <aside className="aeo-summary-card" aria-label="Quick answer">
+            <span className="aeo-summary-label">Quick answer</span>
+            <p>
+              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
+              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
+              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
+              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
+              and self-hostable on Cloudflare.
+            </p>
+          </aside>
         </SectionBand>
 
         {/* Interactive MCP Setup & Fix Packet Explorer */}
@@ -459,12 +521,72 @@ function AgentsPage() {
                   {MCP_TOOLS.map((tool) => (
                     <li key={tool.name}>
                       <code>{tool.name}</code>
+                      <span>
+                        {tool.access} · Params: {tool.params}
+                      </span>
                       <span>{tool.desc}</span>
                     </li>
                   ))}
                 </ul>
               )}
             </article>
+          </div>
+        </SectionBand>
+
+        {/* SSR-visible MCP Tool Reference & Agent Discovery */}
+        <SectionBand className="agents-mcp-ref" aria-labelledby="agents-mcp-ref-title">
+          <div className="center-head">
+            <span className="section-pill">MCP reference</span>
+            <h2 id="agents-mcp-ref-title" className="section-title">
+              MCP tool reference &amp; agent discovery
+            </h2>
+            <p className="section-lede">
+              All five workspace-scoped Streamable HTTP tools exposed by Pinloom, with exact
+              parameter names and read/write annotations.
+            </p>
+          </div>
+
+          <div className="agents-mcp-grid">
+            {MCP_TOOLS.map((tool) => (
+              <article key={tool.name} className="agents-mcp-card">
+                <div className="uc-card-top">
+                  <code>{tool.name}</code>
+                  <span className="uc-badge">{tool.access}</span>
+                </div>
+                <p>{tool.desc}</p>
+                <p>
+                  <strong>Params:</strong> {tool.params}
+                </p>
+              </article>
+            ))}
+
+            <article className="agents-mcp-card">
+              <div className="uc-card-top">
+                <code>POST /api/mcp</code>
+                <span className="uc-badge">Streamable HTTP</span>
+              </div>
+              <p>
+                Stateless JSON-RPC endpoint supporting MCP protocol 2025-06-18 with hashed,
+                revocable workspace tokens.
+              </p>
+              <p>
+                <strong>Auth:</strong> Authorization: Bearer plm_*
+              </p>
+            </article>
+          </div>
+
+          <div className="agents-mcp-discovery" aria-label="Agent discovery files and guides">
+            <span>Discovery &amp; guides</span>
+            <a href="/SKILL.md">/SKILL.md</a>
+            <a href="/.well-known/mcp.json">/.well-known/mcp.json</a>
+            <a href="/llms.txt">/llms.txt</a>
+            <a href="/llms-full.txt">/llms-full.txt</a>
+            <Link to="/compare/$slug" params={{ slug: 'agentation' }}>
+              Pinloom vs Agentation
+            </Link>
+            <Link to="/use-cases/$slug" params={{ slug: 'nextjs' }}>
+              Next.js guide
+            </Link>
           </div>
         </SectionBand>
 
@@ -540,6 +662,19 @@ function AgentsPage() {
               ))}
             </div>
           </div>
+
+          <aside className="aeo-summary-card" aria-label="Quick answer">
+            <span className="aeo-summary-label">Quick answer</span>
+            <p>
+              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
+              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
+              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
+              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
+              and self-hostable on Cloudflare.
+            </p>
+          </aside>
         </SectionBand>
 
         {/* Final CTA */}
@@ -568,6 +703,19 @@ function AgentsPage() {
               </div>
             </div>
           </div>
+
+          <aside className="aeo-summary-card" aria-label="Quick answer">
+            <span className="aeo-summary-label">Quick answer</span>
+            <p>
+              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
+              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
+              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
+              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
+              and self-hostable on Cloudflare.
+            </p>
+          </aside>
         </SectionBand>
       </LandingContainer>
 

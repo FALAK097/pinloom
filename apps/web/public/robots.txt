@@ -1,4 +1,163 @@
+# Pinloom — Client feedback for web studios, pinned to the exact spot
+# AI & Agent Discovery:
+#   https://pinloom.morrowoodstudio.dev/llms.txt
+#   https://pinloom.morrowoodstudio.dev/llms-full.txt
+#   https://pinloom.morrowoodstudio.dev/SKILL.md
+#   https://pinloom.morrowoodstudio.dev/.well-known/mcp.json
+#   https://pinloom.morrowoodstudio.dev/.well-known/agent-card.json
+
 User-agent: *
 Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: GPTBot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: Claude-User
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: Amazonbot
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
+
+User-agent: meta-externalagent
+Allow: /
+Disallow: /app
+Disallow: /app/
+Disallow: /api/
+Disallow: /r/
+Disallow: /status/
+Disallow: /invite/
+Disallow: /review-unavailable
+Disallow: /demo-site.html
 
 Sitemap: https://pinloom.morrowoodstudio.dev/sitemap.xml
