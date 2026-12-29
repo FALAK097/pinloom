@@ -876,6 +876,13 @@
   color: var(--color-ink-mute);
 }
 
+.demo-receipt-real {
+  margin: 0.55rem 0 0;
+  font-size: 0.62rem;
+  line-height: 1.4;
+  color: var(--color-ink-soft);
+}
+
 .demo-receipt-channels {
   display: flex;
   flex-wrap: wrap;

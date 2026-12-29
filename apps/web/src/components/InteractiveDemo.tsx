@@ -236,13 +236,11 @@ export function InteractiveDemo() {
   const draftEntries = notes
     .map((note, index) => ({ note, ordinal: index + 1 }))
     .filter(({ note }) => note.status === 'draft')
-  const sentEntries = notes
-    .map((note, index) => ({ note, ordinal: index + 1 }))
-    .filter(({ note }) => note.status !== 'draft')
+  const packetEntries = notes.map((note, index) => ({ note, ordinal: index + 1 }))
   const draftCount = draftEntries.length
-  const sentCount = sentEntries.length
+  const packetCount = packetEntries.length
   const seedNotes = notes.filter((note) => note.author === 'Maya')
-  const packet = buildPacket(sentEntries)
+  const packet = buildPacket(packetEntries)
   const composerTarget = composerFor ? TARGETS[composerFor] : null
 
   const pinsByTarget = notes.reduce<Partial<Record<TargetId, Array<Pin>>>>((acc, note, index) => {
@@ -296,7 +294,7 @@ export function InteractiveDemo() {
     setDraftText('')
     setPanelTab('inbox')
     setView('studio')
-    setAnnouncement(`Note pinned to ${TARGETS[note.targetId].name}. It is a draft, ready to send.`)
+    setAnnouncement(`Note pinned to ${TARGETS[note.targetId].name}. It is a draft in the demo inbox and already in the fix packet.`)
   }
 
   function sendNotes() {
@@ -312,7 +310,7 @@ export function InteractiveDemo() {
     setPanelTab('inbox')
     setView('studio')
     setAnnouncement(
-      `${count} ${count === 1 ? 'note' : 'notes'} sent to the studio by email, Slack, and Google Chat.`,
+      `${count} ${count === 1 ? 'note' : 'notes'} added to the demo inbox. Preview only, no email or chat message was sent.`,
     )
   }
 
@@ -378,20 +376,20 @@ export function InteractiveDemo() {
           <div className="demo-head-copy">
             <p className="eyebrow">
               <span className="eyebrow-dot" />
-              Live demo
+              Interactive demo
             </p>
             <h2 id="demo-title" className="section-title">
               Try it yourself.
             </h2>
             <p className="section-lede">
-              Click anything on the site and leave a note. Then send it and watch it land in the
-              studio inbox.
+              Click anything on the site and leave a note. Watch it land in the demo studio inbox
+              and the fix packet update as you go. This is a preview: nothing is sent or emailed.
             </p>
           </div>
           <div className="demo-head-side">
             <span className="demo-hint-pill">
               <MousePointer2 size={13} aria-hidden="true" />
-              Nothing leaves this page
+              Demo only. No email is sent.
             </span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={resetDemo}>
               <RotateCcw size={14} aria-hidden="true" />
@@ -759,12 +757,13 @@ export function InteractiveDemo() {
                         </span>
                         <div>
                           <b>
-                            {receipt.count} {receipt.count === 1 ? 'note' : 'notes'} sent to your studio
+                            {receipt.count} {receipt.count === 1 ? 'note' : 'notes'} added to the demo inbox
                           </b>
-                          <span>One message per channel, {receipt.at}</span>
+                          <span>Preview only, {receipt.at}. No email or chat message was sent.</span>
                         </div>
                       </div>
-                      <ul className="demo-receipt-channels" aria-label="Delivered to">
+                      <p className="demo-receipt-real">In the real app, one tidy summary goes to each connected tool:</p>
+                      <ul className="demo-receipt-channels" aria-label="Channels in the real app">
                         <li>
                           <img src="/integrations/email.svg" alt="" width={15} height={15} />
                           Email
@@ -772,7 +771,7 @@ export function InteractiveDemo() {
                         </li>
                         <li>
                           <img src="/integrations/slack.svg" alt="" width={15} height={15} />
-                          Slack #client-review
+                          Slack
                           <Check size={12} aria-hidden="true" />
                         </li>
                         <li>
@@ -825,7 +824,7 @@ export function InteractiveDemo() {
                             </span>
                           </div>
                           {note.status === 'draft' ? (
-                            <p className="dc-draft-hint">Draft. Send it to deliver to your studio.</p>
+                            <p className="dc-draft-hint">Draft. Add it to the demo inbox to see how it lands.</p>
                           ) : (
                             <button
                               type="button"
@@ -862,12 +861,12 @@ export function InteractiveDemo() {
                   aria-labelledby="demo-tab-packet"
                   className="demo-panel-pane"
                 >
-                  {sentCount === 0 ? (
+                  {packetCount === 0 ? (
                     <div className="demo-empty">
                       <div className="demo-empty-art" aria-hidden="true">
                         <FileCode2 size={26} strokeWidth={1.7} />
                       </div>
-                      <h4>Send a note first.</h4>
+                      <h4>Add a note first.</h4>
                       <p>
                         The fix packet builds itself from every pinned element and your client’s
                         words.
@@ -903,9 +902,9 @@ export function InteractiveDemo() {
                         <span className="p-k">project:</span> Marlow &amp; Moss{'\n'}
                         <span className="p-k">page:</span> /{'\n'}
                         <span className="p-k">viewport:</span> 1440 x 900{'\n'}
-                        <span className="p-k">notes:</span> {sentCount}
+                        <span className="p-k">notes:</span> {packetCount}
                         {'\n\n'}
-                        {sentEntries.map(({ note, ordinal }) => {
+                        {packetEntries.map(({ note, ordinal }) => {
                           const parts = packageNoteLines(note, ordinal)
                           return (
                             <span key={note.id}>
@@ -928,8 +927,8 @@ export function InteractiveDemo() {
                         </span>
                       </pre>
                       <p className="packet-note">
-                        Paste into Claude Code, Codex, Cursor, or any agent. Pinloom never runs your
-                        agent for you.
+                        Updates as you add notes. Paste into Claude Code, Codex, Cursor, or any
+                        agent. Pinloom never runs your agent for you.
                       </p>
                     </>
                   )}
@@ -942,10 +941,10 @@ export function InteractiveDemo() {
                 <>
                   <button type="button" className="btn btn-primary demo-send-btn" onClick={sendNotes}>
                     <Send size={15} aria-hidden="true" />
-                    Send {draftCount} {draftCount === 1 ? 'note' : 'notes'} to studio
+                    Add {draftCount} {draftCount === 1 ? 'note' : 'notes'} to demo inbox
                   </button>
                   <p className="demo-foot-caption">
-                    Delivered once to email, Slack, and Google Chat.
+                    Preview only. No email, Slack, or Google Chat message is sent.
                   </p>
                 </>
               ) : (

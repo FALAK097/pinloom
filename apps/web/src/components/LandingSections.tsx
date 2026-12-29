@@ -3,7 +3,6 @@ import {
   Check,
   CheckCheck,
   Copy,
-  FileCode2,
   MousePointer2,
   Send,
   Sparkles,
@@ -397,21 +396,20 @@ export function IntegrationsSection() {
               Integrations
             </p>
             <h2 id="integrations-title" className="section-title mt-5">
-              Works where your studio works.
+              Connected to the tools you already use.
             </h2>
           </div>
           <p className="section-lede">
             Email, Slack, and Google Chat are built in. Linear, GitHub, Jira, Notion, and Gmail
-            connect through Composio.
+            connect through Composio. Each new review round lands in the tools your team checks
+            every day.
           </p>
         </div>
 
-        <div className="integration-card">
-          <IntegrationRow />
-        </div>
+        <IntegrationRow />
 
         <p className="integration-note">
-          <FileCode2 size={15} aria-hidden="true" />
+          <Check size={15} aria-hidden="true" />
           <span>
             Direct channels need no OAuth. Paste a Slack or Google Chat webhook URL and you are
             set.

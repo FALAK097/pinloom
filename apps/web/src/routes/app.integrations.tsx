@@ -3,31 +3,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  Hash,
-  Mail,
-  MessageSquareText,
   Plug,
   Send,
   Trash2,
   TriangleAlert,
-  type LucideIcon,
+  X,
 } from 'lucide-react'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 
 import { useDashboard } from '../components/dashboard/DashboardShell'
-import {
-  cx,
-  formatDate,
-  integrationLabel,
-  validateEmail,
-} from '../components/dashboard/format'
-import {
-  ActionButton,
-  InlineNotice,
-  PageHeader,
-  Spinner,
-  StatusPill,
-} from '../components/dashboard/ui'
+import { cx, integrationLabel, validateEmail } from '../components/dashboard/format'
+import { ActionButton, InlineNotice, Spinner } from '../components/dashboard/ui'
 import {
   ApiError,
   createIntegration,
@@ -47,42 +33,50 @@ export const Route = createFileRoute('/app/integrations')({
   component: IntegrationsPage,
 })
 
-type KindMeta = {
+// ---------------------------------------------------------------------------
+// Catalog metadata: what each integration does for the studio, not how it works
+// ---------------------------------------------------------------------------
+
+type DirectMeta = {
   kind: IntegrationKind
   title: string
   blurb: string
-  icon: LucideIcon
-  tile: string
+  tag: string
+  icon: string
+  footHint: string
 }
 
-const KINDS: KindMeta[] = [
+const DIRECT_KINDS: DirectMeta[] = [
   {
     kind: 'email',
     title: 'Email',
-    blurb: 'Send a short summary of each new note round to your inbox.',
-    icon: Mail,
-    tile: 'butter',
+    blurb: 'Get one tidy summary of every new note round in your studio inbox.',
+    tag: 'Built in',
+    icon: '/integrations/email.svg',
+    footHint: 'Use any inbox',
   },
   {
     kind: 'slack',
     title: 'Slack',
-    blurb: 'Post new notes to a channel through an incoming webhook.',
-    icon: Hash,
-    tile: 'lilac',
+    blurb: 'Post each round to the channel your team already watches.',
+    tag: 'No OAuth',
+    icon: '/integrations/slack.svg',
+    footHint: 'Paste a webhook URL',
   },
   {
     kind: 'google_chat',
     title: 'Google Chat',
-    blurb: 'Drop new notes into a Chat space through a webhook.',
-    icon: MessageSquareText,
-    tile: 'mint',
+    blurb: 'Drop new client notes into the Google Chat space you use.',
+    tag: 'No OAuth',
+    icon: '/integrations/google-chat.svg',
+    footHint: 'Paste a webhook URL',
   },
 ]
 
-const KIND_BY_ID: Record<IntegrationKind, KindMeta> = {
-  email: KINDS[0]!,
-  slack: KINDS[1]!,
-  google_chat: KINDS[2]!,
+const DIRECT_BY_KIND: Record<IntegrationKind, DirectMeta> = {
+  email: DIRECT_KINDS[0]!,
+  slack: DIRECT_KINDS[1]!,
+  google_chat: DIRECT_KINDS[2]!,
 }
 
 function normalizeKind(kind: string): IntegrationKind | null {
@@ -99,22 +93,52 @@ type ComposioApp = {
   actionConfigured?: boolean
 }
 
-const COMPOSIO_APPS: Array<{ slug: string; name: string; blurb: string; mark: string; tone: string }> = [
-  { slug: 'gmail', name: 'Gmail', blurb: 'Send feedback email from your inbox', mark: 'M', tone: 'coral' },
-  { slug: 'slack', name: 'Slack', blurb: 'Post a round summary to a channel', mark: 'S', tone: 'mint' },
-  { slug: 'linear', name: 'Linear', blurb: 'Create issues from new notes', mark: 'L', tone: 'iris' },
-  { slug: 'github', name: 'GitHub', blurb: 'Open issues in your repo', mark: 'GH', tone: 'ink' },
-  { slug: 'notion', name: 'Notion', blurb: 'Add rows to a database', mark: 'N', tone: 'paper' },
-  { slug: 'jira', name: 'Jira', blurb: 'File tickets for your team', mark: 'J', tone: 'sky' },
-]
+type AppMeta = {
+  slug: string
+  name: string
+  icon: string
+  tag: string
+  blurb: string
+}
 
-const COMPOSIO_APP_META: Record<string, { mark: string; tone: string }> = {
-  gmail: { mark: 'M', tone: 'coral' },
-  slack: { mark: 'S', tone: 'mint' },
-  linear: { mark: 'L', tone: 'iris' },
-  github: { mark: 'GH', tone: 'ink' },
-  notion: { mark: 'N', tone: 'paper' },
-  jira: { mark: 'J', tone: 'sky' },
+const APP_ORDER = ['gmail', 'linear', 'github', 'jira', 'notion'] as const
+
+const APP_META: Record<string, AppMeta> = {
+  gmail: {
+    slug: 'gmail',
+    name: 'Gmail',
+    icon: '/integrations/gmail.svg',
+    tag: 'Email',
+    blurb: 'Send round summaries from your own Gmail inbox.',
+  },
+  linear: {
+    slug: 'linear',
+    name: 'Linear',
+    icon: '/integrations/linear.svg',
+    tag: 'Issues',
+    blurb: 'Turn each new feedback round into a Linear issue for your team.',
+  },
+  github: {
+    slug: 'github',
+    name: 'GitHub',
+    icon: '/integrations/github.svg',
+    tag: 'Issues',
+    blurb: 'Open issues in your repo with the client notes and page details.',
+  },
+  jira: {
+    slug: 'jira',
+    name: 'Jira',
+    icon: '/integrations/jira.svg',
+    tag: 'Tickets',
+    blurb: 'File tickets in the right project without copy and paste.',
+  },
+  notion: {
+    slug: 'notion',
+    name: 'Notion',
+    icon: '/integrations/notion.svg',
+    tag: 'Database',
+    blurb: 'Add every new round to a Notion database you can plan from.',
+  },
 }
 
 type ComposioConfigField = {
@@ -172,14 +196,6 @@ const COMPOSIO_CONFIG_FIELDS: Record<string, ComposioConfigField[]> = {
       optional: true,
     },
   ],
-  slack: [
-    {
-      key: 'channel',
-      label: 'Channel',
-      placeholder: 'C0123456789 or general',
-      hint: 'Use a channel name or ID. Pinloom sends one summary per new round.',
-    },
-  ],
 }
 
 function composioInitialValues(slug: string, config: Record<string, string> | undefined): Record<string, string> {
@@ -192,7 +208,6 @@ function composioInitialValues(slug: string, config: Record<string, string> | un
   if (slug === 'jira') {
     return { projectKey: source.projectKey ?? '', issueType: source.issueType ?? '', cloudId: source.cloudId ?? '' }
   }
-  if (slug === 'slack') return { channel: source.channel ?? '' }
   return {}
 }
 
@@ -231,7 +246,11 @@ function buildComposioConfig(
   if (slug === 'notion') {
     const databaseId = read('databaseId')
     if (!databaseId) return { error: 'Enter your Notion database ID.' }
-    if (!/^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(databaseId)) {
+    if (
+      !/^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+        databaseId,
+      )
+    ) {
       return { error: 'Use a Notion database ID with 32 letters and numbers.' }
     }
     return { config: { databaseId } }
@@ -255,15 +274,6 @@ function buildComposioConfig(
     if (cloudId) config.cloudId = cloudId
     return { config }
   }
-  if (slug === 'slack') {
-    const raw = read('channel').replace(/^#/, '')
-    if (!raw) return { error: 'Enter a Slack channel name or ID.' }
-    const channel = /^[CGD][A-Z0-9]{6,}$/.test(raw) ? raw : raw.toLowerCase()
-    if (!/^[CGD][A-Z0-9]{6,}$/.test(channel) && !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(channel)) {
-      return { error: 'Use a channel name like general or a channel ID like C0123456789.' }
-    }
-    return { config: { channel } }
-  }
   return { error: 'This app does not need any settings.' }
 }
 
@@ -275,19 +285,34 @@ function composioActionReady(app: ComposioApp): boolean {
   if (app.slug === 'linear') return Boolean(config.teamId)
   if (app.slug === 'notion') return Boolean(config.databaseId)
   if (app.slug === 'jira') return Boolean(config.projectKey)
-  if (app.slug === 'slack') return Boolean(config.channel)
   return false
 }
+
+function appDestination(slug: string, config: Record<string, string> | undefined): string {
+  const source = config ?? {}
+  if (slug === 'github') return source.owner && source.repo ? `${source.owner}/${source.repo}` : ''
+  if (slug === 'linear') return source.teamId ?? ''
+  if (slug === 'notion') return source.databaseId ?? ''
+  if (slug === 'jira') return source.projectKey ?? ''
+  return ''
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 
 function IntegrationsPage() {
   const { me, notify } = useDashboard()
   const [integrations, setIntegrations] = useState<Integration[]>([])
   const [composioApps, setComposioApps] = useState<ComposioApp[]>([])
   const [composioConfigured, setComposioConfigured] = useState(false)
+  const [composioLoaded, setComposioLoaded] = useState(false)
   const [composioBusy, setComposioBusy] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [openDirect, setOpenDirect] = useState<string | null>(null)
+  const [openApp, setOpenApp] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -314,22 +339,28 @@ function IntegrationsPage() {
     fetch('/api/app/composio', { credentials: 'include' })
       .then((response) => (response.ok ? response.json() : null))
       .then((data: unknown) => {
-        if (cancelled || !data || typeof data !== 'object') return
-        const payload = data as { configured?: boolean; toolkits?: ComposioApp[] }
-        setComposioConfigured(Boolean(payload.configured))
-        setComposioApps(
-          Array.isArray(payload.toolkits)
-            ? payload.toolkits.map((toolkit) => ({ ...toolkit, config: toolkit.config ?? {} }))
-            : [],
-        )
+        if (cancelled) return
+        if (data && typeof data === 'object') {
+          const payload = data as { configured?: boolean; toolkits?: ComposioApp[] }
+          setComposioConfigured(Boolean(payload.configured))
+          setComposioApps(
+            Array.isArray(payload.toolkits)
+              ? payload.toolkits.map((toolkit) => ({ ...toolkit, config: toolkit.config ?? {} }))
+              : [],
+          )
+        }
+        setComposioLoaded(true)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!cancelled) setComposioLoaded(true)
+      })
     return () => {
       cancelled = true
     }
   }, [])
 
   async function connectComposio(toolkit: string) {
+    if (composioBusy) return
     setComposioBusy(toolkit)
     try {
       const response = await fetch('/api/app/composio', {
@@ -345,7 +376,7 @@ function IntegrationsPage() {
       }
       notify(data?.message || 'Could not start the connection. Try again.', 'error')
     } catch {
-      notify('Could not reach the integration service. Try again.', 'error')
+      notify('Could not reach Pinloom. Check your connection and try again.', 'error')
     } finally {
       setComposioBusy(null)
     }
@@ -363,46 +394,71 @@ function IntegrationsPage() {
   const connectedCount = integrations.length
   const atLimit = limit !== null && connectedCount >= limit
   const extraIntegrations = integrations.filter((integration) => !normalizeKind(integration.kind))
+  const composioBySlug = new Map(composioApps.map((app) => [app.slug, app]))
+  const appCards = APP_ORDER.map((slug) => ({
+    meta: APP_META[slug]!,
+    app: composioBySlug.get(slug),
+  }))
+
+  const usageChip = (
+    <span className="d-usage-chip" title="Plan usage">
+      <strong>{limit === null ? 'Unlimited' : `${connectedCount} of ${limit}`}</strong>
+      <span>
+        {limit === null
+          ? 'integrations'
+          : connectedCount === 1 && limit === 1
+            ? 'integration connected'
+            : 'integrations connected'}
+      </span>
+      {atLimit && plan === 'free' ? (
+        <Link to="/app/billing" className="d-usage-upgrade">
+          Upgrade
+        </Link>
+      ) : null}
+    </span>
+  )
 
   return (
-    <div className="d-page">
-      <PageHeader
-        title="Integrations"
-        description="Send new client notes to the tools your studio already checks."
-        actions={
-          <span className="d-usage-chip" title="Plan usage">
-            <strong>{limit === null ? 'Unlimited' : `${connectedCount} of ${limit}`}</strong>
-            <span>{limit === null ? 'integrations' : connectedCount === 1 && limit === 1 ? 'integration connected' : 'integrations connected'}</span>
-            {atLimit && plan === 'free' ? (
-              <Link to="/app/billing" className="d-usage-upgrade">
-                Upgrade
-              </Link>
-            ) : null}
-          </span>
-        }
-      />
+    <div className="d-page d-integrations-page">
+      <header className="di-head">
+        <div className="di-head-copy">
+          <p className="d-eyebrow">Integrations</p>
+          <h1>Send feedback where your team already works.</h1>
+          <p className="di-lede">
+            Connect the channels you check every day and the apps that turn client notes into
+            action. Direct channels take seconds. App connections take one sign-in.
+          </p>
+        </div>
+        <div className="di-head-side">{usageChip}</div>
+      </header>
 
-      <section aria-labelledby="direct-title">
-        <div className="d-section-head">
-          <h2 id="direct-title">Direct integrations</h2>
-          <p>Each round of client notes goes out once, right after it lands in your inbox.</p>
+      <section className="di-section" aria-labelledby="di-direct-title">
+        <div className="di-sec-head">
+          <div className="di-sec-copy">
+            <h2 id="di-direct-title">Direct channels</h2>
+            <p>
+              Email, Slack, and Google Chat are built in. No OAuth and no app install: add an email
+              address or paste a webhook URL and you are set.
+            </p>
+          </div>
         </div>
 
         {loading ? (
-          <div className="d-int-list" aria-hidden="true">
-            {KINDS.map((meta) => (
-              <div key={meta.kind} className="d-int-card">
-                <div className="d-int-head">
+          <ul className="di-grid" aria-hidden="true">
+            {DIRECT_KINDS.map((meta) => (
+              <li key={meta.kind} className="di-card di-card-skeleton">
+                <div className="di-card-top">
                   <span className="d-skel d-skel-glyph" />
-                  <div className="d-skel-stack">
-                    <span className="d-skel d-skel-line" style={{ width: 120, height: 16 }} />
-                    <span className="d-skel d-skel-line" style={{ width: 260, height: 11 }} />
-                  </div>
+                  <span className="d-skel d-skel-pill" />
                 </div>
-                <span className="d-skel d-skel-line" style={{ width: '100%', height: 44, marginTop: 18 }} />
-              </div>
+                <div className="di-card-copy">
+                  <span className="d-skel d-skel-line" style={{ width: '42%', height: 16 }} />
+                  <span className="d-skel d-skel-line" style={{ width: '92%', height: 12 }} />
+                  <span className="d-skel d-skel-line" style={{ width: '68%', height: 12 }} />
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : error ? (
           <div className="d-state-card" role="alert">
             <span className="d-state-icon d-state-icon-coral" aria-hidden="true">
@@ -421,83 +477,89 @@ function IntegrationsPage() {
             </div>
           </div>
         ) : (
-          <div className="d-int-list">
-            {KINDS.map((meta) => {
+          <ul className="di-grid">
+            {DIRECT_KINDS.flatMap((meta) => {
               const existing = integrations.filter((integration) => integration.kind === meta.kind)
               if (existing.length > 0) {
                 return existing.map((integration) => (
-                  <ConnectedCard
+                  <ConnectedDirectCard
                     key={integration.id}
                     integration={integration}
+                    meta={meta}
                     onChanged={refresh}
                   />
                 ))
               }
-              return (
-                <article key={meta.kind} className="d-int-card">
-                  <div className="d-int-head">
-                    <span className={cx('d-int-tile', `d-tile-${meta.tile}`)} aria-hidden="true">
-                      <meta.icon size={20} />
-                    </span>
-                    <div className="d-int-title">
-                      <h3>{meta.title}</h3>
-                      <p>{meta.blurb}</p>
-                    </div>
-                    <StatusPill tone="neutral">Not connected</StatusPill>
-                  </div>
-                  <ConnectForm kind={meta.kind} defaultEmail={me.user.email} onCreated={refresh} />
-                </article>
-              )
+              return [
+                <DirectCard
+                  key={meta.kind}
+                  meta={meta}
+                  defaultEmail={me.user.email}
+                  open={openDirect === meta.kind}
+                  onToggle={() => setOpenDirect((current) => (current === meta.kind ? null : meta.kind))}
+                  onCreated={async (flash) => {
+                    setOpenDirect(null)
+                    await refresh(flash)
+                  }}
+                />,
+              ]
             })}
-
             {extraIntegrations.map((integration) => (
-              <ConnectedCard key={integration.id} integration={integration} onChanged={refresh} />
+              <ConnectedDirectCard
+                key={integration.id}
+                integration={integration}
+                meta={normalizeKind(integration.kind) ? DIRECT_BY_KIND[normalizeKind(integration.kind)!] : null}
+                onChanged={refresh}
+              />
             ))}
-          </div>
+          </ul>
         )}
       </section>
 
-      <section className="d-composio" aria-labelledby="composio-title">
-        <div className="d-composio-head">
-          <div className="d-composio-copy">
-            <p className="d-eyebrow">More apps with Composio</p>
-            <h2 id="composio-title">Bring Pinloom into the rest of your stack.</h2>
+      <section className="di-section" aria-labelledby="di-apps-title">
+        <div className="di-sec-head">
+          <div className="di-sec-copy">
+            <h2 id="di-apps-title">Turn notes into action</h2>
             <p>
-              Connect Gmail, Slack, Linear, GitHub, Notion and Jira with one click. New feedback
-              rounds can open issues, add database rows, or send a channel message. Composio stores
-              the OAuth tokens. Pinloom only keeps the account reference and settings.
+              Connect Gmail, Linear, GitHub, Jira, or Notion through Composio with one quick
+              sign-in. Each new review round can send an email, open an issue, file a ticket, or add
+              a database row for your team.
             </p>
           </div>
-          <div className="d-composio-side">
-            {isPro ? (
-              composioConfigured ? (
-                <StatusPill tone="resolved" dot>
-                  Composio ready
-                </StatusPill>
-              ) : (
-                <StatusPill tone="butter" dot>
-                  Setup pending
-                </StatusPill>
-              )
-            ) : (
-              <Link to="/app/billing" className="d-btn d-btn-secondary d-btn-sm">
-                See Pro plan
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            )}
-          </div>
+          {!isPro ? (
+            <Link to="/app/billing" className="di-sec-link">
+              See Pro plan
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          ) : null}
         </div>
 
-        <ul className="d-app-grid" aria-label="Composio apps available on Pro">
-          {composioApps.length > 0
-            ? composioApps.map((app) => (
-                <ComposioAppTile
-                  key={app.slug}
+        <ul className="di-grid" aria-label="App actions">
+          {!composioLoaded
+            ? APP_ORDER.map((slug) => (
+                <li key={slug} className="di-card di-card-skeleton" aria-hidden="true">
+                  <div className="di-card-top">
+                    <span className="d-skel d-skel-glyph" />
+                    <span className="d-skel d-skel-pill" />
+                  </div>
+                  <div className="di-card-copy">
+                    <span className="d-skel d-skel-line" style={{ width: '42%', height: 16 }} />
+                    <span className="d-skel d-skel-line" style={{ width: '92%', height: 12 }} />
+                    <span className="d-skel d-skel-line" style={{ width: '68%', height: 12 }} />
+                  </div>
+                </li>
+              ))
+            : appCards.map(({ meta, app }) => (
+                <AppCard
+                  key={meta.slug}
+                  meta={meta}
                   app={app}
                   isPro={isPro}
                   composioConfigured={composioConfigured}
-                  busy={composioBusy === app.slug}
-                  onConnect={() => void connectComposio(app.slug)}
+                  busy={composioBusy === meta.slug}
+                  open={openApp === meta.slug}
+                  onToggle={() => setOpenApp((current) => (current === meta.slug ? null : meta.slug))}
+                  onConnect={() => void connectComposio(meta.slug)}
                   onSaved={(toolkit) => {
                     setComposioApps((current) =>
                       current.map((item) => (item.slug === toolkit.slug ? { ...item, ...toolkit } : item)),
@@ -505,45 +567,88 @@ function IntegrationsPage() {
                     notify(`${toolkit.name} settings saved.`, 'success')
                   }}
                 />
-              ))
-            : COMPOSIO_APPS.map((app) => (
-                <li key={app.slug} className="d-app-tile">
-                  <div className="d-app-top">
-                    <span className={cx('d-app-glyph', `d-app-glyph-${app.tone}`)} aria-hidden="true">
-                      {app.mark}
-                    </span>
-                    <span className="d-app-badge">Pro plan</span>
-                  </div>
-                  <strong>{app.name}</strong>
-                  <span className="d-app-blurb">{app.blurb}</span>
-                </li>
               ))}
         </ul>
 
-        <div className="d-composio-foot">
-          {isPro ? (
-            <p>
-              {composioConfigured
-                ? 'Connected Gmail sends feedback email when no Resend sender is configured. Linear, GitHub, Notion, Jira, and Slack send each new feedback round once you save their settings below.'
-                : 'Composio is not configured on this deployment yet.'}
-            </p>
-          ) : (
-            <p>
-              Composio apps are included in Pro.{' '}
-              <Link to="/app/billing" className="d-textlink">
-                Compare plans
-                <ArrowRight size={12} aria-hidden="true" />
-              </Link>
-            </p>
-          )}
-        </div>
+        <p className="di-footnote">
+          One tidy message per round, not a ping for every note. Change any destination whenever you
+          like.
+        </p>
       </section>
     </div>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Connect form for a kind that is not connected yet
+// Shared card pieces
+// ---------------------------------------------------------------------------
+
+function CardTop({ icon, tag }: { icon: string; tag: string }) {
+  return (
+    <div className="di-card-top">
+      <span className="di-icon" aria-hidden="true">
+        <img src={icon} alt="" width={26} height={26} />
+      </span>
+      <span className="di-tag">{tag}</span>
+    </div>
+  )
+}
+
+function CardCopy({ title, blurb }: { title: string; blurb: string }) {
+  return (
+    <div className="di-card-copy">
+      <h3>{title}</h3>
+      <p>{blurb}</p>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Direct channel card (not connected yet)
+// ---------------------------------------------------------------------------
+
+function DirectCard({
+  meta,
+  defaultEmail,
+  open,
+  onToggle,
+  onCreated,
+}: {
+  meta: DirectMeta
+  defaultEmail: string
+  open: boolean
+  onToggle: () => void
+  onCreated: (flash?: string) => Promise<void>
+}) {
+  const panelId = useId()
+  return (
+    <li className={cx('di-card', open && 'is-open')}>
+      <CardTop icon={meta.icon} tag={meta.tag} />
+      <CardCopy title={meta.title} blurb={meta.blurb} />
+      <div className="di-card-foot">
+        <span className="di-foot-hint">{meta.footHint}</span>
+        <button
+          type="button"
+          className="di-link-btn"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+        >
+          {open ? 'Close' : 'Connect'}
+          {open ? <X size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
+        </button>
+      </div>
+      {open ? (
+        <div className="di-form-wrap" id={panelId}>
+          <ConnectForm kind={meta.kind} defaultEmail={defaultEmail} onCreated={onCreated} />
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Connect form for a direct channel
 // ---------------------------------------------------------------------------
 
 function ConnectForm({
@@ -556,13 +661,14 @@ function ConnectForm({
   onCreated: (flash?: string) => Promise<void>
 }) {
   const inputId = useId()
-  const meta = KIND_BY_ID[kind]
+  const meta = DIRECT_BY_KIND[kind]
   const [value, setValue] = useState(kind === 'email' ? defaultEmail : '')
   const [error, setError] = useState<string | null>(null)
   const [upgrade, setUpgrade] = useState(false)
   const [busy, setBusy] = useState(false)
 
-  const label = kind === 'email' ? 'Destination email' : kind === 'slack' ? 'Slack webhook URL' : 'Google Chat webhook URL'
+  const label =
+    kind === 'email' ? 'Destination email' : kind === 'slack' ? 'Slack webhook URL' : 'Google Chat webhook URL'
   const placeholder =
     kind === 'email'
       ? 'you@studio.com'
@@ -571,10 +677,11 @@ function ConnectForm({
         : 'https://chat.googleapis.com/v1/spaces/...'
   const hint =
     kind === 'email'
-      ? 'New notes go to this address. A shared studio inbox works well.'
+      ? 'Every new round lands in this inbox as one tidy summary. A shared studio inbox works well.'
       : kind === 'slack'
-        ? 'In Slack: Apps, then Incoming Webhooks, then Add to Slack. Pick a channel and paste its webhook URL.'
-        : 'In Google Chat: open the space, then Apps & integrations, then Webhooks. Add one and paste its URL.'
+        ? 'In Slack, open Apps, search Incoming Webhooks, add one to a channel, then paste its URL here.'
+        : 'In Google Chat, open the space, go to Apps and integrations, add a Webhook, then paste its URL here.'
+  const buttonLabel = busy ? 'Connecting...' : `Connect ${meta.title}`
 
   function validate(raw: string): string | null {
     const trimmed = raw.trim()
@@ -617,14 +724,14 @@ function ConnectForm({
   }
 
   return (
-    <form className="d-int-form" onSubmit={handleSubmit} noValidate>
-      <label className="d-label" htmlFor={inputId}>
+    <form className="di-form" onSubmit={handleSubmit} noValidate>
+      <label className="di-label" htmlFor={inputId}>
         {label}
       </label>
-      <div className="d-int-inputrow">
+      <div className="di-form-row">
         <input
           id={inputId}
-          className={cx('d-input', error && !upgrade && 'has-error')}
+          className={cx('di-input', error && !upgrade && 'has-error')}
           type={kind === 'email' ? 'email' : 'url'}
           inputMode={kind === 'email' ? 'email' : 'url'}
           value={value}
@@ -639,12 +746,13 @@ function ConnectForm({
           disabled={busy}
           autoComplete="off"
           spellCheck={false}
+          autoFocus
           aria-invalid={error && !upgrade ? true : undefined}
           aria-describedby={error ? `${inputId}-error` : `${inputId}-hint`}
         />
-        <button type="submit" className="d-btn d-btn-primary d-btn-sm d-int-connect" disabled={busy}>
+        <button type="submit" className="d-btn d-btn-primary di-form-btn" disabled={busy}>
           {busy ? <Spinner size={14} /> : <Plug size={15} aria-hidden="true" />}
-          <span>{busy ? 'Connecting...' : 'Connect'}</span>
+          <span>{buttonLabel}</span>
         </button>
       </div>
 
@@ -668,7 +776,7 @@ function ConnectForm({
           </p>
         )
       ) : null}
-      <p id={`${inputId}-hint`} className="d-field-hint">
+      <p id={`${inputId}-hint`} className="di-hint">
         {hint}
       </p>
     </form>
@@ -676,22 +784,23 @@ function ConnectForm({
 }
 
 // ---------------------------------------------------------------------------
-// Connected integration card
+// Connected direct channel card
 // ---------------------------------------------------------------------------
 
-function ConnectedCard({
+function ConnectedDirectCard({
   integration,
+  meta,
   onChanged,
 }: {
   integration: Integration
+  meta: DirectMeta | null
   onChanged: (flash?: string) => Promise<void>
 }) {
   const kind = normalizeKind(integration.kind)
-  const meta = kind ? KIND_BY_ID[kind] : null
-  const Icon = meta?.icon ?? Plug
-  const tile = meta?.tile ?? 'paper'
-  const title = integration.name || meta?.title || integrationLabel(integration.kind)
-  const blurb = meta?.blurb ?? 'New client notes are delivered to this integration.'
+  const title = meta?.title ?? integration.name ?? integrationLabel(integration.kind)
+  const blurb = meta?.blurb ?? 'New client notes are delivered to this destination.'
+  const tag = meta?.tag ?? 'Connected'
+  const icon = meta?.icon ?? '/integrations/email.svg'
 
   const [testing, setTesting] = useState(false)
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
@@ -736,30 +845,21 @@ function ConnectedCard({
   }
 
   return (
-    <article className="d-int-card is-connected">
-      <div className="d-int-head">
-        <span className={cx('d-int-tile', `d-tile-${tile}`)} aria-hidden="true">
-          <Icon size={20} />
-        </span>
-        <div className="d-int-title">
-          <h3>{title}</h3>
-          <p>{blurb}</p>
-        </div>
-        <StatusPill tone={integration.enabled ? 'resolved' : 'neutral'} dot>
+    <li className="di-card is-connected">
+      <CardTop icon={icon} tag={tag} />
+      <CardCopy title={title} blurb={blurb} />
+      <div className="di-card-state">
+        <span className={cx('di-status', !integration.enabled && 'is-paused')}>
+          <i aria-hidden="true" />
           {integration.enabled ? 'Connected' : 'Paused'}
-        </StatusPill>
-      </div>
-
-      <div className="d-int-detail">
-        <span className="d-mini-label">Delivering to</span>
-        <code>{integration.detail || (kind === 'email' ? 'Destination email saved' : 'Webhook URL saved')}</code>
+        </span>
+        <code className="di-dest" title={integration.detail || undefined}>
+          {integration.detail || (kind === 'email' ? 'Destination email saved' : 'Webhook URL saved')}
+        </code>
       </div>
 
       {result ? (
-        <InlineNotice
-          tone={result.ok ? 'success' : 'error'}
-          icon={result.ok ? CheckCircle2 : TriangleAlert}
-        >
+        <InlineNotice tone={result.ok ? 'success' : 'error'} icon={result.ok ? CheckCircle2 : TriangleAlert}>
           {result.message}
         </InlineNotice>
       ) : null}
@@ -770,130 +870,166 @@ function ConnectedCard({
         </p>
       ) : null}
 
-      <div className="d-int-foot">
-        <div className="d-int-actions">
-          <ActionButton
-            variant="secondary"
-            size="sm"
-            icon={Send}
-            loading={testing}
-            onClick={() => void handleTest()}
-          >
-            {testing ? 'Sending test...' : 'Send test'}
-          </ActionButton>
+      <div className="di-card-foot di-card-actions">
+        <ActionButton
+          variant="secondary"
+          size="sm"
+          icon={Send}
+          loading={testing}
+          onClick={() => void handleTest()}
+        >
+          {testing ? 'Sending...' : 'Send test'}
+        </ActionButton>
 
-          {confirming ? (
-            <div className="d-confirm-inline" role="group" aria-label="Confirm removing this integration">
-              <span>Remove this integration?</span>
-              <button
-                type="button"
-                className="d-btn d-btn-secondary d-btn-xs"
-                onClick={() => setConfirming(false)}
-                disabled={removing}
-              >
-                Keep
-              </button>
-              <button
-                type="button"
-                className="d-btn d-btn-danger d-btn-xs"
-                onClick={() => void handleRemove()}
-                disabled={removing}
-              >
-                {removing ? 'Removing...' : 'Remove'}
-              </button>
-            </div>
-          ) : (
+        {confirming ? (
+          <div className="d-confirm-inline" role="group" aria-label="Confirm removing this integration">
+            <span>Remove this integration?</span>
             <button
               type="button"
-              className="d-btn d-btn-ghost d-btn-sm d-btn-ghost-danger"
-              onClick={() => {
-                setConfirming(true)
-                setRemoveError(null)
-              }}
+              className="d-btn d-btn-secondary d-btn-xs"
+              onClick={() => setConfirming(false)}
+              disabled={removing}
             >
-              <Trash2 size={14} aria-hidden="true" />
-              Remove
+              Keep
             </button>
-          )}
-        </div>
-        <span className="d-int-added">Added {formatDate(integration.createdAt, 'recently')}</span>
+            <button
+              type="button"
+              className="d-btn d-btn-danger d-btn-xs"
+              onClick={() => void handleRemove()}
+              disabled={removing}
+            >
+              {removing ? 'Removing...' : 'Remove'}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="d-btn d-btn-ghost d-btn-sm d-btn-ghost-danger"
+            onClick={() => {
+              setConfirming(true)
+              setRemoveError(null)
+            }}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            Remove
+          </button>
+        )}
       </div>
-    </article>
+    </li>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Composio app tile with optional per-app settings
+// App action card (Composio)
 // ---------------------------------------------------------------------------
 
-function ComposioAppTile({
+function AppCard({
+  meta,
   app,
   isPro,
   composioConfigured,
   busy,
+  open,
+  onToggle,
   onConnect,
   onSaved,
 }: {
-  app: ComposioApp
+  meta: AppMeta
+  app: ComposioApp | undefined
   isPro: boolean
   composioConfigured: boolean
   busy: boolean
+  open: boolean
+  onToggle: () => void
   onConnect: () => void
   onSaved: (toolkit: ComposioApp) => void
 }) {
-  const meta = COMPOSIO_APP_META[app.slug] ?? { mark: app.name.slice(0, 1).toUpperCase(), tone: 'coral' }
-  const configurable = isPro && app.connected && app.slug !== 'gmail'
-
-  if (configurable) {
-    return (
-      <li className="d-app-tile d-app-tile-wide">
-        <div className="d-app-wide-head">
-          <span className={cx('d-app-glyph', `d-app-glyph-${meta.tone}`)} aria-hidden="true">
-            {meta.mark}
-          </span>
-          <div className="d-app-wide-title">
-            <strong>{app.name}</strong>
-            <span className="d-app-blurb">{app.description}</span>
-          </div>
-          <span className="d-app-badge">Connected</span>
-        </div>
-        <ComposioConfigForm app={app} onSaved={onSaved} />
-      </li>
-    )
-  }
+  const connected = Boolean(isPro && app?.connected)
+  const configurable = meta.slug !== 'gmail'
+  const configured = app ? composioActionReady(app) : false
+  const destination = app && configurable && configured ? appDestination(meta.slug, app.config) : ''
+  const showSettings = connected && configurable
+  const connectDisabled = !composioConfigured || busy || !app
+  const panelId = useId()
 
   return (
-    <li className="d-app-tile">
-      <div className="d-app-top">
-        <span className={cx('d-app-glyph', `d-app-glyph-${meta.tone}`)} aria-hidden="true">
-          {meta.mark}
-        </span>
-        {app.connected && isPro ? (
-          <span className="d-app-badge">Connected</span>
-        ) : isPro ? (
-          <button
-            type="button"
-            className="d-btn d-btn-secondary d-btn-sm"
-            disabled={!composioConfigured || busy}
-            onClick={onConnect}
-          >
-            {busy ? 'Opening...' : 'Connect'}
-          </button>
-        ) : (
-          <span className="d-app-badge">Pro plan</span>
-        )}
-      </div>
-      <strong>{app.name}</strong>
-      <span className="d-app-blurb">{app.description}</span>
-      {isPro && app.connected && app.slug === 'gmail' ? (
-        <span className="d-app-note">
-          <CheckCircle2 size={12} aria-hidden="true" />
-          Used for email delivery
-        </span>
-      ) : null}
+    <li className={cx('di-card', connected && 'is-connected', open && showSettings && 'is-open')}>
+      <CardTop icon={meta.icon} tag={meta.tag} />
+      <CardCopy title={meta.name} blurb={meta.blurb} />
+
+      {connected ? (
+        <>
+          <div className="di-card-state">
+            <span className="di-status">
+              <i aria-hidden="true" />
+              Connected
+            </span>
+            <code className="di-dest" title={meta.slug === 'gmail' ? undefined : destination || undefined}>
+              {meta.slug === 'gmail'
+                ? 'Sends round summaries from your Gmail'
+                : destination || 'Add a destination to start sending'}
+            </code>
+          </div>
+
+          {open && showSettings && app ? (
+            <div className="di-form-wrap" id={panelId}>
+              <ComposioConfigForm app={app} onSaved={onSaved} />
+            </div>
+          ) : null}
+
+          {showSettings ? (
+            <div className="di-card-foot">
+              <span className="di-foot-hint">{configured ? 'Ready for new rounds' : 'Setup needed'}</span>
+              <button
+                type="button"
+                className="di-link-btn"
+                onClick={onToggle}
+                aria-expanded={open}
+                aria-controls={panelId}
+              >
+                {open ? 'Done' : configured ? 'Edit settings' : 'Finish setup'}
+                {open ? <X size={14} aria-hidden="true" /> : <ArrowRight size={14} aria-hidden="true" />}
+              </button>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <div className="di-card-foot">
+          <span className="di-foot-hint">
+            {!isPro
+              ? 'Included with Pro'
+              : app && !composioConfigured
+                ? 'Unavailable right now'
+                : 'One quick sign-in'}
+          </span>
+          {isPro ? (
+            <button
+              type="button"
+              className="di-link-btn"
+              onClick={onConnect}
+              disabled={connectDisabled}
+              title={
+                app && !composioConfigured ? 'App connections are temporarily unavailable.' : undefined
+              }
+            >
+              {busy ? 'Opening...' : 'Connect'}
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          ) : (
+            <Link to="/app/billing" className="di-link-btn">
+              See Pro plan
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      )}
     </li>
   )
 }
+
+// ---------------------------------------------------------------------------
+// Settings form for a connected app action
+// ---------------------------------------------------------------------------
 
 function ComposioConfigForm({ app, onSaved }: { app: ComposioApp; onSaved: (toolkit: ComposioApp) => void }) {
   const inputId = useId()
@@ -943,19 +1079,19 @@ function ComposioConfigForm({ app, onSaved }: { app: ComposioApp; onSaved: (tool
   }
 
   return (
-    <form className="d-app-form" onSubmit={handleSave} noValidate>
-      <div className="d-app-form-grid">
+    <form className="di-config-form" onSubmit={handleSave} noValidate>
+      <div className="di-config-grid">
         {fields.map((field) => {
           const fieldId = `${inputId}-${field.key}`
           return (
-            <div className="d-app-field" key={field.key}>
-              <label className="d-app-label" htmlFor={fieldId}>
+            <div className="di-config-field" key={field.key}>
+              <label className="di-config-label" htmlFor={fieldId}>
                 {field.label}
                 {field.optional ? <span> optional</span> : null}
               </label>
               <input
                 id={fieldId}
-                className={cx('d-app-input', error && 'has-error')}
+                className={cx('di-input', error && 'has-error')}
                 type="text"
                 value={values[field.key] ?? ''}
                 onChange={(event) => {
@@ -972,7 +1108,7 @@ function ComposioConfigForm({ app, onSaved }: { app: ComposioApp; onSaved: (tool
                 aria-describedby={field.hint ? `${fieldId}-hint` : undefined}
               />
               {field.hint ? (
-                <p className="d-app-field-hint" id={`${fieldId}-hint`}>
+                <p className="di-config-field-hint" id={`${fieldId}-hint`}>
                   {field.hint}
                 </p>
               ) : null}
@@ -982,23 +1118,23 @@ function ComposioConfigForm({ app, onSaved }: { app: ComposioApp; onSaved: (tool
       </div>
 
       {error ? (
-        <p className="d-app-msg is-error" role="alert">
+        <p className="di-config-msg is-error" role="alert">
           {error}
         </p>
       ) : null}
       {saved && !error ? (
-        <p className="d-app-msg is-success" role="status">
+        <p className="di-config-msg is-success" role="status">
           Saved. New feedback rounds will use these settings.
         </p>
       ) : null}
 
-      <div className="d-app-form-foot">
-        <span className="d-app-form-note">
+      <div className="di-config-foot">
+        <span className="di-config-note">
           {composioActionReady(app) ? 'Ready for new feedback rounds.' : 'Add the details above to start sending.'}
         </span>
         <button type="submit" className="d-btn d-btn-primary d-btn-sm" disabled={busy}>
           {busy ? <Spinner size={14} /> : null}
-          <span>{busy ? 'Saving...' : 'Save'}</span>
+          <span>{busy ? 'Saving...' : 'Save settings'}</span>
         </button>
       </div>
     </form>

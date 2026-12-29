@@ -31,6 +31,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pinloom.morrowoodstudio.dev/compare/userback</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pinloom.morrowoodstudio.dev/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>

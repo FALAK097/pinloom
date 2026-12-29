@@ -47,6 +47,11 @@ export const comparisons: Array<Comparison> = [
         them: 'Yes',
       },
       {
+        label: 'Page screenshots',
+        pinloom: 'Automatic with every note on Pro',
+        them: 'Manual attachments and media review',
+      },
+      {
         label: 'PDFs, images, and video review',
         pinloom: 'Not the focus',
         them: 'Yes, a core strength',
@@ -57,9 +62,9 @@ export const comparisons: Array<Comparison> = [
         them: 'Webhooks and integrations',
       },
       {
-        label: 'Fix packet for AI agents',
-        pinloom: 'Yes, copy as markdown',
-        them: 'Agent support plus CLI',
+        label: 'AI agent handoff',
+        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        them: 'MCP server and CLI',
       },
       {
         label: 'Open source',
@@ -128,14 +133,19 @@ export const comparisons: Array<Comparison> = [
         them: 'Yes, plus more channels',
       },
       {
+        label: 'Page screenshots',
+        pinloom: 'Automatic with every note on Pro',
+        them: 'Annotated screenshots; session replay on Team',
+      },
+      {
         label: 'Website monitoring and audits',
         pinloom: 'No',
         them: 'Yes',
       },
       {
-        label: 'Fix packet for AI agents',
-        pinloom: 'Yes, copy as markdown',
-        them: 'MCP server',
+        label: 'AI agent handoff',
+        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        them: 'MCP server on every plan',
       },
       {
         label: 'Open source',
@@ -199,9 +209,14 @@ export const comparisons: Array<Comparison> = [
         them: 'Yes',
       },
       {
+        label: 'Page screenshots',
+        pinloom: 'Automatic with every note on Pro',
+        them: 'Annotated screenshots and video feedback',
+      },
+      {
         label: 'Session replays and console logs',
         pinloom: 'Not included',
-        them: 'Yes',
+        them: 'Yes, on Premium',
       },
       {
         label: 'Email, Slack, and Google Chat',
@@ -209,9 +224,9 @@ export const comparisons: Array<Comparison> = [
         them: 'Yes, plus more channels',
       },
       {
-        label: 'Fix packet for AI agents',
-        pinloom: 'Yes, copy as markdown',
-        them: 'MCP',
+        label: 'AI agent handoff',
+        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        them: 'MCP server in beta',
       },
       {
         label: 'Open source',
@@ -281,7 +296,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Agent-ready output',
-        pinloom: 'Copy a fix packet, plus Composio connections on Pro',
+        pinloom: 'Fix packet on every plan, MCP server on Pro',
         them: 'Markdown, MCP, webhooks, and schema',
       },
       {
@@ -347,8 +362,8 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Screenshot and video feedback',
-        pinloom: 'Not included',
-        them: 'Yes, both',
+        pinloom: 'Automatic page screenshots on Pro; no video',
+        them: 'Annotated screenshots and video',
       },
       {
         label: 'Email, Slack, and Google Chat',
@@ -356,9 +371,9 @@ export const comparisons: Array<Comparison> = [
         them: 'Slack, email, and integrations',
       },
       {
-        label: 'Fix packet for AI agents',
-        pinloom: 'Yes, copy as markdown',
-        them: 'MCP connector',
+        label: 'AI agent handoff',
+        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        them: 'MCP connector on every plan',
       },
       {
         label: 'Open source',
@@ -398,6 +413,87 @@ export const comparisons: Array<Comparison> = [
       'If screenshot and video capture plus deep project management sync matter most, Feedbucket is worth a look. If you want a light, open review loop with a free plan and a clean agent handoff, start with Pinloom.',
     themUrl: 'https://feedbucket.app/pricing',
     themLinkLabel: 'See Feedbucket pricing',
+    checked,
+  },
+  {
+    slug: 'userback',
+    name: 'Userback',
+    title: 'Pinloom vs Userback',
+    lede: 'Userback is a broad feedback platform for product teams, with widgets, surveys, session replays, feature requests, and a feature portal. Pinloom is narrower on purpose: a light review layer for web studios that collects client notes on live sites and hands them off ready to fix.',
+    rows: [
+      {
+        label: 'Best for',
+        pinloom: 'Web studios reviewing live client sites',
+        them: 'Product teams collecting feedback, surveys, and feature requests',
+      },
+      {
+        label: 'Client review without an account',
+        pinloom: 'Yes, unlimited reviewers',
+        them: 'Yes, unlimited reporters',
+      },
+      {
+        label: 'Free plan',
+        pinloom: 'Free forever: 1 site, 20 notes a month, 1 integration',
+        them: 'Free Forever: 2 sites, 2 seats, feedback visible for 7 days',
+      },
+      {
+        label: 'Page screenshots',
+        pinloom: 'Automatic page screenshot on Pro',
+        them: 'Annotated screenshots, video, and session replay',
+      },
+      {
+        label: 'Surveys and feature portal',
+        pinloom: 'Not the focus',
+        them: 'Surveys on Business; feature portal from Business',
+      },
+      {
+        label: 'Email, Slack, and Google Chat',
+        pinloom: 'Built in',
+        them: 'Email and chat notifications; project tools on Business',
+      },
+      {
+        label: 'AI agent handoff',
+        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        them: 'MCP connectors from Team',
+      },
+      {
+        label: 'Open source',
+        pinloom: 'Yes, MIT licensed',
+        them: 'No',
+      },
+      {
+        label: 'Self-hostable',
+        pinloom: 'Yes',
+        them: 'No',
+      },
+      {
+        label: 'Price',
+        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        them: 'Free, then Team $39/mo billed yearly ($49 monthly)',
+      },
+    ],
+    reasons: [
+      {
+        title: 'Built for client reviews, not product surveys',
+        body: 'Pinloom stays close to the website review loop: one script tag, one private link, one calm inbox, and a fix packet your agent can act on.',
+      },
+      {
+        title: 'A free plan without a 7-day clock',
+        body: 'Pinloom Free keeps one site and 20 notes a month forever, with unlimited client reviewers. Userback Free only keeps feedback visible for 7 days.',
+      },
+      {
+        title: 'Open source and self-hostable',
+        body: 'Pinloom is MIT licensed. Run Pinloom Cloud, or host the whole stack on your own Cloudflare account. Userback is closed source.',
+      },
+      {
+        title: 'One flat studio price',
+        body: 'Pro is $10 a month, or $70 billed yearly, with unlimited sites, notes, screenshots, team members, integrations, and app actions. Userback paid plans start with Team at $39 a month billed yearly.',
+      },
+    ],
+    fairTake:
+      'If you need surveys, session replays, feature voting, and a full product feedback suite, Userback is a strong fit. Pick Pinloom when your reviews live on client websites and you want a lighter, open-source loop with a clean agent handoff.',
+    themUrl: 'https://userback.io/pricing',
+    themLinkLabel: 'See Userback pricing',
     checked,
   },
 ]

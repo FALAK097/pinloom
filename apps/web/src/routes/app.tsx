@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ArrowRight, FolderPlus, MousePointerClick, Plus, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, FolderPlus, MousePointerClick, Plus, Search, Sparkles, TriangleAlert, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import {
@@ -9,9 +9,15 @@ import {
   DashboardProvider,
   useDashboard,
 } from '../components/dashboard/DashboardShell'
-import { cx } from '../components/dashboard/format'
-import { NoteCard, NoteDetail, NoteDrawer, NoteListSkeleton } from '../components/dashboard/notes'
-import { PageHeader, useMediaQuery } from '../components/dashboard/ui'
+import { cx, normalizeNoteType } from '../components/dashboard/format'
+import {
+  NoteCard,
+  NoteDetail,
+  NoteDrawer,
+  NoteListSkeleton,
+  buildProjectFixPacket,
+} from '../components/dashboard/notes'
+import { CopyButton, PageHeader, useMediaQuery } from '../components/dashboard/ui'
 import {
   errorMessage,
   getMe,
@@ -107,11 +113,20 @@ function AppLayout() {
 // ---------------------------------------------------------------------------
 
 type InboxStatus = 'all' | 'open' | 'resolved'
+type InboxType = 'all' | 'change' | 'copy' | 'bug' | 'question'
 
 const STATUS_TABS: Array<{ value: InboxStatus; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'open', label: 'Open' },
   { value: 'resolved', label: 'Resolved' },
+]
+
+const TYPE_TABS: Array<{ value: InboxType; label: string }> = [
+  { value: 'all', label: 'All types' },
+  { value: 'change', label: 'Change' },
+  { value: 'copy', label: 'Copy' },
+  { value: 'bug', label: 'Bug' },
+  { value: 'question', label: 'Question' },
 ]
 
 function InboxPage() {
@@ -122,6 +137,8 @@ function InboxPage() {
   const projectFilter = search.projectId ?? ''
 
   const [status, setStatus] = useState<InboxStatus>('all')
+  const [query, setQuery] = useState('')
+  const [typeFilter, setTypeFilter] = useState<InboxType>('all')
   const [notes, setNotes] = useState<Note[]>([])
   const [projects, setProjects] = useState<ProjectSummary[]>([])
   const [loading, setLoading] = useState(true)
@@ -165,9 +182,36 @@ function InboxPage() {
     return () => controller.abort()
   }, [status, projectFilter, reloadKey])
 
+  const visibleNotes = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return notes.filter((note) => {
+      if (typeFilter !== 'all' && normalizeNoteType(note.type) !== typeFilter) return false
+      if (!q) return true
+      const haystack = [
+        note.text,
+        note.selector ?? '',
+        note.projectName ?? '',
+        note.clientName ?? '',
+        note.targetText ?? '',
+      ]
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(q)
+    })
+  }, [notes, query, typeFilter])
+
+  useEffect(() => {
+    if (!wide || loading) return
+    setSelectedId((current) => {
+      if (visibleNotes.length === 0) return null
+      if (current && visibleNotes.some((note) => note.id === current)) return current
+      return visibleNotes[0]!.id
+    })
+  }, [wide, loading, visibleNotes])
+
   const selectedNote = useMemo(
-    () => notes.find((note) => note.id === selectedId) ?? null,
-    [notes, selectedId],
+    () => visibleNotes.find((note) => note.id === selectedId) ?? null,
+    [visibleNotes, selectedId],
   )
 
   const handleNoteUpdate = useCallback(
@@ -206,7 +250,14 @@ function InboxPage() {
   function resetFilters() {
     setSelectedId(null)
     setStatus('all')
+    setQuery('')
+    setTypeFilter('all')
     if (projectFilter) navigate({ to: '/app', search: {}, replace: true })
+  }
+
+  function clearNoteFilters() {
+    setQuery('')
+    setTypeFilter('all')
   }
 
   const plan = normalizePlan(me.workspace.plan)
@@ -217,10 +268,26 @@ function InboxPage() {
   const hasProjects = projects.length > 0 || me.usage.projects > 0
   const isFiltered = status !== 'all' || Boolean(projectFilter)
   const filterProject = projects.find((project) => project.id === projectFilter) ?? null
+  const openPacketNotes = visibleNotes.filter((note) => note.status === 'OPEN')
+  const fixPacket = openPacketNotes.length > 0 ? buildProjectFixPacket(openPacketNotes, filterProject?.name ?? 'All projects') : ''
 
   return (
     <div className="d-page d-inbox-page">
-      <PageHeader title="Inbox" description="Every note your clients pinned, in one calm place." />
+      <PageHeader
+        title="Inbox"
+        description="Every note your clients pinned, in one calm place."
+        actions={
+          fixPacket ? (
+            <CopyButton
+              value={fixPacket}
+              label={`Copy fix packet (${openPacketNotes.length})`}
+              copiedLabel="Packet copied"
+              variant="secondary"
+              size="sm"
+            />
+          ) : undefined
+        }
+      />
 
       {showNudge ? (
         <div className="d-upgrade-bar" role="status">
@@ -258,7 +325,44 @@ function InboxPage() {
           ))}
         </div>
 
-        <div className="d-toolbar-right">
+        <div className="d-toolbar-right d-inbox-controls">
+          <label className="d-search">
+            <span className="d-sr-only">Search notes</span>
+            <Search size={15} aria-hidden="true" />
+            <input
+              className="d-search-input"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search notes"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="d-search-clear"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
+          <label className="d-select-wrap">
+            <span className="d-sr-only">Filter by note type</span>
+            <select
+              className="d-select"
+              value={typeFilter}
+              onChange={(event) => setTypeFilter(event.target.value as InboxType)}
+            >
+              {TYPE_TABS.map((tab) => (
+                <option key={tab.value} value={tab.value}>
+                  {tab.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="d-select-wrap">
             <span className="d-sr-only">Filter by project</span>
             <select
@@ -311,9 +415,22 @@ function InboxPage() {
               hasProjects={hasProjects}
               onReset={resetFilters}
             />
+          ) : visibleNotes.length === 0 ? (
+            <div className="d-state-card">
+              <span className="d-state-icon d-state-icon-butter" aria-hidden="true">
+                <Search size={22} />
+              </span>
+              <h2>No notes match your search</h2>
+              <p>Try a different word, or clear the search and type filter to see every note.</p>
+              <div className="d-state-actions">
+                <button type="button" className="d-btn d-btn-primary d-btn-sm" onClick={clearNoteFilters}>
+                  Clear search and filters
+                </button>
+              </div>
+            </div>
           ) : (
             <ul className="d-note-list" aria-label="Client notes">
-              {notes.map((note) => (
+              {visibleNotes.map((note) => (
                 <NoteCard
                   key={note.id}
                   note={note}

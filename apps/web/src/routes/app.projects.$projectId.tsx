@@ -19,7 +19,7 @@ import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, formatShortDate, initials, prettyUrl, projectTileColor, reviewLinkState } from '../components/dashboard/format'
-import { NoteCard, NoteDrawer, NoteListSkeleton } from '../components/dashboard/notes'
+import { NoteCard, NoteDrawer, NoteListSkeleton, buildProjectFixPacket } from '../components/dashboard/notes'
 import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
 import {
   ConfirmDialog,
@@ -323,6 +323,8 @@ function ProjectDetailPage() {
   const newestUrl = newestLink ? resolveLinkUrl(newestLink) : ''
   const latestActive = reviewLinks.find((link) => reviewLinkState(link) === 'active') ?? null
   const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive) : ''
+  const openNotes = notes.filter((note) => note.status === 'OPEN')
+  const fixPacket = openNotes.length > 0 ? buildProjectFixPacket(openNotes, project.name) : ''
 
   return (
     <div className="d-page">
@@ -568,10 +570,21 @@ function ProjectDetailPage() {
             <h2 id="project-notes-title">Feedback on this project</h2>
             <p>Notes pinned on this site, newest first.</p>
           </div>
-          <Link to="/app" search={{ projectId: project.id }} className="d-btn d-btn-secondary d-btn-sm">
-            Open in inbox
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          <div className="d-panel-head-actions">
+            {fixPacket ? (
+              <CopyButton
+                value={fixPacket}
+                label={`Copy fix packet (${openNotes.length})`}
+                copiedLabel="Packet copied"
+                variant="secondary"
+                size="sm"
+              />
+            ) : null}
+            <Link to="/app" search={{ projectId: project.id }} className="d-btn d-btn-secondary d-btn-sm">
+              Open in inbox
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {notesLoading ? (

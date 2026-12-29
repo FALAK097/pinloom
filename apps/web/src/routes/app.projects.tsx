@@ -77,7 +77,7 @@ function ProjectsPage() {
             <span className="d-usage-chip" title="Plan usage">
               <strong>{planName}</strong>
               <span>
-                {limit === null ? `${projectCount} sites` : `${projectCount} of ${limit} ${limit === 1 ? 'site' : 'sites'}`}
+                {limit === null ? `${projectCount} ${projectCount === 1 ? 'site' : 'sites'}` : `${projectCount} of ${limit} ${limit === 1 ? 'site' : 'sites'}`}
               </span>
               {atLimit && plan === 'free' ? (
                 <Link to="/app/billing" className="d-usage-upgrade">

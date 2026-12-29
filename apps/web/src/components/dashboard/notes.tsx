@@ -88,11 +88,11 @@ function fixInstruction(type: NoteType): string {
   }
 }
 
-export function buildFixPacket(note: Note): string {
+function buildNoteSection(note: Note, heading: string, sectionPrefix: string): string[] {
   const type = normalizeNoteType(note.type)
   const lines: string[] = []
 
-  lines.push(`# Fix packet: ${note.projectName ?? 'Client site'} (pin ${notePin(note)})`)
+  lines.push(heading)
   lines.push('')
   lines.push(`- Type: ${NOTE_TYPE_META[type].label}`)
   lines.push(`- Status: ${note.status === 'RESOLVED' ? 'Resolved' : 'Open'}`)
@@ -104,12 +104,12 @@ export function buildFixPacket(note: Note): string {
   if (note.clientName) lines.push(`- Client: ${note.clientName}`)
   if (note.reviewLinkLabel) lines.push(`- Review link: ${note.reviewLinkLabel}`)
   lines.push('')
-  lines.push('## Client note')
+  lines.push(`${sectionPrefix} Client note`)
   lines.push(note.text.trim() || '(No note text)')
 
   if (note.targetHtml) {
     lines.push('')
-    lines.push('## Element HTML')
+    lines.push(`${sectionPrefix} Element HTML`)
     lines.push('```html')
     lines.push(note.targetHtml.trim())
     lines.push('```')
@@ -118,7 +118,7 @@ export function buildFixPacket(note: Note): string {
   const conversation = note.messages.filter((message) => message.authorKind !== 'system' && message.body.trim())
   if (conversation.length > 0) {
     lines.push('')
-    lines.push('## Conversation')
+    lines.push(`${sectionPrefix} Conversation`)
     for (const message of conversation) {
       const author =
         message.authorKind === 'studio'
@@ -131,16 +131,59 @@ export function buildFixPacket(note: Note): string {
 
   if (note.selector) {
     lines.push('')
-    lines.push('## Where to look')
+    lines.push(`${sectionPrefix} Where to look`)
     lines.push(`Find the element with \`document.querySelector(${JSON.stringify(note.selector)})\` on the page above.`)
   }
 
+  return lines
+}
+
+export function buildFixPacket(note: Note): string {
+  const type = normalizeNoteType(note.type)
+  const lines = buildNoteSection(
+    note,
+    `# Fix packet: ${note.projectName ?? 'Client site'} (pin ${notePin(note)})`,
+    '##',
+  )
   lines.push('')
   lines.push('## What to do')
   lines.push(fixInstruction(type))
   lines.push('')
   lines.push('Reply with a short summary of what changed, the files you touched, and anything that needs a human check.')
 
+  return lines.join('\n')
+}
+
+/** One markdown fix packet for several notes, ready to paste into an AI agent. */
+export function buildProjectFixPacket(notes: Note[], projectName?: string): string {
+  if (notes.length === 0) return ''
+  const name = projectName || notes[0]?.projectName || 'Client site'
+  const lines: string[] = []
+
+  lines.push(`# Fix packet: ${name}`)
+  lines.push('')
+  lines.push(`- Notes in this packet: ${notes.length}`)
+  lines.push(`- Generated: ${formatDateTime(Date.now())}`)
+  lines.push('')
+  lines.push('Fix every note below. Keep everything else on the page unchanged.')
+
+  notes.forEach((note, index) => {
+    const type = normalizeNoteType(note.type)
+    lines.push('', '---', '')
+    lines.push(
+      ...buildNoteSection(
+        note,
+        `## Note ${index + 1}: ${NOTE_TYPE_META[type].label} (pin ${notePin(note)})`,
+        '###',
+      ),
+    )
+    lines.push('')
+    lines.push('### What to do')
+    lines.push(fixInstruction(type))
+  })
+
+  lines.push('')
+  lines.push('Reply with a short summary of what changed, the files you touched, and anything that needs a human check.')
   return lines.join('\n')
 }
 
