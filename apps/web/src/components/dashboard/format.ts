@@ -160,7 +160,7 @@ export function validateEmail(value: string): string | null {
   return null
 }
 
-const PROJECT_TILE_COLORS = ['#FFE38A', '#BFE5CF', '#B9D6FF', '#DCCBFF', '#FFD5C9', '#F4D9A6']
+const PROJECT_TILE_COLORS = ['#ECFDF3', '#EFF8FF', '#F4F3FF', '#FFFAEB', '#FEF3F2', '#EAF8F2']
 
 export function projectTileColor(project: { id: string; brandColor?: string | null }): string {
   if (project.brandColor && /^#[0-9a-f]{6}$/i.test(project.brandColor)) return project.brandColor

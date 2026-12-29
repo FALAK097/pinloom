@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { Container } from '../components/Container'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { site } from '../lib/site'
@@ -24,7 +25,7 @@ function TermsPage() {
     <div className="subpage">
       <SiteHeader />
       <main>
-        <div className="wrap legal-page">
+        <Container size="narrow" className="legal-page">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
             Legal · plain English
@@ -89,7 +90,7 @@ function TermsPage() {
               commercial launch in your jurisdiction.
             </p>
           </div>
-        </div>
+        </Container>
       </main>
       <SiteFooter />
     </div>

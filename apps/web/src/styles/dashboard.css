@@ -4,12 +4,12 @@
    ========================================================================== */
 
 :root {
-  --d-danger: #b8321a;
-  --d-coral-soft: #ffdcd2;
-  --d-coral-tint: #fff3ef;
-  --d-shadow-sm: 3px 3px 0 0 var(--color-ink);
-  --d-shadow-md: 5px 5px 0 0 var(--color-ink);
-  --d-shell-w: 268px;
+  --d-danger: #b42318;
+  --d-coral-soft: #d1fadf;
+  --d-coral-tint: #ecfdf3;
+  --d-shadow-sm: 0 1px 3px rgb(16 24 40 / 0.08), 0 1px 2px rgb(16 24 40 / 0.04);
+  --d-shadow-md: 0 16px 36px rgb(16 24 40 / 0.12);
+  --d-shell-w: 264px;
 }
 
 /* --------------------------------------------------------------------------
@@ -175,7 +175,7 @@
   gap: 7px;
   height: 42px;
   padding: 0 18px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-ink);
@@ -222,8 +222,8 @@
 }
 
 .d-btn-primary:hover:not(:disabled) {
-  background: #ff6c4a;
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  background: #0b6a4d;
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-btn-secondary {
@@ -243,7 +243,7 @@
 
 .d-btn-dark:hover:not(:disabled) {
   background: #25262e;
-  box-shadow: 3px 3px 0 0 var(--color-coral);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-btn-ghost {
@@ -275,8 +275,8 @@
 }
 
 .d-btn-danger:hover:not(:disabled) {
-  background: #a52a14;
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  background: #912018;
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-btn-sm {
@@ -341,7 +341,7 @@
   gap: 5px;
   height: 24px;
   padding: 0 9px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.65rem;
@@ -412,7 +412,7 @@
   gap: 5px;
   height: 24px;
   padding: 0 9px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -447,7 +447,7 @@
   width: 36px;
   height: 36px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
@@ -514,7 +514,7 @@
 }
 
 .d-typechip-butter {
-  background: #ffedb8;
+  background: #fef0c7;
 }
 
 .d-pin {
@@ -538,7 +538,7 @@
 .d-pin-lg {
   min-width: 42px;
   height: 32px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-coral);
   color: var(--color-ink);
@@ -554,7 +554,7 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-surface);
   font-size: 0.88rem;
@@ -626,7 +626,7 @@
 }
 
 .d-notice-error {
-  background: #fff1ec;
+  background: #ecfdf3;
   border-color: var(--color-coral-deep);
 }
 
@@ -688,7 +688,7 @@
 .d-input,
 .d-textarea {
   width: 100%;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-ink);
@@ -723,12 +723,12 @@
 .d-select:focus-visible {
   outline: 2px solid var(--color-iris);
   outline-offset: 1px;
-  box-shadow: 3px 3px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-input.has-error {
   border-color: var(--d-danger);
-  background: #fff8f5;
+  background: #f3fbf7;
 }
 
 .d-input:disabled,
@@ -763,7 +763,7 @@
   height: 40px;
   max-width: 240px;
   padding: 0 36px 0 15px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
   font-size: 0.86rem;
@@ -798,9 +798,9 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 24px;
-  box-shadow: 6px 6px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
   animation: d-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   outline: none;
 }
@@ -925,7 +925,7 @@
   padding: 30px 26px;
   text-align: center;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 24px;
   box-shadow: var(--d-shadow-md);
 }
@@ -936,7 +936,7 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   background: var(--d-coral-soft);
   color: var(--d-danger);
 }
@@ -971,7 +971,7 @@
 .d-skel {
   display: block;
   border-radius: 8px;
-  background: linear-gradient(90deg, #ece6da 0%, #f7f2e9 48%, #ece6da 100%);
+  background: linear-gradient(90deg, #e9edf2 0%, #f8fafc 48%, #e9edf2 100%);
   background-size: 200% 100%;
   animation: d-shimmer 1.5s linear infinite;
 }
@@ -1021,7 +1021,7 @@
   gap: 10px;
   padding: 16px 18px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 18px;
 }
 
@@ -1063,7 +1063,7 @@
   flex-direction: column;
   padding: 20px 14px 16px;
   background: var(--color-surface);
-  border-right: 1.5px solid var(--color-ink);
+  border-right: 1px solid var(--color-line);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1111,7 +1111,7 @@
   gap: 9px;
   margin-top: 20px;
   padding: 9px 10px;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-paper);
 }
@@ -1122,7 +1122,7 @@
   width: 32px;
   height: 32px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-coral);
   font-family: var(--font-mono);
@@ -1359,14 +1359,14 @@
   gap: 9px;
   max-width: 100%;
   padding: 9px 9px 9px 12px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-ink);
   color: var(--color-paper);
   font-size: 0.87rem;
   font-weight: 550;
   line-height: 1.3;
-  box-shadow: 4px 4px 0 0 rgb(20 21 26 / 0.16);
+  box-shadow: var(--shadow-pin-sm);
   animation: d-toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -1377,7 +1377,7 @@
   height: 24px;
   flex: none;
   border-radius: 999px;
-  background: rgb(247 243 235 / 0.12);
+  background: rgb(248 250 252 / 0.12);
   color: var(--color-butter);
 }
 
@@ -1386,7 +1386,7 @@
 }
 
 .d-toast-error .d-toast-icon {
-  color: #ff8d70;
+  color: #34b48b;
 }
 
 .d-toast-msg {
@@ -1402,11 +1402,11 @@
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: rgb(247 243 235 / 0.72);
+  color: rgb(248 250 252 / 0.72);
 }
 
 .d-toast-close:hover {
-  background: rgb(247 243 235 / 0.14);
+  background: rgb(248 250 252 / 0.14);
   color: var(--color-paper);
 }
 
@@ -1465,7 +1465,7 @@
   gap: 8px;
   min-height: 36px;
   padding: 0 12px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
   font-size: 0.82rem;
@@ -1504,13 +1504,13 @@
   padding: 42px 26px;
   text-align: center;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 24px;
 }
 
 .d-state-card-hero {
   padding: 36px 26px 30px;
-  background: linear-gradient(180deg, #fffdf8 0%, #fbf7ee 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
   box-shadow: var(--d-shadow-md);
 }
 
@@ -1540,7 +1540,7 @@
   width: 54px;
   height: 54px;
   margin-bottom: 4px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 17px;
   background: var(--color-butter);
   color: var(--color-ink);
@@ -1622,10 +1622,10 @@
   flex-direction: column;
   gap: 8px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   transform: rotate(-4deg);
-  box-shadow: 3px 3px 0 0 rgb(20 21 26 / 0.14);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-empty-doc-bar {
@@ -1654,7 +1654,7 @@
   margin-top: 4px;
   border-radius: 9px;
   background: var(--color-sky);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
 }
 
 .d-empty-pinmark {
@@ -1668,12 +1668,12 @@
   border-radius: 8px;
   background: var(--color-iris);
   color: #fff;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   font-family: var(--font-mono);
   font-size: 0.66rem;
   font-weight: 500;
   line-height: 1;
-  box-shadow: 2px 2px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-empty-note {
@@ -1687,9 +1687,9 @@
   gap: 8px;
   text-align: left;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
   transform: rotate(2deg);
 }
 
@@ -1723,7 +1723,7 @@
   gap: 12px;
   flex-wrap: wrap;
   padding: 11px 12px 11px 14px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-butter-soft);
   box-shadow: var(--d-shadow-sm);
@@ -1735,7 +1735,7 @@
   width: 32px;
   height: 32px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-butter);
 }
@@ -1771,7 +1771,7 @@
   display: inline-flex;
   gap: 2px;
   padding: 4px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
 }
@@ -1831,7 +1831,7 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 22px;
   overflow: hidden;
 }
@@ -1844,7 +1844,7 @@
 .d-inbox-aside.is-empty {
   border-style: dashed;
   border-color: rgb(20 21 26 / 0.3);
-  background: rgb(255 253 248 / 0.55);
+  background: rgb(255 255 255 / 0.55);
   align-items: center;
   justify-content: center;
 }
@@ -1895,9 +1895,9 @@
   flex-direction: column;
   overflow: hidden;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
-  box-shadow: 3px 3px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
   text-decoration: none;
   color: var(--color-ink);
   transition:
@@ -1907,7 +1907,7 @@
 
 .d-shot:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-shot img {
@@ -1916,7 +1916,7 @@
   max-height: 340px;
   object-fit: cover;
   object-position: top center;
-  background: #f1ece2;
+  background: #f2f4f7;
 }
 
 .d-shot-cap {
@@ -1925,7 +1925,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 12px;
-  border-top: 1.5px solid var(--color-ink);
+  border-top: 1px solid var(--color-line);
   background: var(--color-surface);
   font-family: var(--font-mono);
   font-size: 0.64rem;
@@ -1959,7 +1959,7 @@
   padding: 15px 17px 14px;
   text-align: left;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 18px;
   color: var(--color-ink);
   transition:
@@ -1976,7 +1976,7 @@
 .d-note-card.is-active {
   background: #fff;
   transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-note-top {
@@ -2166,7 +2166,7 @@
   min-width: 22px;
   height: 20px;
   padding: 0 6px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-paper);
   font-family: var(--font-mono);
@@ -2180,7 +2180,7 @@
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -2259,7 +2259,7 @@
 }
 
 .d-details {
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-paper);
   overflow: hidden;
@@ -2317,10 +2317,10 @@
   padding: 11px 12px;
   max-height: 200px;
   overflow: auto;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-ink);
-  color: #f4f0e6;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   line-height: 1.55;
@@ -2364,7 +2364,7 @@
   width: 26px;
   height: 26px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   color: var(--color-ink);
   margin-top: 2px;
@@ -2431,7 +2431,7 @@
 
 .d-msg-studio .d-msg-bubble {
   background: var(--color-ink);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-top-right-radius: 4px;
   color: var(--color-paper);
 }
@@ -2528,7 +2528,7 @@
   width: min(540px, 100vw);
   display: flex;
   background: var(--color-surface);
-  border-left: 1.5px solid var(--color-ink);
+  border-left: 1px solid var(--color-line);
   box-shadow: -12px 0 40px rgb(20 21 26 / 0.2);
   outline: none;
   animation: d-slide-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -2550,7 +2550,7 @@
   gap: 15px;
   padding: 19px 19px 16px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 22px;
   transition:
     transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -2559,7 +2559,7 @@
 
 .d-project-card:hover {
   transform: translate(-2px, -2px);
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-project-skel:hover {
@@ -2580,7 +2580,7 @@
   width: 44px;
   height: 44px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   font-family: var(--font-display);
   font-size: 1.15rem;
@@ -2654,7 +2654,7 @@ a.d-project-url:hover span {
 .d-project-stats > div {
   padding: 9px 10px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   min-width: 0;
 }
@@ -2697,7 +2697,7 @@ a.d-project-url:hover span {
   min-width: 0;
   padding: 3px 3px 3px 10px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
 }
 
@@ -2801,7 +2801,7 @@ a.d-project-url:hover span {
 
 .d-setup {
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 26px;
   box-shadow: var(--d-shadow-md);
   overflow: hidden;
@@ -2832,7 +2832,7 @@ a.d-project-url:hover span {
   gap: 6px;
   height: 30px;
   padding: 0 11px;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-paper);
   font-family: var(--font-mono);
@@ -2913,9 +2913,9 @@ a.d-project-url:hover span {
   margin: 12px 0 0;
   padding: 11px 11px 11px 15px;
   background: var(--color-ink);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
-  box-shadow: 3px 3px 0 0 rgb(20 21 26 / 0.14);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-snippet pre {
@@ -2925,7 +2925,7 @@ a.d-project-url:hover span {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   line-height: 1.62;
-  color: #f4f0e6;
+  color: #f8fafc;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -2935,11 +2935,11 @@ a.d-project-url:hover span {
   border-color: var(--color-ink);
   background: var(--color-butter);
   color: var(--color-ink);
-  box-shadow: 2px 2px 0 0 var(--color-coral);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-snippet .d-btn:hover {
-  background: #ffe99c;
+  background: #fef0c7;
 }
 
 .d-snippet .d-btn.is-copied {
@@ -2969,7 +2969,7 @@ a.d-project-url:hover span {
   margin-bottom: 13px;
   padding: 13px;
   background: var(--color-mint-soft);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   animation: d-rise 220ms ease both;
 }
@@ -2986,7 +2986,7 @@ a.d-project-url:hover span {
   width: 30px;
   height: 30px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-mint);
 }
@@ -3017,7 +3017,7 @@ a.d-project-url:hover span {
   min-width: 0;
   padding: 9px 11px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   font-family: var(--font-mono);
   font-size: 0.73rem;
@@ -3049,7 +3049,7 @@ a.d-project-url:hover span {
   flex-wrap: wrap;
   padding: 12px 13px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   transition:
     border-color 160ms ease,
@@ -3198,7 +3198,7 @@ a.d-project-url:hover span {
   height: 26px;
   flex: none;
   margin-top: 1px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 9px;
   background: var(--color-butter);
 }
@@ -3222,7 +3222,7 @@ a.d-project-url:hover span {
   gap: 15px;
   padding: 20px 22px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 22px;
 }
 
@@ -3264,7 +3264,7 @@ a.d-project-url:hover span {
   width: 42px;
   height: 42px;
   flex: none;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 13px;
   background: var(--color-surface);
   color: var(--color-ink-soft);
@@ -3290,7 +3290,7 @@ a.d-project-url:hover span {
   gap: 12px;
   flex-wrap: wrap;
   padding: 14px;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-paper);
   font-size: 0.88rem;
@@ -3328,12 +3328,12 @@ a.d-project-url:hover span {
   gap: 14px;
   padding: 19px 21px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 22px;
 }
 
 .d-int-card.is-connected {
-  background: linear-gradient(180deg, #fffdf8 0%, #fbf8f1 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
 }
 
 .d-int-head {
@@ -3348,7 +3348,7 @@ a.d-project-url:hover span {
   width: 44px;
   height: 44px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   color: var(--color-ink);
 }
@@ -3428,7 +3428,7 @@ a.d-project-url:hover span {
   gap: 4px;
   padding: 11px 13px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
 }
 
@@ -3474,9 +3474,9 @@ a.d-project-url:hover span {
   padding: 25px 25px 18px;
   background: var(--color-ink);
   color: var(--color-paper);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 26px;
-  box-shadow: 5px 5px 0 0 var(--color-coral);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-composio-head {
@@ -3517,7 +3517,7 @@ a.d-project-url:hover span {
   max-width: 54ch;
   font-size: 0.93rem;
   line-height: 1.55;
-  color: rgb(247 243 235 / 0.72);
+  color: rgb(248 250 252 / 0.72);
 }
 
 .d-composio-side {
@@ -3533,7 +3533,7 @@ a.d-project-url:hover span {
 
 .d-composio .d-btn-secondary:hover:not(:disabled) {
   background: #fff;
-  box-shadow: 3px 3px 0 0 var(--color-coral);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-app-grid {
@@ -3551,8 +3551,8 @@ a.d-project-url:hover span {
   gap: 4px;
   min-height: 118px;
   padding: 13px 12px;
-  background: rgb(247 243 235 / 0.07);
-  border: 1.5px solid rgb(247 243 235 / 0.22);
+  background: rgb(248 250 252 / 0.07);
+  border: 1.5px solid rgb(248 250 252 / 0.22);
   border-radius: 16px;
 }
 
@@ -3571,7 +3571,7 @@ a.d-project-url:hover span {
   width: 34px;
   height: 34px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   font-family: var(--font-display);
   font-size: 0.82rem;
@@ -3627,16 +3627,16 @@ a.d-project-url:hover span {
 .d-app-blurb {
   font-size: 0.76rem;
   line-height: 1.38;
-  color: rgb(247 243 235 / 0.64);
+  color: rgb(248 250 252 / 0.64);
 }
 
 .d-composio-foot {
   margin-top: 16px;
   padding-top: 13px;
-  border-top: 1px solid rgb(247 243 235 / 0.18);
+  border-top: 1px solid rgb(248 250 252 / 0.18);
   font-size: 0.83rem;
   line-height: 1.5;
-  color: rgb(247 243 235 / 0.74);
+  color: rgb(248 250 252 / 0.74);
 }
 
 .d-composio .d-textlink {
@@ -3659,9 +3659,9 @@ a.d-project-url:hover span {
   gap: 22px 28px;
   padding: 23px 24px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 24px;
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-plan-current-main {
@@ -3774,7 +3774,7 @@ a.d-project-url:hover span {
 
 .d-meter-track {
   height: 10px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-paper-deep);
   overflow: hidden;
@@ -3836,7 +3836,7 @@ a.d-project-url:hover span {
   display: inline-flex;
   gap: 2px;
   padding: 4px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
   flex: none;
@@ -3892,17 +3892,17 @@ a.d-project-url:hover span {
   flex-direction: column;
   padding: 21px 20px 22px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 22px;
 }
 
 .d-plan-card.is-featured {
-  background: linear-gradient(180deg, #fff8e3 0%, var(--color-surface) 42%);
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  background: linear-gradient(180deg, #f3fbf7 0%, var(--color-surface) 42%);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-plan-card.is-current {
-  box-shadow: 4px 4px 0 0 var(--color-coral);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .d-plan-card-top {
@@ -4056,7 +4056,7 @@ a.d-project-url:hover span {
   display: flex;
   flex-direction: column;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -4155,7 +4155,7 @@ a.d-project-url:hover span {
   display: flex;
   flex-direction: column;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -4205,7 +4205,7 @@ a.d-project-url:hover span {
   gap: 10px;
   padding: 9px 11px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   color: var(--color-ink);
   transition:
@@ -4216,7 +4216,7 @@ a.d-project-url:hover span {
 
 .d-help-link:hover {
   border-color: var(--color-ink);
-  box-shadow: 2px 2px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
   transform: translate(-1px, -1px);
 }
 
@@ -4226,7 +4226,7 @@ a.d-project-url:hover span {
   width: 34px;
   height: 34px;
   flex: none;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -4301,7 +4301,7 @@ a.d-project-url:hover span {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgb(247 243 235 / 0.16) 1px, transparent 1.2px);
+  background-image: radial-gradient(rgb(248 250 252 / 0.16) 1px, transparent 1.2px);
   background-size: 22px 22px;
   -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.3) 62%, transparent 100%);
   mask-image: linear-gradient(180deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.3) 62%, transparent 100%);
@@ -4318,7 +4318,7 @@ a.d-project-url:hover span {
 
 .auth-left-badge {
   padding: 7px 11px;
-  border: 1.5px solid rgb(247 243 235 / 0.3);
+  border: 1.5px solid rgb(248 250 252 / 0.3);
   border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 0.62rem;
@@ -4368,7 +4368,7 @@ a.d-project-url:hover span {
   max-width: 31rem;
   font-size: clamp(0.98rem, 1.15vw, 1.08rem);
   line-height: 1.58;
-  color: rgb(247 243 235 / 0.74);
+  color: rgb(248 250 252 / 0.74);
   text-wrap: pretty;
 }
 
@@ -4386,7 +4386,7 @@ a.d-project-url:hover span {
   align-items: center;
   gap: 9px;
   font-size: 0.92rem;
-  color: rgb(247 243 235 / 0.88);
+  color: rgb(248 250 252 / 0.88);
 }
 
 .auth-point-icon {
@@ -4415,9 +4415,9 @@ a.d-project-url:hover span {
   overflow: hidden;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: 1.5px solid rgb(247 243 235 / 0.92);
+  border: 1.5px solid rgb(248 250 252 / 0.92);
   border-radius: 16px;
-  box-shadow: 6px 6px 0 0 rgb(255 90 54 / 0.92);
+  box-shadow: var(--shadow-pin-sm);
   transform: rotate(-2deg);
 }
 
@@ -4428,7 +4428,7 @@ a.d-project-url:hover span {
   height: 30px;
   padding: 0 10px;
   background: var(--color-paper);
-  border-bottom: 1.5px solid var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .auth-dots {
@@ -4470,7 +4470,7 @@ a.d-project-url:hover span {
 
 .auth-site {
   padding: 11px 13px 13px;
-  background: #f3eee3;
+  background: #f2f4f7;
 }
 
 .auth-site-nav {
@@ -4535,7 +4535,7 @@ a.d-project-url:hover span {
   position: relative;
   height: 56px;
   margin-top: 9px;
-  border: 1.5px solid #1f3b2c;
+  border: 1.5px solid #0b5f45;
   border-radius: 12px;
   background: linear-gradient(135deg, #d3e0cb 0%, #b7cdb1 100%);
 }
@@ -4570,7 +4570,7 @@ a.d-project-url:hover span {
   position: absolute;
   background: var(--color-surface);
   color: var(--color-ink);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   z-index: 2;
 }
@@ -4583,7 +4583,7 @@ a.d-project-url:hover span {
   flex-direction: column;
   gap: 6px;
   padding: 10px 11px;
-  box-shadow: 4px 4px 0 0 var(--color-coral);
+  box-shadow: var(--shadow-pin-sm);
   transform: rotate(2deg);
 }
 
@@ -4609,7 +4609,7 @@ a.d-project-url:hover span {
   padding: 2px 7px;
   border: 1px solid var(--color-ink);
   border-radius: 999px;
-  background: #ffedb8;
+  background: #fef0c7;
   font-family: var(--font-mono);
   font-size: 0.56rem;
   font-weight: 500;
@@ -4641,7 +4641,7 @@ a.d-project-url:hover span {
   font-weight: 650;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  box-shadow: 3px 3px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
   transform: rotate(3deg);
   z-index: 3;
 }
@@ -4651,7 +4651,7 @@ a.d-project-url:hover span {
   font-size: 0.63rem;
   letter-spacing: 0.03em;
   line-height: 1.4;
-  color: rgb(247 243 235 / 0.54);
+  color: rgb(248 250 252 / 0.54);
 }
 
 /* Auth right side */
@@ -4685,9 +4685,9 @@ a.d-project-url:hover span {
   width: min(100%, 452px);
   padding: clamp(21px, 3.2vw, 35px);
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 26px;
-  box-shadow: 6px 6px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .auth-kicker {
@@ -4766,7 +4766,7 @@ a.d-project-url:hover span {
   height: 48px;
   padding: 0 14px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 13px;
   font-size: 0.97rem;
   color: var(--color-ink);
@@ -4784,12 +4784,12 @@ a.d-project-url:hover span {
 .auth-input:focus-visible {
   outline: 2px solid var(--color-iris);
   outline-offset: 1px;
-  box-shadow: 3px 3px 0 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .auth-input.has-error {
   border-color: var(--d-danger);
-  background: #fff8f5;
+  background: #f3fbf7;
 }
 
 .auth-input:disabled {
@@ -4853,7 +4853,7 @@ a.d-project-url:hover span {
   padding: 10px 12px;
   border: 1.5px solid var(--color-coral-deep);
   border-radius: 12px;
-  background: #fff1ec;
+  background: #ecfdf3;
   font-size: 0.85rem;
   font-weight: 550;
   line-height: 1.42;
@@ -4924,7 +4924,7 @@ a.d-project-url:hover span {
   gap: 10px;
   margin-bottom: 17px;
   padding: 10px 11px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: var(--color-butter-soft);
 }
@@ -4935,7 +4935,7 @@ a.d-project-url:hover span {
   width: 28px;
   height: 28px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 9px;
   background: var(--color-butter);
 }
@@ -5044,7 +5044,7 @@ a.d-project-url:hover span {
     gap: 8px;
     height: 58px;
     padding: 0 16px;
-    background: rgb(247 243 235 / 0.92);
+    background: rgb(248 250 252 / 0.92);
     border-bottom: 1.5px solid rgb(20 21 26 / 0.12);
     backdrop-filter: blur(14px) saturate(1.3);
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
@@ -5141,7 +5141,7 @@ a.d-project-url:hover span {
     min-height: 0;
     gap: 12px;
     padding: 18px 20px 22px;
-    border-bottom: 1.5px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-line);
   }
 
   .auth-left::before {
@@ -5174,7 +5174,7 @@ a.d-project-url:hover span {
   .auth-card {
     padding: 22px 19px;
     border-radius: 22px;
-    box-shadow: 4px 4px 0 0 var(--color-ink);
+    box-shadow: var(--shadow-pin-sm);
   }
 }
 
@@ -5271,15 +5271,15 @@ a.d-project-url:hover span {
 
   .d-plan-card.is-featured,
   .d-plan-card.is-current {
-    box-shadow: 3px 3px 0 0 var(--color-ink);
+    box-shadow: var(--shadow-pin-sm);
   }
 
   .d-plan-card.is-current {
-    box-shadow: 3px 3px 0 0 var(--color-coral);
+    box-shadow: var(--shadow-pin-sm);
   }
 
   .d-setup {
-    box-shadow: 3px 3px 0 0 var(--color-ink);
+    box-shadow: var(--shadow-pin-sm);
   }
 
   .d-state-card {
@@ -5287,7 +5287,7 @@ a.d-project-url:hover span {
   }
 
   .d-state-card-hero {
-    box-shadow: 3px 3px 0 0 var(--color-ink);
+    box-shadow: var(--shadow-pin-sm);
   }
 
   .d-upgrade-bar {
@@ -5519,7 +5519,7 @@ a.d-project-url:hover span {
   gap: 13px 15px;
   padding: 16px;
   background: var(--color-butter-soft);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   box-shadow: var(--d-shadow-sm);
 }
@@ -5531,7 +5531,7 @@ a.d-project-url:hover span {
   flex: none;
   width: 40px;
   height: 40px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-butter);
   color: var(--color-ink);
@@ -5564,7 +5564,7 @@ a.d-project-url:hover span {
   gap: 10px;
   padding: 14px;
   background: var(--color-butter-soft);
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   box-shadow: var(--d-shadow-sm);
 }
@@ -5583,7 +5583,7 @@ a.d-project-url:hover span {
   flex: none;
   width: 32px;
   height: 32px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-butter);
 }
@@ -5611,10 +5611,10 @@ a.d-project-url:hover span {
 .d-agent-secret-value {
   display: block;
   padding: 11px 12px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-ink);
-  color: #f4f0e6;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 0.76rem;
   line-height: 1.55;
@@ -5707,7 +5707,7 @@ a.d-project-url:hover span {
   display: flex;
   flex-direction: column;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -5786,7 +5786,7 @@ a.d-project-url:hover span {
   gap: 8px 12px;
   padding: 10px 12px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 13px;
 }
 
@@ -5843,7 +5843,7 @@ a.d-project-url:hover span {
   gap: 7px;
   padding: 11px 12px 12px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   min-width: 0;
 }
@@ -5882,10 +5882,10 @@ a.d-project-url:hover span {
   padding: 10px 11px;
   max-height: 190px;
   overflow: auto;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-ink);
-  color: #f4f0e6;
+  color: #f8fafc;
   font-family: var(--font-mono);
   font-size: 0.69rem;
   line-height: 1.55;
@@ -5906,7 +5906,7 @@ a.d-project-url:hover span {
 .d-agent-tools {
   padding: 13px 14px;
   background: var(--color-paper);
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
 }
 
@@ -6044,7 +6044,7 @@ a.d-project-url:hover span {
   flex-direction: column;
   gap: 10px;
   padding-top: 11px;
-  border-top: 1px solid rgb(247 243 235 / 0.16);
+  border-top: 1px solid rgb(248 250 252 / 0.16);
 }
 
 .d-app-form-grid {
@@ -6067,11 +6067,11 @@ a.d-project-url:hover span {
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgb(247 243 235 / 0.82);
+  color: rgb(248 250 252 / 0.82);
 }
 
 .d-app-label span {
-  color: rgb(247 243 235 / 0.46);
+  color: rgb(248 250 252 / 0.46);
   letter-spacing: 0.02em;
   text-transform: none;
 }
@@ -6080,7 +6080,7 @@ a.d-project-url:hover span {
   width: 100%;
   min-height: 36px;
   padding: 7px 10px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-paper);
   color: var(--color-ink);
@@ -6111,7 +6111,7 @@ a.d-project-url:hover span {
   margin: 0;
   font-size: 0.69rem;
   line-height: 1.4;
-  color: rgb(247 243 235 / 0.56);
+  color: rgb(248 250 252 / 0.56);
 }
 
 .d-app-form-foot {
@@ -6125,7 +6125,7 @@ a.d-project-url:hover span {
 .d-app-form-note {
   font-size: 0.74rem;
   line-height: 1.4;
-  color: rgb(247 243 235 / 0.64);
+  color: rgb(248 250 252 / 0.64);
 }
 
 .d-app-form .d-btn-primary {
@@ -6234,7 +6234,7 @@ a.d-project-url:hover span {
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-paper);
   box-shadow: var(--d-shadow-sm);
@@ -6253,7 +6253,7 @@ a.d-project-url:hover span {
   width: 42px;
   height: 42px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-butter);
   font-family: var(--font-mono);
@@ -6417,7 +6417,7 @@ a.d-project-url:hover span {
   align-items: center;
   height: 19px;
   padding: 0 7px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-butter);
   font-family: var(--font-mono);
@@ -6507,7 +6507,7 @@ a.d-project-url:hover span {
   width: 36px;
   height: 36px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   background: var(--color-sky);
   color: var(--color-ink);
@@ -6565,7 +6565,7 @@ a.d-project-url:hover span {
   width: 38px;
   height: 38px;
   flex: none;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 11px;
   background: var(--color-surface);
 }
@@ -6594,7 +6594,7 @@ a.d-project-url:hover span {
   align-items: flex-start;
   gap: 8px;
   padding: 18px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 16px;
   background: var(--color-paper);
 }
@@ -6604,7 +6604,7 @@ a.d-project-url:hover span {
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--d-coral-soft);
 }
@@ -6640,7 +6640,7 @@ a.d-project-url:hover span {
 .d-team-skel {
   display: block;
   border-radius: 8px;
-  background: linear-gradient(90deg, var(--color-paper) 25%, #ece5d8 50%, var(--color-paper) 75%);
+  background: linear-gradient(90deg, var(--color-paper) 25%, #e9edf2 50%, var(--color-paper) 75%);
   background-size: 200% 100%;
   animation: d-shimmer 1.4s linear infinite;
 }
@@ -6679,7 +6679,7 @@ a.d-project-url:hover span {
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-butter);
 }
@@ -6928,7 +6928,7 @@ a.d-project-url:hover span {
   gap: 14px;
   min-width: 0;
   padding: 18px 18px 16px;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 20px;
   background: var(--color-surface);
   transition:
@@ -6940,18 +6940,18 @@ a.d-project-url:hover span {
 .di-card:hover {
   transform: translate(-2px, -2px);
   border-color: var(--color-ink);
-  box-shadow: 4px 4px 0 rgb(20 21 26 / 0.14);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .di-card.is-connected {
   border-color: var(--color-ink);
-  background: linear-gradient(180deg, #fffdf8 0%, #fffaf0 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
 }
 
 .di-card.is-open {
   transform: none;
   border-color: var(--color-ink);
-  box-shadow: 4px 4px 0 var(--color-ink);
+  box-shadow: var(--shadow-pin-sm);
 }
 
 .di-card.is-open:hover {
@@ -6977,7 +6977,7 @@ a.d-project-url:hover span {
   flex: none;
   width: 48px;
   height: 48px;
-  border: 1.5px solid var(--color-line);
+  border: 1px solid var(--color-line);
   border-radius: 14px;
   background: #fff;
 }
@@ -7212,7 +7212,7 @@ a.d-project-url:hover span {
   width: 100%;
   min-height: 42px;
   padding: 9px 12px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 12px;
   background: var(--color-surface);
   color: var(--color-ink);
@@ -7358,7 +7358,7 @@ a.d-project-url:hover span {
   width: 208px;
   height: 40px;
   padding: 0 10px 0 13px;
-  border: 1.5px solid var(--color-ink);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
   background: var(--color-surface);
   color: var(--color-ink-mute);

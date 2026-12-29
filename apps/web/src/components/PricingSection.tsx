@@ -2,13 +2,14 @@ import { Check } from 'lucide-react'
 import { useState } from 'react'
 
 import { formatPrice, plans, type BillingInterval } from '../lib/pricing'
+import { Container } from './Container'
 
 export function PricingSection() {
   const [interval, setInterval] = useState<BillingInterval>('monthly')
 
   return (
     <section id="pricing" className="section pricing" aria-labelledby="pricing-title">
-      <div className="wrap">
+      <Container>
         <div className="pricing-head">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
@@ -115,7 +116,7 @@ export function PricingSection() {
           <span>·</span>
           <span>Cancel anytime</span>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

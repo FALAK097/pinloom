@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Pinloom">
-  <rect width="40" height="40" rx="12" fill="#14151A"/>
-  <path d="M13.5 29.5V15.25C13.5 12.35 15.85 10 18.75 10h1.5c3.04 0 5.5 2.46 5.5 5.5s-2.46 5.5-5.5 5.5h-6.75" fill="none" stroke="#F7F3EB" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="26.6" cy="26.6" r="3.5" fill="#FF5A36"/>
+  <rect width="40" height="40" rx="11" fill="#0E7C5A"/>
+  <path d="M13.5 29.5V15.25C13.5 12.35 15.85 10 18.75 10h1.5c3.04 0 5.5 2.46 5.5 5.5s-2.46 5.5-5.5 5.5h-6.75" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26.6" cy="26.6" r="3.5" fill="#A7F3D0"/>
 </svg>

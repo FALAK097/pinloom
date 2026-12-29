@@ -128,14 +128,14 @@ function inviteEmailCopy(input: {
     'If you were not expecting this invite, you can ignore this email.',
   ].join('\n')
   const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#F7F3EB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#14151A;">
-  <div style="max-width:560px;margin:0 auto;background:#FFFDF8;border:2px solid #14151A;border-radius:18px;padding:24px;">
-    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#4D4F59;">Pinloom</p>
+<html><body style="margin:0;padding:24px;background:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#101828;">
+  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:16px;padding:24px;">
+    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#475467;">Pinloom</p>
     <h1 style="margin:0 0 12px;font-size:22px;line-height:1.2;">Join ${escapeHtml(input.workspaceName)} on Pinloom</h1>
     <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${escapeHtml(input.inviterName)} invited you to join ${escapeHtml(input.workspaceName)} as ${roleLabel}. You will share the inbox, projects, and integrations with the rest of the team.</p>
-    <a href="${escapeHtml(input.url)}" style="display:inline-block;padding:10px 16px;border-radius:999px;background:#FF5A36;color:#14151A;font-weight:600;text-decoration:none;border:2px solid #14151A;">Accept invite</a>
-    <p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#4D4F59;">This invite expires on ${escapeHtml(expires)}. Use ${escapeHtml(input.to)} when you create your account or sign in.</p>
-    <p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#4D4F59;">Or paste this link into your browser:<br /><span style="word-break:break-all;">${escapeHtml(input.url)}</span></p>
+    <a href="${escapeHtml(input.url)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#0E7C5A;color:#FFFFFF;font-weight:600;text-decoration:none;border:1px solid #0E7C5A;">Accept invite</a>
+    <p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#475467;">This invite expires on ${escapeHtml(expires)}. Use ${escapeHtml(input.to)} when you create your account or sign in.</p>
+    <p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#475467;">Or paste this link into your browser:<br /><span style="word-break:break-all;">${escapeHtml(input.url)}</span></p>
   </div>
 </body></html>`
   return { subject, text, html }

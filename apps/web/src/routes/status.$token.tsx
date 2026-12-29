@@ -1,19 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
+import { Logo } from '../components/Brand'
+import { Container } from '../components/Container'
+
 export const Route = createFileRoute('/status/$token')({
   head: () => ({
     meta: [{ title: 'Review status | Pinloom' }],
   }),
   component: ClientStatusPage,
 })
-
-const displayFont = {
-  fontFamily: "var(--font-display, 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif)",
-}
-const monoFont = {
-  fontFamily: "var(--font-mono, 'Geist Mono Variable', ui-monospace, SFMono-Regular, monospace)",
-}
 
 type PublicMessage = {
   id: string
@@ -47,14 +43,14 @@ type ReviewPayload = {
 
 type LoadState = 'loading' | 'ready' | 'invalid' | 'error'
 
-const TYPE_META: Record<string, { label: string; chip: string }> = {
-  change: { label: 'Change', chip: 'bg-[#B9D6FF]' },
-  copy: { label: 'Copy', chip: 'bg-[#FFE38A]' },
-  bug: { label: 'Bug', chip: 'bg-[#FF8F76]' },
-  question: { label: 'Question', chip: 'bg-[#DCCBFF]' },
+const TYPE_LABEL: Record<string, string> = {
+  change: 'Change',
+  copy: 'Copy',
+  bug: 'Bug',
+  question: 'Question',
 }
 
-const FALLBACK_ACCENT = '#FF5A36'
+const FALLBACK_ACCENT = '#0E7C5A'
 
 function safeAccent(value: string | undefined): string {
   return value && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value) ? value : FALLBACK_ACCENT
@@ -74,172 +70,105 @@ function formatWhen(timestamp: number): string {
   }
 }
 
-function PinloomMark({ className = 'h-9 w-9' }: { className?: string }) {
+function StatusTop() {
   return (
-    <svg viewBox="0 0 40 40" className={className} role="img" aria-label="Pinloom" xmlns="http://www.w3.org/2000/svg">
-      <rect width="40" height="40" rx="12" fill="#14151A" />
-      <path
-        d="M13.5 29.5V15.25C13.5 12.35 15.85 10 18.75 10h1.5c3.04 0 5.5 2.46 5.5 5.5s-2.46 5.5-5.5 5.5h-6.75"
-        fill="none"
-        stroke="#F7F3EB"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="26.6" cy="26.6" r="3.5" fill="#FF5A36" />
-    </svg>
-  )
-}
-
-function TopBar() {
-  return (
-    <header className="border-b-[1.5px] border-[#14151A] bg-[#FFFDF8]">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <PinloomMark className="h-8 w-8" />
-          <span className="text-lg font-bold leading-none tracking-[-0.04em]" style={displayFont}>
-            pinloom
-          </span>
-        </div>
-        <span className="rounded-full border-[1.5px] border-[#14151A] bg-[#F7F3EB] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em]">
-          Client status
-        </span>
-      </div>
+    <header className="status-top">
+      <Container className="status-top-inner">
+        <Logo />
+        <span className="status-pill">Client status</span>
+      </Container>
     </header>
   )
 }
 
-function StateCard({
-  eyebrow,
-  title,
-  children,
-}: {
-  eyebrow: string
-  title: string
-  children: ReactNode
-}) {
+function StateCard({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
   return (
-    <main className="min-h-screen bg-[#F7F3EB] text-[#14151A]">
-      <TopBar />
-      <div className="mx-auto max-w-3xl px-5 py-10 sm:py-14">
-        <section className="rounded-[28px] border-[1.5px] border-[#14151A] bg-[#FFFDF8] p-7 shadow-[6px_6px_0_0_#14151A] sm:p-10">
-          <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#14151A] bg-[#FFE38A] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em]">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#FF5A36]" />
-            {eyebrow}
-          </p>
-          <h1 className="mt-5 text-3xl font-bold leading-[1] tracking-[-0.045em] sm:text-4xl" style={displayFont}>
-            {title}
-          </h1>
-          <div className="mt-4 text-[16px] leading-relaxed text-[#4D4F59]">{children}</div>
+    <main className="status-page">
+      <StatusTop />
+      <Container size="narrow" className="status-wrap">
+        <section className="status-state-card">
+          <span className="status-state-eyebrow">{eyebrow}</span>
+          <h1>{title}</h1>
+          <div className="status-state-body">{children}</div>
         </section>
-      </div>
+      </Container>
     </main>
   )
 }
 
 function LoadingView() {
   return (
-    <main className="min-h-screen bg-[#F7F3EB] text-[#14151A]">
-      <TopBar />
-      <div className="mx-auto max-w-3xl animate-pulse px-5 py-10 sm:py-14">
-        <div className="h-44 rounded-[28px] border-[1.5px] border-[#D8D0C1] bg-[#FFFDF8]" />
-        <div className="mt-6 h-5 w-24 rounded-full bg-[#E8E1D5]" />
-        <div className="mt-4 h-36 rounded-3xl border-[1.5px] border-[#D8D0C1] bg-[#FFFDF8]" />
-        <div className="mt-4 h-36 rounded-3xl border-[1.5px] border-[#D8D0C1] bg-[#FFFDF8]" />
-        <p className="mt-6 text-center text-sm text-[#797A84]">Loading your review...</p>
-      </div>
+    <main className="status-page">
+      <StatusTop />
+      <Container size="narrow" className="status-wrap" aria-busy="true">
+        <div className="status-skel status-skel-hero" />
+        <div className="status-skel" />
+        <div className="status-skel" />
+        <p className="status-loading-text">Loading your review...</p>
+      </Container>
     </main>
   )
 }
 
 function NoteCard({ note, accent }: { note: PublicNote; accent: string }) {
-  const meta = TYPE_META[note.type] ?? { label: note.type, chip: 'bg-[#F7F3EB]' }
+  const label = TYPE_LABEL[note.type] ?? note.type
   const isResolved = note.status === 'RESOLVED'
 
   return (
-    <article className="rounded-3xl border-[1.5px] border-[#14151A] bg-[#FFFDF8] p-5 shadow-[4px_4px_0_0_#14151A] sm:p-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className="flex h-7 min-w-7 items-center justify-center rounded-full border-[1.5px] border-[#14151A] px-2 text-xs font-bold text-[#14151A]"
-          style={{ backgroundColor: accent }}
-        >
+    <article className="status-note">
+      <div className="status-note-top">
+        <span className="status-pin" style={{ backgroundColor: accent }}>
           #{note.ordinal}
         </span>
-        <span
-          className={`rounded-full border-[1.5px] border-[#14151A] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] ${meta.chip}`}
-        >
-          {meta.label}
-        </span>
-        <span
-          className={`ml-auto rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] ${
-            isResolved ? 'bg-[#BFE5CF] text-[#14151A]' : 'bg-[#14151A] text-[#F7F3EB]'
-          }`}
-        >
+        <span className={`status-type note-type-${note.type}`}>{label}</span>
+        <span className={`status-chip ${isResolved ? 'is-resolved' : 'is-open'}`}>
           {isResolved ? 'Resolved' : 'Open'}
         </span>
       </div>
 
-      <p className="mt-4 whitespace-pre-wrap break-words text-[16px] leading-relaxed text-[#14151A]">{note.text}</p>
+      <p className="status-note-text">{note.text}</p>
 
       {note.selector ? (
-        <div
-          className="mt-3 inline-flex max-w-full items-center rounded-lg border border-[#E8E1D5] bg-[#F7F3EB] px-2.5 py-1 text-xs text-[#4D4F59]"
-          style={monoFont}
-        >
-          <span className="truncate">{note.selector}</span>
+        <div className="status-selector">
+          <code>{note.selector}</code>
         </div>
       ) : null}
 
       {note.screenshotUrl ? (
         <a
+          className="status-shot"
           href={note.screenshotUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 block overflow-hidden rounded-2xl border-[1.5px] border-[#14151A] bg-[#F7F3EB] transition-transform hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_#14151A]"
           aria-label="Open full page screenshot in a new tab"
         >
-          <img
-            src={note.screenshotUrl}
-            alt={`Page screenshot for note ${note.ordinal}`}
-            loading="lazy"
-            className="block max-h-[420px] w-full object-cover object-top"
-          />
-          <span className="flex items-center justify-between gap-3 border-t-[1.5px] border-[#14151A] bg-[#FFFDF8] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4D4F59]">
+          <img src={note.screenshotUrl} alt={`Page screenshot for note ${note.ordinal}`} loading="lazy" />
+          <span className="status-shot-cap">
             <span>Captured with this note</span>
-            <span className="text-[#14151A]">Open full size</span>
+            <span>Open full size</span>
           </span>
         </a>
       ) : null}
 
       {note.messages.length > 0 ? (
-        <div className="mt-5 space-y-2.5 border-t border-dashed border-[#D8D0C1] pt-4">
+        <div className="status-thread">
           {note.messages.map((message) => {
             if (message.authorKind === 'system') {
               return (
-                <p
-                  key={message.id}
-                  className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#797A84]"
-                >
+                <p key={message.id} className="status-msg-system">
                   {message.body}
-                  {message.createdAt ? ` - ${formatWhen(message.createdAt)}` : ''}
+                  {message.createdAt ? ` · ${formatWhen(message.createdAt)}` : ''}
                 </p>
               )
             }
             const isStudio = message.authorKind === 'studio'
             return (
-              <div
-                key={message.id}
-                className={`rounded-2xl border-[1.5px] px-3.5 py-2.5 ${
-                  isStudio ? 'border-[#14151A] bg-[#E5EFFF]' : 'border-[#E8E1D5] bg-[#F7F3EB]'
-                }`}
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4D4F59]">
+              <div key={message.id} className={`status-msg ${isStudio ? 'is-studio' : 'is-client'}`}>
+                <p className="status-msg-author">
                   {isStudio ? message.authorName || 'Studio' : message.authorName || 'You'}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#14151A]">
-                  {message.body}
-                </p>
-                <p className="mt-1 text-[11px] text-[#797A84]">{formatWhen(message.createdAt)}</p>
+                <p className="status-msg-body">{message.body}</p>
+                <p className="status-msg-time">{formatWhen(message.createdAt)}</p>
               </div>
             )
           })}
@@ -249,17 +178,11 @@ function NoteCard({ note, accent }: { note: PublicNote; accent: string }) {
   )
 }
 
-function SectionHeading({ label, count, tone }: { label: string; count: number; tone: string }) {
+function SectionHeading({ label, count }: { label: string; count: number }) {
   return (
-    <div className="mb-4 flex items-center gap-2.5">
-      <h2 className="text-xl font-bold tracking-[-0.035em]" style={displayFont}>
-        {label}
-      </h2>
-      <span
-        className={`flex h-6 min-w-6 items-center justify-center rounded-full border-[1.5px] border-[#14151A] px-1.5 text-xs font-bold ${tone}`}
-      >
-        {count}
-      </span>
+    <div className="status-section-head">
+      <h2>{label}</h2>
+      <span>{count}</span>
     </div>
   )
 }
@@ -313,8 +236,8 @@ function ClientStatusPage() {
     return (
       <StateCard eyebrow="Link unavailable" title="This review link is not available.">
         <p>
-          It may have expired, been turned off by the studio, or the address is incomplete. Ask the studio
-          to send a fresh link and you can pick up right where you left off.
+          It may have expired, been turned off by the studio, or the address is incomplete. Ask the
+          studio to send a fresh link and you can pick up right where you left off.
         </p>
       </StateCard>
     )
@@ -324,11 +247,7 @@ function ClientStatusPage() {
     return (
       <StateCard eyebrow="Connection issue" title="We could not load this review.">
         <p>Check your connection and try again. Your notes are safe with the studio.</p>
-        <button
-          type="button"
-          onClick={() => void load()}
-          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-[#14151A] bg-[#FF5A36] px-5 py-2.5 text-sm font-semibold text-[#14151A] shadow-[3px_3px_0_0_#14151A] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
-        >
+        <button type="button" onClick={() => void load()} className="btn btn-primary status-retry">
           Try again
         </button>
       </StateCard>
@@ -341,62 +260,44 @@ function ClientStatusPage() {
   const total = data.notes.length
 
   return (
-    <main className="min-h-screen bg-[#F7F3EB] text-[#14151A]">
-      <TopBar />
-      <div className="mx-auto max-w-3xl px-5 py-8 sm:py-12">
-        <section className="relative overflow-hidden rounded-[28px] border-[1.5px] border-[#14151A] bg-[#FFFDF8] p-7 shadow-[6px_6px_0_0_#14151A] sm:p-9">
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-2.5" style={{ backgroundColor: accent }} />
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#797A84]">
-            Review status
-          </p>
-          <h1
-            className="mt-2 break-words text-4xl font-bold leading-[0.98] tracking-[-0.045em] sm:text-5xl"
-            style={displayFont}
-          >
-            {data.review.projectName}
-          </h1>
-          <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-[#4D4F59]">
-            Hi {data.review.clientName}. Here is everything you sent, and where each note stands right now.
+    <main className="status-page">
+      <StatusTop />
+      <Container className="status-wrap">
+        <section className="status-hero">
+          <p className="status-eyebrow">Review status</p>
+          <h1>{data.review.projectName}</h1>
+          <p className="status-greeting">
+            Hi {data.review.clientName}. Here is everything you sent, and where each note stands
+            right now.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#14151A] bg-[#FFE38A] px-3.5 py-1.5 text-sm font-semibold">
-              <span className="font-bold">{openNotes.length}</span> open
+          <div className="status-stats">
+            <span className="status-stat is-open">
+              <b>{openNotes.length}</b> open
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#14151A] bg-[#BFE5CF] px-3.5 py-1.5 text-sm font-semibold">
-              <span className="font-bold">{resolvedNotes.length}</span> resolved
+            <span className="status-stat is-resolved">
+              <b>{resolvedNotes.length}</b> resolved
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#D8D0C1] bg-[#F7F3EB] px-3.5 py-1.5 text-sm font-medium text-[#4D4F59]">
-              <span className="font-bold text-[#14151A]">{total}</span> total
+            <span className="status-stat">
+              <b>{total}</b> total
             </span>
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="ml-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-full border-[1.5px] border-[#14151A] bg-[#FFFDF8] px-4 py-2 text-sm font-semibold transition-transform hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_#14151A]"
-            >
+            <button type="button" onClick={() => void load()} className="btn btn-secondary btn-sm status-refresh">
               Refresh
             </button>
           </div>
         </section>
 
         {total === 0 ? (
-          <section className="mt-8 rounded-3xl border-[1.5px] border-dashed border-[#D8D0C1] bg-[#FFFDF8] px-6 py-12 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border-[1.5px] border-[#14151A] bg-[#FFE38A]">
-              <PinloomMark className="h-7 w-7" />
-            </div>
-            <h2 className="mt-4 text-2xl font-bold tracking-[-0.035em]" style={displayFont}>
-              No notes yet
-            </h2>
-            <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-[#4D4F59]">
-              When you send feedback from the review link, every note shows up here with its status.
-            </p>
+          <section className="status-empty">
+            <h2>No notes yet</h2>
+            <p>When you send feedback from the review link, every note shows up here with its status.</p>
           </section>
         ) : null}
 
         {openNotes.length > 0 ? (
-          <section className="mt-9">
-            <SectionHeading label="Open" count={openNotes.length} tone="bg-[#FFE38A]" />
-            <div className="space-y-4">
+          <section className="status-section">
+            <SectionHeading label="Open" count={openNotes.length} />
+            <div className="status-list">
               {openNotes.map((note) => (
                 <NoteCard key={note.id} note={note} accent={accent} />
               ))}
@@ -405,21 +306,16 @@ function ClientStatusPage() {
         ) : null}
 
         {resolvedNotes.length > 0 ? (
-          <section className="mt-9">
-            <SectionHeading label="Resolved" count={resolvedNotes.length} tone="bg-[#BFE5CF]" />
-            <div className="space-y-4">
+          <section className="status-section">
+            <SectionHeading label="Resolved" count={resolvedNotes.length} />
+            <div className="status-list">
               {resolvedNotes.map((note) => (
                 <NoteCard key={note.id} note={note} accent={accent} />
               ))}
             </div>
           </section>
         ) : null}
-
-        <footer className="mt-12 flex items-center justify-center gap-2 pb-4 text-xs text-[#797A84]">
-          <PinloomMark className="h-4 w-4" />
-          <span>Powered by Pinloom. This page updates as the studio works through your notes.</span>
-        </footer>
-      </div>
+      </Container>
     </main>
   )
 }

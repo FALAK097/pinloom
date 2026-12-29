@@ -1,6 +1,7 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { ArrowUpRight, MousePointer2 } from 'lucide-react'
+import { ArrowRight, MousePointer2 } from 'lucide-react'
 
+import { Container } from '../components/Container'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { IntegrationRow } from '../components/marketing/IntegrationRow'
@@ -46,7 +47,7 @@ function ComparePage() {
       <SiteHeader />
       <main id="main-content">
         <section className="compare-hero">
-          <div className="wrap">
+          <Container>
             <nav className="crumbs" aria-label="Breadcrumb">
               <Link to="/">Home</Link>
               <span aria-hidden="true">/</span>
@@ -65,7 +66,7 @@ function ComparePage() {
             <div className="compare-actions">
               <a href="/signup" className="btn btn-primary btn-lg">
                 Start free
-                <ArrowUpRight size={18} aria-hidden="true" />
+                <ArrowRight size={18} aria-hidden="true" />
               </a>
               <a href="/#demo" className="btn btn-secondary btn-lg">
                 <MousePointer2 size={17} aria-hidden="true" />
@@ -77,14 +78,16 @@ function ComparePage() {
               <span className="compare-strip-label">Sends to</span>
               <IntegrationRow compact />
             </div>
-          </div>
+          </Container>
         </section>
 
         <section className="section compare-section" aria-labelledby="compare-table-title">
-          <div className="wrap">
-            <h2 id="compare-table-title" className="compare-h2">
-              Pinloom and {comparison.name}, side by side.
-            </h2>
+          <Container>
+            <div className="center-head">
+              <h2 id="compare-table-title" className="section-title">
+                Pinloom and {comparison.name}, side by side.
+              </h2>
+            </div>
 
             <div
               className="compare-table-wrap"
@@ -127,14 +130,16 @@ function ComparePage() {
               </a>
               .
             </p>
-          </div>
+          </Container>
         </section>
 
         <section className="section compare-reasons-section" aria-labelledby="compare-reasons-title">
-          <div className="wrap">
-            <h2 id="compare-reasons-title" className="compare-h2">
-              Why studios pick Pinloom for client sites.
-            </h2>
+          <Container>
+            <div className="center-head">
+              <h2 id="compare-reasons-title" className="section-title">
+                Why studios pick Pinloom for client sites.
+              </h2>
+            </div>
 
             <div className="compare-reasons">
               {comparison.reasons.map((reason, index) => (
@@ -150,11 +155,11 @@ function ComparePage() {
               <span className="compare-take-label">The honest take</span>
               <p>{comparison.fairTake}</p>
             </div>
-          </div>
+          </Container>
         </section>
 
         <section className="compare-cta" aria-labelledby="compare-cta-title">
-          <div className="wrap compare-cta-inner">
+          <Container className="compare-cta-inner">
             <div>
               <h2 id="compare-cta-title">Try it on your next client site.</h2>
               <p>Start free, or play with the live demo first. No card needed.</p>
@@ -162,14 +167,14 @@ function ComparePage() {
             <div className="compare-cta-actions">
               <a href="/signup" className="btn btn-primary btn-lg">
                 Start free
-                <ArrowUpRight size={18} aria-hidden="true" />
+                <ArrowRight size={18} aria-hidden="true" />
               </a>
-              <a href="/#demo" className="btn btn-paper btn-lg">
+              <a href="/#demo" className="btn btn-secondary btn-lg">
                 <MousePointer2 size={17} aria-hidden="true" />
                 Try the live demo
               </a>
             </div>
-          </div>
+          </Container>
         </section>
       </main>
       <SiteFooter />

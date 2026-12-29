@@ -30,7 +30,7 @@ const SCREENSHOT_EXT: Record<ScreenshotType, string> = {
 const DAY_MS = 86_400_000
 const MAX_SCREENSHOTS_PER_PROJECT_DAY = 200
 const ROUND_KEY_RE = /^[A-Za-z0-9._:-]+$/
-const FALLBACK_BRAND_COLOR = '#FF5A36'
+const FALLBACK_BRAND_COLOR = '#0E7C5A'
 
 const allowScreenshotUpload = createRateLimiter(60_000, 60)
 

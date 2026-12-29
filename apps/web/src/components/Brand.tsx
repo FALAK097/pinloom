@@ -5,10 +5,7 @@ type LogoMarkProps = {
   tone?: 'ink' | 'paper' | 'coral'
 }
 
-export function LogoMark({ className, tone = 'ink' }: LogoMarkProps) {
-  const bg = tone === 'ink' ? '#14151A' : tone === 'coral' ? '#FF5A36' : '#F7F3EB'
-  const stroke = tone === 'paper' ? '#14151A' : '#F7F3EB'
-
+export function LogoMark({ className }: LogoMarkProps) {
   return (
     <svg
       viewBox="0 0 40 40"
@@ -17,16 +14,16 @@ export function LogoMark({ className, tone = 'ink' }: LogoMarkProps) {
       aria-label="Pinloom mark"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="40" height="40" rx="12" fill={bg} />
+      <rect width="40" height="40" rx="11" fill="#0E7C5A" />
       <path
         d="M13.5 29.5V15.25C13.5 12.35 15.85 10 18.75 10h1.5c3.04 0 5.5 2.46 5.5 5.5s-2.46 5.5-5.5 5.5h-6.75"
         fill="none"
-        stroke={stroke}
+        stroke="#FFFFFF"
         strokeWidth="2.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="26.6" cy="26.6" r="3.5" fill={tone === 'coral' ? '#14151A' : '#FF5A36'} />
+      <circle cx="26.6" cy="26.6" r="3.5" fill="#A7F3D0" />
     </svg>
   )
 }
@@ -43,16 +40,13 @@ export function Logo({
   className = '',
   markClassName = 'h-8 w-8',
   wordClassName = '',
-  tone = 'ink',
   asLink = true,
 }: LogoProps) {
   const inner = (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark className={markClassName} tone={tone === 'paper' ? 'paper' : 'ink'} />
+      <LogoMark className={markClassName} />
       <span
-        className={`font-display text-[1.45rem] font-bold leading-none tracking-[-0.045em] ${
-          tone === 'paper' ? 'text-paper' : 'text-ink'
-        } ${wordClassName}`}
+        className={`font-display text-[1.38rem] font-semibold leading-none tracking-[-0.04em] text-ink ${wordClassName}`}
       >
         pinloom
       </span>

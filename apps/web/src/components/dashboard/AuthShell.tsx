@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { Check, Eye, EyeOff, Lock } from 'lucide-react'
+import { Check, Eye, EyeOff } from 'lucide-react'
 import { useState, type ReactNode, type RefObject } from 'react'
 
 import { Logo, LogoMark } from '../Brand'
+import { Container } from '../Container'
 import { cx } from './format'
 
 export function AuthBoot({ label = 'Checking your session...' }: { label?: string }) {
@@ -34,113 +35,84 @@ export function AuthShell({
 }) {
   return (
     <div className="auth-page">
-      <section className="auth-left" aria-label="About Pinloom">
-        <div className="auth-left-grain" aria-hidden="true" />
-
-        <div className="auth-left-top">
-          <Logo tone="paper" markClassName="h-9 w-9" wordClassName="text-[1.6rem]" />
-          <span className="auth-left-badge">For web studios</span>
-        </div>
-
-        <div className="auth-left-copy">
-          <h1>
-            Client feedback that lands on the <span className="auth-mark">exact element</span>.
-          </h1>
-          <p>
-            Stop translating screenshots and vague emails. Your client pins a note to the spot, and
-            you get a fix-ready packet for your AI agent or your queue.
-          </p>
-          <ul className="auth-points">
-            <li>
-              <span className="auth-point-icon" aria-hidden="true">
-                <Check size={13} strokeWidth={3} />
-              </span>
-              No client accounts. Just one review link.
-            </li>
-            <li>
-              <span className="auth-point-icon" aria-hidden="true">
-                <Check size={13} strokeWidth={3} />
-              </span>
-              New notes by email, Slack, or Google Chat.
-            </li>
-            <li>
-              <span className="auth-point-icon" aria-hidden="true">
-                <Check size={13} strokeWidth={3} />
-              </span>
-              Copy a fix packet for any AI agent.
-            </li>
-          </ul>
-        </div>
-
-        <div className="auth-stage" aria-hidden="true">
-          <div className="auth-browser">
-            <div className="auth-browser-bar">
-              <span className="auth-dots">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="auth-browser-url">
-                <Lock size={10} />
-                acme-studio.com
-              </span>
-            </div>
-            <div className="auth-site">
-              <div className="auth-site-nav">
-                <span className="auth-site-logo">ACME</span>
-                <span className="auth-site-links">Work &nbsp; Studio &nbsp; Contact</span>
-              </div>
-              <p className="auth-site-kicker">Independent interiors studio</p>
-              <p className="auth-site-title">Rooms that feel like home.</p>
-              <div className="auth-site-row">
-                <span className="auth-site-line" />
-                <span className="auth-site-line auth-site-line-short" />
-              </div>
-              <div className="auth-site-art">
-                <span className="auth-pin-outline" />
-                <span className="auth-pin-badge">3</span>
-              </div>
-            </div>
+      <Container className="auth-layout">
+        <section className="auth-panel" aria-label="Account">
+          <div className="auth-top">
+            <Logo markClassName="h-8 w-8" />
+            <Link to="/" className="auth-top-link">
+              Back to home
+            </Link>
           </div>
 
-          <div className="auth-float auth-float-note">
-            <div className="auth-float-top">
-              <span className="auth-float-pin">#3</span>
-              <span className="auth-float-type">Copy</span>
+          <div className="auth-card">
+            {notice}
+            <p className="auth-kicker">Pinloom</p>
+            <h1 className="auth-title">{title}</h1>
+            <p className="auth-sub">{subtitle}</p>
+            {children}
+            <div className="auth-switch">{footer}</div>
+          </div>
+
+          <div className="auth-legal">
+            <Link to="/">Back to pinloom home</Link>
+            <span aria-hidden="true">·</span>
+            <a href="/privacy">Privacy</a>
+            <span aria-hidden="true">·</span>
+            <a href="/terms">Terms</a>
+          </div>
+        </section>
+
+        <aside className="auth-side" aria-hidden="true">
+          <div className="auth-side-inner">
+            <p className="eyebrow auth-side-eyebrow">
+              <span className="eyebrow-dot" />
+              For web studios
+            </p>
+            <h2>Client feedback that lands on the exact element.</h2>
+            <p className="auth-side-lede">
+              Stop translating screenshots and vague emails. Your client pins a note to the spot,
+              and you get a fix-ready packet for your AI agent or your queue.
+            </p>
+
+            <ul className="auth-points">
+              <li>
+                <span className="auth-point-icon">
+                  <Check size={13} strokeWidth={2.8} />
+                </span>
+                No client accounts. Just one review link.
+              </li>
+              <li>
+                <span className="auth-point-icon">
+                  <Check size={13} strokeWidth={2.8} />
+                </span>
+                New notes by email, Slack, or Google Chat.
+              </li>
+              <li>
+                <span className="auth-point-icon">
+                  <Check size={13} strokeWidth={2.8} />
+                </span>
+                Copy a fix packet for any AI agent.
+              </li>
+            </ul>
+
+            <div className="auth-note">
+              <div className="auth-note-top">
+                <span className="auth-note-pin">#3 · h1.site-title</span>
+                <span className="auth-note-type">Copy change</span>
+              </div>
+              <p>“Make this headline warmer and a little shorter.”</p>
+              <div className="auth-note-meta">
+                <span>Maya · client</span>
+                <span>page /</span>
+              </div>
             </div>
-            <p>Make this headline warmer and a little shorter.</p>
-            <span className="auth-float-meta">Pinned to h1.site-title</span>
+
+            <p className="auth-side-foot">
+              Open source core <span aria-hidden="true">·</span> Unlimited client reviewers on every plan
+            </p>
           </div>
-
-          <div className="auth-float auth-float-done">
-            <Check size={13} strokeWidth={3} />
-            Fix packet copied
-          </div>
-        </div>
-
-        <p className="auth-left-foot">
-          Open source core <span aria-hidden="true">·</span> Unlimited client reviewers on every plan
-        </p>
-      </section>
-
-      <section className="auth-right">
-        <div className="auth-card">
-          {notice}
-          <p className="auth-kicker">Pinloom</p>
-          <h2 className="auth-title">{title}</h2>
-          <p className="auth-sub">{subtitle}</p>
-          {children}
-          <div className="auth-switch">{footer}</div>
-        </div>
-
-        <div className="auth-legal">
-          <Link to="/">Back to pinloom home</Link>
-          <span aria-hidden="true">·</span>
-          <a href="/privacy">Privacy</a>
-          <span aria-hidden="true">·</span>
-          <a href="/terms">Terms</a>
-        </div>
-      </section>
+        </aside>
+      </Container>
     </div>
   )
 }

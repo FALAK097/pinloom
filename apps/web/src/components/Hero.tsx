@@ -1,11 +1,13 @@
-import { ArrowUpRight, Check, MousePointer2, Send } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Camera, Check, MousePointer2, Send } from 'lucide-react'
+
+import { Container } from './Container'
 
 const proof = ['Free plan, no card', 'No client accounts', 'One script tag']
 
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="wrap hero-grid">
+      <Container className="hero-grid">
         <div className="hero-copy">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
@@ -13,32 +15,18 @@ export function Hero() {
           </p>
 
           <h1 id="hero-title" className="hero-title">
-            Client feedback,
-            <br />
-            pinned to the{' '}
-            <span className="hero-mark">
-              exact spot.
-              <svg viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
-                <path
-                  d="M5 17 C72 7 137 23 210 13 C274 4 332 16 395 8"
-                  fill="none"
-                  stroke="#FF5A36"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
+            Client feedback, pinned to the <span className="hero-accent">exact spot.</span>
           </h1>
 
           <p className="hero-lede">
             One tiny script lets your clients point at anything on their site and say what they
-            want. Notes land in your studio inbox, ready to fix.
+            want. Notes land in one calm inbox, ready to fix or hand to your AI agent.
           </p>
 
           <div className="hero-ctas">
             <a href="/signup" className="btn btn-primary btn-lg">
               Start free
-              <ArrowUpRight size={18} aria-hidden="true" />
+              <ArrowRight size={18} aria-hidden="true" />
             </a>
             <a href="#demo" className="btn btn-secondary btn-lg">
               <MousePointer2 size={17} aria-hidden="true" />
@@ -57,32 +45,7 @@ export function Hero() {
         </div>
 
         <div className="hero-stage" aria-hidden="true">
-          <svg className="hero-thread" viewBox="0 0 640 640" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M620 80 C470 10 352 112 414 196 C474 278 612 208 548 132 C490 64 350 92 306 214 C260 340 370 422 482 382 C572 350 580 244 494 230"
-              stroke="#2F49FF"
-              strokeOpacity="0.22"
-              strokeWidth="1.6"
-              strokeDasharray="3 8"
-              strokeLinecap="round"
-            />
-            <circle cx="498" cy="230" r="10" fill="#FFE38A" stroke="#14151A" strokeWidth="1.5" />
-            <path
-              d="M606 438 C540 486 500 530 452 596"
-              stroke="#FF5A36"
-              strokeOpacity="0.4"
-              strokeWidth="1.6"
-              strokeDasharray="3 8"
-              strokeLinecap="round"
-            />
-            <path
-              d="M70 560 C128 520 178 500 232 512 C284 522 284 586 236 594 C196 600 184 550 224 536"
-              stroke="#14151A"
-              strokeOpacity="0.25"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
+          <div className="hero-glow" />
 
           <div className="hero-browser">
             <div className="browser-bar">
@@ -91,9 +54,7 @@ export function Hero() {
                 <span />
                 <span />
               </div>
-              <div className="browser-url">
-                <span>https://</span>marlowandmoss.com
-              </div>
+              <div className="browser-url">marlowandmoss.com</div>
               <span className="hero-url-tag">Client view</span>
             </div>
 
@@ -129,8 +90,8 @@ export function Hero() {
                   <svg viewBox="0 0 320 340" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                       <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stopColor="#d7e3d0" />
-                        <stop offset="1" stopColor="#eadfca" />
+                        <stop offset="0" stopColor="#dbe9d5" />
+                        <stop offset="1" stopColor="#f1ead9" />
                       </linearGradient>
                     </defs>
                     <rect width="320" height="340" fill="url(#hero-sky)" />
@@ -175,14 +136,19 @@ export function Hero() {
           </div>
 
           <div className="hero-sent">
-            <Send size={13} />
+            <Send size={13} aria-hidden="true" />
             Sent to email + Slack
+          </div>
+
+          <div className="hero-shot-badge">
+            <Camera size={13} aria-hidden="true" />
+            Screenshot attached
           </div>
 
           <div className="hero-note">
             <div className="hero-note-top">
               <span className="hero-note-pin">
-                <i />
+                <span className="hero-pin-dot" aria-hidden="true" />
                 h1.hero-title
               </span>
               <span className="hero-note-type">Design change</span>
@@ -195,7 +161,7 @@ export function Hero() {
             </div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   )
 }

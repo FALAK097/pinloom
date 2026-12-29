@@ -147,12 +147,12 @@ function buildRoundEmail(project: ProjectRow, notes: NoteRow[], appUrl: string, 
       `Open Pinloom: ${appUrl}/app`,
     ].join('\n')
     const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#F7F3EB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#14151A;">
-  <div style="max-width:560px;margin:0 auto;background:#FFFDF8;border:2px solid #14151A;border-radius:18px;padding:24px;">
-    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#4D4F59;">Pinloom</p>
+<html><body style="margin:0;padding:24px;background:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#101828;">
+  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:16px;padding:24px;">
+    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#475467;">Pinloom</p>
     <h1 style="margin:0 0 12px;font-size:22px;line-height:1.2;">Your email integration is connected</h1>
     <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">New client feedback for ${escapeHtml(projectName)} will arrive at this address.</p>
-    <a href="${escapeHtml(`${appUrl}/app`)}" style="display:inline-block;padding:10px 16px;border-radius:999px;background:#FF5A36;color:#14151A;font-weight:600;text-decoration:none;border:2px solid #14151A;">Open Pinloom</a>
+    <a href="${escapeHtml(`${appUrl}/app`)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#0E7C5A;color:#FFFFFF;font-weight:600;text-decoration:none;border:1px solid #0E7C5A;">Open Pinloom</a>
   </div>
 </body></html>`
     return { subject, html, text }
@@ -176,9 +176,9 @@ function buildRoundEmail(project: ProjectRow, notes: NoteRow[], appUrl: string, 
 
   const items = notes
     .map((note) => {
-      const selector = note.selector ? `<div style="margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#4D4F59;">${escapeHtml(note.selector)}</div>` : ''
+      const selector = note.selector ? `<div style="margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#475467;">${escapeHtml(note.selector)}</div>` : ''
       const page = note.url
-        ? `<div style="margin-top:4px;font-size:12px;color:#4D4F59;">${escapeHtml(note.url)}</div>`
+        ? `<div style="margin-top:4px;font-size:12px;color:#475467;">${escapeHtml(note.url)}</div>`
         : ''
       return `<li style="margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid #E8E1D5;">
         <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#DC4422;">#${note.ordinal} · ${escapeHtml(note.type)}</div>
@@ -189,13 +189,13 @@ function buildRoundEmail(project: ProjectRow, notes: NoteRow[], appUrl: string, 
     .join('')
 
   const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#F7F3EB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#14151A;">
-  <div style="max-width:600px;margin:0 auto;background:#FFFDF8;border:2px solid #14151A;border-radius:18px;padding:24px;">
-    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#4D4F59;">Pinloom</p>
+<html><body style="margin:0;padding:24px;background:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#101828;">
+  <div style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:16px;padding:24px;">
+    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#475467;">Pinloom</p>
     <h1 style="margin:0 0 6px;font-size:22px;line-height:1.2;">New feedback for ${escapeHtml(projectName)}</h1>
-    <p style="margin:0 0 18px;font-size:14px;color:#4D4F59;">${escapeHtml(countLabel)} from your client.</p>
+    <p style="margin:0 0 18px;font-size:14px;color:#475467;">${escapeHtml(countLabel)} from your client.</p>
     <ol style="margin:0 0 18px;padding:0;list-style:none;">${items}</ol>
-    <a href="${escapeHtml(`${appUrl}/app`)}" style="display:inline-block;padding:10px 16px;border-radius:999px;background:#FF5A36;color:#14151A;font-weight:600;text-decoration:none;border:2px solid #14151A;">Open the inbox</a>
+    <a href="${escapeHtml(`${appUrl}/app`)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#0E7C5A;color:#FFFFFF;font-weight:600;text-decoration:none;border:1px solid #0E7C5A;">Open the inbox</a>
   </div>
 </body></html>`
 
@@ -518,7 +518,7 @@ export async function sendTestIntegration(api: AppEnv, integration: IntegrationR
         : {
             subject: 'Pinloom test email',
             text: `Your Pinloom email integration is working. New client feedback for ${projectName} will arrive at this address.\n\nOpen Pinloom: ${appUrl}/app`,
-            html: `<!doctype html><html><body style="margin:0;padding:24px;background:#F7F3EB;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#14151A;"><div style="max-width:560px;margin:0 auto;background:#FFFDF8;border:2px solid #14151A;border-radius:18px;padding:24px;"><h1 style="margin:0 0 12px;font-size:22px;line-height:1.2;">Your email integration is connected</h1><p style="margin:0 0 16px;font-size:15px;line-height:1.55;">New client feedback will arrive at this address.</p></div></body></html>`,
+            html: `<!doctype html><html><body style="margin:0;padding:24px;background:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#101828;"><div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E7EC;border-radius:16px;padding:24px;"><h1 style="margin:0 0 12px;font-size:22px;line-height:1.2;">Your email integration is connected</h1><p style="margin:0 0 16px;font-size:15px;line-height:1.55;">New client feedback will arrive at this address.</p></div></body></html>`,
           }
       return sendResendEmail(api, { to, subject: content.subject, html: content.html, text: content.text, workspaceId: integration.workspace_id })
     },

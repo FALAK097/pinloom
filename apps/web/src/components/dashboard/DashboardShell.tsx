@@ -28,6 +28,7 @@ import {
 } from 'react'
 
 import { LogoMark } from '../Brand'
+import { Container } from '../Container'
 import { errorMessage, logout, normalizePlan, switchWorkspace, type Me } from '../../lib/dashboard-client'
 import { cx, initials } from './format'
 import { PlanTag, Spinner } from './ui'
@@ -340,7 +341,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
 
       <div className="d-content">
         <main id="d-content" className="d-main" tabIndex={-1}>
-          <div className="d-main-inner">{children}</div>
+          <Container className="d-main-inner">{children}</Container>
         </main>
       </div>
     </div>

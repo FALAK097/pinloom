@@ -4,8 +4,8 @@
   "description": "Client feedback, pinned to the exact spot.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F7F3EB",
-  "theme_color": "#14151A",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0E7C5A",
   "icons": [
     {
       "src": "/favicon.svg",

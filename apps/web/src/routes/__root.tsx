@@ -8,13 +8,14 @@ import type { ReactNode } from 'react'
 
 import appCss from '../styles.css?url'
 import { Logo } from '../components/Brand'
+import { Container } from '../components/Container'
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'theme-color', content: '#F7F3EB' },
+      { name: 'theme-color', content: '#FFFFFF' },
       { name: 'color-scheme', content: 'light' },
       { title: 'Pinloom · Client feedback, pinned to the exact spot' },
       {
@@ -70,25 +71,28 @@ function RootDocument({ children }: { children: ReactNode }) {
 
 function NotFound() {
   return (
-    <main className="wrap flex min-h-[70vh] flex-col items-start justify-center py-24">
-      <p className="eyebrow">404 · Lost in the loom</p>
-      <h1 className="mt-6 max-w-3xl font-display text-5xl font-bold leading-[0.95] tracking-[-0.05em] text-ink md:text-7xl">
-        This page slipped off the pinboard.
-      </h1>
-      <p className="mt-5 max-w-md text-lg text-ink-soft">
-        The link is broken or the page has moved. Let’s get you back to something solid.
-      </p>
-      <div className="mt-8 flex flex-wrap items-center gap-3">
-        <Link to="/" className="btn btn-primary">
-          Back to Pinloom
-        </Link>
-        <a href="/signup" className="btn btn-secondary">
-          Start free
-        </a>
-      </div>
-      <div className="mt-16">
-        <Logo />
-      </div>
+    <main className="not-found">
+      <Container size="narrow" className="not-found-inner">
+        <p className="eyebrow">
+          <span className="eyebrow-dot" />
+          404 · Lost in the loom
+        </p>
+        <h1>This page slipped off the pinboard.</h1>
+        <p className="not-found-lede">
+          The link is broken or the page has moved. Let’s get you back to something solid.
+        </p>
+        <div className="not-found-actions">
+          <Link to="/" className="btn btn-primary">
+            Back to Pinloom
+          </Link>
+          <a href="/signup" className="btn btn-secondary">
+            Start free
+          </a>
+        </div>
+        <div className="not-found-logo">
+          <Logo />
+        </div>
+      </Container>
     </main>
   )
 }

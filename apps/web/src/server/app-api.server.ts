@@ -300,7 +300,7 @@ export async function updateProject(request: Request, projectId: string): Promis
     if (body.brandColor !== undefined) {
       const color = normalizeColor(body.brandColor)
       if (body.brandColor !== null && body.brandColor.trim() !== '' && color === null) {
-        throw new HttpError(400, 'invalid_request', 'brandColor must be a hex color like #FF5A36.')
+        throw new HttpError(400, 'invalid_request', 'brandColor must be a hex color like #0E7C5A.')
       }
       updates.push('brand_color = ?')
       params.push(color)

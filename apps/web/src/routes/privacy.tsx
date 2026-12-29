@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { Container } from '../components/Container'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { site } from '../lib/site'
@@ -27,7 +28,7 @@ function PrivacyPage() {
       </a>
       <SiteHeader />
       <main id="main-content">
-        <div className="wrap legal-page">
+        <Container size="narrow" className="legal-page">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
             Legal · plain English
@@ -125,7 +126,7 @@ function PrivacyPage() {
               launch in your jurisdiction.
             </p>
           </div>
-        </div>
+        </Container>
       </main>
       <SiteFooter />
     </div>

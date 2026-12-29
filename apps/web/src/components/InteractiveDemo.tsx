@@ -9,6 +9,7 @@ import {
   Send,
   X,
 } from 'lucide-react'
+import { Container } from './Container'
 import {
   useEffect,
   useRef,
@@ -371,7 +372,7 @@ export function InteractiveDemo() {
 
   return (
     <section id="demo" className="section demo-section" aria-labelledby="demo-title">
-      <div className="wrap">
+      <Container>
         <div className="demo-head">
           <div className="demo-head-copy">
             <p className="eyebrow">
@@ -961,7 +962,7 @@ export function InteractiveDemo() {
         <p className="sr-only" aria-live="polite">
           {announcement}
         </p>
-      </div>
+      </Container>
     </section>
   )
 }

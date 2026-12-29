@@ -108,7 +108,7 @@ function CheckoutReturnNotice() {
           if (!message) return;
           const el = document.createElement('div');
           el.setAttribute('role', 'status');
-          el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:130;max-width:min(92vw,560px);padding:12px 16px;border:1.5px solid #14151A;border-radius:14px;background:#FFFDF8;box-shadow:4px 4px 0 #FF5A36;font:600 14px/1.4 system-ui,sans-serif;color:#14151A;text-align:center';
+          el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:130;max-width:min(92vw,560px);padding:12px 16px;border:1px solid #E4E7EC;border-radius:12px;background:#FFFFFF;box-shadow:0 12px 32px rgba(16,24,40,.16);font:500 14px/1.4 system-ui,sans-serif;color:#101828;text-align:center';
           el.textContent = message;
           document.body.appendChild(el);
           window.setTimeout(() => el.remove(), 9000);

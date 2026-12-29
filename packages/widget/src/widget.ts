@@ -696,7 +696,7 @@ export class Widget {
 
   private applyReview(): void {
     const color = safeColor(this.review.brandColor)
-    this.ui.root.style.setProperty('--accent', color || '#2F49FF')
+    this.ui.root.style.setProperty('--accent', color || '#0E7C5A')
     this.updateLauncher()
   }
 

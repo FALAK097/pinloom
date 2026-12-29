@@ -15,7 +15,8 @@ export const site = {
 } as const
 
 export const navLinks = [
-  { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },
+  { label: 'Live demo', href: '/#demo' },
+  { label: 'Integrations', href: '/#integrations' },
   { label: 'Pricing', href: '/#pricing' },
 ] as const

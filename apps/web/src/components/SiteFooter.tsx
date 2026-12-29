@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { comparisons } from '../lib/comparisons'
 import { site } from '../lib/site'
 import { Logo } from './Brand'
+import { Container } from './Container'
 
 const productLinks = [
   { label: 'Live demo', href: '/#demo' },
@@ -22,7 +23,7 @@ const moreLinks = [
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="wrap">
+      <Container>
         <div className="footer-grid">
           <div className="footer-brand">
             <Logo tone="paper" />
@@ -86,7 +87,7 @@ export function SiteFooter() {
             <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
           </span>
         </div>
-      </div>
+      </Container>
     </footer>
   )
 }
