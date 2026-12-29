@@ -245,7 +245,7 @@
   margin-top: 0.9rem;
   padding: 0.52rem 0.85rem;
   border-radius: 7px;
-  background: var(--color-ink);
+  background: var(--color-primary);
   color: #ffffff;
   font-size: 0.74rem;
   font-weight: 500;
@@ -312,7 +312,7 @@
   top: 14%;
   width: 72%;
   height: 9%;
-  background: #1f1e1c;
+  background: #e54d2e;
 }
 
 .ks-block-aperture {
@@ -347,7 +347,7 @@
   top: 23%;
   width: 2.2%;
   height: 17%;
-  background: #2e2d2b;
+  background: #c8bfb3;
 }
 
 .ks-block-plinth {

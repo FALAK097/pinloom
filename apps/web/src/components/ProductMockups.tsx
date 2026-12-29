@@ -1,54 +1,98 @@
-import { Camera, Check, ClipboardCopy, MousePointer2, ShoppingBag } from 'lucide-react'
+import { Camera, Check, ClipboardCopy, ShoppingBag } from 'lucide-react'
 
 import { TerminalWindow, type TerminalStep } from './asciicn/terminal-window'
 import { LogoMark } from './Brand'
 import { GrainGradient } from './gradients/grain-gradient'
 
-const AI_AGENT_SCRIPT: readonly TerminalStep[] = [
-  {
-    kind: 'command',
-    text: 'claude mcp add --transport http pinloom https://pinloom.morrowoodstudio.dev/api/mcp',
-  },
-  {
-    kind: 'output',
-    tone: 'ok',
-    text: 'Connected to pinloom (Kova Studio · 3 open notes)',
-  },
-  { kind: 'wait', duration: 0.45 },
-  {
-    kind: 'command',
-    text: 'pinloom fix --note #14',
-  },
-  {
-    kind: 'output',
-    tone: 'muted',
-    text: 'Target: h1.hero-title ("Spaces built for daylight")',
-  },
-  {
-    kind: 'output',
-    tone: 'info',
-    text: 'Note: Tighten spacing above heading on desktop',
-  },
-  {
-    kind: 'task',
-    text: 'Updating Hero.tsx & verifying layout...',
-    duration: 1.0,
-    result: 'ok',
-    done: 'Updated Hero.tsx · Marked #14 resolved',
-  },
-]
+const AGENT_SCRIPTS: Record<'claude' | 'cursor' | 'codex', readonly TerminalStep[]> = {
+  claude: [
+    {
+      kind: 'command',
+      text: 'claude mcp add --transport http pinloom https://pinloom.morrowoodstudio.dev/api/mcp',
+    },
+    {
+      kind: 'output',
+      tone: 'ok',
+      text: 'Connected to pinloom (Kova Studio · 3 open notes)',
+    },
+    { kind: 'wait', duration: 0.4 },
+    { kind: 'command', text: 'pull open Pinloom notes and fix #14' },
+    {
+      kind: 'output',
+      tone: 'muted',
+      text: 'Target: h1.hero-title ("Spaces built for daylight")',
+    },
+    {
+      kind: 'task',
+      text: 'Updating Hero.tsx & checking spacing...',
+      duration: 0.9,
+      result: 'ok',
+      done: 'Updated Hero.tsx · Marked #14 resolved',
+    },
+  ],
+  cursor: [
+    {
+      kind: 'command',
+      text: 'add pinloom MCP server to .cursor/mcp.json',
+    },
+    {
+      kind: 'output',
+      tone: 'ok',
+      text: 'MCP active: list_notes, get_fix_packet, resolve_note',
+    },
+    { kind: 'wait', duration: 0.4 },
+    { kind: 'command', text: 'fix note #14 on kova-studio.co/' },
+    {
+      kind: 'task',
+      text: 'Tightening heading spacing in Hero.tsx...',
+      duration: 0.9,
+      result: 'ok',
+      done: 'Patch applied · Replied to Maya · #14 resolved',
+    },
+  ],
+  codex: [
+    {
+      kind: 'command',
+      text: 'codex --mcp pinloom "resolve open client notes"',
+    },
+    {
+      kind: 'output',
+      tone: 'ok',
+      text: 'Fetched fix packet: 3 open notes on Kova Studio',
+    },
+    { kind: 'wait', duration: 0.4 },
+    {
+      kind: 'output',
+      tone: 'info',
+      text: '#14 h1.hero-title · Tighten top margin',
+    },
+    {
+      kind: 'task',
+      text: 'Applying diff and marking notes done...',
+      duration: 0.9,
+      result: 'ok',
+      done: 'All 3 notes resolved on shared review link',
+    },
+  ],
+}
+
+const AGENT_TITLES: Record<'claude' | 'cursor' | 'codex', string> = {
+  claude: 'claude-code · pinloom-mcp',
+  cursor: 'cursor · pinloom-mcp',
+  codex: 'codex · pinloom-mcp',
+}
 
 export function HeroProductMockup() {
   return (
     <div className="hero-mockup-frame" aria-hidden="true">
       <GrainGradient
         className="hero-mockup-bg"
-        colors={['#FFFFFF', '#FFF1EB', '#F7ECE6', '#FDE2D7']}
+        colors={['#FFFFFF', '#FFF1EB', '#F9EBE4', '#FDE1D5']}
         background="#FAF8F6"
         speed={0.18}
         scale={0.85}
-        grain={0.07}
-        blur={0.85}
+        grain={0.05}
+        blur={0.86}
         maxDpr={1.25}
       />
       <div className="hero-mockup-scrim" aria-hidden="true" />
@@ -187,10 +231,10 @@ export function ShowcaseSiteMockups() {
               </div>
               <div className="site-mini-kpi">
                 <span>Growth</span>
-                <strong className="is-up">+18%</strong>
+                <strong className="is-up">+18.4%</strong>
               </div>
             </div>
-            <div className="site-mini-bars">
+            <div className="site-mini-bars-light">
               <span style={{ height: '38%' }} />
               <span style={{ height: '56%' }} />
               <span style={{ height: '48%' }} />
@@ -223,10 +267,10 @@ export function ShowcaseSiteMockups() {
               <span>$64</span>
             </div>
             <div className="site-mini-swatches">
-              <i style={{ background: '#141312' }} />
-              <i style={{ background: '#C7B8A6' }} />
+              <i style={{ background: '#D8CFC4' }} />
+              <i style={{ background: '#B59E8C' }} />
               <i style={{ background: '#E54D2E' }} />
-              <span className="site-mini-buy">Add</span>
+              <span className="site-mini-buy">Add to bag</span>
             </div>
           </div>
           <div className="showcase-pin">
@@ -250,7 +294,7 @@ export function ShowcaseSiteMockups() {
           <div className="site-mini-body">
             <span className="site-mini-eyebrow">SELECTED WORK</span>
             <div className="site-mini-case-grid">
-              <div className="site-mini-case is-dark">
+              <div className="site-mini-case is-blush">
                 <span>01</span>
                 <strong>Sora</strong>
               </div>
@@ -279,7 +323,7 @@ export function ShowcaseSiteMockups() {
             </span>
           </div>
           <div className="site-mini-body">
-            <span className="site-mini-date">ISSUE 14 · DEC 2026</span>
+            <span className="site-mini-date is-red">ISSUE 14 · EDITORIAL</span>
             <strong className="site-mini-article-title">
               Designing quiet client review rooms.
             </strong>
@@ -302,7 +346,7 @@ export function ShowcaseSiteMockups() {
         <div className="showcase-preview site-mini site-mini--marketing">
           <div className="site-mini-bar">
             <span className="site-mini-domain">launch.verge.io</span>
-            <MousePointer2 size={11} strokeWidth={2} />
+            <span className="site-mini-live-dot" />
           </div>
           <div className="site-mini-body">
             <div className="site-mini-launch">
@@ -324,17 +368,24 @@ export function ShowcaseSiteMockups() {
   )
 }
 
-export function AiAgentTerminalMockup() {
+export function AiAgentTerminalMockup({
+  agent = 'claude',
+  rows = 6,
+}: {
+  agent?: 'claude' | 'cursor' | 'codex'
+  rows?: number
+}) {
   return (
-    <div className="ai-terminal-wrap ascii-terminal-dark">
+    <div className="ai-terminal-wrap ascii-terminal-light">
       <TerminalWindow
-        title="claude-code · pinloom-mcp"
+        key={agent}
+        title={AGENT_TITLES[agent]}
         size="sm"
-        rows={6}
-        speed={1.15}
+        rows={rows}
+        speed={1.25}
         loop
         frame="rounded"
-        script={AI_AGENT_SCRIPT}
+        script={AGENT_SCRIPTS[agent]}
         className="ai-terminal-window"
       />
     </div>

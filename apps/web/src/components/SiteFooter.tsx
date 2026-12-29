@@ -1,95 +1,188 @@
 import { Link } from '@tanstack/react-router'
+import { ArrowRight, ArrowUp, Check, Copy, Mail } from 'lucide-react'
+import { useState } from 'react'
 
 import { comparisons } from '../lib/comparisons'
 import { site } from '../lib/site'
-import { Logo } from './Brand'
+import { Logo, LogoMark } from './Brand'
 import { Container } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
+import { DitherText } from './dithercn/dither-text'
 
-const productLinks = [
-  { label: 'Live demo', href: '/#demo' },
-  { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Integrations', href: '/#integrations' },
-  { label: 'Pricing', href: '/#pricing' },
-  { label: 'Sign in', href: '/login' },
-  { label: 'Start free', href: '/signup' },
-]
+const featuredSlugs = ['pastel', 'marker-io', 'bugherd', 'markup-io', 'userback']
+const featuredComparisons = featuredSlugs
+  .map((slug) => comparisons.find((item) => item.slug === slug))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item))
 
-const resourceLinks = [
-  { label: 'Contact', href: `mailto:${site.email}`, external: true },
-  { label: 'GitHub', href: site.github, external: true },
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
-]
+const EMBED_SNIPPET = `<script src="${site.url}/widget.js" defer></script>`
 
 export function SiteFooter() {
+  const [copied, setCopied] = useState(false)
+
+  function handleCopyEmbed() {
+    navigator.clipboard?.writeText(EMBED_SNIPPET).catch(() => {})
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1800)
+  }
+
+  function handleBackToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <footer className="site-footer">
       <Container>
-        <hr className="footer-rule" />
-
         <div className="footer-grid">
           <div className="footer-brand">
             <Logo />
             <p>
               Client feedback, pinned to the exact spot. Built for web studios that ship every week.
             </p>
-            <div className="footer-badges">
-              <span className="footer-badge">MIT Open Source</span>
-              <span className="footer-badge">Built on Cloudflare</span>
+            <div className="footer-social">
+              <a
+                href={site.github}
+                target="_blank"
+                rel="noreferrer"
+                className="footer-icon-btn"
+                aria-label="Pinloom on GitHub"
+                title="GitHub"
+              >
+                <img src="/integrations/github.svg" alt="" width={18} height={18} />
+              </a>
+              <a
+                href={`mailto:${site.email}`}
+                className="footer-icon-btn"
+                aria-label="Email Pinloom"
+                title={site.email}
+              >
+                <Mail size={18} strokeWidth={1.9} aria-hidden="true" />
+              </a>
             </div>
           </div>
 
           <div className="footer-col">
             <h3>Product</h3>
             <ul>
-              {productLinks.map((link) => (
-                <li key={link.label}>
-                  {link.href.startsWith('/#') ? (
-                    <Link to="/" hash={link.href.slice(2)}>
-                      {link.label}
-                    </Link>
-                  ) : link.href === '/login' ? (
-                    <Link to="/login">{link.label}</Link>
-                  ) : link.href === '/signup' ? (
-                    <Link to="/signup">{link.label}</Link>
-                  ) : (
-                    <a href={link.href}>{link.label}</a>
-                  )}
-                </li>
-              ))}
+              <li>
+                <Link to="/" hash="demo">
+                  Live demo
+                </Link>
+              </li>
+              <li>
+                <Link to="/" hash="how-it-works">
+                  How it works
+                </Link>
+              </li>
+              <li>
+                <Link to="/" hash="integrations">
+                  Integrations
+                </Link>
+              </li>
+              <li>
+                <Link to="/agents">AI agents</Link>
+              </li>
+              <li>
+                <Link to="/" hash="pricing">
+                  Pricing
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h3>Compare</h3>
             <ul>
-              {comparisons.map((item) => (
+              {featuredComparisons.map((item) => (
                 <li key={item.slug}>
                   <Link to="/compare/$slug" params={{ slug: item.slug }}>
                     Pinloom vs {item.name}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link to="/compare" className="footer-all-link">
+                  All comparisons
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div className="footer-col">
             <h3>Resources</h3>
             <ul>
-              {resourceLinks.map((link) =>
-                'external' in link && link.external ? (
-                  <li key={link.label}>
-                    <a href={link.href} target="_blank" rel="noreferrer">
-                      {link.label}
-                    </a>
-                  </li>
-                ) : (
-                  <li key={link.label}>
-                    <Link to={link.href}>{link.label}</Link>
-                  </li>
-                ),
-              )}
+              <li>
+                <Link to="/compare">All comparisons</Link>
+              </li>
+              <li>
+                <Link to="/agents">MCP for agents</Link>
+              </li>
+              <li>
+                <Link to="/privacy">Privacy</Link>
+              </li>
+              <li>
+                <Link to="/terms">Terms</Link>
+              </li>
             </ul>
+          </div>
+        </div>
+
+        {/* Cool interactive dither footer centerpiece */}
+        <div className="footer-showcase">
+          <DitherGlow
+            className="effect-layer"
+            position="bottom"
+            palette={['#FAF8F6', '#FDEAE3', '#E54D2E']}
+            intensity={0.28}
+            radius={0.78}
+            speed={0.14}
+          />
+          <div className="footer-showcase-inner">
+            <div className="footer-utility-bar">
+              <div className="footer-utility-left">
+                <LogoMark size={32} interactive />
+                <span className="footer-utility-note">One script tag. Zero client logins.</span>
+              </div>
+
+              <div className="footer-utility-right">
+                <button
+                  type="button"
+                  className="footer-embed-btn"
+                  onClick={handleCopyEmbed}
+                  aria-label="Copy Pinloom embed script"
+                >
+                  <code>&lt;script src=&quot;.../widget.js&quot; defer&gt;</code>
+                  <span className="footer-embed-action">
+                    {copied ? <Check size={13} /> : <Copy size={13} />}
+                    {copied ? 'Copied' : 'Copy'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="footer-top-btn"
+                  onClick={handleBackToTop}
+                  aria-label="Back to top"
+                >
+                  Top
+                  <ArrowUp size={13} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div className="footer-dither-word" aria-hidden="true">
+              <DitherText
+                as="div"
+                fill="gradient"
+                direction="down"
+                from={0.96}
+                to={0.16}
+                color="orange"
+                cell={3}
+                speed={0.65}
+              >
+                pinloom
+              </DitherText>
+            </div>
           </div>
         </div>
 
@@ -100,9 +193,6 @@ export function SiteFooter() {
             <a href={site.studio} target="_blank" rel="noreferrer">
               {site.studioName}
             </a>
-          </span>
-          <span>
-            <Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link>
           </span>
         </div>
       </Container>

@@ -18,10 +18,10 @@ import { AsciiBadge } from './asciicn/ascii-badge'
 import { LogoMark, STUDIO_AVATAR_COLORS } from './Brand'
 import { SectionBand } from './Container'
 import { DitherGlow } from './dithercn/dither-glow'
-import { Divider } from './dithercn/divider'
 import { RadialGlow } from './gradients/radial-glow'
+import { InteractiveFeatures } from './InteractiveFeatures'
 import { integrations } from './marketing/IntegrationRow'
-import { AiAgentTerminalMockup, ShowcaseSiteMockups } from './ProductMockups'
+import { ShowcaseSiteMockups } from './ProductMockups'
 
 const studioFacts = [
   { value: '15.2 KB', label: 'Gzipped zero-dependency widget' },
@@ -53,7 +53,7 @@ export function StackShowcaseBand() {
       <div className="showcase-split">
         <div className="showcase-split-copy">
           <div className="showcase-badge-row">
-            <AsciiBadge shape="square" size="sm" color="ink">
+            <AsciiBadge shape="square" size="sm" color="orange">
               SHADOW DOM
             </AsciiBadge>
           </div>
@@ -89,32 +89,32 @@ export function ProblemSection() {
 
       <div className="problem-grid">
         <div className="problem-col">
-          <div className="problem-visual problem-visual-dark" aria-hidden="true">
+          <div className="problem-visual problem-visual-chaos" aria-hidden="true">
             <DitherGlow
               className="effect-layer"
               position="bottom-right"
-              palette={['#141312', '#262422', '#E54D2E']}
+              palette={['#FAF7F5', '#FDE7DF', '#E54D2E']}
               intensity={0.28}
               radius={0.62}
-              speed={0.15}
+              speed={0.14}
             />
             <span className="problem-tag">Before</span>
             <div className="chaos-stack">
-              <div className="chaos-pill">
+              <div className="chaos-pill chaos-pill-light">
                 <img src="/integrations/slack.svg" alt="" width={16} height={16} />
                 <div>
                   <strong>Slack</strong>
                   <span>Did you see my feedback doc?</span>
                 </div>
               </div>
-              <div className="chaos-pill">
+              <div className="chaos-pill chaos-pill-light">
                 <img src="/integrations/gmail.svg" alt="" width={16} height={16} />
                 <div>
                   <strong>Gmail</strong>
                   <span>Re: Homepage v3 — which button?</span>
                 </div>
               </div>
-              <div className="chaos-pill">
+              <div className="chaos-pill chaos-pill-light">
                 <PhoneCall size={15} strokeWidth={2} />
                 <div>
                   <strong>Call</strong>
@@ -122,11 +122,11 @@ export function ProblemSection() {
                 </div>
               </div>
               <div className="chaos-file-row">
-                <span className="chaos-file">
+                <span className="chaos-file chaos-file-light">
                   <FileText size={13} strokeWidth={2} />
                   homepage-notes.pdf
                 </span>
-                <span className="chaos-file">
+                <span className="chaos-file chaos-file-light">
                   <ImageIcon size={13} strokeWidth={2} />
                   Screen Shot 4.21 PM.png
                 </span>
@@ -320,7 +320,7 @@ export function HowItWorksSection() {
           <div className="bento-mini-stage" aria-hidden="true">
             <div className="micro-cursors">
               <span className="cursor-chip cursor-chip-accent">Client</span>
-              <span className="cursor-chip cursor-chip-ink">Studio</span>
+              <span className="cursor-chip cursor-chip-soft">Studio</span>
             </div>
           </div>
           <h4>Closed-loop status</h4>
@@ -332,144 +332,7 @@ export function HowItWorksSection() {
 }
 
 export function SixWaysSection() {
-  return (
-    <SectionBand id="features" className="six-section" aria-labelledby="six-title">
-      <div className="center-head">
-        <h2 id="six-title" className="section-title">
-          Six ways Pinloom keeps client reviews moving.
-        </h2>
-      </div>
-
-      <div className="six-grid">
-        <article className="six-card">
-          <div className="six-stage" aria-hidden="true">
-            <div className="micro-card micro-pin-pill">
-              <span className="hero-pin-dot" />
-              <code>a.cta-primary</code>
-              <span className="micro-sep">·</span>
-              <code>/pricing</code>
-              <span className="micro-sep">·</span>
-              <span>1440×900</span>
-              <MousePointer2 size={14} strokeWidth={2} />
-            </div>
-          </div>
-          <div className="six-copy">
-            <h3>Pin the exact element</h3>
-            <p>Every note keeps its selector, text, and screen size.</p>
-          </div>
-        </article>
-
-        <article className="six-card">
-          <div className="six-stage" aria-hidden="true">
-            <div className="micro-card shot-mini">
-              <div className="shot-mini-viewport">
-                <div className="shot-mini-bar">
-                  <i />
-                  <i />
-                  <i />
-                  <span>kova-studio.co</span>
-                </div>
-                <div className="shot-mini-canvas">
-                  <div className="shot-mini-headline" />
-                  <div className="shot-mini-block" />
-                  <span className="shot-mini-pin">#2</span>
-                </div>
-              </div>
-              <div className="shot-mini-cap">
-                <span>1440×900 · CAPTURED ON SUBMIT</span>
-                <span className="shot-mini-open">OPEN ↗</span>
-              </div>
-            </div>
-          </div>
-          <div className="six-copy">
-            <h3>Capture page screenshots</h3>
-            <p>Pro attaches a screenshot so you see what your client saw.</p>
-          </div>
-        </article>
-
-        <article className="six-card">
-          <div className="six-stage" aria-hidden="true">
-            <div className="micro-card digest-mini">
-              <div className="digest-mini-head">
-                <div className="digest-mini-icons">
-                  <img src="/integrations/slack.svg" alt="" width={16} height={16} />
-                  <img src="/integrations/email.svg" alt="" width={16} height={16} />
-                </div>
-                <strong>Kova Studio · 3 notes from Maya</strong>
-              </div>
-              <ol className="digest-mini-list">
-                <li>
-                  <span>#1</span> Tighten hero spacing on mobile
-                </li>
-                <li>
-                  <span>#2</span> Update pricing button label
-                </li>
-              </ol>
-              <span className="digest-mini-link">Open in Inbox ↗</span>
-            </div>
-          </div>
-          <div className="six-copy">
-            <h3>One tidy summary per round</h3>
-            <p>Get one clean recap instead of a ping for every comment.</p>
-          </div>
-        </article>
-
-        <article className="six-card">
-          <div className="six-stage" aria-hidden="true">
-            <div className="micro-card thread-mini">
-              <div className="thread-mini-msg is-client">
-                Can we tighten the top padding?
-              </div>
-              <div className="thread-mini-msg is-studio">Tightened — live now.</div>
-              <div className="thread-mini-foot">
-                <span className="thread-mini-resolved">
-                  <Check size={11} strokeWidth={2.8} />
-                  Resolved
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="six-copy">
-            <h3>Reply and resolve in one place</h3>
-            <p>Keep feedback threads and approvals out of chat apps.</p>
-          </div>
-        </article>
-
-        <article className="six-card">
-          <div className="six-stage" aria-hidden="true">
-            <div className="micro-card micro-oss-card">
-              <img src="/integrations/github.svg" alt="" width={24} height={24} />
-              <AsciiBadge shape="square" size="sm" color="ink">
-                MIT · CLOUDFLARE
-              </AsciiBadge>
-            </div>
-          </div>
-          <div className="six-copy">
-            <h3>Open source &amp; self-hostable</h3>
-            <p>Run Pinloom Cloud or host it on your own Cloudflare account.</p>
-          </div>
-        </article>
-
-        <article id="ai-agents" className="six-card six-card-ai">
-          <div className="six-stage six-stage-terminal">
-            <div className="six-logos-row">
-              <img src="/integrations/cursor.svg" alt="Cursor" width={26} height={26} />
-              <img src="/integrations/claude.svg" alt="Claude" width={26} height={26} />
-              <img src="/integrations/openai.svg" alt="OpenAI" width={26} height={26} />
-            </div>
-            <AiAgentTerminalMockup />
-          </div>
-          <div className="six-copy">
-            <h3>Pinloom for AI agents</h3>
-            <p>
-              Copy a markdown fix packet or connect MCP so Cursor, Claude, or Codex can fix notes
-              directly.
-            </p>
-          </div>
-        </article>
-      </div>
-    </SectionBand>
-  )
+  return <InteractiveFeatures />
 }
 
 export function WorkflowSplitsSection() {
@@ -551,7 +414,7 @@ export function WorkflowSplitsSection() {
               palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
               intensity={0.24}
               radius={0.55}
-              speed={0.15}
+              speed={0.14}
             />
             <div className="inbox-zero-content">
               <LogoMark size={68} interactive />
@@ -563,8 +426,6 @@ export function WorkflowSplitsSection() {
           </div>
         </div>
       </div>
-
-      <Divider className="dither-section-divider" color="grey" fade={0.6} thickness={2} />
     </SectionBand>
   )
 }
@@ -648,14 +509,13 @@ const finalPillars = [
 export function FinalCta() {
   return (
     <SectionBand className="final-cta" aria-labelledby="final-cta-title">
-      <Divider className="dither-section-divider dither-divider-top" color="grey" fade={0.6} thickness={2} />
       <div className="final-cta-surface">
         <RadialGlow
           className="effect-layer"
           colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
           background="#FAF8F6"
           speed={0.18}
-          grain={0.08}
+          grain={0.05}
           maxDpr={1.25}
         />
         <div className="final-cta-scrim" aria-hidden="true" />

@@ -5,7 +5,7 @@ import { Container } from '../components/Container'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { IntegrationRow } from '../components/marketing/IntegrationRow'
-import { getComparison, type Comparison } from '../lib/comparisons'
+import { comparisons, getComparison, type Comparison } from '../lib/comparisons'
 import { site } from '../lib/site'
 
 export const Route = createFileRoute('/compare/$slug')({
@@ -39,6 +39,8 @@ function ComparePage() {
   const comparison = getComparison(slug)
   if (!comparison) return null
 
+  const related = comparisons.filter((item) => item.slug !== slug).slice(0, 3)
+
   return (
     <div className="subpage">
       <a href="#main-content" className="skip-link">
@@ -51,15 +53,12 @@ function ComparePage() {
             <nav className="crumbs" aria-label="Breadcrumb">
               <Link to="/">Home</Link>
               <span aria-hidden="true">/</span>
-              <span>Compare</span>
+              <Link to="/compare">Compare</Link>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{comparison.name}</span>
             </nav>
 
-            <p className="eyebrow">
-              <span className="eyebrow-dot" />
-              Compare
-            </p>
+            <p className="eyebrow">Compare</p>
             <h1>{comparison.title}</h1>
             <p className="compare-lede">{comparison.lede}</p>
 
@@ -154,6 +153,36 @@ function ComparePage() {
             <div className="compare-take">
               <span className="compare-take-label">The honest take</span>
               <p>{comparison.fairTake}</p>
+            </div>
+          </Container>
+        </section>
+
+        <section className="section compare-more-section" aria-labelledby="compare-more-title">
+          <Container>
+            <div className="compare-more-head">
+              <h2 id="compare-more-title">More comparisons</h2>
+              <Link to="/compare" className="text-link compare-all-link">
+                View all {comparisons.length} comparisons
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="compare-dir-grid compare-dir-grid-3">
+              {related.map((item) => (
+                <Link
+                  key={item.slug}
+                  to="/compare/$slug"
+                  params={{ slug: item.slug }}
+                  className="compare-dir-card"
+                >
+                  <div className="compare-dir-card-inner">
+                    <h3>Pinloom vs {item.name}</h3>
+                    <p>{item.summary}</p>
+                    <span className="compare-dir-link">
+                      Read comparison <ArrowRight size={14} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           </Container>
         </section>

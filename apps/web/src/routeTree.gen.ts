@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -23,6 +24,7 @@ import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
 import { Route as AppProjectsRouteImport } from './routes/app.projects'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as CompareIndexRouteImport } from './routes/compare.index'
 import { Route as CompareSlugRouteImport } from './routes/compare.$slug'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as RTokenRouteImport } from './routes/r.$token'
@@ -65,6 +67,11 @@ import { Route as ApiAppTeamMembersIdRouteImport } from './routes/api/app/team.m
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsRoute = AgentsRouteImport.update({
+  id: '/agents',
+  path: '/agents',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -131,6 +138,11 @@ const AppTeamRoute = AppTeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => AppRoute,
+} as any)
+const CompareIndexRoute = CompareIndexRouteImport.update({
+  id: '/compare/',
+  path: '/compare/',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CompareSlugRoute = CompareSlugRouteImport.update({
   id: '/compare/$slug',
@@ -328,6 +340,7 @@ const ApiAppTeamMembersIdRoute = ApiAppTeamMembersIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -345,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/compare/': typeof CompareIndexRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
@@ -382,6 +396,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -399,6 +414,7 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/compare': typeof CompareIndexRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
@@ -437,6 +453,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
@@ -454,6 +471,7 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/compare/': typeof CompareIndexRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
@@ -493,6 +511,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agents'
     | '/app'
     | '/login'
     | '/privacy'
@@ -510,6 +529,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/compare/'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
@@ -547,6 +567,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agents'
     | '/app'
     | '/login'
     | '/privacy'
@@ -564,6 +585,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/compare'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
@@ -601,6 +623,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/agents'
     | '/app'
     | '/login'
     | '/privacy'
@@ -618,6 +641,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/compare/'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
@@ -656,6 +680,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgentsRoute: typeof AgentsRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -668,6 +693,7 @@ export interface RootRouteChildren {
   InviteTokenRoute: typeof InviteTokenRoute
   RTokenRoute: typeof RTokenRoute
   StatusTokenRoute: typeof StatusTokenRoute
+  CompareIndexRoute: typeof CompareIndexRoute
   ApiAppComposioRoute: typeof ApiAppComposioRoute
   ApiAppIntegrationsRoute: typeof ApiAppIntegrationsRouteWithChildren
   ApiAppNotesRoute: typeof ApiAppNotesRouteWithChildren
@@ -696,6 +722,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents': {
+      id: '/agents'
+      path: '/agents'
+      fullPath: '/agents'
+      preLoaderRoute: typeof AgentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -788,6 +821,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/team'
       preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/compare/': {
+      id: '/compare/'
+      path: '/compare'
+      fullPath: '/compare/'
+      preLoaderRoute: typeof CompareIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/compare/$slug': {
       id: '/compare/$slug'
@@ -1225,6 +1265,7 @@ const ApiV1ReviewRouteWithChildren = ApiV1ReviewRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgentsRoute: AgentsRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
@@ -1237,6 +1278,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteTokenRoute: InviteTokenRoute,
   RTokenRoute: RTokenRoute,
   StatusTokenRoute: StatusTokenRoute,
+  CompareIndexRoute: CompareIndexRoute,
   ApiAppComposioRoute: ApiAppComposioRoute,
   ApiAppIntegrationsRoute: ApiAppIntegrationsRouteWithChildren,
   ApiAppNotesRoute: ApiAppNotesRouteWithChildren,

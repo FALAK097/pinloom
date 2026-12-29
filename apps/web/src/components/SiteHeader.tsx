@@ -56,7 +56,7 @@ export function SiteHeader() {
     <>
       <div className="announcement">
         <Container className="announcement-inner">
-          <Link to="/" hash="ai-agents" className="announcement-link">
+          <Link to="/agents" className="announcement-link">
             <span>New: Your AI agent can now act on Pinloom notes over MCP.</span>
             <span className="announcement-more">
               See how it works
@@ -82,7 +82,7 @@ export function SiteHeader() {
             <Link to="/login" className="btn btn-secondary btn-sm nav-signin">
               Sign in
             </Link>
-            <Link to="/signup" className="btn btn-graphite btn-sm nav-cta">
+            <Link to="/signup" className="btn btn-primary btn-sm nav-cta">
               Start free
             </Link>
             <button
@@ -113,7 +113,7 @@ export function SiteHeader() {
                 <Link to="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
                   Sign in
                 </Link>
-                <Link to="/signup" className="btn btn-graphite" onClick={() => setMenuOpen(false)}>
+                <Link to="/signup" className="btn btn-primary" onClick={() => setMenuOpen(false)}>
                   Start free
                 </Link>
               </div>
