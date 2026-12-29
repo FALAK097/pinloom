@@ -4,7 +4,6 @@
 #   https://pinloom.morrowoodstudio.dev/llms-full.txt
 #   https://pinloom.morrowoodstudio.dev/SKILL.md
 #   https://pinloom.morrowoodstudio.dev/.well-known/mcp.json
-#   https://pinloom.morrowoodstudio.dev/.well-known/agent-card.json
 
 User-agent: *
 Allow: /

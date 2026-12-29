@@ -96,9 +96,14 @@ function PrivacyPage() {
             <h2>What the widget never collects</h2>
             <p>
               The widget is designed not to read or transmit form input values, passwords, payment
-              fields, cookies, local storage, or keystrokes. Screenshots, when available, are
-              opt-in and shown to the reviewer before sending. Studios can exclude sensitive
-              elements with selector rules.
+              fields, cookies, local storage, or keystrokes. When a studio enables page screenshots
+              on a Pro review link, the reviewer’s screenshot checkbox starts checked (reviewers can
+              uncheck it before pinning), and pinning a note captures and uploads the screenshot
+              before the round is sent. The draft tray indicates an attached screenshot with a label
+              rather than an image preview. Screenshot capture excludes Pinloom’s own widget
+              elements, <code>noscript</code> tags, and script tags marked{' '}
+              <code>data-pinloom-capture</code>; custom selector exclusion rules are not currently
+              configurable.
             </p>
 
             <h2>How we use it</h2>

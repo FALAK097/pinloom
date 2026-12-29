@@ -29,9 +29,9 @@ const TARGETS = {
     tag: '<p class="ds-eyebrow">',
   },
   'hero-title': {
-    selector: 'h1.ds-title',
+    selector: 'p.ds-title',
     name: 'Hero heading',
-    tag: '<h1 class="ds-title">',
+    tag: '<p class="ds-title">',
   },
   'hero-copy': {
     selector: 'p.ds-copy',

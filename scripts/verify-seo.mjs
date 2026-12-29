@@ -134,13 +134,17 @@ function getSchemaTypes(html) {
 async function waitForServer(url, timeoutMs = 30000) {
   const start = Date.now()
   while (Date.now() - start < timeoutMs) {
+    const remaining = timeoutMs - (Date.now() - start)
+    if (remaining <= 0) break
     try {
-      const r = await fetch(`${url}/robots.txt`)
-      if (r.ok) return
+      const r = await fetch(`${url}/robots.txt`, { signal: AbortSignal.timeout(remaining) })
+      if (r.ok && Date.now() - start <= timeoutMs) return
     } catch {
-      // retry
+      // retry until startup deadline expires
     }
-    await new Promise((r) => setTimeout(r, 300))
+    const pause = Math.min(300, Math.max(0, timeoutMs - (Date.now() - start)))
+    if (pause <= 0) break
+    await new Promise((r) => setTimeout(r, pause))
   }
   throw new Error(`Timed out waiting for server at ${url}`)
 }
@@ -158,7 +162,6 @@ async function runChecks() {
   if (SHOULD_SPAWN && existsSync(ASSETS_DIR)) {
     for (const rel of [
       '.well-known/mcp.json',
-      '.well-known/agent-card.json',
       '_headers',
       'robots.txt',
       'sitemap.xml',
@@ -225,8 +228,15 @@ async function runChecks() {
     const ogUrl = getMetaValues(head, 'property', 'og:url')[0]
     assert(ogUrl === route.canonical, `${route.path}: og:url "${ogUrl}" !== canonical "${route.canonical}"`)
 
-    const robots = getMetaValues(head, 'name', 'robots')[0] || ''
-    assert(!robots.toLowerCase().includes('noindex'), `${route.path}: public route must not be noindex (got "${robots}")`)
+    const robotsDirectives = [
+      ...getMetaValues(head, 'name', 'robots'),
+      ...(r.headers.get('x-robots-tag') ? [r.headers.get('x-robots-tag')] : []),
+    ]
+    const hasNoindex = robotsDirectives.some((v) => /\bnoindex\b/i.test(v))
+    assert(
+      !hasNoindex,
+      `${route.path}: public route must not carry noindex (${JSON.stringify(robotsDirectives)})`,
+    )
 
     const schema = getSchemaTypes(html)
     assert(schema.errors.length === 0, `${route.path}: ${schema.errors.join('; ')}`)
@@ -250,8 +260,12 @@ async function runChecks() {
     assert(r.status === 200, `${path}: expected 200, got ${r.status}`)
     const html = await r.text()
     const head = getHead(html)
-    const robots = getMetaValues(head, 'name', 'robots').join(', ').toLowerCase()
-    assert(robots.includes('noindex'), `${path}: expected noindex meta robots, got "${robots}"`)
+    const robotsDirectives = [
+      ...getMetaValues(head, 'name', 'robots'),
+      ...(r.headers.get('x-robots-tag') ? [r.headers.get('x-robots-tag')] : []),
+    ]
+    const hasNoindex = robotsDirectives.some((v) => /\bnoindex\b/i.test(v))
+    assert(hasNoindex, `${path}: expected noindex directive, got ${JSON.stringify(robotsDirectives)}`)
   }
 
   // 4. Static SEO & AI discovery endpoints
@@ -298,7 +312,7 @@ async function runChecks() {
     assert(txt.includes('/agents') && txt.includes('/compare') && txt.includes('/use-cases'), `${path} missing links to /agents, /compare, /use-cases`)
   }
 
-  for (const path of ['/.well-known/mcp.json', '/.well-known/agent-card.json']) {
+  for (const path of ['/.well-known/mcp.json']) {
     const res = await fetch(BASE + path)
     assert(res.status === 200, `${path}: expected 200, got ${res.status}`)
     const raw = await res.text()
@@ -316,12 +330,36 @@ async function runChecks() {
     for (const f of failures) console.error(`  - ${f}`)
     process.exitCode = 1
   } else {
-    console.log(`\nPASS: ${PUBLIC_ROUTES.length} public routes, ${NOINDEX_ROUTES.length} noindex routes, sitemap (${locs.length} URLs), robots.txt, llms.txt, llms-full.txt, SKILL.md, and .well-known/* all verified cleanly.`)
+    console.log(`\nPASS: ${PUBLIC_ROUTES.length} public routes, ${NOINDEX_ROUTES.length} noindex routes, sitemap (${locs.length} URLs), robots.txt, llms.txt, llms-full.txt, SKILL.md, and /.well-known/mcp.json all verified cleanly.`)
+  }
+}
+
+async function cleanupChild(child) {
+  if (!child || !child.pid) return
+  try {
+    process.kill(-child.pid, 'SIGTERM')
+  } catch {
+    return
+  }
+  await new Promise((r) => setTimeout(r, 300))
+  try {
+    process.kill(-child.pid, 'SIGKILL')
+  } catch {
+    // already exited
   }
 }
 
 async function main() {
   let child = null
+  let cleaning = false
+  const handleSignal = (signal) => {
+    if (cleaning) return
+    cleaning = true
+    const exitCode = signal === 'SIGINT' ? 130 : 143
+    void cleanupChild(child).finally(() => process.exit(exitCode))
+  }
+  process.on('SIGINT', handleSignal)
+  process.on('SIGTERM', handleSignal)
   try {
     if (SHOULD_SPAWN) {
       const mode = process.env.SEO_MODE === 'preview' ? 'preview' : 'dev'
@@ -336,18 +374,11 @@ async function main() {
     }
     await runChecks()
   } finally {
-    if (child && child.pid) {
-      try {
-        process.kill(-child.pid, 'SIGTERM')
-      } catch {
-        // already exited
-      }
-      await new Promise((r) => setTimeout(r, 300))
-      try {
-        process.kill(-child.pid, 'SIGKILL')
-      } catch {
-        // already exited
-      }
+    process.off('SIGINT', handleSignal)
+    process.off('SIGTERM', handleSignal)
+    if (!cleaning) {
+      cleaning = true
+      await cleanupChild(child)
     }
   }
   process.exit(process.exitCode || 0)

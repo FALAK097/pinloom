@@ -92,7 +92,7 @@ function UseCasesIndexPage() {
             ))}
           </div>
 
-          <div className="uc-filter-row" role="tablist" aria-label="Filter use cases">
+          <div className="uc-filter-row" role="group" aria-label="Filter use cases">
             {useCaseCategories.map((cat) => {
               const count =
                 cat.id === 'all'
@@ -102,8 +102,7 @@ function UseCasesIndexPage() {
                 <button
                   key={cat.id}
                   type="button"
-                  role="tab"
-                  aria-selected={category === cat.id}
+                  aria-pressed={category === cat.id}
                   className={`uc-filter-pill ${category === cat.id ? 'is-active' : ''}`}
                   onClick={() => setCategory(cat.id)}
                 >

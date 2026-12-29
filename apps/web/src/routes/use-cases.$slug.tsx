@@ -71,7 +71,7 @@ export const Route = createFileRoute('/use-cases/$slug')({
 function UseCaseDetailPage() {
   const { slug } = Route.useParams()
   const useCase = getUseCase(slug)
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   if (!useCase) return null
 
@@ -85,10 +85,15 @@ function UseCaseDetailPage() {
     .map((relatedSlug) => getUseCase(relatedSlug))
     .filter((item): item is UseCase => Boolean(item))
 
-  function handleCopy() {
-    navigator.clipboard?.writeText(installCode).catch(() => {})
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1800)
+  async function handleCopy() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable')
+      await navigator.clipboard.writeText(installCode)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+    }
+    window.setTimeout(() => setCopyState('idle'), 2200)
   }
 
   return (
@@ -161,9 +166,17 @@ function UseCaseDetailPage() {
             <div className="uc-code-box">
               <div className="uc-code-head">
                 <span>{useCase.name} snippet</span>
-                <button type="button" className="if-copy-btn" onClick={handleCopy}>
-                  {copied ? <Check size={12} aria-hidden="true" /> : <ClipboardCopy size={12} aria-hidden="true" />}
-                  {copied ? 'Copied' : 'Copy'}
+                <button type="button" className="if-copy-btn" onClick={() => void handleCopy()}>
+                  {copyState === 'copied' ? (
+                    <Check size={12} aria-hidden="true" />
+                  ) : (
+                    <ClipboardCopy size={12} aria-hidden="true" />
+                  )}
+                  {copyState === 'copied'
+                    ? 'Copied'
+                    : copyState === 'failed'
+                      ? 'Copy failed — select manually'
+                      : 'Copy'}
                 </button>
               </div>
               <pre>

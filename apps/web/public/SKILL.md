@@ -13,7 +13,6 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
 - **Authentication**: `Authorization: Bearer plm_<token>` (Pro workspace token managed at `https://pinloom.morrowoodstudio.dev/app/settings`)
 - **Discovery docs**:
   - Server card: `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json`
-  - Agent card: `https://pinloom.morrowoodstudio.dev/.well-known/agent-card.json`
   - Concise index: `https://pinloom.morrowoodstudio.dev/llms.txt`
   - Full reference: `https://pinloom.morrowoodstudio.dev/llms-full.txt`
   - MCP guide: `https://pinloom.morrowoodstudio.dev/agents`

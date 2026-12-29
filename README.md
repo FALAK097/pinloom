@@ -141,7 +141,6 @@ Machine-readable discovery files live under `apps/web/public/`:
 - [`llms.txt`](apps/web/public/llms.txt) and [`llms-full.txt`](apps/web/public/llms-full.txt)
 - [`SKILL.md`](apps/web/public/SKILL.md) (setup snippets for Claude Code, Cursor, Codex & safe workflow rules)
 - [`.well-known/mcp.json`](apps/web/public/.well-known/mcp.json) (SEP-2127 MCP Server Card)
-- [`.well-known/agent-card.json`](apps/web/public/.well-known/agent-card.json) (A2A Agent Card)
 
 ## Plans
 

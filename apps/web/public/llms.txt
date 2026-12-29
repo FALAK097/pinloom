@@ -57,7 +57,6 @@ Built by Morrowood Studio. MIT licensed and self-hostable on Cloudflare Workers,
 - [Full Knowledge Base (llms-full.txt)](https://pinloom.morrowoodstudio.dev/llms-full.txt): Complete architecture, MCP specs, install snippets, 10-competitor matrix, and FAQ bank.
 - [Agent Skill (SKILL.md)](https://pinloom.morrowoodstudio.dev/SKILL.md): Ready-to-use agent instructions, client configs, and safe workflow rules for Pinloom MCP.
 - [MCP Server Card](https://pinloom.morrowoodstudio.dev/.well-known/mcp.json): SEP-2127 JSON discovery metadata for the Pinloom remote MCP server.
-- [A2A Agent Card](https://pinloom.morrowoodstudio.dev/.well-known/agent-card.json): A2A discovery card referencing Pinloom's MCP endpoint and skills.
 
 ## Legal & Source
 

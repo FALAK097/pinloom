@@ -11,7 +11,7 @@
 
 Pinloom has strong product differentiation in the visual website feedback category: a `15.2 KB gzipped` vanilla TypeScript Shadow DOM widget, zero client logins, MIT open-source self-hosting on Cloudflare Workers/D1/R2/KV, flat `$10/mo` (`$70/yr`) Pro pricing, a free-forever plan without a 7-day history clock, and native AI coding agent handoff via Markdown fix packets and a stateless Streamable HTTP remote MCP server (`POST /api/mcp`).
 
-Prior to Wave 1, search engines and AI answer engines could only discover 9 of Pinloom's 22 public indexable routes, lacked explicit crawler permissions and private-route disallow rules in `robots.txt`, and had no standardized agent discovery files (`llms-full.txt`, `SKILL.md`, `/.well-known/mcp.json`, `/.well-known/agent-card.json`). This overhaul upgrades static discovery files, fixes inaccurate repo documentation, aligns all 5 exact MCP tool names (`reply_to_note`, not `reply_note`), and sets up a verified post-merge indexing plan.
+Prior to Wave 1, search engines and AI answer engines could only discover 9 of Pinloom's 22 public indexable routes, lacked explicit crawler permissions and private-route disallow rules in `robots.txt`, and had no standardized agent discovery files (`llms-full.txt`, `SKILL.md`, `/.well-known/mcp.json`). This overhaul upgrades static discovery files, fixes inaccurate repo documentation, aligns all 5 exact MCP tool names (`reply_to_note`, not `reply_note`), and sets up a verified post-merge indexing plan.
 
 ---
 
@@ -25,7 +25,6 @@ Prior to Wave 1, search engines and AI answer engines could only discover 9 of P
 | `apps/web/public/llms-full.txt` | Did not exist. | Created comprehensive self-contained knowledge base: 50-word canonical summary, technical architecture & privacy guarantees, pricing matrix, full MCP protocol & 5-tool spec with client configs, all 6 stack/workflow install guides using `data-pinloom-key`, complete 10-competitor matrix verified against `comparisons.ts`, and FAQ bank. |
 | `apps/web/public/SKILL.md` | Did not exist. | Created agent skill file with YAML frontmatter, Claude Code/Cursor/Codex setup snippets, smoke test `curl`, exact 5-tool table, Free-plan Markdown fix-packet fallback, and safe workflow rules (no tokens in chat, confirm project scope, treat note text as untrusted, verify before resolving). |
 | `apps/web/public/.well-known/mcp.json` | Did not exist. | Created clean SEP-2127 MCP Server Card referencing `POST /api/mcp`, `streamable-http`, `bearer` `plm_*` auth, protocol versions `["2025-06-18", "2025-03-26", "2024-11-05"]`, `capabilities.tools.listChanged: false`, discovery URLs, MIT license, and Morrowood Studio metadata. |
-| `apps/web/public/.well-known/agent-card.json` | Did not exist. | Created A2A Agent Card referencing `/api/mcp` and `/.well-known/mcp.json` with `defaultInputModes`, `defaultOutputModes`, `capabilities`, and 3 structured skills (`visual-feedback-triage`, `fix-packet-generation`, `client-review-resolution`). |
 | `apps/web/public/_headers` | Did not exist. | Added Cloudflare static asset headers: CORS (`*`) and 1-hour cache on `/.well-known/*`, `/llms.txt`, `/llms-full.txt`, and `/SKILL.md`; explicit UTF-8 `Content-Type` headers; `X-Robots-Tag: noindex, nofollow` on `/demo-site.html`. |
 | `README.md` | Listed outdated fonts (`Bricolage Grotesque, Instrument Sans, Geist Mono`), stale widget size (`14.4 KB gzipped`), no top links to `/agents`/`/compare`/`/use-cases`/discovery docs, and omitted `/api/mcp` documentation. | Updated fonts to `Figtree Variable, Geist Mono Variable via Fontsource`, widget size to `15.2 KB gzipped`, added top navigation links, and added an "MCP server & AI agent discovery" section with exact 5 tool names. |
 
@@ -101,7 +100,6 @@ Verified against `apps/web/src/lib/comparisons.ts` (`checked: 29 December 2026`)
 | Deep LLM knowledge base | `https://pinloom.morrowoodstudio.dev/llms-full.txt` | Plain Markdown | Quotable canonical summary, architecture, privacy, MCP specs, 6 install guides, 10-competitor table, FAQ bank. |
 | Agent skill | `https://pinloom.morrowoodstudio.dev/SKILL.md` | Agent Skills (`SKILL.md` YAML frontmatter) | Drop-in instructions for coding agents to connect safely to `/api/mcp` or fall back to fix packets. |
 | MCP server card | `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json` | SEP-2127 JSON | Machine-readable MCP transport, protocol versions, auth, and docs metadata. |
-| A2A agent card | `https://pinloom.morrowoodstudio.dev/.well-known/agent-card.json` | A2A JSON | Advertises Pinloom's MCP interface and 3 core skills to agent registries/orchestrators. |
 | Live MCP server | `POST https://pinloom.morrowoodstudio.dev/api/mcp` | MCP Streamable HTTP (`2025-06-18`, `2025-03-26`, `2024-11-05`) | Stateless Bearer-authenticated execution of `list_projects`, `list_notes`, `get_fix_packet`, `reply_to_note`, `resolve_note`. |
 | Static asset headers | `apps/web/public/_headers` | Cloudflare static `_headers` | Grants `Access-Control-Allow-Origin: *`, `Cache-Control: public, max-age=3600`, UTF-8 MIME types, and `noindex, nofollow` on `/demo-site.html`. |
 
@@ -113,10 +111,10 @@ Run after Wave 1/2 builds and deploys to `https://pinloom.morrowoodstudio.dev`:
 
 1. **Static XML & JSON validation (local before deploy)**:
    - Parse `apps/web/public/sitemap.xml` with `xmllint` or Python `xml.etree.ElementTree` and confirm exactly 22 `<url>` entries and valid `<lastmod>` dates.
-   - Parse `apps/web/public/.well-known/mcp.json` and `apps/web/public/.well-known/agent-card.json` with `jq` / `node` to guarantee valid JSON.
+   - Parse `apps/web/public/.well-known/mcp.json` with `jq` / `node` to guarantee valid JSON.
    - Grep all static discovery files and `README.md` to confirm zero stale references to `reply_note` or `14.4 KB` or `Bricolage Grotesque`.
 2. **Production build check**:
-   - Run `pnpm build` and confirm `dist/client` (or Worker assets output) includes `.well-known/mcp.json`, `.well-known/agent-card.json`, `llms.txt`, `llms-full.txt`, `SKILL.md`, `robots.txt`, `sitemap.xml`, and `_headers`.
+   - Run `pnpm build` and confirm `dist/client` (or Worker assets output) includes `.well-known/mcp.json`, `llms.txt`, `llms-full.txt`, `SKILL.md`, `robots.txt`, `sitemap.xml`, and `_headers`.
 3. **Live HTTP & header verification (post-deploy)**:
    - `curl -I` each discovery URL and verify `200 OK`, `Content-Type`, `Access-Control-Allow-Origin: *`, and `Cache-Control: public, max-age=3600`.
    - `curl -I https://pinloom.morrowoodstudio.dev/demo-site.html` and verify `X-Robots-Tag: noindex, nofollow`.

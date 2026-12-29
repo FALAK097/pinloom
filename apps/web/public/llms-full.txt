@@ -31,7 +31,7 @@ Pinloom is an open-source visual client feedback tool for web studios. One 15.2 
 ### Privacy & Security Guarantees
 
 - The widget is designed **never** to read or transmit form input values, passwords, payment fields, cookies, local storage, or keystrokes.
-- Automatic page screenshots (Pro) are opt-in and shown to the reviewer before sending. Studios can exclude sensitive elements with selector rules.
+- Automatic page screenshots (Pro) are available only when the studio enables them for a review link. When enabled, the reviewer's screenshot checkbox starts checked (reviewers can uncheck it before pinning), and pinning a note captures and uploads the screenshot before the round is sent. The draft tray shows only a "Screenshot" label rather than an image preview. Capture excludes only Pinloom's own `pinloom-widget` elements, `script[data-pinloom-capture]`, and `noscript` tags; studio-configurable selector exclusion rules are not currently supported.
 - Marketing site uses no advertising cookies, no cross-site trackers, and no session replay. The interactive demo runs completely client-side in the browser.
 - Backend security controls: scoped project public keys (`pk_live_*`), origin allowlists, signed review links (`/r/<token>`), workspace-isolated hashed MCP bearer tokens (`plm_*`), strict Zod validation, rate limiting, and private R2 storage.
 - Pinloom does not sell personal data and does not use client feedback to train public models.
@@ -74,7 +74,6 @@ Billing is handled by **Dodo Payments** as merchant of record (checkout, subscri
 - `https://pinloom.morrowoodstudio.dev/llms-full.txt` — this full knowledge base
 - `https://pinloom.morrowoodstudio.dev/SKILL.md` — agent skill instructions & safe workflow rules
 - `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json` — SEP-2127 MCP Server Card
-- `https://pinloom.morrowoodstudio.dev/.well-known/agent-card.json` — A2A Agent Card
 
 ### Client Configuration Snippets
 
@@ -179,10 +178,10 @@ In Shopify Admin: **Online Store → Themes → Edit code → `layout/theme.liqu
 
 ### 3. WordPress (`/use-cases/wordpress`)
 
-In your theme or child theme's `functions.php` (requires WordPress 6.3+ for the `strategy` argument):
+In your child theme's existing `functions.php` (omit any duplicate opening `<?php` tag; if placing in a new `wp-content/mu-plugins/pinloom.php` file, start the file with `<?php`). Requires WordPress 6.3+ for the `strategy` argument:
 
 ```php
-<?php
+// Add inside functions.php (prefix with <?php in a new mu-plugin file)
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_script(
         'pinloom-widget',
@@ -206,21 +205,24 @@ add_filter('script_loader_tag', function ($tag, $handle, $src) {
 
 ### 4. Next.js (`/use-cases/nextjs`)
 
-In the App Router root layout (`app/layout.tsx`):
+In the App Router root layout (`app/layout.tsx`). To keep production completely script-free, conditionally render the entire `<Script>` element (for example, `process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production'`):
 
 ```tsx
+import type { ReactNode } from 'react'
 import Script from 'next/script'
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
         {children}
-        <Script
-          src="https://pinloom.morrowoodstudio.dev/widget.js"
-          data-pinloom-key="pk_live_your_key"
-          strategy="afterInteractive"
-        />
+        {process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production' ? (
+          <Script
+            src="https://pinloom.morrowoodstudio.dev/widget.js"
+            data-pinloom-key="pk_live_your_key"
+            strategy="afterInteractive"
+          />
+        ) : null}
       </body>
     </html>
   )

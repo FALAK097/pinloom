@@ -360,9 +360,8 @@ export const useCases: Array<UseCase> = [
       'Pinloom collects visual client feedback on WordPress sites without installing a heavy plugin, using a 15.2 KB Shadow DOM widget loaded via wp_enqueue_script. Clients leave pinned notes with zero client logins on Elementor, Gutenberg, or classic themes. Free forever covers 1 site, Pro is $10/mo ($70/yr), MIT open source with fix packets and MCP.',
     installTitle: 'Enqueue cleanly inside functions.php',
     installNote:
-      'Add this snippet to your child theme’s functions.php (or a tiny site-specific mu-plugin) so theme updates never overwrite it. It skips wp-admin and loads deferred in the footer on front-end pages.',
-    installCode: `<?php
-// functions.php or mu-plugin (WordPress 6.3+)
+      'Add this snippet inside your child theme’s existing functions.php (without adding a second <?php opening tag), or place it in a new wp-content/mu-plugins/pinloom.php file starting with <?php so theme updates never overwrite it. It skips wp-admin and loads deferred in the footer on front-end pages.',
+    installCode: `// Add inside your child theme's functions.php (prefix with <?php in a new mu-plugin file)
 add_action( 'wp_enqueue_scripts', function () {
   if ( is_admin() || is_customize_preview() ) return;
   wp_enqueue_script(
@@ -446,7 +445,7 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
       'Pinloom integrates into Next.js via next/script in app/layout.tsx with a hydration-safe 15.2 KB Shadow DOM widget and zero client logins. Review Vercel previews directly, then send fix packets or connect Claude Code, Cursor, and Codex over /api/mcp. Free forever or $10/mo ($70/yr) Pro, MIT open source.',
     installTitle: 'Load safely with next/script in app/layout.tsx',
     installNote:
-      'Use strategy="afterInteractive" so React hydration completes cleanly with zero mismatches. In production, you can swap the literal key for process.env.NEXT_PUBLIC_PINLOOM_KEY to enable it on staging or previews only.',
+      'Use strategy="afterInteractive" so React hydration completes cleanly with zero mismatches. To keep production completely script-free, conditionally render the entire <Script> element (for example, checking process.env.NEXT_PUBLIC_VERCEL_ENV !== "production").',
     installCode: `// app/layout.tsx
 import type { ReactNode } from 'react'
 import Script from 'next/script'
@@ -508,7 +507,7 @@ export default function RootLayout({
       },
       {
         q: 'Can I restrict Pinloom to Vercel preview or staging environments?',
-        a: 'Yes. Wrap the <Script> tag in a check such as process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" (or supply your project key via process.env.NEXT_PUBLIC_PINLOOM_KEY), keeping production completely script-free if preferred.',
+        a: 'Yes. Conditionally render the entire <Script> element — for example, wrapping it in process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" (or checking a staging-only env flag before rendering <Script>) — so widget.js is never loaded in production.',
       },
       {
         q: 'How does the Next.js + MCP coding agent workflow work?',
