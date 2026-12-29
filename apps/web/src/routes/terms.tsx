@@ -3,20 +3,31 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Container } from '../components/Container'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
+import { breadcrumbSchema, buildHead, graphSchema, webPageSchema } from '../lib/seo'
 import { site } from '../lib/site'
 
+const TERMS_TITLE = 'Terms of Service · Pinloom Cloud & MIT License'
+const TERMS_DESCRIPTION =
+  'Plain-English terms for Pinloom Cloud subscriptions, Free and Pro billing through Dodo Payments, acceptable use, and the MIT open-source license.'
+
 export const Route = createFileRoute('/terms')({
-  head: () => ({
-    meta: [
-      { title: 'Terms · Pinloom' },
-      {
-        name: 'description',
-        content: 'Terms for using Pinloom Cloud and the open-source Pinloom repository.',
-      },
-      { property: 'og:url', content: `${site.url}/terms` },
-    ],
-    links: [{ rel: 'canonical', href: `${site.url}/terms` }],
-  }),
+  head: () =>
+    buildHead({
+      title: TERMS_TITLE,
+      description: TERMS_DESCRIPTION,
+      path: '/terms',
+      jsonLd: graphSchema([
+        webPageSchema({
+          name: TERMS_TITLE,
+          description: TERMS_DESCRIPTION,
+          path: '/terms',
+        }),
+        breadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Terms', path: '/terms' },
+        ]),
+      ]),
+    }),
   component: TermsPage,
 })
 

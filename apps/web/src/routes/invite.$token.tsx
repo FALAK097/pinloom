@@ -17,7 +17,10 @@ import {
 
 export const Route = createFileRoute('/invite/$token')({
   head: () => ({
-    meta: [{ title: 'Join your team | Pinloom' }],
+    meta: [
+      { title: 'Join your team | Pinloom' },
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
   }),
   component: InvitePage,
 })

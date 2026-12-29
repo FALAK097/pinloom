@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react'
 
+import { HOME_FAQS } from '../lib/faqs'
 import { site } from '../lib/site'
 import { AsciiBadge } from './asciicn/ascii-badge'
 import { LogoMark, STUDIO_AVATAR_COLORS } from './Brand'
@@ -49,6 +50,38 @@ export function StackShowcaseBand() {
       </div>
 
       <ShowcaseSiteMockups />
+
+      <nav className="showcase-stack-links" aria-label="Platform and team guides">
+        <Link to="/use-cases/$slug" params={{ slug: 'nextjs' }} className="showcase-stack-pill">
+          Next.js guide
+        </Link>
+        <Link to="/use-cases/$slug" params={{ slug: 'webflow' }} className="showcase-stack-pill">
+          Webflow guide
+        </Link>
+        <Link to="/use-cases/$slug" params={{ slug: 'shopify' }} className="showcase-stack-pill">
+          Shopify guide
+        </Link>
+        <Link to="/use-cases/$slug" params={{ slug: 'wordpress' }} className="showcase-stack-pill">
+          WordPress guide
+        </Link>
+        <Link
+          to="/use-cases/$slug"
+          params={{ slug: 'web-agencies' }}
+          className="showcase-stack-pill"
+        >
+          Web agencies
+        </Link>
+        <Link
+          to="/use-cases/$slug"
+          params={{ slug: 'freelancers' }}
+          className="showcase-stack-pill"
+        >
+          Freelancers
+        </Link>
+        <Link to="/use-cases" className="showcase-stack-pill">
+          All guides →
+        </Link>
+      </nav>
 
       <div className="showcase-split">
         <div className="showcase-split-copy">
@@ -194,7 +227,7 @@ export function HowItWorksSection() {
                 </span>
               </div>
               <code className="micro-code">
-                &lt;script src=&quot;.../widget.js&quot; data-key=&quot;pk_live_8f4c&quot; defer&gt;&lt;/script&gt;
+                &lt;script src=&quot;.../widget.js&quot; data-pinloom-key=&quot;pk_live_8f4c&quot; defer&gt;&lt;/script&gt;
               </code>
               <div className="setup-mini-link-row">
                 <span className="setup-mini-link-label">Maya · Homepage v2</span>
@@ -430,33 +463,6 @@ export function WorkflowSplitsSection() {
   )
 }
 
-const faqs = [
-  {
-    q: 'Do my clients need an account?',
-    a: 'No. You send a private review link. They open it, point at what they mean, type a note, and send. They leave a name once so you know who left the note.',
-  },
-  {
-    q: 'Will it work on my client’s site?',
-    a: 'Yes, if it renders HTML. WordPress, Webflow, Shopify, Squarespace, Next.js, Astro, or plain HTML. It is one deferred script tag, with no browser extension and no framework requirement.',
-  },
-  {
-    q: 'How do notes reach my studio?',
-    a: 'Notes land in your Pinloom inbox. You can also send each review to email, Slack, or Google Chat. One tidy message per review, not one per note.',
-  },
-  {
-    q: 'How does the fix packet work?',
-    a: 'Pinloom turns every open note into one markdown packet with its selector, element, status, and your client’s words. Copy it into Claude Code, Codex, Cursor, or any agent. Pro adds Composio connections, so email and updates can go through your own apps.',
-  },
-  {
-    q: 'What does the free plan include?',
-    a: 'One active site, 20 notes a month, one integration, and unlimited client reviewers. No card needed. Pro is $10 a month, or $70 a year.',
-  },
-  {
-    q: 'Is Pinloom open source?',
-    a: 'Yes, under the MIT License. Use Pinloom Cloud for the managed version, or self-host it on your own Cloudflare account.',
-  },
-]
-
 export function FaqSection() {
   return (
     <SectionBand className="faq-section" aria-labelledby="faq-title">
@@ -476,7 +482,7 @@ export function FaqSection() {
         </div>
 
         <div className="faq-list">
-          {faqs.map((faq, index) => (
+          {HOME_FAQS.map((faq, index) => (
             <details className="faq-item" key={faq.q} open={index === 0}>
               <summary>
                 {faq.q}

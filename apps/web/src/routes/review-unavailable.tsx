@@ -4,6 +4,12 @@ import { Logo } from '../components/Brand'
 import { Container } from '../components/Container'
 
 export const Route = createFileRoute('/review-unavailable')({
+  head: () => ({
+    meta: [
+      { title: 'Review link unavailable · Pinloom' },
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
+  }),
   component: ReviewUnavailablePage,
 })
 

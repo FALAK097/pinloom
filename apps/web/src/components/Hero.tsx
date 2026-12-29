@@ -12,12 +12,12 @@ export function Hero() {
       <div className="hero-grid">
         <div className="hero-copy">
           <h1 id="hero-title" className="hero-title">
-            Get client feedback on live sites without the chase.
+            Visual client feedback on live sites, without the chase.
           </h1>
 
           <p className="hero-lede">
             Add one script tag, send a private review link, and let clients pin notes right on the
-            page. Everything lands in one calm inbox, ready for your team or AI agent.
+            page. Everything lands in one calm inbox, ready for your team or AI coding agent.
           </p>
 
           <div className="hero-ctas">

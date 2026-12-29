@@ -1,0 +1,861 @@
+/* ==========================================================================
+   Use Cases Hub, Stack Guides & Shared SEO/AEO Components
+   Pure White & Pin Vermilion (#E54D2E) + Warm Stone neutrals
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Shared AEO Quick Answer Card (/agents, /compare/$slug, /use-cases/$slug)
+   -------------------------------------------------------------------------- */
+
+.aeo-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: 760px;
+  margin: clamp(1.75rem, 3vw, 2.5rem) auto 0;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 12px;
+  background: #faf8f6;
+  text-align: left;
+}
+
+.aeo-summary-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary-deep);
+}
+
+.aeo-summary-card p {
+  font-size: 0.96rem;
+  line-height: 1.62;
+  color: var(--color-ink-2);
+  text-wrap: pretty;
+}
+
+/* --------------------------------------------------------------------------
+   Use Cases Index (/use-cases)
+   -------------------------------------------------------------------------- */
+
+.uc-hero {
+  padding-top: clamp(2.75rem, 5vw, 4.25rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.uc-dir-title {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.uc-highlights {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.75rem;
+}
+
+.uc-highlight-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.82rem;
+  color: var(--color-ink-soft);
+}
+
+.uc-highlight-pill svg {
+  color: var(--color-success);
+  flex: none;
+}
+
+.uc-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.uc-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.uc-filter-pill span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.uc-filter-pill:hover {
+  border-color: #f4c5b8;
+  color: var(--color-ink);
+}
+
+.uc-filter-pill.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.uc-dir-section {
+  padding-top: 1rem;
+  padding-bottom: clamp(3rem, 5.5vw, 4.5rem);
+}
+
+.uc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.uc-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  min-width: 0;
+  padding: clamp(1.45rem, 2.6vw, 1.9rem);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #ffffff;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.uc-card:hover {
+  border-color: #f4c5b8;
+  box-shadow: 0 16px 36px -26px rgb(229 77 46 / 0.28);
+  transform: translateY(-2px);
+}
+
+.uc-card-dither {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.uc-card:hover .uc-card-dither,
+.uc-benefit-card:hover .uc-card-dither {
+  opacity: 1;
+}
+
+.uc-card-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.uc-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.uc-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.uc-card-arrow {
+  color: var(--color-ink-mute);
+  flex: none;
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.uc-card:hover .uc-card-arrow,
+.uc-crosslink-card:hover .uc-card-arrow {
+  color: var(--color-primary);
+  transform: translateX(3px);
+}
+
+.uc-card h2,
+.uc-crosslink-card h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.uc-card p,
+.uc-crosslink-card p {
+  font-size: 0.93rem;
+  line-height: 1.56;
+  color: var(--color-ink-soft);
+}
+
+.uc-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  font-size: 0.82rem;
+  color: var(--color-ink-mute);
+}
+
+.uc-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Cross-links band on /use-cases */
+
+.uc-crosslinks-section {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  padding-bottom: clamp(1rem, 2.5vw, 2rem);
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.uc-crosslinks-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.uc-crosslinks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.uc-crosslink-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+  padding: clamp(1.45rem, 2.6vw, 1.9rem);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #faf8f6;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.uc-crosslink-card:hover {
+  border-color: #f4c5b8;
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.uc-crosslink-card .uc-card-link {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Use Case Detail (/use-cases/$slug)
+   -------------------------------------------------------------------------- */
+
+.uc-detail-hero {
+  padding-top: clamp(2.75rem, 5vw, 4.25rem);
+  padding-bottom: clamp(2.25rem, 4vw, 3.25rem);
+  border-bottom: 1px solid var(--color-line-soft);
+}
+
+.uc-detail-title {
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.15rem, 4.3vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.024em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.uc-detail-lede {
+  max-width: 58ch;
+  font-size: 1.06rem;
+  line-height: 1.62;
+  color: var(--color-ink-soft);
+  text-wrap: pretty;
+}
+
+.uc-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.uc-quick-answer {
+  margin-top: clamp(2rem, 3.5vw, 2.75rem);
+}
+
+/* Install snippet section */
+
+.uc-install-section {
+  padding-block: clamp(3rem, 5.5vw, 4.5rem);
+}
+
+.uc-install-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+  align-items: center;
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: #faf8f6;
+}
+
+.uc-install-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.uc-section-heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  line-height: 1.18;
+  letter-spacing: -0.018em;
+  color: var(--color-ink);
+}
+
+.uc-install-copy p {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.uc-install-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.1rem;
+  margin-top: 0.25rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.uc-install-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.uc-install-meta svg {
+  color: var(--color-success);
+  flex: none;
+}
+
+.uc-code-box {
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.uc-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.95rem;
+  border-bottom: 1px solid var(--color-line-soft);
+  background: #faf8f6;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--color-ink-soft);
+}
+
+.uc-code-box pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+  white-space: pre;
+}
+
+/* Steps grid */
+
+.uc-steps-section {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.uc-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: clamp(2rem, 3.5vw, 2.75rem) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uc-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.uc-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.uc-step-card h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.16rem;
+  line-height: 1.28;
+  color: var(--color-ink);
+}
+
+.uc-step-card p {
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--color-ink-soft);
+}
+
+/* Benefits grid */
+
+.uc-benefits-section {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.uc-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: clamp(2rem, 3.5vw, 2.75rem);
+}
+
+.uc-benefit-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 1.6rem;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #faf8f6;
+  transition: border-color 160ms ease;
+}
+
+.uc-benefit-card:hover {
+  border-color: #f4c5b8;
+}
+
+.uc-benefit-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.uc-benefit-card h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.18rem;
+  line-height: 1.28;
+  color: var(--color-ink);
+}
+
+.uc-benefit-card p {
+  font-size: 0.93rem;
+  line-height: 1.58;
+  color: var(--color-ink-soft);
+}
+
+/* Related comparisons & guides */
+
+.uc-related-section {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.uc-related-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.6rem;
+}
+
+.uc-related-head h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  color: var(--color-ink);
+}
+
+.uc-related-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.uc-related-group h3 {
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-mute);
+}
+
+.uc-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uc-related-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.95rem 1.15rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--color-ink-mute);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.uc-related-item:hover {
+  border-color: #f4c5b8;
+  background: #fffaf8;
+  color: var(--color-primary);
+}
+
+.uc-related-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.uc-related-item strong {
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.uc-related-item span {
+  font-size: 0.82rem;
+  color: var(--color-ink-mute);
+}
+
+.uc-related-item svg {
+  flex: none;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Agents MCP Tool Reference (/agents)
+   -------------------------------------------------------------------------- */
+
+.agents-mcp-ref {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.agents-mcp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.agents-mcp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: #faf8f6;
+}
+
+.agents-mcp-card code {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.agents-mcp-card p {
+  font-size: 0.89rem;
+  line-height: 1.54;
+  color: var(--color-ink-soft);
+}
+
+.agents-mcp-discovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #ffffff;
+  font-size: 0.88rem;
+  color: var(--color-ink-soft);
+}
+
+.agents-mcp-discovery a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-primary-deep);
+  text-decoration: underline;
+  text-decoration-color: rgb(229 77 46 / 0.35);
+  text-underline-offset: 3px;
+}
+
+.agents-mcp-discovery a:hover {
+  color: var(--color-primary);
+  text-decoration-color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Compare Matrix Table (/compare)
+   -------------------------------------------------------------------------- */
+
+.compare-matrix-wrap {
+  width: 100%;
+  margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #ffffff;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.compare-matrix {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.compare-matrix th,
+.compare-matrix td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--color-line-soft);
+  vertical-align: middle;
+  color: var(--color-ink-2);
+}
+
+.compare-matrix thead th {
+  position: sticky;
+  top: 0;
+  background: #faf8f6;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+}
+
+.compare-matrix tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #ffffff;
+  font-weight: 500;
+  color: var(--color-ink);
+  white-space: nowrap;
+  border-right: 1px solid var(--color-line-soft);
+}
+
+.compare-matrix thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #faf8f6;
+  border-right: 1px solid var(--color-line-soft);
+}
+
+.compare-matrix tbody tr:last-child th,
+.compare-matrix tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.compare-matrix tbody tr.is-pinloom th,
+.compare-matrix tbody tr.is-pinloom td {
+  background: var(--color-primary-tint);
+  font-weight: 500;
+}
+
+.compare-matrix tbody tr:hover th,
+.compare-matrix tbody tr:hover td {
+  background: #faf8f6;
+}
+
+.compare-matrix tbody tr.is-pinloom:hover th,
+.compare-matrix tbody tr.is-pinloom:hover td {
+  background: var(--color-primary-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Compare FAQ Spacing (/compare and /compare/$slug)
+   -------------------------------------------------------------------------- */
+
+.compare-faq-section {
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
+  border-top: 1px solid var(--color-line-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Shared Showcase Stack Links (/)
+   -------------------------------------------------------------------------- */
+
+.showcase-stack-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: clamp(1.5rem, 3vw, 2.1rem);
+}
+
+.showcase-stack-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-ink-soft);
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.showcase-stack-pill:hover {
+  border-color: #f4c5b8;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-deep);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive (clean down to 390px, zero horizontal overflow)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 960px) {
+  .uc-grid,
+  .uc-crosslinks-grid,
+  .uc-install-card,
+  .uc-steps-grid,
+  .uc-benefits-grid,
+  .uc-related-columns,
+  .agents-mcp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .uc-hero,
+  .uc-detail-hero {
+    padding-top: 2.25rem;
+  }
+
+  .uc-install-card,
+  .uc-card,
+  .uc-crosslink-card,
+  .uc-step-card,
+  .uc-benefit-card {
+    padding: 1.25rem;
+  }
+
+  .aeo-summary-card {
+    padding: 1rem 1.1rem;
+  }
+
+  .uc-code-box pre {
+    padding: 0.85rem 0.9rem;
+    font-size: 0.74rem;
+  }
+
+  .compare-matrix th,
+  .compare-matrix td {
+    padding: 0.72rem 0.75rem;
+    font-size: 0.83rem;
+  }
+}

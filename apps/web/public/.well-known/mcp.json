@@ -1,0 +1,37 @@
+{
+  "serverInfo": {
+    "name": "pinloom",
+    "version": "1.0.0"
+  },
+  "description": "Remote MCP server for Pinloom client website feedback. List projects and pinned client notes, generate structured Markdown fix packets, reply to client notes, and resolve items.",
+  "protocolVersions": [
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05"
+  ],
+  "endpoint": "https://pinloom.morrowoodstudio.dev/api/mcp",
+  "transport": "streamable-http",
+  "authentication": {
+    "type": "bearer",
+    "header": "Authorization",
+    "prefix": "Bearer",
+    "tokenFormat": "plm_*",
+    "manageUrl": "https://pinloom.morrowoodstudio.dev/app/settings"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "documentationUrl": "https://pinloom.morrowoodstudio.dev/agents",
+  "skillUrl": "https://pinloom.morrowoodstudio.dev/SKILL.md",
+  "llmsTxtUrl": "https://pinloom.morrowoodstudio.dev/llms.txt",
+  "llmsFullTxtUrl": "https://pinloom.morrowoodstudio.dev/llms-full.txt",
+  "repositoryUrl": "https://github.com/FALAK097/pinloom",
+  "license": "MIT",
+  "provider": {
+    "name": "Morrowood Studio",
+    "url": "https://morrowoodstudio.dev",
+    "email": "hello@morrowoodstudio.dev"
+  }
+}

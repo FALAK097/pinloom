@@ -6,25 +6,46 @@ import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { IntegrationRow } from '../components/marketing/IntegrationRow'
 import { comparisons, getComparison, type Comparison } from '../lib/comparisons'
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  buildHead,
+  faqPageSchema,
+  graphSchema,
+  webPageSchema,
+} from '../lib/seo'
 import { site } from '../lib/site'
 
 export const Route = createFileRoute('/compare/$slug')({
   head: ({ params }) => {
     const comparison = getComparison(params.slug)
-    const title = comparison ? `${comparison.title} · Pinloom` : 'Compare · Pinloom'
-    const description = comparison?.lede ?? site.description
-    const url = `${site.url}/compare/${params.slug}`
-
-    return {
-      meta: [
-        { title },
-        { name: 'description', content: description },
-        { property: 'og:title', content: title },
-        { property: 'og:description', content: description },
-        { property: 'og:url', content: url },
-      ],
-      links: [{ rel: 'canonical', href: url }],
+    if (!comparison) {
+      return {
+        meta: [
+          { title: 'Comparison not found · Pinloom' },
+          { name: 'robots', content: 'noindex, nofollow' },
+        ],
+      }
     }
+
+    return buildHead({
+      title: comparison.metaTitle,
+      description: comparison.metaDescription,
+      path: `/compare/${comparison.slug}`,
+      jsonLd: graphSchema([
+        webPageSchema({
+          name: comparison.title,
+          description: comparison.metaDescription,
+          path: `/compare/${comparison.slug}`,
+        }),
+        faqPageSchema(comparison.faqs, absoluteUrl(`/compare/${comparison.slug}`)),
+        breadcrumbSchema([
+          { name: 'Home', path: '/' },
+          { name: 'Comparisons', path: '/compare' },
+          { name: comparison.name, path: `/compare/${comparison.slug}` },
+        ]),
+      ]),
+    })
   },
   loader: ({ params }): Comparison => {
     const comparison = getComparison(params.slug)
@@ -39,7 +60,9 @@ function ComparePage() {
   const comparison = getComparison(slug)
   if (!comparison) return null
 
-  const related = comparisons.filter((item) => item.slug !== slug).slice(0, 3)
+  const related = comparison.relatedSlugs
+    .map((relatedSlug) => getComparison(relatedSlug))
+    .filter((item): item is Comparison => Boolean(item))
 
   return (
     <div className="subpage">
@@ -77,6 +100,11 @@ function ComparePage() {
               <span className="compare-strip-label">Sends to</span>
               <IntegrationRow compact />
             </div>
+
+            <aside className="aeo-summary-card" aria-label="Quick answer">
+              <span className="aeo-summary-label">Quick answer</span>
+              <p>{comparison.answerSummary}</p>
+            </aside>
           </Container>
         </section>
 
@@ -157,6 +185,47 @@ function ComparePage() {
           </Container>
         </section>
 
+        <section className="compare-faq-section" aria-labelledby="compare-faq-title">
+          <Container>
+            <div className="faq-grid">
+              <div className="faq-intro">
+                <span className="section-pill">Questions</span>
+                <h2 id="compare-faq-title" className="section-title">
+                  Frequently asked questions.
+                </h2>
+                <p className="section-lede">
+                  Weighing Pinloom against {comparison.name} for your team? Email{' '}
+                  <a className="text-link" href={`mailto:${site.email}`}>
+                    {site.email}
+                  </a>{' '}
+                  anytime.
+                </p>
+              </div>
+
+              <div className="faq-list">
+                {comparison.faqs.map((faq, index) => (
+                  <details className="faq-item" key={faq.q} open={index === 0}>
+                    <summary>
+                      {faq.q}
+                      <span className="faq-plus" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                          <path
+                            d="M6 1.5V10.5M1.5 6H10.5"
+                            stroke="currentColor"
+                            strokeWidth="1.7"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      </span>
+                    </summary>
+                    <p className="faq-answer">{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </Container>
+        </section>
+
         <section className="section compare-more-section" aria-labelledby="compare-more-title">
           <Container>
             <div className="compare-more-head">
@@ -183,6 +252,17 @@ function ComparePage() {
                   </div>
                 </Link>
               ))}
+            </div>
+
+            <div className="showcase-stack-links" aria-label="Explore more guides">
+              <Link to="/use-cases" className="showcase-stack-pill">
+                Explore stack guides
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+              <Link to="/agents" className="showcase-stack-pill">
+                AI agent MCP
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
             </div>
           </Container>
         </section>

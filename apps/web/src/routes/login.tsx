@@ -11,6 +11,7 @@ import {
 } from '../components/dashboard/AuthShell'
 import { cx, validateEmail } from '../components/dashboard/format'
 import { ApiError, errorMessage, getMe, login } from '../lib/dashboard-client'
+import { buildHead } from '../lib/seo'
 import { site } from '../lib/site'
 
 type AuthSearch = {
@@ -43,9 +44,14 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>): AuthSearch => validateAuthSearch(search),
-  head: () => ({
-    meta: [{ title: 'Sign in | Pinloom' }],
-  }),
+  head: () =>
+    buildHead({
+      title: 'Sign in | Pinloom',
+      description:
+        'Sign in to your Pinloom workspace to review pinned website feedback, reply to clients, resolve notes, and copy structured AI fix packets.',
+      path: '/login',
+      robots: 'noindex, follow',
+    }),
   component: LoginPage,
 })
 

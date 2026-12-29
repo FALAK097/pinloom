@@ -36,7 +36,10 @@ export const Route = createFileRoute('/app')({
     projectId: typeof search.projectId === 'string' && search.projectId ? search.projectId : undefined,
   }),
   head: () => ({
-    meta: [{ title: 'Inbox | Pinloom' }],
+    meta: [
+      { title: 'Inbox | Pinloom' },
+      { name: 'robots', content: 'noindex, nofollow' },
+    ],
   }),
   component: AppLayout,
 })

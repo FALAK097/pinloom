@@ -29,6 +29,8 @@ import { Route as CompareSlugRouteImport } from './routes/compare.$slug'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as StatusTokenRouteImport } from './routes/status.$token'
+import { Route as UseCasesIndexRouteImport } from './routes/use-cases.index'
+import { Route as UseCasesSlugRouteImport } from './routes/use-cases.$slug'
 import { Route as ApiAppComposioRouteImport } from './routes/api/app/composio'
 import { Route as ApiAppIntegrationsRouteImport } from './routes/api/app/integrations'
 import { Route as ApiAppNotesRouteImport } from './routes/api/app/notes'
@@ -162,6 +164,16 @@ const RTokenRoute = RTokenRouteImport.update({
 const StatusTokenRoute = StatusTokenRouteImport.update({
   id: '/status/$token',
   path: '/status/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesIndexRoute = UseCasesIndexRouteImport.update({
+  id: '/use-cases/',
+  path: '/use-cases/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UseCasesSlugRoute = UseCasesSlugRouteImport.update({
+  id: '/use-cases/$slug',
+  path: '/use-cases/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAppComposioRoute = ApiAppComposioRouteImport.update({
@@ -358,7 +370,9 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/use-cases/$slug': typeof UseCasesSlugRoute
   '/compare/': typeof CompareIndexRoute
+  '/use-cases/': typeof UseCasesIndexRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
@@ -414,7 +428,9 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/use-cases/$slug': typeof UseCasesSlugRoute
   '/compare': typeof CompareIndexRoute
+  '/use-cases': typeof UseCasesIndexRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
@@ -471,7 +487,9 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/use-cases/$slug': typeof UseCasesSlugRoute
   '/compare/': typeof CompareIndexRoute
+  '/use-cases/': typeof UseCasesIndexRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
@@ -529,7 +547,9 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/use-cases/$slug'
     | '/compare/'
+    | '/use-cases/'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
@@ -585,7 +605,9 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/use-cases/$slug'
     | '/compare'
+    | '/use-cases'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
@@ -641,7 +663,9 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/use-cases/$slug'
     | '/compare/'
+    | '/use-cases/'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
@@ -693,7 +717,9 @@ export interface RootRouteChildren {
   InviteTokenRoute: typeof InviteTokenRoute
   RTokenRoute: typeof RTokenRoute
   StatusTokenRoute: typeof StatusTokenRoute
+  UseCasesSlugRoute: typeof UseCasesSlugRoute
   CompareIndexRoute: typeof CompareIndexRoute
+  UseCasesIndexRoute: typeof UseCasesIndexRoute
   ApiAppComposioRoute: typeof ApiAppComposioRoute
   ApiAppIntegrationsRoute: typeof ApiAppIntegrationsRouteWithChildren
   ApiAppNotesRoute: typeof ApiAppNotesRouteWithChildren
@@ -855,6 +881,20 @@ declare module '@tanstack/react-router' {
       path: '/status/$token'
       fullPath: '/status/$token'
       preLoaderRoute: typeof StatusTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/': {
+      id: '/use-cases/'
+      path: '/use-cases'
+      fullPath: '/use-cases/'
+      preLoaderRoute: typeof UseCasesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases/$slug': {
+      id: '/use-cases/$slug'
+      path: '/use-cases/$slug'
+      fullPath: '/use-cases/$slug'
+      preLoaderRoute: typeof UseCasesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/app/composio': {
@@ -1278,7 +1318,9 @@ const rootRouteChildren: RootRouteChildren = {
   InviteTokenRoute: InviteTokenRoute,
   RTokenRoute: RTokenRoute,
   StatusTokenRoute: StatusTokenRoute,
+  UseCasesSlugRoute: UseCasesSlugRoute,
   CompareIndexRoute: CompareIndexRoute,
+  UseCasesIndexRoute: UseCasesIndexRoute,
   ApiAppComposioRoute: ApiAppComposioRoute,
   ApiAppIntegrationsRoute: ApiAppIntegrationsRouteWithChildren,
   ApiAppNotesRoute: ApiAppNotesRouteWithChildren,

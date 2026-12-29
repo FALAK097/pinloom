@@ -2,10 +2,15 @@ export const site = {
   name: 'Pinloom',
   domain: 'pinloom.morrowoodstudio.dev',
   url: 'https://pinloom.morrowoodstudio.dev',
-  title: 'Pinloom · Client feedback, pinned to the exact spot',
+  title: 'Pinloom — Visual Website Feedback Tool for Studios & AI Agents',
   description:
-    'Client feedback for web studios. One tiny script lets clients point at anything on their site and leave a note. Notes land in a tidy inbox, email, Slack, or Google Chat, ready to fix.',
+    'Open-source visual website feedback tool for web studios. Clients pin notes on live sites with no login; hand fixes to Slack, email, or AI agents via MCP.',
   shortDescription: 'Client feedback, pinned to the exact spot.',
+  ogImage: 'https://pinloom.morrowoodstudio.dev/og.png',
+  ogImageAlt:
+    'Pinloom visual website feedback tool showing a live pinned comment and structured AI fix packet',
+  locale: 'en_US',
+  lastmod: '2026-12-29',
   github: 'https://github.com/FALAK097/pinloom',
   studio: 'https://morrowoodstudio.dev',
   studioName: 'Morrowood Studio',

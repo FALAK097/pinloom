@@ -6,6 +6,7 @@
 @import "./styles/demo.css";
 @import "./styles/docs.css";
 @import "./styles/redesign.css";
+@import "./styles/use-cases.css";
 
 @theme {
   --font-display: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

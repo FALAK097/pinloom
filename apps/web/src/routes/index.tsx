@@ -15,59 +15,51 @@ import {
 import { PricingSection } from '../components/PricingSection'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
+import { HOME_FAQS } from '../lib/faqs'
+import {
+  absoluteUrl,
+  buildHead,
+  faqPageSchema,
+  graphSchema,
+  howToSchema,
+  organizationSchema,
+  softwareApplicationSchema,
+  websiteSchema,
+} from '../lib/seo'
 import { site } from '../lib/site'
 
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Pinloom',
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Web',
-  url: site.url,
-  description: site.description,
-  license: 'https://opensource.org/license/mit',
-  sameAs: [site.github],
-  publisher: {
-    '@type': 'Organization',
-    name: 'Morrowood Studio',
-    url: site.studio,
-  },
-  offers: [
-    {
-      '@type': 'Offer',
-      name: 'Free',
-      price: '0',
-      priceCurrency: 'USD',
-      description: 'One active site, about 20 notes a month, one integration.',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Pro',
-      price: '10',
-      priceCurrency: 'USD',
-      description:
-        'Unlimited sites and notes, screenshots, every integration, team members, and AI agent access. $70 a year.',
-    },
-  ],
-}
-
 export const Route = createFileRoute('/')({
-  head: () => ({
-    meta: [
-      { title: site.title },
-      { name: 'description', content: site.description },
-      { property: 'og:title', content: 'Pinloom · Client feedback, pinned to the spot' },
-      { property: 'og:description', content: site.shortDescription },
-      { property: 'og:url', content: site.url },
-    ],
-    links: [{ rel: 'canonical', href: site.url }],
-    scripts: [
-      {
-        type: 'application/ld+json',
-        children: JSON.stringify(structuredData),
-      },
-    ],
-  }),
+  head: () =>
+    buildHead({
+      title: site.title,
+      description: site.description,
+      path: '/',
+      jsonLd: graphSchema([
+        organizationSchema(),
+        websiteSchema(),
+        softwareApplicationSchema(),
+        howToSchema({
+          name: 'How to collect visual client feedback with Pinloom',
+          description:
+            'Set up live website client feedback in under two minutes with one deferred script tag and a private review link.',
+          steps: [
+            {
+              name: 'Add one script tag',
+              text: 'Paste the 15.2 KB deferred Pinloom Shadow DOM script tag onto your staging or live website with your public project key.',
+            },
+            {
+              name: 'Share a private review link',
+              text: 'Send your client a private review link. They open the real site without creating an account and pin notes directly on elements.',
+            },
+            {
+              name: 'Fix and resolve from one inbox',
+              text: 'Receive one tidy summary in email, Slack, or Google Chat, hand structured fix packets or MCP notes to your coding agent, and resolve notes live.',
+            },
+          ],
+        }),
+        faqPageSchema(HOME_FAQS, absoluteUrl('/')),
+      ]),
+    }),
   component: HomePage,
 })
 

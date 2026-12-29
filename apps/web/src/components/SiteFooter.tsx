@@ -112,6 +112,9 @@ export function SiteFooter() {
             <h3>Resources</h3>
             <ul>
               <li>
+                <Link to="/use-cases">Use cases</Link>
+              </li>
+              <li>
                 <Link to="/compare">All comparisons</Link>
               </li>
               <li>
