@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUp, Check, Copy, Mail } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import { useState } from 'react'
 
 import { comparisons } from '../lib/comparisons'
@@ -82,6 +82,9 @@ export function SiteFooter() {
                 <Link to="/agents">AI agents</Link>
               </li>
               <li>
+                <Link to="/use-cases">Use cases</Link>
+              </li>
+              <li>
                 <Link to="/" hash="pricing">
                   Pricing
                 </Link>
@@ -109,16 +112,29 @@ export function SiteFooter() {
           </div>
 
           <div className="footer-col">
-            <h3>Resources</h3>
+            <h3>Company</h3>
             <ul>
               <li>
-                <Link to="/use-cases">Use cases</Link>
+                <a
+                  href="https://waitlyze.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-all-link"
+                >
+                  Waitlyze
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
               </li>
               <li>
-                <Link to="/compare">All comparisons</Link>
-              </li>
-              <li>
-                <Link to="/agents">MCP for agents</Link>
+                <a
+                  href="https://cogni.morrowoodstudio.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-all-link"
+                >
+                  Cogni
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
               </li>
               <li>
                 <Link to="/privacy">Privacy</Link>
