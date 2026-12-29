@@ -3,10 +3,13 @@
 
 APP_URL="http://localhost:3000"
 
-# Leave these empty to exercise the "Founding studios are opening" checkout fallback.
+# Leave these empty to exercise the checkout-not-configured fallback.
 DODO_PAYMENTS_ENVIRONMENT="test_mode"
 DODO_PAYMENTS_API_KEY=""
 DODO_PAYMENTS_WEBHOOK_KEY=""
+DODO_PRO_MONTHLY_PRODUCT_ID=""
+DODO_PRO_ANNUAL_PRODUCT_ID=""
+# Legacy paid product IDs are still mapped to Pro for existing subscribers.
 DODO_STUDIO_MONTHLY_PRODUCT_ID=""
 DODO_STUDIO_ANNUAL_PRODUCT_ID=""
 DODO_AGENCY_MONTHLY_PRODUCT_ID=""

@@ -8,6 +8,8 @@ import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
 import { env } from './env.server'
 import {
   HttpError,
+  REVIEW_CORS_HEADERS,
+  createRateLimiter,
   parseWith,
   readJson,
   reviewError,
@@ -16,8 +18,70 @@ import {
 } from './http.server'
 
 const MAX_INGEST_BYTES = 1024 * 1024
+const MAX_SCREENSHOT_BYTES = Math.floor(2.5 * 1024 * 1024)
+const SCREENSHOT_KEY_RE = /^screenshots\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9._-]+$/
+const SCREENSHOT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
+type ScreenshotType = (typeof SCREENSHOT_TYPES)[number]
+const SCREENSHOT_EXT: Record<ScreenshotType, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+const DAY_MS = 86_400_000
+const MAX_SCREENSHOTS_PER_PROJECT_DAY = 200
 const ROUND_KEY_RE = /^[A-Za-z0-9._:-]+$/
 const FALLBACK_BRAND_COLOR = '#FF5A36'
+
+const allowScreenshotUpload = createRateLimiter(60_000, 60)
+
+function screenshotPrefix(workspaceId: string, projectId: string): string {
+  return `screenshots/${workspaceId}/${projectId}/`
+}
+
+function validScreenshotKey(value: string | null | undefined, workspaceId: string, projectId: string): string | null {
+  if (!value) return null
+  const key = value.trim()
+  if (!key || key.length > 320) return null
+  if (!SCREENSHOT_KEY_RE.test(key)) return null
+  if (!key.startsWith(screenshotPrefix(workspaceId, projectId))) return null
+  return key
+}
+
+function detectScreenshotType(bytes: Uint8Array): ScreenshotType | null {
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg'
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a
+  ) {
+    return 'image/png'
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return 'image/webp'
+  }
+  return null
+}
+
+function declaredScreenshotType(request: Request): ScreenshotType | null {
+  const raw = (request.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase()
+  return (SCREENSHOT_TYPES as readonly string[]).includes(raw) ? (raw as ScreenshotType) : null
+}
 
 export type PublicMessage = {
   id: string
@@ -34,6 +98,7 @@ export type PublicNote = {
   text: string
   status: string
   selector: string | null
+  screenshotUrl: string | null
   createdAt: number
   messages: PublicMessage[]
 }
@@ -75,6 +140,7 @@ type ReviewContext = {
   clientName: string
   brandColor: string
   badgeVisible: boolean
+  screenshots: boolean
   siteUrl: string
   targetUrl: string | null
 }
@@ -193,12 +259,18 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
     clientName: row.link_client_name?.trim() || 'there',
     brandColor,
     badgeVisible,
+    screenshots: limits.screenshots,
     siteUrl: row.project_site_url,
     targetUrl: row.link_target_url,
   }
 }
 
-async function loadPublicNotes(projectId: string): Promise<PublicNote[]> {
+function publicScreenshotUrl(token: string, key: string | null): string | null {
+  if (!key) return null
+  return '/api/v1/review/screenshot?token=' + encodeURIComponent(token) + '&key=' + encodeURIComponent(key)
+}
+
+async function loadPublicNotes(projectId: string, token: string): Promise<PublicNote[]> {
   const rows = await dbAll<NoteRow>('SELECT * FROM notes WHERE project_id = ? ORDER BY created_at ASC, ordinal ASC', projectId)
   const messages = await loadMessagesByNoteIds(rows.map((row) => row.id))
   return rows.map((row) => ({
@@ -208,6 +280,7 @@ async function loadPublicNotes(projectId: string): Promise<PublicNote[]> {
     text: row.text,
     status: row.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
     selector: row.selector ?? null,
+    screenshotUrl: publicScreenshotUrl(token, row.screenshot_key ?? null),
     createdAt: row.created_at,
     messages: messages.get(row.id) ?? [],
   }))
@@ -219,13 +292,14 @@ export async function handleGetReview(request: Request): Promise<Response> {
     const token = (url.searchParams.get('token') ?? '').trim()
     const review = await findReviewByToken(token)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
-    const notes = await loadPublicNotes(review.projectId)
+    const notes = await loadPublicNotes(review.projectId, token)
     return reviewJson({
       review: {
         projectName: review.projectName,
         clientName: review.clientName,
         brandColor: review.brandColor,
         badgeVisible: review.badgeVisible,
+        features: { screenshots: review.screenshots },
       },
       notes,
     })
@@ -310,6 +384,7 @@ const ingestNoteSchema = z.object({
   targetHtml: optionalTrimmed(1600),
   targetRect: plainObjectField(2000, 'note.targetRect'),
   context: plainObjectField(8000, 'note.context'),
+  screenshotKey: z.string().trim().max(320).nullish(),
 })
 
 const ingestSchema = z.object({
@@ -386,10 +461,13 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
     body.notes.forEach((note, index) => {
       const noteId = randomId('note')
       noteIds.push(noteId)
+      const screenshotKey = limits.screenshots
+        ? validScreenshotKey(note.screenshotKey, review.workspace.id, review.projectId)
+        : null
       statements.push(
         env.DB.prepare(
           `INSERT INTO notes (id, project_id, round_id, review_link_id, ordinal, type, text, status, url, selector, selector_quality, target_text, target_html, target_rect, viewport, user_agent, context_json, screenshot_key, created_at, resolved_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL)`,
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
         ).bind(
           noteId,
           review.projectId,
@@ -407,6 +485,7 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
           viewportJson,
           userAgent,
           note.context ? JSON.stringify(note.context) : null,
+          screenshotKey,
           now,
         ),
       )
@@ -483,5 +562,78 @@ export async function handleReviewRedirect(request: Request, token: string): Pro
   } catch (error) {
     console.error('review_redirect_failed', { name: error instanceof Error ? error.name : 'unknown' })
     return redirectTo(unavailableUrl)
+  }
+}
+
+export async function handleReviewScreenshotUpload(request: Request): Promise<Response> {
+  try {
+    const url = new URL(request.url)
+    const token = (url.searchParams.get('token') ?? '').trim()
+    const review = await findReviewByToken(token)
+    if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    if (!review.screenshots) {
+      return reviewError(402, 'plan_limit', 'Screenshots are available on the Pro plan. Your note can still be sent without one.')
+    }
+    if (!env.FILES) return reviewError(503, 'not_configured', 'Screenshot storage is not configured.')
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowScreenshotUpload(ip)) return reviewError(429, 'rate_limited', 'Too many screenshots. Try again in a minute.')
+    const declared = declaredScreenshotType(request)
+    if (!declared) return reviewError(415, 'unsupported_media_type', 'Upload a JPEG, PNG or WebP screenshot.')
+    const contentLength = Number(request.headers.get('content-length') || 0)
+    if (contentLength > MAX_SCREENSHOT_BYTES) return reviewError(413, 'too_large', 'Screenshot must be 2.5 MB or smaller.')
+    const buffer = await request.arrayBuffer()
+    if (buffer.byteLength === 0) return reviewError(400, 'empty_upload', 'Screenshot was empty.')
+    if (buffer.byteLength > MAX_SCREENSHOT_BYTES) return reviewError(413, 'too_large', 'Screenshot must be 2.5 MB or smaller.')
+    const bytes = new Uint8Array(buffer)
+    const detected = detectScreenshotType(bytes)
+    if (!detected || detected !== declared) return reviewError(415, 'invalid_image', 'Screenshot file type did not match.')
+
+    const now = Date.now()
+    const countRow = await dbFirst<{ count: number }>(
+      'SELECT COUNT(*) AS count FROM notes WHERE project_id = ? AND screenshot_key IS NOT NULL AND created_at >= ?',
+      review.projectId,
+      now - DAY_MS,
+    )
+    if (Number(countRow?.count ?? 0) >= MAX_SCREENSHOTS_PER_PROJECT_DAY) {
+      return reviewError(429, 'screenshot_limit', 'This project reached its daily screenshot limit.')
+    }
+
+    const key = `${screenshotPrefix(review.workspace.id, review.projectId)}${randomId('shot')}.${SCREENSHOT_EXT[detected]}`
+    if (!SCREENSHOT_KEY_RE.test(key)) return reviewError(500, 'internal_error', 'Could not create a screenshot key.')
+    await env.FILES.put(key, bytes, {
+      httpMetadata: { contentType: detected, cacheControl: 'private, max-age=3600' },
+      customMetadata: { projectId: review.projectId, workspaceId: review.workspace.id },
+    })
+    return reviewJson({ screenshotKey: key }, 201)
+  } catch (error) {
+    console.error('review_screenshot_upload_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    return reviewError(500, 'internal_error', 'Could not save the screenshot. Your note can still be sent.')
+  }
+}
+
+export async function handlePublicScreenshot(request: Request): Promise<Response> {
+  try {
+    const url = new URL(request.url)
+    const token = (url.searchParams.get('token') ?? '').trim()
+    const key = (url.searchParams.get('key') ?? '').trim()
+    const review = await findReviewByToken(token)
+    if (!review || !env.FILES) return reviewError(404, 'not_found', 'Screenshot not found.')
+    const ownedKey = validScreenshotKey(key, review.workspace.id, review.projectId)
+    if (!ownedKey) return reviewError(404, 'not_found', 'Screenshot not found.')
+    const row = await dbFirst<{ id: string }>(
+      'SELECT id FROM notes WHERE project_id = ? AND screenshot_key = ? LIMIT 1',
+      review.projectId,
+      ownedKey,
+    )
+    if (!row) return reviewError(404, 'not_found', 'Screenshot not found.')
+    const object = await env.FILES.get(ownedKey)
+    if (!object) return reviewError(404, 'not_found', 'Screenshot not found.')
+    const headers = new Headers(REVIEW_CORS_HEADERS)
+    headers.set('Content-Type', object.httpMetadata?.contentType || 'image/jpeg')
+    headers.set('Cache-Control', 'private, max-age=3600')
+    return new Response(object.body, { status: 200, headers })
+  } catch (error) {
+    console.error('public_screenshot_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    return reviewError(500, 'internal_error', 'Could not load the screenshot.')
   }
 }

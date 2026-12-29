@@ -30,7 +30,7 @@ export const Route = createFileRoute('/app')({
     projectId: typeof search.projectId === 'string' && search.projectId ? search.projectId : undefined,
   }),
   head: () => ({
-    meta: [{ title: 'Inbox | Pinloom Studio' }],
+    meta: [{ title: 'Inbox | Pinloom' }],
   }),
   component: AppLayout,
 })
@@ -233,7 +233,7 @@ function InboxPage() {
                 ? `You have used all ${noteLimit} notes this month on Free.`
                 : `${notesUsed} of ${noteLimit} notes used this month on Free.`}
             </strong>
-            <span>Studio adds unlimited notes, five sites, and direct integrations.</span>
+            <span>Pro adds unlimited notes, unlimited sites, screenshots, and team members.</span>
           </div>
           <Link to="/app/billing" className="d-btn d-btn-secondary d-btn-sm">
             See plans

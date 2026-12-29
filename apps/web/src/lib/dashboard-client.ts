@@ -2,8 +2,8 @@
 // Every helper talks to the contract paths with cookie credentials and
 // throws an ApiError with a friendly message plus status and upgrade flags.
 
-export type PlanId = 'free' | 'studio' | 'agency'
-export type PaidPlanId = 'studio' | 'agency'
+export type PlanId = 'free' | 'pro'
+export type PaidPlanId = 'pro'
 export type BillingInterval = 'monthly' | 'annual'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
 export type NoteType = 'change' | 'copy' | 'bug' | 'question'
@@ -20,6 +20,7 @@ export type Subscription = {
 export type Me = {
   user: { id: string; name: string; email: string }
   workspace: { id: string; name: string; plan: PlanId; subscription: Subscription | null }
+  workspaces?: WorkspaceSummary[]
   usage: { projects: number; notesThisMonth: number; integrations: number }
   limits: {
     projects: number | null
@@ -216,8 +217,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
 export function normalizePlan(value: unknown): PlanId {
   const plan = typeof value === 'string' ? value.toLowerCase() : ''
-  if (plan === 'studio') return 'studio'
-  if (plan === 'agency') return 'agency'
+  if (plan === 'pro' || plan === 'studio' || plan === 'agency') return 'pro'
   return 'free'
 }
 
@@ -368,6 +368,9 @@ export async function getMe(): Promise<Me | null> {
         mcp: limits.mcp === true,
         badge: limits.badge !== false,
       },
+      workspaces: Array.isArray(raw.workspaces)
+        ? raw.workspaces.map((item, index) => normalizeWorkspaceSummary(item, index))
+        : [],
     }
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null
@@ -379,7 +382,7 @@ export async function login(input: { email: string; password: string }): Promise
   await apiRequest('/api/auth/login', { method: 'POST', body: input, skipAuthRedirect: true })
 }
 
-export async function signup(input: { name: string; email: string; password: string }): Promise<void> {
+export async function signup(input: { name: string; email: string; password: string; inviteToken?: string }): Promise<void> {
   await apiRequest('/api/auth/signup', { method: 'POST', body: input, skipAuthRedirect: true })
 }
 
@@ -535,7 +538,7 @@ export async function createPortal(): Promise<{ portalUrl: string }> {
 // ---------------------------------------------------------------------------
 
 export function isPaidPlan(plan: PlanId): plan is PaidPlanId {
-  return plan === 'studio' || plan === 'agency'
+  return plan === 'pro'
 }
 
 export function isApiError(error: unknown): error is ApiError {
@@ -546,4 +549,263 @@ export function errorMessage(error: unknown, fallback = 'Something went wrong. T
   if (error instanceof ApiError) return error.message
   if (error instanceof Error && error.message) return error.message
   return fallback
+}
+
+// ---------------------------------------------------------------------------
+// Agent access (API tokens + remote MCP). Added for the agent-access workstream.
+// ---------------------------------------------------------------------------
+
+export type ApiToken = {
+  id: string
+  name: string
+  prefix: string
+  lastUsedAt: Timestamp
+  createdAt: Timestamp
+}
+
+export type CreatedApiToken = {
+  id: string
+  name: string
+  prefix: string
+  createdAt: Timestamp
+  rawToken: string
+}
+
+function normalizeApiToken(raw: Partial<ApiToken> | null | undefined): ApiToken {
+  return {
+    id: asString(raw?.id),
+    name: asString(raw?.name, 'API token'),
+    prefix: asString(raw?.prefix, 'plm_'),
+    lastUsedAt: raw?.lastUsedAt ?? null,
+    createdAt: raw?.createdAt ?? null,
+  }
+}
+
+export async function listTokens(): Promise<ApiToken[]> {
+  const data = await apiRequest<{ tokens?: Partial<ApiToken>[] }>('/api/app/tokens')
+  return Array.isArray(data?.tokens) ? data.tokens.map(normalizeApiToken) : []
+}
+
+export async function createToken(name: string): Promise<CreatedApiToken> {
+  const data = await apiRequest<{
+    token?: { id?: unknown; name?: unknown; prefix?: unknown; createdAt?: unknown; rawToken?: unknown }
+  }>('/api/app/tokens', { method: 'POST', body: { name } })
+  const token = data?.token
+  if (!token || typeof token.rawToken !== 'string' || !token.rawToken) {
+    throw new ApiError('The token was created but its secret was not returned. Revoke it and try again.', 502)
+  }
+  return {
+    id: asString(token.id),
+    name: asString(token.name, name),
+    prefix: asString(token.prefix, token.rawToken.slice(0, 8)),
+    createdAt: (token.createdAt as Timestamp) ?? null,
+    rawToken: token.rawToken,
+  }
+}
+
+export async function deleteToken(id: string): Promise<void> {
+  await apiRequest(`/api/app/tokens/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+// ---------------------------------------------------------------------------
+// Team + workspace invites (team workstream)
+// ---------------------------------------------------------------------------
+
+export type TeamRole = 'OWNER' | 'ADMIN' | 'MEMBER'
+export type InviteRole = 'ADMIN' | 'MEMBER'
+export type InviteStatus = 'pending' | 'expired' | 'accepted' | 'revoked'
+
+export type WorkspaceSummary = {
+  id: string
+  name: string
+  plan: PlanId
+  role: string
+}
+
+export type TeamMember = {
+  id: string
+  userId: string
+  name: string
+  email: string
+  role: TeamRole
+  joinedAt: Timestamp
+  isYou: boolean
+}
+
+export type TeamInvite = {
+  id: string
+  email: string
+  role: InviteRole
+  status: InviteStatus
+  createdAt: Timestamp
+  expiresAt: Timestamp
+  inviteUrl: string | null
+  emailSent?: boolean
+}
+
+export type TeamData = {
+  members: TeamMember[]
+  invites: TeamInvite[]
+  canManage: boolean
+  role: TeamRole
+  plan: PlanId
+  limits: { team?: boolean }
+}
+
+export type PublicInvite = {
+  workspaceName: string
+  email: string
+  role: InviteRole
+  inviterName: string | null
+  expired: boolean
+  accepted: boolean
+  revoked: boolean
+  expiresAt: Timestamp
+}
+
+export type InviteInfo = {
+  invite: PublicInvite
+  requiresAuth: boolean
+  signedInEmail: string | null
+}
+
+export function normalizeTeamRole(value: unknown): TeamRole {
+  const role = asString(value).toUpperCase()
+  if (role === 'OWNER' || role === 'ADMIN') return role
+  return 'MEMBER'
+}
+
+function normalizeInviteRole(value: unknown): InviteRole {
+  return asString(value).toUpperCase() === 'ADMIN' ? 'ADMIN' : 'MEMBER'
+}
+
+export function normalizeWorkspaceSummary(raw: unknown, index = 0): WorkspaceSummary {
+  const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+  return {
+    id: asString(value.id, `workspace-${index}`),
+    name: asString(value.name, 'Workspace'),
+    plan: normalizePlan(value.plan),
+    role: normalizeTeamRole(value.role),
+  }
+}
+
+function normalizeTeamMember(raw: Partial<TeamMember> | null | undefined, index: number): TeamMember {
+  const id = asString(raw?.id) || asString(raw?.userId) || `member-${index}`
+  const userId = asString(raw?.userId) || id
+  return {
+    id,
+    userId,
+    name: asString(raw?.name, 'Teammate'),
+    email: asString(raw?.email),
+    role: normalizeTeamRole(raw?.role),
+    joinedAt: raw?.joinedAt ?? null,
+    isYou: raw?.isYou === true,
+  }
+}
+
+function normalizeInviteStatus(value: unknown): InviteStatus {
+  return value === 'expired' || value === 'accepted' || value === 'revoked' ? value : 'pending'
+}
+
+function normalizeTeamInvite(raw: Partial<TeamInvite> | null | undefined, index: number): TeamInvite {
+  return {
+    id: asString(raw?.id, `invite-${index}`),
+    email: asString(raw?.email),
+    role: normalizeInviteRole(raw?.role),
+    status: normalizeInviteStatus(raw?.status),
+    createdAt: raw?.createdAt ?? null,
+    expiresAt: raw?.expiresAt ?? null,
+    inviteUrl: typeof raw?.inviteUrl === 'string' && raw.inviteUrl ? raw.inviteUrl : null,
+    emailSent: typeof raw?.emailSent === 'boolean' ? raw.emailSent : undefined,
+  }
+}
+
+export async function listTeam(): Promise<TeamData> {
+  const data = await apiRequest<{
+    members?: Partial<TeamMember>[]
+    invites?: Partial<TeamInvite>[]
+    canManage?: boolean
+    role?: string
+    plan?: string
+    limits?: Record<string, unknown>
+  }>('/api/app/team')
+  return {
+    members: Array.isArray(data?.members) ? data.members.map((item, index) => normalizeTeamMember(item, index)) : [],
+    invites: Array.isArray(data?.invites) ? data.invites.map((item, index) => normalizeTeamInvite(item, index)) : [],
+    canManage: data?.canManage === true,
+    role: normalizeTeamRole(data?.role),
+    plan: normalizePlan(data?.plan),
+    limits: { team: data?.limits?.team === true },
+  }
+}
+
+export async function inviteTeamMember(input: { email: string; role: InviteRole }): Promise<TeamInvite> {
+  const data = await apiRequest<unknown>('/api/app/team/invite', { method: 'POST', body: input })
+  return normalizeTeamInvite(unwrap<Partial<TeamInvite>>(data, 'invite'), 0)
+}
+
+export async function revokeTeamInvite(id: string): Promise<void> {
+  await apiRequest(`/api/app/team/invites/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export async function updateTeamMemberRole(id: string, role: InviteRole): Promise<TeamMember> {
+  const data = await apiRequest<unknown>(`/api/app/team/members/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { role },
+  })
+  return normalizeTeamMember(unwrap<Partial<TeamMember>>(data, 'member'), 0)
+}
+
+export async function removeTeamMember(id: string): Promise<void> {
+  await apiRequest(`/api/app/team/members/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export async function getInvite(token: string): Promise<InviteInfo | null> {
+  try {
+    const data = await apiRequest<{
+      invite?: Partial<PublicInvite> & { expiresAt?: Timestamp }
+      requiresAuth?: boolean
+      signedInEmail?: string | null
+    }>(`/api/invites/${encodeURIComponent(token)}`, { skipAuthRedirect: true })
+    const raw = data?.invite
+    if (!raw || typeof raw !== 'object') return null
+    return {
+      invite: {
+        workspaceName: asString(raw.workspaceName, 'a team'),
+        email: asString(raw.email),
+        role: normalizeInviteRole(raw.role),
+        inviterName: typeof raw.inviterName === 'string' && raw.inviterName ? raw.inviterName : null,
+        expired: raw.expired === true,
+        accepted: raw.accepted === true,
+        revoked: raw.revoked === true,
+        expiresAt: raw.expiresAt ?? null,
+      },
+      requiresAuth: data?.requiresAuth !== false,
+      signedInEmail: typeof data?.signedInEmail === 'string' && data.signedInEmail ? data.signedInEmail : null,
+    }
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null
+    throw error
+  }
+}
+
+export async function acceptInvite(token: string): Promise<{ workspaceId: string; workspaceName?: string; role?: InviteRole }> {
+  const data = await apiRequest<{ workspaceId?: string; workspaceName?: string; role?: string }>(
+    `/api/invites/${encodeURIComponent(token)}/accept`,
+    { method: 'POST', skipAuthRedirect: true },
+  )
+  const workspaceId = asString(data?.workspaceId)
+  if (!workspaceId) throw new ApiError('The invite was accepted but no workspace came back. Open your dashboard.', 502)
+  return {
+    workspaceId,
+    workspaceName: typeof data?.workspaceName === 'string' ? data.workspaceName : undefined,
+    role: typeof data?.role === 'string' ? normalizeInviteRole(data.role) : undefined,
+  }
+}
+
+export async function switchWorkspace(workspaceId: string): Promise<Me> {
+  await apiRequest('/api/auth/workspace', { method: 'POST', body: { workspaceId } })
+  const me = await getMe()
+  if (!me) throw new ApiError('We could not switch workspaces. Sign in again and retry.', 401)
+  return me
 }

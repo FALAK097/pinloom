@@ -437,11 +437,11 @@ const faqs = [
   },
   {
     q: 'How does the fix packet work?',
-    a: 'Pinloom turns every open note into one markdown packet with its selector, element, status, and your client’s words. Copy it into Claude Code, Codex, Cursor, or any agent. Agency adds Composio connections, so email and updates can go through your own apps.',
+    a: 'Pinloom turns every open note into one markdown packet with its selector, element, status, and your client’s words. Copy it into Claude Code, Codex, Cursor, or any agent. Pro adds Composio connections, so email and updates can go through your own apps.',
   },
   {
     q: 'What does the free plan include?',
-    a: 'One active site, about 20 notes a month, one integration, and unlimited client reviewers. No card needed. Paid plans start at $19 a month, or $15 a month billed yearly.',
+    a: 'One active site, 20 notes a month, one integration, and unlimited client reviewers. No card needed. Pro is $10 a month, or $70 a year.',
   },
   {
     q: 'Is Pinloom open source?',

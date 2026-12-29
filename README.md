@@ -22,9 +22,9 @@ Runs in production at **https://pinloom.morrowoodstudio.dev** on Cloudflare Work
 - **Client review without accounts.** Your client opens a private link, clicks an element, picks a type (change, copy, bug, question) and writes in their own words.
 - **Real context, not a screenshot scavenger hunt.** Pinloom captures the page URL, selector, element text, element HTML, viewport and browser. It never reads input values, passwords, cookies or keystrokes.
 - **Studio inbox with a closed loop.** Reply, resolve and let the client see status on the same review link. Copy a whole note or round as structured markdown for your agent.
-- **Delivery where you work.** Direct email, Slack and Google Chat webhooks on every paid plan. Agency adds Composio app connections (Gmail, Slack, Linear, GitHub, Notion, Jira) with one-click OAuth. Connected Gmail is also used as the email sender when no Resend key is configured.
+- **Delivery where you work.** Direct email, Slack and Google Chat webhooks on every paid plan. Pro adds Composio app connections (Gmail, Slack, Linear, GitHub, Notion, Jira) with one-click OAuth. Connected Gmail is also used as the email sender when no Resend key is configured.
 - **Tiny widget.** Vanilla TypeScript, open Shadow DOM, zero runtime dependencies, 14.4 KB gzipped. It stays hidden on normal site visits and only activates with a valid review token.
-- **Real billing.** Dodo Payments handles checkout, subscriptions, tax, local currency, the customer portal and webhooks. Free, Studio and Agency limits are enforced server side.
+- **Real billing.** Dodo Payments handles checkout, subscriptions, tax, local currency, the customer portal and webhooks. Free and Pro limits are enforced server side.
 
 ## Stack
 
@@ -94,8 +94,7 @@ cf d1 migrations apply <D1_DATABASE_ID> --dir ./migrations
 | `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` or `live_mode` |
 | `DODO_PAYMENTS_API_KEY` | Server-side Dodo API key |
 | `DODO_PAYMENTS_WEBHOOK_KEY` | Standard Webhooks signing secret |
-| `DODO_STUDIO_MONTHLY_PRODUCT_ID`, `DODO_STUDIO_ANNUAL_PRODUCT_ID` | Studio $19/mo and $180/yr products |
-| `DODO_AGENCY_MONTHLY_PRODUCT_ID`, `DODO_AGENCY_ANNUAL_PRODUCT_ID` | Agency $49/mo and $490/yr products |
+| `DODO_PRO_MONTHLY_PRODUCT_ID`, `DODO_PRO_ANNUAL_PRODUCT_ID` | Pro $10/mo and $70/yr products. Legacy Studio and Agency product IDs are still mapped to Pro. |
 | `COMPOSIO_API_KEY` | Composio user or project key |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Optional direct email sender. Without Resend, a connected Gmail account is used as fallback |
 
@@ -125,8 +124,7 @@ API routes live under:
 | Plan | Price | What is included |
 |---|---|---|
 | Free | $0 | 1 project, 20 notes per month, 1 integration, unlimited client reviewers, Pinloom badge |
-| Studio | $19/mo or $15/mo billed yearly | 5 projects, unlimited notes, white-label, email + Slack + Google Chat, fix packets |
-| Agency | $49/mo or $41/mo billed yearly | Unlimited projects, Composio app connections, Gmail delivery, priority email support |
+| Pro | $10/mo or $70/yr | Unlimited projects and notes, screenshot capture, email + Slack + Google Chat + Composio apps, team members, AI agent access, fix packets, badge removal |
 
 Dodo Payments is the merchant of record. Limits and plan entitlements are enforced on the server from webhook-maintained subscription state.
 

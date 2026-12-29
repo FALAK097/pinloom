@@ -50,6 +50,7 @@ export interface ReviewInfo {
   clientName: string
   brandColor: string
   badgeVisible: boolean
+  features?: { screenshots?: boolean }
 }
 
 export interface ReviewData {
@@ -62,6 +63,7 @@ export interface DraftNote extends TargetSnapshot {
   type: NoteType
   text: string
   createdAt: string
+  screenshotKey?: string
 }
 
 export interface SendPayload {
@@ -80,6 +82,7 @@ export interface SendPayload {
     targetHtml: string
     targetRect: TargetRect
     context: { tag: string; rect: TargetRect }
+    screenshotKey?: string
   }>
 }
 

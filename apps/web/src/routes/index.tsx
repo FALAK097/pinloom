@@ -40,17 +40,10 @@ const structuredData = {
     },
     {
       '@type': 'Offer',
-      name: 'Studio',
-      price: '19',
+      name: 'Pro',
+      price: '10',
       priceCurrency: 'USD',
-      description: 'Five active sites, unlimited notes, badge removal, email, Slack, and Google Chat.',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Agency',
-      price: '49',
-      priceCurrency: 'USD',
-      description: 'Unlimited sites, Composio app connections, Gmail delivery, and priority email support.',
+      description: 'Unlimited sites and notes, screenshots, every integration, team members, and AI agent access. $70 a year.',
     },
   ],
 }

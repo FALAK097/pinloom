@@ -1,16 +1,18 @@
 import DodoPayments from 'dodopayments'
 
 import { dbFirst, dbRun, type WorkspaceRow } from './db.server'
-import type { PlanTier } from './entitlements.server'
+import { normalizePlanTier, type PlanTier } from './entitlements.server'
 import { env, getAppUrl } from './env.server'
 import { HttpError, errorResponse, jsonResponse, readRawBody } from './http.server'
 
 export { getAppUrl }
 
 type PaidTier = Exclude<PlanTier, 'FREE'>
-type PaidPlan = 'studio' | 'agency'
+type PaidPlan = 'pro'
 type BillingInterval = 'monthly' | 'annual'
 type ProductEnvKey =
+  | 'DODO_PRO_MONTHLY_PRODUCT_ID'
+  | 'DODO_PRO_ANNUAL_PRODUCT_ID'
   | 'DODO_STUDIO_MONTHLY_PRODUCT_ID'
   | 'DODO_STUDIO_ANNUAL_PRODUCT_ID'
   | 'DODO_AGENCY_MONTHLY_PRODUCT_ID'
@@ -26,23 +28,17 @@ export class BillingNotConfiguredError extends Error {
   }
 }
 
-function productIdFor(plan: PaidPlan, interval: BillingInterval): string {
-  const key = `DODO_${plan.toUpperCase()}_${interval.toUpperCase()}_PRODUCT_ID` as ProductEnvKey
+function productIdFor(interval: BillingInterval): string {
+  const key = `DODO_PRO_${interval.toUpperCase()}_PRODUCT_ID` as ProductEnvKey
   const productId = env[key]
   if (typeof productId !== 'string' || !productId.trim()) {
-    throw new BillingNotConfiguredError(`Dodo product ID is missing for ${plan} ${interval}.`)
+    throw new BillingNotConfiguredError(`Dodo product ID is missing for pro ${interval}.`)
   }
   return productId.trim()
 }
 
 export function billingIsConfigured(): boolean {
-  return Boolean(
-    env.DODO_PAYMENTS_API_KEY?.trim() &&
-      env.DODO_STUDIO_MONTHLY_PRODUCT_ID?.trim() &&
-      env.DODO_STUDIO_ANNUAL_PRODUCT_ID?.trim() &&
-      env.DODO_AGENCY_MONTHLY_PRODUCT_ID?.trim() &&
-      env.DODO_AGENCY_ANNUAL_PRODUCT_ID?.trim(),
-  )
+  return Boolean(env.DODO_PAYMENTS_API_KEY?.trim() && env.DODO_PRO_MONTHLY_PRODUCT_ID?.trim() && env.DODO_PRO_ANNUAL_PRODUCT_ID?.trim())
 }
 
 function billingEnvironment(): 'live_mode' | 'test_mode' {
@@ -71,10 +67,15 @@ export function planTierForProductId(productId: string | null | undefined): Paid
   if (!productId) return null
   const id = productId.trim()
   if (!id) return null
-  const studioIds = [env.DODO_STUDIO_MONTHLY_PRODUCT_ID, env.DODO_STUDIO_ANNUAL_PRODUCT_ID]
-  const agencyIds = [env.DODO_AGENCY_MONTHLY_PRODUCT_ID, env.DODO_AGENCY_ANNUAL_PRODUCT_ID]
-  if (studioIds.some((value) => value && value.trim() === id)) return 'STUDIO'
-  if (agencyIds.some((value) => value && value.trim() === id)) return 'AGENCY'
+  const paidProductIds = [
+    env.DODO_PRO_MONTHLY_PRODUCT_ID,
+    env.DODO_PRO_ANNUAL_PRODUCT_ID,
+    env.DODO_STUDIO_MONTHLY_PRODUCT_ID,
+    env.DODO_STUDIO_ANNUAL_PRODUCT_ID,
+    env.DODO_AGENCY_MONTHLY_PRODUCT_ID,
+    env.DODO_AGENCY_ANNUAL_PRODUCT_ID,
+  ]
+  if (paidProductIds.some((value) => value && value.trim() === id)) return 'PRO'
   return null
 }
 
@@ -86,7 +87,7 @@ export async function createWorkspaceCheckout(input: {
   email: string
   name: string
 }): Promise<{ checkoutUrl: string; sessionId: string }> {
-  const productId = productIdFor(input.plan, input.interval)
+  const productId = productIdFor(input.interval)
   const client = createDodoClient()
   const appUrl = getAppUrl()
   const session = await client.checkoutSessions.create({
@@ -191,8 +192,8 @@ function mapSubscriptionStatus(rawStatus: unknown, eventType: string): string | 
 
 function tierFromMetadata(metadata: JsonRecord | null): PaidTier | null {
   const raw = (asString(metadata?.plan, 20) ?? '').toLowerCase()
-  if (raw === 'studio') return 'STUDIO'
-  if (raw === 'agency') return 'AGENCY'
+  // Older checkouts used studio and agency. Every paid plan is now Pro.
+  if (raw === 'pro' || raw === 'studio' || raw === 'agency') return 'PRO'
   return null
 }
 
@@ -223,7 +224,7 @@ async function applySubscriptionEvent(eventType: string, data: JsonRecord): Prom
     return false
   }
 
-  const existingTier: PaidTier | null = workspace.plan === 'STUDIO' || workspace.plan === 'AGENCY' ? workspace.plan : null
+  const existingTier: PaidTier | null = normalizePlanTier(workspace.plan) === 'PRO' ? 'PRO' : null
   const tier = planTierForProductId(productId) ?? tierFromMetadata(metadata) ?? existingTier
   if (!tier) {
     console.warn('dodo_webhook_plan_unmapped', { type: eventType })

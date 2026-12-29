@@ -25,6 +25,7 @@ import {
   type PaidPlanId,
   type PlanId,
 } from '../lib/dashboard-client'
+import { formatPrice } from '../lib/pricing'
 import { site } from '../lib/site'
 
 type CheckoutCode = 'success' | 'cancelled' | 'unavailable' | 'error'
@@ -38,7 +39,7 @@ export const Route = createFileRoute('/app/billing')({
     }
   },
   head: () => ({
-    meta: [{ title: 'Billing & plan | Pinloom Studio' }],
+    meta: [{ title: 'Billing & plan | Pinloom' }],
   }),
   component: BillingPage,
 })
@@ -65,40 +66,26 @@ const BILLING_PLANS: PlanCard[] = [
     features: ['1 site', '20 notes a month', '1 integration', 'Unlimited client reviewers'],
   },
   {
-    id: 'studio',
-    name: 'Studio',
-    monthly: 19,
-    annualMonthly: 15,
-    annualTotal: 180,
-    blurb: 'For freelancers and small studios with weekly reviews.',
+    id: 'pro',
+    name: 'Pro',
+    monthly: 10,
+    annualMonthly: 70 / 12,
+    annualTotal: 70,
+    blurb: 'Everything a studio needs for client reviews.',
     featured: true,
     features: [
       'Everything in Free, plus:',
-      '5 sites',
-      'Unlimited notes',
-      'Email, Slack, and Google Chat',
+      'Unlimited sites and notes',
+      'Screenshots on every note',
+      'Email, Slack, Google Chat and Composio',
+      'Team members and shared inbox',
+      'Fix packets and AI agent access',
       'Remove the Pinloom badge',
-      'Fix packets for any AI agent',
-    ],
-  },
-  {
-    id: 'agency',
-    name: 'Agency',
-    monthly: 49,
-    annualMonthly: 41,
-    annualTotal: 490,
-    blurb: 'For teams with a steady queue of client sites.',
-    features: [
-      'Everything in Studio, plus:',
-      'Unlimited sites',
-      'Composio app connections',
-      'Email delivery through your own Gmail',
-      'Priority email support',
     ],
   },
 ]
 
-const PLAN_ORDER: Record<PlanId, number> = { free: 0, studio: 1, agency: 2 }
+const PLAN_ORDER: Record<PlanId, number> = { free: 0, pro: 1 }
 
 type BillingNotice = {
   tone: 'success' | 'info' | 'warning' | 'error'
@@ -143,7 +130,7 @@ function initialNotice(code: CheckoutCode | undefined): BillingNotice | null {
 }
 
 function setupMailto(plan?: PaidPlanId, interval?: BillingInterval): string {
-  const planName = plan === 'agency' ? 'Agency' : plan === 'studio' ? 'Studio' : 'a paid'
+  const planName = plan === 'pro' ? 'Pro' : 'a paid'
   const cadence = interval === 'annual' ? 'annual' : 'monthly'
   const subject = plan ? `Pinloom ${planName} plan (${cadence})` : 'Pinloom plan setup'
   const body = plan
@@ -246,7 +233,7 @@ function BillingPage() {
     if (freshPlan !== 'free') {
       setNotice({
         tone: 'success',
-        title: `${freshPlan === 'agency' ? 'Agency' : 'Studio'} plan is active`,
+        title: 'Pro plan is active',
         body: 'Your plan and limits are up to date.',
       })
     } else {
@@ -316,7 +303,7 @@ function BillingPage() {
           aria-busy={busy || undefined}
         >
           {busy ? <Spinner size={15} /> : <Sparkles size={15} aria-hidden="true" />}
-          <span>{busy ? 'Opening checkout...' : plan === 'free' ? `Get ${card.name}` : `Upgrade to ${card.name}`}</span>
+          <span>{busy ? 'Opening checkout...' : `Get ${card.name}`}</span>
         </button>
       )
     }
@@ -381,7 +368,7 @@ function BillingPage() {
           <p className="d-plan-current-line">
             {plan === 'free'
               ? '$0. No card on file.'
-              : `$${planInfo.monthly}/month, or $${planInfo.annualMonthly}/month billed yearly.`}
+              : `${formatPrice(planInfo.monthly)}/month, or ${formatPrice(planInfo.annualTotal)} a year.`}
           </p>
           {periodLine ? (
             <p className="d-plan-period">
@@ -427,7 +414,7 @@ function BillingPage() {
         <div className="d-plans-head">
           <div>
             <p className="d-eyebrow">Plans</p>
-            <h2 id="plans-title">Pick the room your studio needs.</h2>
+            <h2 id="plans-title">Two plans. One simple loop.</h2>
             <p>Unlimited client reviewers on every plan. Prices in USD, taxes handled at checkout.</p>
           </div>
           <div className="d-billing-toggle" role="group" aria-label="Billing interval">
@@ -446,7 +433,7 @@ function BillingPage() {
               onClick={() => setInterval('annual')}
             >
               Annual
-              <span>save up to 21%</span>
+              <span>save $50</span>
             </button>
           </div>
         </div>
@@ -464,7 +451,7 @@ function BillingPage() {
             }
           >
             Your studio is ready and nothing was charged. Email <strong>{site.email}</strong> and we will set up{' '}
-            {unavailable.plan === 'agency' ? 'Agency' : 'Studio'} on {unavailable.interval === 'annual' ? 'annual' : 'monthly'}{' '}
+            Pro on {unavailable.interval === 'annual' ? 'annual' : 'monthly'}{' '}
             billing by hand.
           </InlineNotice>
         ) : null}
@@ -496,13 +483,13 @@ function BillingPage() {
                   {isCurrent ? (
                     <StatusPill tone="ink">Current plan</StatusPill>
                   ) : card.featured ? (
-                    <StatusPill tone="coral">Most studios</StatusPill>
+                    <StatusPill tone="coral">Best value</StatusPill>
                   ) : null}
                 </div>
                 <p className="d-plan-blurb">{card.blurb}</p>
 
                 <div className="d-plan-price">
-                  <span className="d-plan-amount">${price}</span>
+                  <span className="d-plan-amount">{formatPrice(price)}</span>
                   <span className="d-plan-per">
                     {card.id === 'free' ? 'forever' : interval === 'annual' ? '/ mo, billed yearly' : '/ month'}
                   </span>

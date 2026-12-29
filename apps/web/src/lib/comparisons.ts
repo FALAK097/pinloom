@@ -73,7 +73,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Studio $19/mo or $15/mo billed yearly',
+        pinloom: 'Free, then Pro $10/mo or $70/yr',
         them: 'Free, then Pro $35/mo or $29/mo billed yearly',
       },
     ],
@@ -92,7 +92,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         title: 'A lower starting price',
-        body: 'Studio is $19 a month, or $15 a month billed yearly, with unlimited notes and five active sites. Pastel Pro is $35 a month, or $29 billed yearly, for two users and three canvases.',
+        body: 'Pro is $10 a month, or $70 billed yearly, with unlimited sites, notes, screenshots, team members and integrations. Pastel Pro is $35 a month, or $29 billed yearly, for two users and three canvases.',
       },
     ],
     fairTake:
@@ -119,7 +119,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Issue tracker routing (Jira, Linear, GitHub)',
-        pinloom: 'Through Composio on Agency',
+        pinloom: 'Through Composio on Pro',
         them: 'Yes, built in',
       },
       {
@@ -149,7 +149,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Studio $19/mo or $15/mo billed yearly',
+        pinloom: 'Free, then Pro $10/mo or $70/yr',
         them: 'Starter $39/mo or $59/mo monthly, billed per team',
       },
     ],
@@ -168,7 +168,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         title: 'Simple studio pricing',
-        body: 'Start free. Studio is $19 a month, or $15 billed yearly, with unlimited notes. Client reviewers never need a paid seat.',
+        body: 'Start free. Pro is $10 a month, or $70 billed yearly, with unlimited sites, notes, screenshots and integrations. Client reviewers never need a paid seat.',
       },
     ],
     fairTake:
@@ -225,7 +225,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Studio $19/mo or $15/mo billed yearly',
+        pinloom: 'Free, then Pro $10/mo or $70/yr',
         them: 'From $42/mo or $50/mo monthly, billed per team',
       },
     ],
@@ -236,7 +236,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         title: 'One flat price for the studio',
-        body: 'Studio is $19 a month, or $15 billed yearly. Agency is $49, or $41 billed yearly. Client reviewers are always free.',
+        body: 'Pro is $10 a month, or $70 billed yearly. Client reviewers are always free.',
       },
       {
         title: 'Made for agent handoff',
@@ -281,7 +281,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Agent-ready output',
-        pinloom: 'Copy a fix packet, plus Composio connections on Agency',
+        pinloom: 'Copy a fix packet, plus Composio connections on Pro',
         them: 'Markdown, MCP, webhooks, and schema',
       },
       {
@@ -296,7 +296,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Studio $19/mo or $15/mo billed yearly',
+        pinloom: 'Free, then Pro $10/mo or $70/yr',
         them: 'Free for internal use',
       },
     ],
@@ -372,7 +372,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Studio $19/mo or $15/mo billed yearly',
+        pinloom: 'Free, then Pro $10/mo or $70/yr',
         them: 'Pro $49/mo, Business $89/mo',
       },
     ],
@@ -391,7 +391,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         title: 'Flat studio pricing',
-        body: 'Studio is $19 a month, or $15 billed yearly. Agency is $49, or $41 billed yearly, with Composio app connections and Gmail delivery.',
+        body: 'Pro is $10 a month, or $70 billed yearly, with Composio app connections, Gmail delivery, screenshots and team access.',
       },
     ],
     fairTake:

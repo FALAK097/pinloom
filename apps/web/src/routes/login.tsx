@@ -7,19 +7,28 @@ import { cx, validateEmail } from '../components/dashboard/format'
 import { ApiError, errorMessage, getMe, login } from '../lib/dashboard-client'
 import { site } from '../lib/site'
 
-type AuthSearch = { plan?: 'studio' | 'agency'; interval?: 'monthly' | 'annual' }
+type AuthSearch = { plan?: 'pro'; interval?: 'monthly' | 'annual'; invite?: string; email?: string }
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
-  const plan = search.plan === 'studio' || search.plan === 'agency' ? search.plan : undefined
+  const requestedPlan = typeof search.plan === 'string' ? search.plan.toLowerCase() : ''
+  const plan = requestedPlan === 'pro' || requestedPlan === 'studio' || requestedPlan === 'agency' ? ('pro' as const) : undefined
   const interval =
     search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
-  return { plan, interval }
+  const invite =
+    typeof search.invite === 'string' && search.invite.trim() && search.invite.trim().length <= 200
+      ? search.invite.trim()
+      : undefined
+  const email =
+    typeof search.email === 'string' && search.email.trim() && search.email.trim().length <= 254
+      ? search.email.trim()
+      : undefined
+  return { plan, interval, invite, email }
 }
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>): AuthSearch => validateAuthSearch(search),
   head: () => ({
-    meta: [{ title: 'Sign in | Pinloom Studio' }],
+    meta: [{ title: 'Sign in | Pinloom' }],
   }),
   component: LoginPage,
 })
@@ -33,7 +42,7 @@ function LoginPage() {
   const passwordRef = useRef<HTMLInputElement>(null)
 
   const [checking, setChecking] = useState(true)
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(search.email ?? '')
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
@@ -46,7 +55,11 @@ function LoginPage() {
       .then((me) => {
         if (cancelled) return
         if (me) {
-          navigate({ to: '/app', replace: true })
+          if (search.invite) {
+            navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
+          } else {
+            navigate({ to: '/app', replace: true })
+          }
           return
         }
         setChecking(false)
@@ -57,9 +70,15 @@ function LoginPage() {
     return () => {
       cancelled = true
     }
-  }, [navigate])
+  }, [navigate, search.invite])
+
+  useEffect(() => {
+    if (search.email) setEmail(search.email)
+  }, [search.email])
 
   if (checking) return <AuthBoot />
+
+  const inviteToken = search.invite
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -83,7 +102,11 @@ function LoginPage() {
     setSubmitting(true)
     try {
       await login({ email: email.trim(), password })
-      navigate({ to: '/app', replace: true })
+      if (inviteToken) {
+        navigate({ to: '/invite/$token', params: { token: inviteToken }, replace: true })
+      } else {
+        navigate({ to: '/app', replace: true })
+      }
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setFormError("That email and password don't match. Check both and try again.")
@@ -99,12 +122,18 @@ function LoginPage() {
   const switchSearch = {
     ...(search.plan ? { plan: search.plan } : {}),
     ...(search.interval ? { interval: search.interval } : {}),
+    ...(inviteToken ? { invite: inviteToken } : {}),
+    ...(search.email ? { email: search.email } : {}),
   }
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to read client notes, reply, and send fix packets."
+      title={inviteToken ? 'Sign in to join your team' : 'Welcome back'}
+      subtitle={
+        inviteToken
+          ? 'Sign in with the account that matches your invite email. You will accept the invite in one click.'
+          : 'Sign in to read client notes, reply, and send fix packets.'
+      }
       footer={
         <p>
           New to Pinloom?{' '}

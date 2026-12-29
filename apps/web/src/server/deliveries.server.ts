@@ -1,7 +1,15 @@
 import { randomId, randomUUID } from './crypto.server'
 import { parseJson, type IntegrationRow, type NoteRow, type ProjectRow, type RoundRow } from './db.server'
 import { getAppUrl, type AppEnv } from './env.server'
-import { sendComposioGmail } from './composio.server'
+import {
+  hasCompleteComposioConfig,
+  isComposioActionToolkit,
+  listWorkspaceConnections,
+  runComposioRoundAction,
+  sendComposioGmail,
+  type ComposioActionToolkit,
+  type WorkspaceConnection,
+} from './composio.server'
 
 type IntegrationConfig = { to?: string }
 
@@ -321,8 +329,44 @@ async function finalizeDelivery(api: AppEnv, idempotencyKey: string, result: Sen
   )
 }
 
+function buildComposioRoundContent(project: ProjectRow, round: RoundRow, notes: NoteRow[], appUrl: string) {
+  const count = notes.length
+  const noun = count === 1 ? 'note' : 'notes'
+  const title = `New feedback for ${project.name}: ${count} ${noun}`
+  const lines: string[] = [`## ${title}`, '']
+  if (round.reviewer_name) lines.push(`Client: ${singleLine(round.reviewer_name, 120)}`)
+  if (project.site_url) lines.push(`Site: ${singleLine(project.site_url, 300)}`)
+  lines.push('')
+  for (const note of notes) {
+    lines.push(`${note.ordinal}. **[${note.type}]** ${singleLine(note.text, 600)}`)
+    if (note.url) lines.push(`   - Page: ${singleLine(note.url, 300)}`)
+    if (note.selector) lines.push(`   - Element: \`${singleLine(note.selector, 200)}\``)
+  }
+  lines.push('', `Open the inbox: ${appUrl}/app`)
+  const body = truncate(lines.join('\n'), 4000)
+
+  const slackLines = [title, '']
+  for (const note of notes) {
+    slackLines.push(`${note.ordinal}. [${note.type}] ${singleLine(note.text, 300)}`)
+    if (note.url) slackLines.push(`   ${singleLine(note.url, 240)}`)
+  }
+  slackLines.push('', `Open the inbox: ${appUrl}/app`)
+  const slackText = truncate(slackLines.join('\n'), 3900)
+
+  const slackMarkdownLines = [`**${title}**`, '']
+  for (const note of notes) {
+    slackMarkdownLines.push(`${note.ordinal}. **[${note.type}]** ${singleLine(note.text, 300)}`)
+    if (note.url) slackMarkdownLines.push(`   ${singleLine(note.url, 240)}`)
+  }
+  slackMarkdownLines.push('', `Open the inbox: ${appUrl}/app`)
+  const slackMarkdown = truncate(slackMarkdownLines.join('\n'), 3900)
+
+  return { title, body, slackText, slackMarkdown }
+}
+
 /**
- * Sends one round of client feedback to every enabled integration on the workspace.
+ * Sends one round of client feedback to every enabled integration on the workspace,
+ * plus any connected Composio apps with complete settings.
  * Safe to call after ingest: delivery problems are recorded on delivery rows and never throw
  * for per-integration failures.
  */
@@ -338,14 +382,28 @@ export async function deliverRound(api: AppEnv, projectId: string, workspaceId: 
     'SELECT * FROM integrations WHERE workspace_id = ? AND enabled = 1 ORDER BY created_at ASC',
     workspaceId,
   )
-  if (integrations.length === 0) return
+
+  let composioConnections: Array<WorkspaceConnection & { toolkit: ComposioActionToolkit }> = []
+  try {
+    const connections = await listWorkspaceConnections(api, workspaceId)
+    composioConnections = connections.filter(
+      (connection): connection is WorkspaceConnection & { toolkit: ComposioActionToolkit } =>
+        connection.status === 'ACTIVE' &&
+        isComposioActionToolkit(connection.toolkit) &&
+        hasCompleteComposioConfig(connection.toolkit, connection.config),
+    )
+  } catch (error) {
+    console.error('composio_delivery_load_failed', { name: error instanceof Error ? error.name : 'unknown' })
+  }
+  if (integrations.length === 0 && composioConnections.length === 0) return
 
   const appUrl = getAppUrl()
   const workspace = await first<{ name: string }>(api, 'SELECT name FROM workspaces WHERE id = ?', workspaceId)
   const emailContent = buildRoundEmail(project, notes, appUrl, 'email', workspace?.name)
+  const composioContent = composioConnections.length > 0 ? buildComposioRoundContent(project, round, notes, appUrl) : null
 
-  await Promise.all(
-    integrations.map(async (integration) => {
+  await Promise.all([
+    ...integrations.map(async (integration) => {
       const idempotencyKey = `${roundId}:${integration.id}`
       const now = Date.now()
       let claimed = false
@@ -387,7 +445,57 @@ export async function deliverRound(api: AppEnv, projectId: string, workspaceId: 
         console.warn('delivery_failed', { integrationId: integration.id, kind: integration.kind, errorCode: result.errorCode ?? 'unknown' })
       }
     }),
-  )
+    ...composioConnections.map(async (connection) => {
+      const toolkit = connection.toolkit
+      const idempotencyKey = `${roundId}:composio:${toolkit}`
+      const now = Date.now()
+      let claimed = false
+      try {
+        claimed = await claimRoundDelivery(api, {
+          workspaceId,
+          roundId,
+          integrationId: connection.id,
+          channel: `composio_${toolkit}`,
+          idempotencyKey,
+          now,
+        })
+      } catch (error) {
+        console.error('composio_delivery_claim_failed', {
+          toolkit,
+          name: error instanceof Error ? error.name : 'unknown',
+        })
+        return
+      }
+      if (!claimed || !composioContent) return
+
+      let result: SendResult
+      try {
+        const outcome = await runComposioRoundAction(api, workspaceId, toolkit, connection.config, {
+          title: composioContent.title,
+          body: composioContent.body,
+          slackText: composioContent.slackText,
+          slackMarkdown: composioContent.slackMarkdown,
+        })
+        result = outcome.ok
+          ? { ok: true, providerRef: outcome.ref }
+          : { ok: false, errorCode: outcome.error, providerRef: outcome.ref }
+      } catch {
+        result = { ok: false, errorCode: 'composio_error' }
+      }
+
+      try {
+        await finalizeDelivery(api, idempotencyKey, result, Date.now())
+      } catch (error) {
+        console.error('composio_delivery_finalize_failed', {
+          toolkit,
+          name: error instanceof Error ? error.name : 'unknown',
+        })
+      }
+      if (!result.ok) {
+        console.warn('composio_delivery_failed', { toolkit, errorCode: result.errorCode ?? 'unknown' })
+      }
+    }),
+  ])
 }
 
 /**

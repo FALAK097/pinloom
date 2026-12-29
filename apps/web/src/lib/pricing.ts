@@ -1,4 +1,4 @@
-export type PlanId = 'free' | 'studio' | 'agency'
+export type PlanId = 'free' | 'pro'
 export type BillingInterval = 'monthly' | 'annual'
 
 export type Plan = {
@@ -15,6 +15,12 @@ export type Plan = {
   note?: string
 }
 
+export const PRO_PRICE = {
+  monthly: 10,
+  annualTotal: 70,
+  annualMonthly: 70 / 12,
+} as const
+
 export const plans: Array<Plan> = [
   {
     id: 'free',
@@ -27,7 +33,7 @@ export const plans: Array<Plan> = [
     checkout: false,
     features: [
       '1 active site',
-      'About 20 notes a month',
+      '20 notes a month',
       'Unlimited client reviewers',
       '1 integration (email or webhook)',
       'Page, element and browser context',
@@ -35,42 +41,25 @@ export const plans: Array<Plan> = [
     ],
   },
   {
-    id: 'studio',
-    name: 'Studio',
-    tagline: 'For freelancers and small studios.',
-    monthly: 19,
-    annualMonthly: 15,
-    annualTotal: 180,
-    cta: 'Get Studio',
+    id: 'pro',
+    name: 'Pro',
+    tagline: 'For studios that want the whole loop.',
+    monthly: PRO_PRICE.monthly,
+    annualMonthly: PRO_PRICE.annualMonthly,
+    annualTotal: PRO_PRICE.annualTotal,
+    cta: 'Get Pro',
     featured: true,
     checkout: true,
     features: [
       'Everything in Free, plus:',
-      '5 active sites',
-      'Unlimited feedback',
-      'Email + Slack + Google Chat',
-      'Fix packet for your agent',
+      'Unlimited sites and notes',
+      'Screenshots on every note',
+      'Email, Slack, Google Chat and Composio apps',
+      'Team members and shared inbox',
+      'Fix packets and AI agent access',
       'Remove the Pinloom badge',
     ],
-    note: 'Save $48 a year with annual billing.',
-  },
-  {
-    id: 'agency',
-    name: 'Agency',
-    tagline: 'For teams with a steady queue of sites.',
-    monthly: 49,
-    annualMonthly: 41,
-    annualTotal: 490,
-    cta: 'Get Agency',
-    checkout: true,
-    features: [
-      'Everything in Studio, plus:',
-      'Unlimited active sites',
-      'Email delivery through your own Gmail',
-      'Composio app connections',
-      'Priority email support',
-    ],
-    note: 'Save $98 a year with annual billing.',
+    note: 'Save $50 a year with annual billing.',
   },
 ]
 

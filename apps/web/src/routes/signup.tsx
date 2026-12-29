@@ -13,26 +13,34 @@ import {
   type BillingInterval,
 } from '../lib/dashboard-client'
 
-type AuthSearch = { plan?: 'studio' | 'agency'; interval?: 'monthly' | 'annual' }
+type AuthSearch = { plan?: 'pro'; interval?: 'monthly' | 'annual'; invite?: string; email?: string }
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
-  const plan = search.plan === 'studio' || search.plan === 'agency' ? search.plan : undefined
+  const requestedPlan = typeof search.plan === 'string' ? search.plan.toLowerCase() : ''
+  const plan = requestedPlan === 'pro' || requestedPlan === 'studio' || requestedPlan === 'agency' ? ('pro' as const) : undefined
   const interval =
     search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
-  return { plan, interval }
+  const invite =
+    typeof search.invite === 'string' && search.invite.trim() && search.invite.trim().length <= 200
+      ? search.invite.trim()
+      : undefined
+  const email =
+    typeof search.email === 'string' && search.email.trim() && search.email.trim().length <= 254
+      ? search.email.trim()
+      : undefined
+  return { plan, interval, invite, email }
 }
 
 export const Route = createFileRoute('/signup')({
   validateSearch: (search: Record<string, unknown>): AuthSearch => validateAuthSearch(search),
   head: () => ({
-    meta: [{ title: 'Create your studio | Pinloom Studio' }],
+    meta: [{ title: 'Create your studio | Pinloom' }],
   }),
   component: SignupPage,
 })
 
-const PLAN_SUMMARY: Record<'studio' | 'agency', { name: string; monthly: number; annualMonthly: number; annualTotal: number }> = {
-  studio: { name: 'Studio', monthly: 19, annualMonthly: 15, annualTotal: 180 },
-  agency: { name: 'Agency', monthly: 49, annualMonthly: 41, annualTotal: 490 },
+const PLAN_SUMMARY: Record<'pro', { name: string; monthly: number; annualMonthly: string; annualTotal: number }> = {
+  pro: { name: 'Pro', monthly: 10, annualMonthly: (70 / 12).toFixed(2), annualTotal: 70 },
 }
 
 function SignupPage() {
@@ -47,7 +55,7 @@ function SignupPage() {
 
   const [checking, setChecking] = useState(true)
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(search.email ?? '')
   const [password, setPassword] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
@@ -61,7 +69,11 @@ function SignupPage() {
       .then((me) => {
         if (cancelled) return
         if (me) {
-          navigate({ to: '/app', replace: true })
+          if (search.invite) {
+            navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
+          } else {
+            navigate({ to: '/app', replace: true })
+          }
           return
         }
         setChecking(false)
@@ -72,9 +84,15 @@ function SignupPage() {
     return () => {
       cancelled = true
     }
-  }, [navigate])
+  }, [navigate, search.invite])
+
+  useEffect(() => {
+    if (search.email) setEmail(search.email)
+  }, [search.email])
 
   if (checking) return <AuthBoot />
+
+  const inviteToken = search.invite
 
   const selectedPlan = search.plan
   const interval: BillingInterval = search.interval ?? 'monthly'
@@ -109,7 +127,7 @@ function SignupPage() {
 
     setSubmitting(true)
     try {
-      await signup({ name: cleanName, email: email.trim(), password })
+      await signup({ name: cleanName, email: email.trim(), password, ...(inviteToken ? { inviteToken } : {}) })
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setFormError('That email already has a Pinloom account. Sign in instead, or use another email.')
@@ -120,7 +138,7 @@ function SignupPage() {
       return
     }
 
-    if (!selectedPlan) {
+    if (!selectedPlan || inviteToken) {
       navigate({ to: '/app', replace: true })
       return
     }
@@ -141,12 +159,18 @@ function SignupPage() {
   const switchSearch = {
     ...(selectedPlan ? { plan: selectedPlan } : {}),
     ...(search.interval ? { interval: search.interval } : {}),
+    ...(inviteToken ? { invite: inviteToken } : {}),
+    ...(search.email ? { email: search.email } : {}),
   }
 
   return (
     <AuthShell
-      title="Create your studio"
-      subtitle="Start free with one site, or pick a paid plan and check out right after signup."
+      title={inviteToken ? 'Join your team' : 'Create your studio'}
+      subtitle={
+        inviteToken
+          ? 'Create your account with the invited email and you will land in your team workspace right after.'
+          : 'Start free with one site, or pick a paid plan and check out right after signup.'
+      }
       notice={
         planInfo && selectedPlan ? (
           <div className="auth-plan">
@@ -219,6 +243,9 @@ function SignupPage() {
           <label className="auth-label" htmlFor={emailId}>
             Work email
           </label>
+          {inviteToken ? (
+            <p className="auth-hint">Use the email address your invite was sent to so you join the right workspace.</p>
+          ) : null}
           <input
             id={emailId}
             ref={emailRef}
@@ -281,7 +308,17 @@ function SignupPage() {
           disabled={submitting}
           aria-busy={submitting || undefined}
         >
-          <span>{submitting ? 'Creating studio...' : selectedPlan ? 'Create studio and continue' : 'Create studio'}</span>
+          <span>
+            {submitting
+              ? inviteToken
+                ? 'Creating account...'
+                : 'Creating studio...'
+              : inviteToken
+                ? 'Create account and join'
+                : selectedPlan
+                  ? 'Create studio and continue'
+                  : 'Create studio'}
+          </span>
           {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
         </button>
 

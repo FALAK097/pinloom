@@ -12,6 +12,7 @@ import {
   Plug,
   Settings,
   TriangleAlert,
+  Users,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -27,7 +28,7 @@ import {
 } from 'react'
 
 import { LogoMark } from '../Brand'
-import { errorMessage, logout, normalizePlan, type Me } from '../../lib/dashboard-client'
+import { errorMessage, logout, normalizePlan, switchWorkspace, type Me } from '../../lib/dashboard-client'
 import { cx, initials } from './format'
 import { PlanTag, Spinner } from './ui'
 
@@ -119,12 +120,17 @@ function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
 // Chrome (sidebar + mobile bar + main region)
 // ---------------------------------------------------------------------------
 
-type NavItem = { label: string; to: '/app' | '/app/projects' | '/app/integrations' | '/app/billing' | '/app/settings'; icon: LucideIcon }
+type NavItem = {
+  label: string
+  to: '/app' | '/app/projects' | '/app/integrations' | '/app/team' | '/app/billing' | '/app/settings'
+  icon: LucideIcon
+}
 
 const PRIMARY_NAV: NavItem[] = [
   { label: 'Inbox', to: '/app', icon: Inbox },
   { label: 'Projects', to: '/app/projects', icon: FolderKanban },
   { label: 'Integrations', to: '/app/integrations', icon: Plug },
+  { label: 'Team', to: '/app/team', icon: Users },
 ]
 
 const ACCOUNT_NAV: NavItem[] = [
@@ -143,11 +149,14 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [navOpen, setNavOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [switchingWorkspace, setSwitchingWorkspace] = useState(false)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   const plan = normalizePlan(me.workspace.plan)
   const workspaceName = me.workspace.name || 'My studio'
+  const workspaces = me.workspaces && me.workspaces.length > 0 ? me.workspaces : []
+  const canSwitchWorkspace = workspaces.length > 1
 
   useEffect(() => {
     setNavOpen(false)
@@ -182,6 +191,18 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
     }
   }
 
+  async function handleSwitchWorkspace(nextWorkspaceId: string) {
+    if (switchingWorkspace || !nextWorkspaceId || nextWorkspaceId === me.workspace.id) return
+    setSwitchingWorkspace(true)
+    try {
+      await switchWorkspace(nextWorkspaceId)
+      window.location.assign('/app')
+    } catch (error) {
+      notify(errorMessage(error, 'We could not switch workspaces. Try again.'), 'error')
+      setSwitchingWorkspace(false)
+    }
+  }
+
   return (
     <div className={cx('d-shell', navOpen && 'nav-open')}>
       <a href="#d-content" className="d-skip">
@@ -192,10 +213,9 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
 
       <aside id="d-sidebar" className="d-sidebar" aria-label="Dashboard navigation">
         <div className="d-side-head">
-          <Link to="/app" className="d-brand" aria-label="Pinloom Studio dashboard">
+          <Link to="/app" className="d-brand" aria-label="Pinloom dashboard">
             <LogoMark className="d-brand-mark" />
             <span className="d-brand-word">pinloom</span>
-            <span className="d-brand-tag">Studio</span>
           </Link>
           <button
             ref={closeButtonRef}
@@ -213,8 +233,27 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
             {initials(workspaceName)}
           </span>
           <span className="d-workspace-text">
-            <span className="d-workspace-label">Workspace</span>
-            <strong>{workspaceName}</strong>
+            <span className="d-workspace-label">{canSwitchWorkspace ? 'Switch workspace' : 'Workspace'}</span>
+            {canSwitchWorkspace ? (
+              <select
+                className="d-ws-select"
+                value={me.workspace.id}
+                onChange={(event) => void handleSwitchWorkspace(event.target.value)}
+                disabled={switchingWorkspace}
+                aria-label="Switch workspace"
+              >
+                {workspaces.map((workspace) => (
+                  <option key={workspace.id} value={workspace.id}>
+                    {workspace.name}
+                  </option>
+                ))}
+                {!workspaces.some((workspace) => workspace.id === me.workspace.id) ? (
+                  <option value={me.workspace.id}>{workspaceName}</option>
+                ) : null}
+              </select>
+            ) : (
+              <strong>{workspaceName}</strong>
+            )}
           </span>
           <PlanTag plan={plan} />
         </div>
@@ -291,7 +330,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
         >
           <Menu size={19} aria-hidden="true" />
         </button>
-        <Link to="/app" className="d-topbar-brand" aria-label="Pinloom Studio dashboard">
+        <Link to="/app" className="d-topbar-brand" aria-label="Pinloom dashboard">
           <LogoMark className="d-topbar-mark" />
           <span>pinloom</span>
         </Link>

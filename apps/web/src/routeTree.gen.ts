@@ -17,22 +17,30 @@ import { Route as ReviewUnavailableRouteImport } from './routes/review-unavailab
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as AppBillingRouteImport } from './routes/app.billing'
 import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
 import { Route as AppProjectsRouteImport } from './routes/app.projects'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppTeamRouteImport } from './routes/app.team'
 import { Route as CompareSlugRouteImport } from './routes/compare.$slug'
+import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as StatusTokenRouteImport } from './routes/status.$token'
 import { Route as ApiAppComposioRouteImport } from './routes/api/app/composio'
 import { Route as ApiAppIntegrationsRouteImport } from './routes/api/app/integrations'
 import { Route as ApiAppNotesRouteImport } from './routes/api/app/notes'
 import { Route as ApiAppProjectsRouteImport } from './routes/api/app/projects'
+import { Route as ApiAppScreenshotsRouteImport } from './routes/api/app/screenshots'
+import { Route as ApiAppTeamRouteImport } from './routes/api/app/team'
+import { Route as ApiAppTokensRouteImport } from './routes/api/app/tokens'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
 import { Route as ApiAuthSignupRouteImport } from './routes/api/auth/signup'
+import { Route as ApiAuthWorkspaceRouteImport } from './routes/api/auth/workspace'
 import { Route as ApiBillingPortalRouteImport } from './routes/api/billing/portal'
+import { Route as ApiInvitesTokenRouteImport } from './routes/api/invites.$token'
 import { Route as ApiV1ReviewRouteImport } from './routes/api/v1/review'
 import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/app.projects.$projectId'
@@ -40,11 +48,17 @@ import { Route as ApiAppIntegrationsIdRouteImport } from './routes/api/app/integ
 import { Route as ApiAppNotesIdRouteImport } from './routes/api/app/notes.$id'
 import { Route as ApiAppProjectsIdRouteImport } from './routes/api/app/projects.$id'
 import { Route as ApiAppReviewLinksIdRouteImport } from './routes/api/app/review-links.$id'
+import { Route as ApiAppTeamInviteRouteImport } from './routes/api/app/team.invite'
+import { Route as ApiAppTokensIdRouteImport } from './routes/api/app/tokens.$id'
 import { Route as ApiIntegrationsComposioCallbackRouteImport } from './routes/api/integrations/composio.callback'
+import { Route as ApiInvitesTokenAcceptRouteImport } from './routes/api/invites.$token.accept'
 import { Route as ApiV1ReviewNotesRouteImport } from './routes/api/v1/review.notes'
+import { Route as ApiV1ReviewScreenshotRouteImport } from './routes/api/v1/review.screenshot'
 import { Route as ApiAppIntegrationsIdTestRouteImport } from './routes/api/app/integrations.$id.test'
 import { Route as ApiAppNotesIdMessagesRouteImport } from './routes/api/app/notes.$id.messages'
 import { Route as ApiAppProjectsIdReviewLinksRouteImport } from './routes/api/app/projects.$id.review-links'
+import { Route as ApiAppTeamInvitesIdRouteImport } from './routes/api/app/team.invites.$id'
+import { Route as ApiAppTeamMembersIdRouteImport } from './routes/api/app/team.members.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -86,6 +100,11 @@ const ApiCheckoutRoute = ApiCheckoutRouteImport.update({
   path: '/api/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppBillingRoute = AppBillingRouteImport.update({
   id: '/billing',
   path: '/billing',
@@ -106,9 +125,19 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppRoute,
+} as any)
 const CompareSlugRoute = CompareSlugRouteImport.update({
   id: '/compare/$slug',
   path: '/compare/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteTokenRoute = InviteTokenRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RTokenRoute = RTokenRouteImport.update({
@@ -141,6 +170,21 @@ const ApiAppProjectsRoute = ApiAppProjectsRouteImport.update({
   path: '/api/app/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAppScreenshotsRoute = ApiAppScreenshotsRouteImport.update({
+  id: '/api/app/screenshots',
+  path: '/api/app/screenshots',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppTeamRoute = ApiAppTeamRouteImport.update({
+  id: '/api/app/team',
+  path: '/api/app/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppTokensRoute = ApiAppTokensRouteImport.update({
+  id: '/api/app/tokens',
+  path: '/api/app/tokens',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
   id: '/api/auth/login',
   path: '/api/auth/login',
@@ -161,9 +205,19 @@ const ApiAuthSignupRoute = ApiAuthSignupRouteImport.update({
   path: '/api/auth/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthWorkspaceRoute = ApiAuthWorkspaceRouteImport.update({
+  id: '/api/auth/workspace',
+  path: '/api/auth/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBillingPortalRoute = ApiBillingPortalRouteImport.update({
   id: '/api/billing/portal',
   path: '/api/billing/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInvitesTokenRoute = ApiInvitesTokenRouteImport.update({
+  id: '/api/invites/$token',
+  path: '/api/invites/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1ReviewRoute = ApiV1ReviewRouteImport.update({
@@ -201,15 +255,35 @@ const ApiAppReviewLinksIdRoute = ApiAppReviewLinksIdRouteImport.update({
   path: '/api/app/review-links/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAppTeamInviteRoute = ApiAppTeamInviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
+  getParentRoute: () => ApiAppTeamRoute,
+} as any)
+const ApiAppTokensIdRoute = ApiAppTokensIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiAppTokensRoute,
+} as any)
 const ApiIntegrationsComposioCallbackRoute =
   ApiIntegrationsComposioCallbackRouteImport.update({
     id: '/api/integrations/composio/callback',
     path: '/api/integrations/composio/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInvitesTokenAcceptRoute = ApiInvitesTokenAcceptRouteImport.update({
+  id: '/accept',
+  path: '/accept',
+  getParentRoute: () => ApiInvitesTokenRoute,
+} as any)
 const ApiV1ReviewNotesRoute = ApiV1ReviewNotesRouteImport.update({
   id: '/notes',
   path: '/notes',
+  getParentRoute: () => ApiV1ReviewRoute,
+} as any)
+const ApiV1ReviewScreenshotRoute = ApiV1ReviewScreenshotRouteImport.update({
+  id: '/screenshot',
+  path: '/screenshot',
   getParentRoute: () => ApiV1ReviewRoute,
 } as any)
 const ApiAppIntegrationsIdTestRoute =
@@ -229,6 +303,16 @@ const ApiAppProjectsIdReviewLinksRoute =
     path: '/review-links',
     getParentRoute: () => ApiAppProjectsIdRoute,
   } as any)
+const ApiAppTeamInvitesIdRoute = ApiAppTeamInvitesIdRouteImport.update({
+  id: '/invites/$id',
+  path: '/invites/$id',
+  getParentRoute: () => ApiAppTeamRoute,
+} as any)
+const ApiAppTeamMembersIdRoute = ApiAppTeamMembersIdRouteImport.update({
+  id: '/members/$id',
+  path: '/members/$id',
+  getParentRoute: () => ApiAppTeamRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -239,22 +323,30 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/api/checkout': typeof ApiCheckoutRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
   '/app/settings': typeof AppSettingsRoute
+  '/app/team': typeof AppTeamRoute
   '/compare/$slug': typeof CompareSlugRoute
+  '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
+  '/api/app/screenshots': typeof ApiAppScreenshotsRoute
+  '/api/app/team': typeof ApiAppTeamRouteWithChildren
+  '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -262,11 +354,17 @@ export interface FileRoutesByFullPath {
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
   '/api/app/review-links/$id': typeof ApiAppReviewLinksIdRoute
+  '/api/app/team/invite': typeof ApiAppTeamInviteRoute
+  '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
+  '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
+  '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
+  '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
+  '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -277,22 +375,30 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/api/checkout': typeof ApiCheckoutRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
   '/app/settings': typeof AppSettingsRoute
+  '/app/team': typeof AppTeamRoute
   '/compare/$slug': typeof CompareSlugRoute
+  '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
+  '/api/app/screenshots': typeof ApiAppScreenshotsRoute
+  '/api/app/team': typeof ApiAppTeamRouteWithChildren
+  '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -300,11 +406,17 @@ export interface FileRoutesByTo {
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
   '/api/app/review-links/$id': typeof ApiAppReviewLinksIdRoute
+  '/api/app/team/invite': typeof ApiAppTeamInviteRoute
+  '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
+  '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
+  '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
+  '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
+  '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -316,22 +428,30 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/api/checkout': typeof ApiCheckoutRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
   '/app/settings': typeof AppSettingsRoute
+  '/app/team': typeof AppTeamRoute
   '/compare/$slug': typeof CompareSlugRoute
+  '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
+  '/api/app/screenshots': typeof ApiAppScreenshotsRoute
+  '/api/app/team': typeof ApiAppTeamRouteWithChildren
+  '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
   '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -339,11 +459,17 @@ export interface FileRoutesById {
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
   '/api/app/review-links/$id': typeof ApiAppReviewLinksIdRoute
+  '/api/app/team/invite': typeof ApiAppTeamInviteRoute
+  '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
+  '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
+  '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
+  '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
+  '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -356,22 +482,30 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/api/checkout'
+    | '/api/mcp'
     | '/app/billing'
     | '/app/integrations'
     | '/app/projects'
     | '/app/settings'
+    | '/app/team'
     | '/compare/$slug'
+    | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
     | '/api/app/projects'
+    | '/api/app/screenshots'
+    | '/api/app/team'
+    | '/api/app/tokens'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/signup'
+    | '/api/auth/workspace'
     | '/api/billing/portal'
+    | '/api/invites/$token'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -379,11 +513,17 @@ export interface FileRouteTypes {
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
     | '/api/app/review-links/$id'
+    | '/api/app/team/invite'
+    | '/api/app/tokens/$id'
     | '/api/integrations/composio/callback'
+    | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
+    | '/api/v1/review/screenshot'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
     | '/api/app/projects/$id/review-links'
+    | '/api/app/team/invites/$id'
+    | '/api/app/team/members/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -394,22 +534,30 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/api/checkout'
+    | '/api/mcp'
     | '/app/billing'
     | '/app/integrations'
     | '/app/projects'
     | '/app/settings'
+    | '/app/team'
     | '/compare/$slug'
+    | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
     | '/api/app/projects'
+    | '/api/app/screenshots'
+    | '/api/app/team'
+    | '/api/app/tokens'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/signup'
+    | '/api/auth/workspace'
     | '/api/billing/portal'
+    | '/api/invites/$token'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -417,11 +565,17 @@ export interface FileRouteTypes {
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
     | '/api/app/review-links/$id'
+    | '/api/app/team/invite'
+    | '/api/app/tokens/$id'
     | '/api/integrations/composio/callback'
+    | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
+    | '/api/v1/review/screenshot'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
     | '/api/app/projects/$id/review-links'
+    | '/api/app/team/invites/$id'
+    | '/api/app/team/members/$id'
   id:
     | '__root__'
     | '/'
@@ -432,22 +586,30 @@ export interface FileRouteTypes {
     | '/signup'
     | '/terms'
     | '/api/checkout'
+    | '/api/mcp'
     | '/app/billing'
     | '/app/integrations'
     | '/app/projects'
     | '/app/settings'
+    | '/app/team'
     | '/compare/$slug'
+    | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
     | '/api/app/projects'
+    | '/api/app/screenshots'
+    | '/api/app/team'
+    | '/api/app/tokens'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
     | '/api/auth/signup'
+    | '/api/auth/workspace'
     | '/api/billing/portal'
+    | '/api/invites/$token'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -455,11 +617,17 @@ export interface FileRouteTypes {
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
     | '/api/app/review-links/$id'
+    | '/api/app/team/invite'
+    | '/api/app/tokens/$id'
     | '/api/integrations/composio/callback'
+    | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
+    | '/api/v1/review/screenshot'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
     | '/api/app/projects/$id/review-links'
+    | '/api/app/team/invites/$id'
+    | '/api/app/team/members/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -471,18 +639,25 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   CompareSlugRoute: typeof CompareSlugRoute
+  InviteTokenRoute: typeof InviteTokenRoute
   RTokenRoute: typeof RTokenRoute
   StatusTokenRoute: typeof StatusTokenRoute
   ApiAppComposioRoute: typeof ApiAppComposioRoute
   ApiAppIntegrationsRoute: typeof ApiAppIntegrationsRouteWithChildren
   ApiAppNotesRoute: typeof ApiAppNotesRouteWithChildren
   ApiAppProjectsRoute: typeof ApiAppProjectsRouteWithChildren
+  ApiAppScreenshotsRoute: typeof ApiAppScreenshotsRoute
+  ApiAppTeamRoute: typeof ApiAppTeamRouteWithChildren
+  ApiAppTokensRoute: typeof ApiAppTokensRouteWithChildren
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
   ApiAuthSignupRoute: typeof ApiAuthSignupRoute
+  ApiAuthWorkspaceRoute: typeof ApiAuthWorkspaceRoute
   ApiBillingPortalRoute: typeof ApiBillingPortalRoute
+  ApiInvitesTokenRoute: typeof ApiInvitesTokenRouteWithChildren
   ApiV1ReviewRoute: typeof ApiV1ReviewRouteWithChildren
   ApiWebhooksDodoRoute: typeof ApiWebhooksDodoRoute
   ApiAppReviewLinksIdRoute: typeof ApiAppReviewLinksIdRoute
@@ -547,6 +722,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app/billing': {
       id: '/app/billing'
       path: '/billing'
@@ -575,11 +757,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/team': {
+      id: '/app/team'
+      path: '/team'
+      fullPath: '/app/team'
+      preLoaderRoute: typeof AppTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/compare/$slug': {
       id: '/compare/$slug'
       path: '/compare/$slug'
       fullPath: '/compare/$slug'
       preLoaderRoute: typeof CompareSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite/$token': {
+      id: '/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof InviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/r/$token': {
@@ -624,6 +820,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/app/screenshots': {
+      id: '/api/app/screenshots'
+      path: '/api/app/screenshots'
+      fullPath: '/api/app/screenshots'
+      preLoaderRoute: typeof ApiAppScreenshotsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/team': {
+      id: '/api/app/team'
+      path: '/api/app/team'
+      fullPath: '/api/app/team'
+      preLoaderRoute: typeof ApiAppTeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/tokens': {
+      id: '/api/app/tokens'
+      path: '/api/app/tokens'
+      fullPath: '/api/app/tokens'
+      preLoaderRoute: typeof ApiAppTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/login': {
       id: '/api/auth/login'
       path: '/api/auth/login'
@@ -652,11 +869,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/workspace': {
+      id: '/api/auth/workspace'
+      path: '/api/auth/workspace'
+      fullPath: '/api/auth/workspace'
+      preLoaderRoute: typeof ApiAuthWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/billing/portal': {
       id: '/api/billing/portal'
       path: '/api/billing/portal'
       fullPath: '/api/billing/portal'
       preLoaderRoute: typeof ApiBillingPortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/invites/$token': {
+      id: '/api/invites/$token'
+      path: '/api/invites/$token'
+      fullPath: '/api/invites/$token'
+      preLoaderRoute: typeof ApiInvitesTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/review': {
@@ -708,6 +939,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppReviewLinksIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/app/team/invite': {
+      id: '/api/app/team/invite'
+      path: '/invite'
+      fullPath: '/api/app/team/invite'
+      preLoaderRoute: typeof ApiAppTeamInviteRouteImport
+      parentRoute: typeof ApiAppTeamRoute
+    }
+    '/api/app/tokens/$id': {
+      id: '/api/app/tokens/$id'
+      path: '/$id'
+      fullPath: '/api/app/tokens/$id'
+      preLoaderRoute: typeof ApiAppTokensIdRouteImport
+      parentRoute: typeof ApiAppTokensRoute
+    }
     '/api/integrations/composio/callback': {
       id: '/api/integrations/composio/callback'
       path: '/api/integrations/composio/callback'
@@ -715,11 +960,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIntegrationsComposioCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/invites/$token/accept': {
+      id: '/api/invites/$token/accept'
+      path: '/accept'
+      fullPath: '/api/invites/$token/accept'
+      preLoaderRoute: typeof ApiInvitesTokenAcceptRouteImport
+      parentRoute: typeof ApiInvitesTokenRoute
+    }
     '/api/v1/review/notes': {
       id: '/api/v1/review/notes'
       path: '/notes'
       fullPath: '/api/v1/review/notes'
       preLoaderRoute: typeof ApiV1ReviewNotesRouteImport
+      parentRoute: typeof ApiV1ReviewRoute
+    }
+    '/api/v1/review/screenshot': {
+      id: '/api/v1/review/screenshot'
+      path: '/screenshot'
+      fullPath: '/api/v1/review/screenshot'
+      preLoaderRoute: typeof ApiV1ReviewScreenshotRouteImport
       parentRoute: typeof ApiV1ReviewRoute
     }
     '/api/app/integrations/$id/test': {
@@ -743,6 +1002,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppProjectsIdReviewLinksRouteImport
       parentRoute: typeof ApiAppProjectsIdRoute
     }
+    '/api/app/team/invites/$id': {
+      id: '/api/app/team/invites/$id'
+      path: '/invites/$id'
+      fullPath: '/api/app/team/invites/$id'
+      preLoaderRoute: typeof ApiAppTeamInvitesIdRouteImport
+      parentRoute: typeof ApiAppTeamRoute
+    }
+    '/api/app/team/members/$id': {
+      id: '/api/app/team/members/$id'
+      path: '/members/$id'
+      fullPath: '/api/app/team/members/$id'
+      preLoaderRoute: typeof ApiAppTeamMembersIdRouteImport
+      parentRoute: typeof ApiAppTeamRoute
+    }
   }
 }
 
@@ -763,6 +1036,7 @@ interface AppRouteChildren {
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppProjectsRoute: typeof AppProjectsRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRoute
+  AppTeamRoute: typeof AppTeamRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -770,6 +1044,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppProjectsRoute: AppProjectsRouteWithChildren,
   AppSettingsRoute: AppSettingsRoute,
+  AppTeamRoute: AppTeamRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -843,12 +1118,54 @@ const ApiAppProjectsRouteWithChildren = ApiAppProjectsRoute._addFileChildren(
   ApiAppProjectsRouteChildren,
 )
 
+interface ApiAppTeamRouteChildren {
+  ApiAppTeamInviteRoute: typeof ApiAppTeamInviteRoute
+  ApiAppTeamInvitesIdRoute: typeof ApiAppTeamInvitesIdRoute
+  ApiAppTeamMembersIdRoute: typeof ApiAppTeamMembersIdRoute
+}
+
+const ApiAppTeamRouteChildren: ApiAppTeamRouteChildren = {
+  ApiAppTeamInviteRoute: ApiAppTeamInviteRoute,
+  ApiAppTeamInvitesIdRoute: ApiAppTeamInvitesIdRoute,
+  ApiAppTeamMembersIdRoute: ApiAppTeamMembersIdRoute,
+}
+
+const ApiAppTeamRouteWithChildren = ApiAppTeamRoute._addFileChildren(
+  ApiAppTeamRouteChildren,
+)
+
+interface ApiAppTokensRouteChildren {
+  ApiAppTokensIdRoute: typeof ApiAppTokensIdRoute
+}
+
+const ApiAppTokensRouteChildren: ApiAppTokensRouteChildren = {
+  ApiAppTokensIdRoute: ApiAppTokensIdRoute,
+}
+
+const ApiAppTokensRouteWithChildren = ApiAppTokensRoute._addFileChildren(
+  ApiAppTokensRouteChildren,
+)
+
+interface ApiInvitesTokenRouteChildren {
+  ApiInvitesTokenAcceptRoute: typeof ApiInvitesTokenAcceptRoute
+}
+
+const ApiInvitesTokenRouteChildren: ApiInvitesTokenRouteChildren = {
+  ApiInvitesTokenAcceptRoute: ApiInvitesTokenAcceptRoute,
+}
+
+const ApiInvitesTokenRouteWithChildren = ApiInvitesTokenRoute._addFileChildren(
+  ApiInvitesTokenRouteChildren,
+)
+
 interface ApiV1ReviewRouteChildren {
   ApiV1ReviewNotesRoute: typeof ApiV1ReviewNotesRoute
+  ApiV1ReviewScreenshotRoute: typeof ApiV1ReviewScreenshotRoute
 }
 
 const ApiV1ReviewRouteChildren: ApiV1ReviewRouteChildren = {
   ApiV1ReviewNotesRoute: ApiV1ReviewNotesRoute,
+  ApiV1ReviewScreenshotRoute: ApiV1ReviewScreenshotRoute,
 }
 
 const ApiV1ReviewRouteWithChildren = ApiV1ReviewRoute._addFileChildren(
@@ -864,18 +1181,25 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
+  ApiMcpRoute: ApiMcpRoute,
   CompareSlugRoute: CompareSlugRoute,
+  InviteTokenRoute: InviteTokenRoute,
   RTokenRoute: RTokenRoute,
   StatusTokenRoute: StatusTokenRoute,
   ApiAppComposioRoute: ApiAppComposioRoute,
   ApiAppIntegrationsRoute: ApiAppIntegrationsRouteWithChildren,
   ApiAppNotesRoute: ApiAppNotesRouteWithChildren,
   ApiAppProjectsRoute: ApiAppProjectsRouteWithChildren,
+  ApiAppScreenshotsRoute: ApiAppScreenshotsRoute,
+  ApiAppTeamRoute: ApiAppTeamRouteWithChildren,
+  ApiAppTokensRoute: ApiAppTokensRouteWithChildren,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,
   ApiAuthSignupRoute: ApiAuthSignupRoute,
+  ApiAuthWorkspaceRoute: ApiAuthWorkspaceRoute,
   ApiBillingPortalRoute: ApiBillingPortalRoute,
+  ApiInvitesTokenRoute: ApiInvitesTokenRouteWithChildren,
   ApiV1ReviewRoute: ApiV1ReviewRouteWithChildren,
   ApiWebhooksDodoRoute: ApiWebhooksDodoRoute,
   ApiAppReviewLinksIdRoute: ApiAppReviewLinksIdRoute,

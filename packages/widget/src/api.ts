@@ -165,11 +165,13 @@ function sanitizeReview(raw: unknown): ReviewData | null {
   const data = asRecord(raw)
   if (!data.review || typeof data.review !== 'object') return null
   const r = asRecord(data.review)
+  const features = asRecord(r.features)
   const review: ReviewInfo = {
     projectName: asString(r.projectName, 120) || 'this project',
     clientName: asString(r.clientName, 120),
     brandColor: asString(r.brandColor, 32),
     badgeVisible: r.badgeVisible === true,
+    features: { screenshots: features.screenshots === true },
   }
   const list = Array.isArray(data.notes) ? data.notes : []
   const notes: PublicNote[] = []
@@ -249,5 +251,28 @@ export async function sendNotes(apiBase: string, payload: SendPayload): Promise<
   } catch (err) {
     debug('send error', err)
     return { ok: false, status: 0, error: 'network' }
+  }
+}
+
+
+
+
+export async function requestScreenshot(apiBase: string, token: string): Promise<string | null> {
+  try {
+    const w = window as unknown as { __pinloomScreenshot?: (base: string, token: string) => Promise<string | null> }
+    if (!w.__pinloomScreenshot) {
+      await new Promise<void>((ok, fail) => {
+        const s = document.createElement('script')
+        s.src = apiBase + '/widget-capture.js'
+        s.async = true
+        s.onload = () => ok()
+        s.onerror = () => fail(new Error('capture'))
+        document.head.appendChild(s)
+      })
+    }
+    return w.__pinloomScreenshot ? await w.__pinloomScreenshot(apiBase, token) : null
+  } catch (err) {
+    debug('capture error', err)
+    return null
   }
 }

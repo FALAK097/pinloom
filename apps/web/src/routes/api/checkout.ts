@@ -21,7 +21,8 @@ import {
 } from '../../server/http.server'
 
 const checkoutSchema = z.object({
-  plan: z.enum(['studio', 'agency']),
+  // Legacy paid plan names still normalize to the single Pro plan.
+  plan: z.enum(['pro', 'studio', 'agency']).transform(() => 'pro' as const),
   interval: z.enum(['monthly', 'annual']),
 })
 
@@ -63,7 +64,7 @@ async function handleCheckout(request: Request): Promise<Response> {
         return errorResponse(
           503,
           'not_configured',
-          'Pinloom Cloud checkout is opening with the first cohort of studios.',
+          'Checkout is temporarily unavailable. Try again in a moment.',
         )
       }
       console.error('Dodo checkout creation failed', {

@@ -126,7 +126,7 @@ export function AuthShell({
       <section className="auth-right">
         <div className="auth-card">
           {notice}
-          <p className="auth-kicker">Pinloom Studio</p>
+          <p className="auth-kicker">Pinloom</p>
           <h2 className="auth-title">{title}</h2>
           <p className="auth-sub">{subtitle}</p>
           {children}

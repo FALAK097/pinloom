@@ -121,6 +121,9 @@ export const CSS = `:host{all:initial}
 @keyframes pl-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
 @keyframes pl-down{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes pl-pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.pl-shot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;cursor:pointer}
+.pl-shot[hidden]{display:none}
+.pl-shot input{width:15px;height:15px;margin:0;accent-color:var(--coral)}
 @media (max-width:640px){
 .pl-launcher{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 .pl-panel{top:auto;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;max-height:min(86vh,720px);border-radius:22px;animation-name:pl-up}

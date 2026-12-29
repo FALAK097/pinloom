@@ -6,6 +6,7 @@ import {
   Code2,
   ExternalLink,
   Globe,
+  Image as ImageIcon,
   MessageCircle,
   Monitor,
   Palette,
@@ -206,6 +207,12 @@ export function NoteCard({
               <span>{viewport}</span>
             </span>
           ) : null}
+          {note.screenshotUrl ? (
+            <span className="d-meta-item d-meta-shot">
+              <ImageIcon size={13} aria-hidden="true" />
+              <span>Screenshot</span>
+            </span>
+          ) : null}
           <span className="d-meta-item">
             <MessageCircle size={13} aria-hidden="true" />
             <span>{replies === 0 ? 'No replies' : `${replies} ${replies === 1 ? 'reply' : 'replies'}`}</span>
@@ -375,6 +382,31 @@ export function NoteDetail({
           <p className="d-inline-error" role="alert">
             {actionError}
           </p>
+        ) : null}
+
+        {note.screenshotUrl ? (
+          <section className="d-detail-section" aria-label="Page screenshot">
+            <h3 className="d-section-label">
+              <ImageIcon size={15} aria-hidden="true" />
+              Page screenshot
+            </h3>
+            <a
+              className="d-shot"
+              href={note.screenshotUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open full page screenshot in a new tab"
+            >
+              <img src={note.screenshotUrl} alt="Screenshot of the page when the note was pinned" loading="lazy" />
+              <span className="d-shot-cap">
+                <span>Captured with this note</span>
+                <span className="d-shot-open">
+                  Open full size
+                  <ExternalLink size={12} aria-hidden="true" />
+                </span>
+              </span>
+            </a>
+          </section>
         ) : null}
 
         <section className="d-detail-section" aria-label="Pin context">

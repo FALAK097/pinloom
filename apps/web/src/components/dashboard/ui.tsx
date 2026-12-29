@@ -68,7 +68,7 @@ export function StatusPill({
   )
 }
 
-const PLAN_LABEL: Record<PlanId, string> = { free: 'Free', studio: 'Studio', agency: 'Agency' }
+const PLAN_LABEL: Record<PlanId, string> = { free: 'Free', pro: 'Pro' }
 
 export function PlanTag({ plan, className }: { plan: PlanId; className?: string }) {
   return (

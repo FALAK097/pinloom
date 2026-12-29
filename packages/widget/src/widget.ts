@@ -1,7 +1,7 @@
 import { button, clear, h, icon, safeColor, setText } from './dom'
 import { CSS } from './styles'
 import { buildSelector, pickTarget, snapshotTarget } from './selector'
-import { fetchReview, newRoundKey, pageUrl, sendNotes, sortNotesNewestFirst, writeReviewerName } from './api'
+import { fetchReview, newRoundKey, pageUrl, requestScreenshot, sendNotes, sortNotesNewestFirst, writeReviewerName } from './api'
 import type { DraftNote, NoteType, PublicNote, ReviewInfo, SendPayload, TargetSnapshot } from './types'
 import { NOTE_TYPES, TYPE_LABEL } from './types'
 
@@ -52,6 +52,8 @@ interface Ui {
   composerSel: HTMLElement
   composerTypes: HTMLButtonElement[]
   textarea: HTMLTextAreaElement
+  shotWrap: HTMLLabelElement
+  shotInput: HTMLInputElement
   pinBtn: HTMLButtonElement
   cancelBtn: HTMLButtonElement
   composerClose: HTMLButtonElement
@@ -102,6 +104,9 @@ export class Widget {
   private roundKey = ''
   private selected: TargetSnapshot | null = null
   private composerType: NoteType = 'change'
+  private screenshotsEnabled = false
+  private attachScreenshot = true
+  private capturing = false
   private sending = false
   private banner = 0
   private trayError = ''
@@ -120,6 +125,7 @@ export class Widget {
     this.review = init.review
     this.notes = init.notes
     this.reviewerName = init.reviewerName
+    this.screenshotsEnabled = init.review.features?.screenshots === true
 
     this.ui = this.buildUi()
 
@@ -251,6 +257,8 @@ export class Widget {
       cls: 'pl-textarea',
       attrs: { placeholder: 'What should change?', rows: '3', maxlength: '2000', 'aria-label': 'What should change?' },
     })
+    const shotInput = h('input', { attrs: { type: 'checkbox', checked: true, 'aria-label': 'Attach a screenshot to this note' } })
+    const shotWrap = h('label', { cls: 'pl-shot', attrs: { hidden: true } }, [shotInput, h('span', { text: 'Screenshot' })])
     const cancelBtn = button('pl-btn pl-btn-ghost', null, ['Cancel'])
     const pinBtn = button('pl-btn pl-btn-primary pl-grow', { disabled: true }, [icon('crosshair', 16), h('span', { text: 'Pin note' })])
     const composer = h(
@@ -261,7 +269,7 @@ export class Widget {
           h('div', null, [h('h2', { cls: 'pl-sheet-title', attrs: { id: 'pl-composer-title' }, text: 'Pin a note' }), composerSel]),
           composerClose,
         ]),
-        h('div', { cls: 'pl-sheet-body' }, [typeRow, textarea]),
+        h('div', { cls: 'pl-sheet-body' }, [typeRow, textarea, shotWrap]),
         h('footer', { cls: 'pl-sheet-foot' }, [cancelBtn, pinBtn]),
       ],
     )
@@ -307,6 +315,8 @@ export class Widget {
       composerSel,
       composerTypes,
       textarea,
+      shotWrap,
+      shotInput,
       pinBtn,
       cancelBtn,
       composerClose,
@@ -338,7 +348,10 @@ export class Widget {
 
     ui.cancelBtn.addEventListener('click', () => this.cancelComposer())
     ui.composerClose.addEventListener('click', () => this.cancelComposer())
-    ui.pinBtn.addEventListener('click', () => this.pinNote())
+    ui.pinBtn.addEventListener('click', () => void this.pinNote())
+    ui.shotInput.addEventListener('change', () => {
+      this.attachScreenshot = ui.shotInput.checked
+    })
     ui.textarea.addEventListener('input', () => {
       ui.pinBtn.disabled = !ui.textarea.value.trim()
     })
@@ -430,6 +443,10 @@ export class Widget {
     this.hoverEl = null
     this.ui.textarea.value = ''
     this.ui.pinBtn.disabled = true
+    this.capturing = false
+    this.ui.shotWrap.hidden = !this.screenshotsEnabled
+    this.ui.shotInput.checked = this.attachScreenshot
+    this.updatePinLabel()
     this.renderTypes()
     setText(this.ui.composerSel, snap.selector)
     this.ui.composerSel.setAttribute('title', snap.selector)
@@ -444,8 +461,13 @@ export class Widget {
     this.startInspect()
   }
 
-  private pinNote(): void {
-    if (this.mode !== 'composer' || !this.selected) return
+  private updatePinLabel(): void {
+    const span = this.ui.pinBtn.querySelector('span')
+    if (span) setText(span, this.capturing ? 'Capturing...' : 'Pin note')
+  }
+
+  private async pinNote(): Promise<void> {
+    if (this.mode !== 'composer' || !this.selected || this.capturing) return
     const text = this.ui.textarea.value.trim().slice(0, 2000)
     if (!text) return
     if (this.drafts.length >= MAX_DRAFTS) {
@@ -456,12 +478,25 @@ export class Widget {
       return
     }
     const snap = this.selected
+    let screenshotKey: string | undefined
+    if (this.screenshotsEnabled && this.attachScreenshot) {
+      this.capturing = true
+      this.ui.pinBtn.disabled = true
+      this.updatePinLabel()
+      const uploaded = await requestScreenshot(this.apiBase, this.token)
+      if (uploaded) screenshotKey = uploaded
+      this.capturing = false
+      this.ui.pinBtn.disabled = !this.ui.textarea.value.trim()
+      this.updatePinLabel()
+      if (this.destroyed || this.mode !== 'composer' || this.selected !== snap) return
+    }
     const draft: DraftNote = {
       id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       type: this.composerType,
       text,
       createdAt: new Date().toISOString(),
       ...snap,
+      ...(screenshotKey ? { screenshotKey } : {}),
     }
     this.drafts.push(draft)
     if (!this.roundKey) this.roundKey = newRoundKey()
@@ -469,6 +504,10 @@ export class Widget {
     this.ui.textarea.value = ''
     this.ui.pinBtn.disabled = true
     this.openTray()
+    if (this.screenshotsEnabled && this.attachScreenshot && !screenshotKey) {
+      this.trayError = 'Screenshot was not available for that note. The note was added without one.'
+      this.renderTray()
+    }
     this.announce(plural(this.drafts.length, 'draft') + ' ready to send')
   }
 
@@ -608,6 +647,7 @@ export class Widget {
               h('i', { cls: 'pl-dot', attrs: { 'aria-hidden': 'true' } }),
               h('span', { text: TYPE_LABEL[draft.type] }),
             ]),
+            draft.screenshotKey ? h('span', { cls: 'pl-sel', text: 'Screenshot' }) : null,
             removeBtn,
           ]),
           h('p', { cls: 'pl-draft-text', text: draft.text }),
@@ -698,6 +738,7 @@ export class Widget {
         targetHtml: d.targetHtml,
         targetRect: d.rect,
         context: { tag: d.tag, rect: d.rect },
+        ...(d.screenshotKey ? { screenshotKey: d.screenshotKey } : {}),
       })),
     }
 

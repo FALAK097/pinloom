@@ -51,8 +51,7 @@ function TermsPage() {
             <h2>Plans, billing and cancellation</h2>
             <ul>
               <li>Free: $0, one active site, about 20 notes a month, one integration, and a Pinloom badge.</li>
-              <li>Studio: $19 per month, or $180 per year ($15 per month equivalent).</li>
-              <li>Agency: $49 per month, or $490 per year ($41 per month equivalent).</li>
+              <li>Pro: $10 per month, or $70 per year.</li>
               <li>
                 Prices are in USD. Dodo Payments is the merchant of record and calculates taxes
                 and local currency at checkout. Subscriptions renew until cancelled. Cancel from

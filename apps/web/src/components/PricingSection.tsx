@@ -34,12 +34,12 @@ export function PricingSection() {
               aria-pressed={interval === 'annual'}
               onClick={() => setInterval('annual')}
             >
-              Annual <small>save up to 21%</small>
+              Annual <small>save $50</small>
             </button>
           </div>
         </div>
 
-        <div className="pricing-grid">
+        <div className="pricing-grid pricing-grid-two">
           {plans.map((plan) => {
             const isFree = plan.id === 'free'
             const price = interval === 'annual' ? plan.annualMonthly : plan.monthly
@@ -62,7 +62,7 @@ export function PricingSection() {
                 {plan.featured ? (
                   <span className="price-ribbon">
                     <span className="pin-dot" aria-hidden="true" />
-                    Most studios
+                    Best value
                   </span>
                 ) : null}
 

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { AgentAccess } from '../components/dashboard/AgentAccess'
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { formatDate, initials, subscriptionStatusLabel } from '../components/dashboard/format'
 import { ConfirmDialog, PageHeader, PlanTag, StatusPill, type PillTone } from '../components/dashboard/ui'
@@ -16,15 +17,14 @@ import { site } from '../lib/site'
 
 export const Route = createFileRoute('/app/settings')({
   head: () => ({
-    meta: [{ title: 'Settings | Pinloom Studio' }],
+    meta: [{ title: 'Settings | Pinloom' }],
   }),
   component: SettingsPage,
 })
 
-const PLAN_BLURB: Record<'free' | 'studio' | 'agency', string> = {
+const PLAN_BLURB: Record<'free' | 'pro', string> = {
   free: 'Free forever. One site, 20 notes a month, and one integration.',
-  studio: 'Studio. Five sites, unlimited notes, and every direct integration.',
-  agency: 'Agency. Unlimited sites, team access, Composio, and priority support.',
+  pro: 'Pro. Unlimited sites and notes, screenshots, every integration, team access, and AI agent access.',
 }
 
 function SettingsPage() {
@@ -35,7 +35,7 @@ function SettingsPage() {
   const [signOutError, setSignOutError] = useState<string | null>(null)
 
   const plan = normalizePlan(me.workspace.plan)
-  const planName = plan === 'agency' ? 'Agency' : plan === 'studio' ? 'Studio' : 'Free'
+  const planName = plan === 'pro' ? 'Pro' : 'Free'
   const subscription = me.workspace.subscription
   const rawStatus = (subscription?.status ?? '').toLowerCase()
   const statusHealthy = rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'on_trial'
@@ -241,6 +241,8 @@ function SettingsPage() {
           </section>
         </div>
       </div>
+
+      <AgentAccess plan={plan} />
 
       <ConfirmDialog
         open={signOutOpen}

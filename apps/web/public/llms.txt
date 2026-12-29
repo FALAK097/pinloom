@@ -9,16 +9,16 @@ Pinloom is an MIT-licensed project by Morrowood Studio.
 1. Add one script tag to the site.
 2. Send the client a private review link. They need no account.
 3. The client clicks an element, picks a note type (change, copy, bug, or question), and writes what they want.
-4. Each note keeps its page URL, element selector, element text, viewport, and browser.
+4. Each note keeps its page URL, element selector, element text, viewport, browser, and an optional page screenshot (Pro).
 5. Notes land in the studio inbox and can be sent to email, Slack, or Google Chat.
 6. Open notes copy out as one markdown fix packet for Claude Code, Codex, Cursor, or any agent.
 7. The studio resolves a note and the client sees it marked done on the same link.
+8. Pro workspaces can invite team members, run allow-listed Composio actions, and connect AI agents to the inbox over MCP.
 
 ## Pricing
 
-- Free: $0. One active site, about 20 notes a month, one integration, unlimited client reviewers, and a Powered by Pinloom badge.
-- Studio: $19/month or $15/month billed yearly. Five active sites, unlimited notes, email, Slack, and Google Chat, fix packets, Pinloom badge removed.
-- Agency: $49/month or $41/month billed yearly. Unlimited sites, Composio app connections, Gmail delivery, priority email support.
+- Free: $0. One active site, 20 notes a month, one integration, unlimited client reviewers, and a Powered by Pinloom badge.
+- Pro: $10/month or $70/year. Unlimited sites and notes, page screenshots, unlimited integrations and Composio app actions, team members with a shared inbox, AI agent access over MCP, fix packets, and Pinloom badge removal.
 - Dodo Payments handles checkout, tax, subscriptions, and the customer portal.
 
 ## Links

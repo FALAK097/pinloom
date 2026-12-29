@@ -44,7 +44,7 @@ import {
 
 export const Route = createFileRoute('/app/projects/$projectId')({
   head: () => ({
-    meta: [{ title: 'Project setup | Pinloom Studio' }],
+    meta: [{ title: 'Project setup | Pinloom' }],
   }),
   component: ProjectDetailPage,
 })

@@ -3,10 +3,15 @@ import { createFileRoute } from '@tanstack/react-router'
 import { requireSession } from '../../../server/auth.server'
 import {
   COMPOSIO_TOOLKITS,
+  ComposioConfigError,
+  ComposioNotConfiguredError,
+  hasCompleteComposioConfig,
   isComposioToolkit,
   listWorkspaceConnections,
+  saveWorkspaceConnectionConfig,
   startComposioConnect,
-  ComposioNotConfiguredError,
+  type ComposioToolkitSlug,
+  type WorkspaceConnection,
 } from '../../../server/composio.server'
 import { effectivePlan } from '../../../server/entitlements.server'
 import { env, getAppUrl } from '../../../server/env.server'
@@ -19,6 +24,21 @@ import {
   HttpError,
 } from '../../../server/http.server'
 
+function toolkitPayload(slug: ComposioToolkitSlug, connection: WorkspaceConnection | undefined) {
+  const meta = COMPOSIO_TOOLKITS.find((toolkit) => toolkit.slug === slug)
+  const connected = connection?.status === 'ACTIVE'
+  const config = connected && connection ? connection.config : {}
+  return {
+    slug,
+    name: meta?.name ?? slug,
+    description: meta?.description ?? '',
+    connected,
+    status: connection?.status ?? null,
+    config,
+    actionConfigured: connected && hasCompleteComposioConfig(slug, config),
+  }
+}
+
 export const Route = createFileRoute('/api/app/composio')({
   server: {
     handlers: {
@@ -30,11 +50,7 @@ export const Route = createFileRoute('/api/app/composio')({
           return jsonResponse({
             configured: Boolean(env.COMPOSIO_API_KEY),
             plan: effectivePlan(session.workspace),
-            toolkits: COMPOSIO_TOOLKITS.map((toolkit) => ({
-              ...toolkit,
-              connected: byToolkit.get(toolkit.slug)?.status === 'ACTIVE',
-              status: byToolkit.get(toolkit.slug)?.status ?? null,
-            })),
+            toolkits: COMPOSIO_TOOLKITS.map((toolkit) => toolkitPayload(toolkit.slug, byToolkit.get(toolkit.slug))),
           })
         } catch (error) {
           return toErrorResponse(error)
@@ -46,8 +62,8 @@ export const Route = createFileRoute('/api/app/composio')({
             return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
           }
           const session = await requireSession(request)
-          if (effectivePlan(session.workspace) !== 'AGENCY') {
-            throw new HttpError(402, 'plan_limit', 'Composio app connections are available on the Agency plan.', {
+          if (effectivePlan(session.workspace) !== 'PRO') {
+            throw new HttpError(402, 'plan_limit', 'Composio app connections are available on the Pro plan.', {
               upgrade: true,
             })
           }
@@ -60,6 +76,39 @@ export const Route = createFileRoute('/api/app/composio')({
         } catch (error) {
           if (error instanceof ComposioNotConfiguredError) {
             return errorResponse(503, 'not_configured', 'Composio is not configured for this deployment yet.')
+          }
+          return toErrorResponse(error)
+        }
+      },
+      PATCH: async ({ request }) => {
+        try {
+          if (!isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
+            return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
+          }
+          const session = await requireSession(request)
+          if (effectivePlan(session.workspace) !== 'PRO') {
+            throw new HttpError(402, 'plan_limit', 'Composio app settings are available on the Pro plan.', {
+              upgrade: true,
+            })
+          }
+          const body = (await readJson(request, 4_000)) as { toolkit?: unknown; config?: unknown }
+          if (!isComposioToolkit(body.toolkit)) {
+            throw new HttpError(400, 'invalid_toolkit', 'Choose a supported app.')
+          }
+          const config = await saveWorkspaceConnectionConfig(env, session.workspace.id, body.toolkit, body.config)
+          return jsonResponse({
+            toolkit: toolkitPayload(body.toolkit, {
+              id: '',
+              toolkit: body.toolkit,
+              status: 'ACTIVE',
+              connectedAccountId: '',
+              config,
+              createdAt: Date.now(),
+            }),
+          })
+        } catch (error) {
+          if (error instanceof ComposioConfigError) {
+            return errorResponse(400, 'invalid_config', error.message)
           }
           return toErrorResponse(error)
         }

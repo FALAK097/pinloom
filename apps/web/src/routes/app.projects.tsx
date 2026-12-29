@@ -15,7 +15,7 @@ import {
 
 export const Route = createFileRoute('/app/projects')({
   head: () => ({
-    meta: [{ title: 'Projects | Pinloom Studio' }],
+    meta: [{ title: 'Projects | Pinloom' }],
   }),
   component: ProjectsRoute,
 })
@@ -59,7 +59,7 @@ function ProjectsPage() {
   const limit = me.limits.projects
   const projectCount = Math.max(projects.length, me.usage.projects)
   const atLimit = limit !== null && projectCount >= limit
-  const planName = plan === 'agency' ? 'Agency' : plan === 'studio' ? 'Studio' : 'Free'
+  const planName = plan === 'pro' ? 'Pro' : 'Free'
 
   function handleSaved(project: ProjectSummary) {
     setCreateOpen(false)
@@ -79,7 +79,7 @@ function ProjectsPage() {
               <span>
                 {limit === null ? `${projectCount} sites` : `${projectCount} of ${limit} ${limit === 1 ? 'site' : 'sites'}`}
               </span>
-              {atLimit && plan !== 'agency' ? (
+              {atLimit && plan === 'free' ? (
                 <Link to="/app/billing" className="d-usage-upgrade">
                   Upgrade
                 </Link>

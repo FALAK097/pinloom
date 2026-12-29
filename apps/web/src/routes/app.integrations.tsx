@@ -42,7 +42,7 @@ import {
 
 export const Route = createFileRoute('/app/integrations')({
   head: () => ({
-    meta: [{ title: 'Integrations | Pinloom Studio' }],
+    meta: [{ title: 'Integrations | Pinloom' }],
   }),
   component: IntegrationsPage,
 })
@@ -89,18 +89,200 @@ function normalizeKind(kind: string): IntegrationKind | null {
   return kind === 'email' || kind === 'slack' || kind === 'google_chat' ? kind : null
 }
 
-const COMPOSIO_APPS: Array<{ name: string; blurb: string; mark: string; tone: string }> = [
-  { name: 'Gmail', blurb: 'Turn notes into draft replies', mark: 'M', tone: 'coral' },
-  { name: 'Linear', blurb: 'Create issues from notes', mark: 'L', tone: 'iris' },
-  { name: 'GitHub', blurb: 'Open issues in your repo', mark: 'GH', tone: 'ink' },
-  { name: 'Notion', blurb: 'Append notes to a database', mark: 'N', tone: 'paper' },
-  { name: 'Jira', blurb: 'File tickets for your team', mark: 'J', tone: 'sky' },
+type ComposioApp = {
+  slug: string
+  name: string
+  description: string
+  connected: boolean
+  status: string | null
+  config: Record<string, string>
+  actionConfigured?: boolean
+}
+
+const COMPOSIO_APPS: Array<{ slug: string; name: string; blurb: string; mark: string; tone: string }> = [
+  { slug: 'gmail', name: 'Gmail', blurb: 'Send feedback email from your inbox', mark: 'M', tone: 'coral' },
+  { slug: 'slack', name: 'Slack', blurb: 'Post a round summary to a channel', mark: 'S', tone: 'mint' },
+  { slug: 'linear', name: 'Linear', blurb: 'Create issues from new notes', mark: 'L', tone: 'iris' },
+  { slug: 'github', name: 'GitHub', blurb: 'Open issues in your repo', mark: 'GH', tone: 'ink' },
+  { slug: 'notion', name: 'Notion', blurb: 'Add rows to a database', mark: 'N', tone: 'paper' },
+  { slug: 'jira', name: 'Jira', blurb: 'File tickets for your team', mark: 'J', tone: 'sky' },
 ]
+
+const COMPOSIO_APP_META: Record<string, { mark: string; tone: string }> = {
+  gmail: { mark: 'M', tone: 'coral' },
+  slack: { mark: 'S', tone: 'mint' },
+  linear: { mark: 'L', tone: 'iris' },
+  github: { mark: 'GH', tone: 'ink' },
+  notion: { mark: 'N', tone: 'paper' },
+  jira: { mark: 'J', tone: 'sky' },
+}
+
+type ComposioConfigField = {
+  key: string
+  label: string
+  placeholder: string
+  hint?: string
+  optional?: boolean
+}
+
+const COMPOSIO_CONFIG_FIELDS: Record<string, ComposioConfigField[]> = {
+  github: [
+    {
+      key: 'repository',
+      label: 'Repository',
+      placeholder: 'owner/repo',
+      hint: 'Use the owner and repo from your GitHub URL, like studio/website.',
+    },
+  ],
+  linear: [
+    {
+      key: 'teamId',
+      label: 'Team ID',
+      placeholder: 'T_... or team UUID',
+      hint: 'In Linear, open Settings then Teams. Copy the team ID.',
+    },
+  ],
+  notion: [
+    {
+      key: 'databaseId',
+      label: 'Database ID',
+      placeholder: '32 character database ID',
+      hint: 'Open the database in Notion and copy the 32 character ID from its link.',
+    },
+  ],
+  jira: [
+    {
+      key: 'projectKey',
+      label: 'Project key',
+      placeholder: 'PROJ',
+      hint: 'The short key that starts each issue, like PROJ.',
+    },
+    {
+      key: 'issueType',
+      label: 'Issue type',
+      placeholder: 'Task',
+      hint: 'Optional. Bug, Task, or Story. Defaults to Task.',
+      optional: true,
+    },
+    {
+      key: 'cloudId',
+      label: 'Cloud ID',
+      placeholder: 'Optional',
+      hint: 'Optional. Most teams can leave this blank.',
+      optional: true,
+    },
+  ],
+  slack: [
+    {
+      key: 'channel',
+      label: 'Channel',
+      placeholder: 'C0123456789 or general',
+      hint: 'Use a channel name or ID. Pinloom sends one summary per new round.',
+    },
+  ],
+}
+
+function composioInitialValues(slug: string, config: Record<string, string> | undefined): Record<string, string> {
+  const source = config ?? {}
+  if (slug === 'github') {
+    return { repository: source.owner && source.repo ? `${source.owner}/${source.repo}` : '' }
+  }
+  if (slug === 'linear') return { teamId: source.teamId ?? '' }
+  if (slug === 'notion') return { databaseId: source.databaseId ?? '' }
+  if (slug === 'jira') {
+    return { projectKey: source.projectKey ?? '', issueType: source.issueType ?? '', cloudId: source.cloudId ?? '' }
+  }
+  if (slug === 'slack') return { channel: source.channel ?? '' }
+  return {}
+}
+
+function buildComposioConfig(
+  slug: string,
+  values: Record<string, string>,
+): { config?: Record<string, string>; error?: string } {
+  const read = (key: string) => (values[key] ?? '').trim()
+  if (slug === 'github') {
+    const repository = read('repository')
+      .replace(/^https?:\/\/github\.com\//i, '')
+      .replace(/\.git$/i, '')
+      .replace(/\/+$/, '')
+    const parts = repository.split('/')
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      return { error: 'Enter the repository as owner/repo, like studio/website.' }
+    }
+    const owner = parts[0]
+    const repo = parts[1]
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(owner)) {
+      return { error: 'That GitHub owner does not look right. Use letters, numbers, or dashes.' }
+    }
+    if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo) || repo === '.' || repo === '..') {
+      return { error: 'That GitHub repository name does not look right.' }
+    }
+    return { config: { owner, repo } }
+  }
+  if (slug === 'linear') {
+    const teamId = read('teamId')
+    if (!teamId) return { error: 'Enter your Linear team ID.' }
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(teamId)) {
+      return { error: 'Use letters, numbers, dashes, or underscores from the team ID.' }
+    }
+    return { config: { teamId } }
+  }
+  if (slug === 'notion') {
+    const databaseId = read('databaseId')
+    if (!databaseId) return { error: 'Enter your Notion database ID.' }
+    if (!/^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(databaseId)) {
+      return { error: 'Use a Notion database ID with 32 letters and numbers.' }
+    }
+    return { config: { databaseId } }
+  }
+  if (slug === 'jira') {
+    const projectKey = read('projectKey').toUpperCase()
+    if (!projectKey) return { error: 'Enter your Jira project key, like PROJ.' }
+    if (!/^[A-Z][A-Z0-9_]{1,9}$/.test(projectKey)) {
+      return { error: 'Use a Jira project key like PROJ (2 to 10 letters or numbers).' }
+    }
+    const issueType = read('issueType')
+    if (issueType && !/^[A-Za-z][A-Za-z0-9 _-]{0,40}$/.test(issueType)) {
+      return { error: 'Use an issue type like Bug, Task, or Story.' }
+    }
+    const cloudId = read('cloudId')
+    if (cloudId && !/^[A-Za-z0-9-]{1,64}$/.test(cloudId)) {
+      return { error: 'Use a cloud ID with letters, numbers, and dashes, or leave it blank.' }
+    }
+    const config: Record<string, string> = { projectKey }
+    if (issueType) config.issueType = issueType
+    if (cloudId) config.cloudId = cloudId
+    return { config }
+  }
+  if (slug === 'slack') {
+    const raw = read('channel').replace(/^#/, '')
+    if (!raw) return { error: 'Enter a Slack channel name or ID.' }
+    const channel = /^[CGD][A-Z0-9]{6,}$/.test(raw) ? raw : raw.toLowerCase()
+    if (!/^[CGD][A-Z0-9]{6,}$/.test(channel) && !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(channel)) {
+      return { error: 'Use a channel name like general or a channel ID like C0123456789.' }
+    }
+    return { config: { channel } }
+  }
+  return { error: 'This app does not need any settings.' }
+}
+
+function composioActionReady(app: ComposioApp): boolean {
+  if (typeof app.actionConfigured === 'boolean') return app.actionConfigured
+  if (!app.connected) return false
+  const config = app.config ?? {}
+  if (app.slug === 'github') return Boolean(config.owner && config.repo)
+  if (app.slug === 'linear') return Boolean(config.teamId)
+  if (app.slug === 'notion') return Boolean(config.databaseId)
+  if (app.slug === 'jira') return Boolean(config.projectKey)
+  if (app.slug === 'slack') return Boolean(config.channel)
+  return false
+}
 
 function IntegrationsPage() {
   const { me, notify } = useDashboard()
   const [integrations, setIntegrations] = useState<Integration[]>([])
-  const [composioApps, setComposioApps] = useState<Array<{ slug: string; name: string; description: string; connected: boolean; status: string | null }>>([])
+  const [composioApps, setComposioApps] = useState<ComposioApp[]>([])
   const [composioConfigured, setComposioConfigured] = useState(false)
   const [composioBusy, setComposioBusy] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -133,9 +315,13 @@ function IntegrationsPage() {
       .then((response) => (response.ok ? response.json() : null))
       .then((data: unknown) => {
         if (cancelled || !data || typeof data !== 'object') return
-        const payload = data as { configured?: boolean; toolkits?: Array<{ slug: string; name: string; description: string; connected: boolean; status: string | null }> }
+        const payload = data as { configured?: boolean; toolkits?: ComposioApp[] }
         setComposioConfigured(Boolean(payload.configured))
-        setComposioApps(Array.isArray(payload.toolkits) ? payload.toolkits : [])
+        setComposioApps(
+          Array.isArray(payload.toolkits)
+            ? payload.toolkits.map((toolkit) => ({ ...toolkit, config: toolkit.config ?? {} }))
+            : [],
+        )
       })
       .catch(() => {})
     return () => {
@@ -172,7 +358,7 @@ function IntegrationsPage() {
   }
 
   const plan = normalizePlan(me.workspace.plan)
-  const isAgency = plan === 'agency'
+  const isPro = plan === 'pro'
   const limit = me.limits.integrations
   const connectedCount = integrations.length
   const atLimit = limit !== null && connectedCount >= limit
@@ -187,7 +373,7 @@ function IntegrationsPage() {
           <span className="d-usage-chip" title="Plan usage">
             <strong>{limit === null ? 'Unlimited' : `${connectedCount} of ${limit}`}</strong>
             <span>{limit === null ? 'integrations' : connectedCount === 1 && limit === 1 ? 'integration connected' : 'integrations connected'}</span>
-            {atLimit && plan !== 'agency' ? (
+            {atLimit && plan === 'free' ? (
               <Link to="/app/billing" className="d-usage-upgrade">
                 Upgrade
               </Link>
@@ -277,12 +463,13 @@ function IntegrationsPage() {
             <p className="d-eyebrow">More apps with Composio</p>
             <h2 id="composio-title">Bring Pinloom into the rest of your stack.</h2>
             <p>
-              Connect Gmail, Linear, GitHub, Notion and Jira with one click. Composio stores the
-              OAuth tokens. Pinloom only keeps the account reference.
+              Connect Gmail, Slack, Linear, GitHub, Notion and Jira with one click. New feedback
+              rounds can open issues, add database rows, or send a channel message. Composio stores
+              the OAuth tokens. Pinloom only keeps the account reference and settings.
             </p>
           </div>
           <div className="d-composio-side">
-            {isAgency ? (
+            {isPro ? (
               composioConfigured ? (
                 <StatusPill tone="resolved" dot>
                   Composio ready
@@ -294,47 +481,38 @@ function IntegrationsPage() {
               )
             ) : (
               <Link to="/app/billing" className="d-btn d-btn-secondary d-btn-sm">
-                See Agency plan
+                See Pro plan
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             )}
           </div>
         </div>
 
-        <ul className="d-app-grid" aria-label="Composio apps available on Agency">
+        <ul className="d-app-grid" aria-label="Composio apps available on Pro">
           {composioApps.length > 0
             ? composioApps.map((app) => (
-                <li key={app.slug} className="d-app-tile">
-                  <div className="d-app-top">
-                    <span className="d-app-glyph d-app-glyph-coral" aria-hidden="true">
-                      {app.name.slice(0, 1)}
-                    </span>
-                    {app.connected ? (
-                      <span className="d-app-badge">Connected</span>
-                    ) : isAgency ? (
-                      <button
-                        type="button"
-                        className="d-btn d-btn-secondary d-btn-sm"
-                        disabled={!composioConfigured || composioBusy === app.slug}
-                        onClick={() => connectComposio(app.slug)}
-                      >
-                        {composioBusy === app.slug ? 'Opening...' : 'Connect'}
-                      </button>
-                    ) : (
-                      <span className="d-app-badge">Agency plan</span>
-                    )}
-                  </div>
-                  <strong>{app.name}</strong>
-                  <span className="d-app-blurb">{app.description}</span>
-                </li>
+                <ComposioAppTile
+                  key={app.slug}
+                  app={app}
+                  isPro={isPro}
+                  composioConfigured={composioConfigured}
+                  busy={composioBusy === app.slug}
+                  onConnect={() => void connectComposio(app.slug)}
+                  onSaved={(toolkit) => {
+                    setComposioApps((current) =>
+                      current.map((item) => (item.slug === toolkit.slug ? { ...item, ...toolkit } : item)),
+                    )
+                    notify(`${toolkit.name} settings saved.`, 'success')
+                  }}
+                />
               ))
             : COMPOSIO_APPS.map((app) => (
-                <li key={app.name} className="d-app-tile">
+                <li key={app.slug} className="d-app-tile">
                   <div className="d-app-top">
                     <span className={cx('d-app-glyph', `d-app-glyph-${app.tone}`)} aria-hidden="true">
                       {app.mark}
                     </span>
-                    <span className="d-app-badge">Agency plan</span>
+                    <span className="d-app-badge">Pro plan</span>
                   </div>
                   <strong>{app.name}</strong>
                   <span className="d-app-blurb">{app.blurb}</span>
@@ -343,15 +521,15 @@ function IntegrationsPage() {
         </ul>
 
         <div className="d-composio-foot">
-          {isAgency ? (
+          {isPro ? (
             <p>
               {composioConfigured
-                ? 'Connected Gmail sends feedback email when no Resend sender is configured. Other connected apps keep their account ready for agent handoff.'
+                ? 'Connected Gmail sends feedback email when no Resend sender is configured. Linear, GitHub, Notion, Jira, and Slack send each new feedback round once you save their settings below.'
                 : 'Composio is not configured on this deployment yet.'}
             </p>
           ) : (
             <p>
-              Composio apps are available on Agency.{' '}
+              Composio apps are included in Pro.{' '}
               <Link to="/app/billing" className="d-textlink">
                 Compare plans
                 <ArrowRight size={12} aria-hidden="true" />
@@ -641,5 +819,188 @@ function ConnectedCard({
         <span className="d-int-added">Added {formatDate(integration.createdAt, 'recently')}</span>
       </div>
     </article>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Composio app tile with optional per-app settings
+// ---------------------------------------------------------------------------
+
+function ComposioAppTile({
+  app,
+  isPro,
+  composioConfigured,
+  busy,
+  onConnect,
+  onSaved,
+}: {
+  app: ComposioApp
+  isPro: boolean
+  composioConfigured: boolean
+  busy: boolean
+  onConnect: () => void
+  onSaved: (toolkit: ComposioApp) => void
+}) {
+  const meta = COMPOSIO_APP_META[app.slug] ?? { mark: app.name.slice(0, 1).toUpperCase(), tone: 'coral' }
+  const configurable = isPro && app.connected && app.slug !== 'gmail'
+
+  if (configurable) {
+    return (
+      <li className="d-app-tile d-app-tile-wide">
+        <div className="d-app-wide-head">
+          <span className={cx('d-app-glyph', `d-app-glyph-${meta.tone}`)} aria-hidden="true">
+            {meta.mark}
+          </span>
+          <div className="d-app-wide-title">
+            <strong>{app.name}</strong>
+            <span className="d-app-blurb">{app.description}</span>
+          </div>
+          <span className="d-app-badge">Connected</span>
+        </div>
+        <ComposioConfigForm app={app} onSaved={onSaved} />
+      </li>
+    )
+  }
+
+  return (
+    <li className="d-app-tile">
+      <div className="d-app-top">
+        <span className={cx('d-app-glyph', `d-app-glyph-${meta.tone}`)} aria-hidden="true">
+          {meta.mark}
+        </span>
+        {app.connected && isPro ? (
+          <span className="d-app-badge">Connected</span>
+        ) : isPro ? (
+          <button
+            type="button"
+            className="d-btn d-btn-secondary d-btn-sm"
+            disabled={!composioConfigured || busy}
+            onClick={onConnect}
+          >
+            {busy ? 'Opening...' : 'Connect'}
+          </button>
+        ) : (
+          <span className="d-app-badge">Pro plan</span>
+        )}
+      </div>
+      <strong>{app.name}</strong>
+      <span className="d-app-blurb">{app.description}</span>
+      {isPro && app.connected && app.slug === 'gmail' ? (
+        <span className="d-app-note">
+          <CheckCircle2 size={12} aria-hidden="true" />
+          Used for email delivery
+        </span>
+      ) : null}
+    </li>
+  )
+}
+
+function ComposioConfigForm({ app, onSaved }: { app: ComposioApp; onSaved: (toolkit: ComposioApp) => void }) {
+  const inputId = useId()
+  const fields = COMPOSIO_CONFIG_FIELDS[app.slug] ?? []
+  const [values, setValues] = useState<Record<string, string>>(() => composioInitialValues(app.slug, app.config))
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+
+  async function handleSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    setError(null)
+    setSaved(false)
+    const built = buildComposioConfig(app.slug, values)
+    if (built.error || !built.config) {
+      setError(built.error ?? 'Check the fields and try again.')
+      return
+    }
+    setBusy(true)
+    try {
+      const response = await fetch('/api/app/composio', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toolkit: app.slug, config: built.config }),
+      })
+      const data = (await response.json().catch(() => null)) as
+        | { toolkit?: ComposioApp; message?: string }
+        | null
+      if (!response.ok || !data?.toolkit) {
+        setError(data?.message || 'We could not save these settings. Try again.')
+        return
+      }
+      const savedToolkit: ComposioApp = {
+        ...data.toolkit,
+        config: data.toolkit.config ?? built.config,
+      }
+      setValues(composioInitialValues(app.slug, savedToolkit.config))
+      setSaved(true)
+      onSaved(savedToolkit)
+    } catch {
+      setError('Could not reach the server. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="d-app-form" onSubmit={handleSave} noValidate>
+      <div className="d-app-form-grid">
+        {fields.map((field) => {
+          const fieldId = `${inputId}-${field.key}`
+          return (
+            <div className="d-app-field" key={field.key}>
+              <label className="d-app-label" htmlFor={fieldId}>
+                {field.label}
+                {field.optional ? <span> optional</span> : null}
+              </label>
+              <input
+                id={fieldId}
+                className={cx('d-app-input', error && 'has-error')}
+                type="text"
+                value={values[field.key] ?? ''}
+                onChange={(event) => {
+                  const next = event.target.value
+                  setValues((current) => ({ ...current, [field.key]: next }))
+                  if (error) setError(null)
+                  if (saved) setSaved(false)
+                }}
+                placeholder={field.placeholder}
+                disabled={busy}
+                autoComplete="off"
+                spellCheck={false}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={field.hint ? `${fieldId}-hint` : undefined}
+              />
+              {field.hint ? (
+                <p className="d-app-field-hint" id={`${fieldId}-hint`}>
+                  {field.hint}
+                </p>
+              ) : null}
+            </div>
+          )
+        })}
+      </div>
+
+      {error ? (
+        <p className="d-app-msg is-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {saved && !error ? (
+        <p className="d-app-msg is-success" role="status">
+          Saved. New feedback rounds will use these settings.
+        </p>
+      ) : null}
+
+      <div className="d-app-form-foot">
+        <span className="d-app-form-note">
+          {composioActionReady(app) ? 'Ready for new feedback rounds.' : 'Add the details above to start sending.'}
+        </span>
+        <button type="submit" className="d-btn d-btn-primary d-btn-sm" disabled={busy}>
+          {busy ? <Spinner size={14} /> : null}
+          <span>{busy ? 'Saving...' : 'Save'}</span>
+        </button>
+      </div>
+    </form>
   )
 }

@@ -177,8 +177,8 @@ export async function createProject(request: Request): Promise<Response> {
     if (limits.projects !== null && usage.projects >= limits.projects) {
       const message =
         limits.projects === 1
-          ? 'The Free plan includes 1 active project. Upgrade to Studio for 5, or delete a project first.'
-          : `Your plan includes ${limits.projects} active projects. Upgrade to Agency for unlimited projects, or delete one first.`
+          ? 'The Free plan includes 1 active project. Upgrade to Pro for unlimited projects, or delete a project first.'
+          : `Your plan includes ${limits.projects} active projects. Upgrade to Pro for unlimited projects, or delete one first.`
       throw planLimit(message)
     }
 
@@ -291,7 +291,7 @@ export async function updateProject(request: Request, projectId: string): Promis
 
     if (body.badgeVisible !== undefined) {
       if (!body.badgeVisible && limits.badge) {
-        throw planLimit('Removing the Pinloom badge is available on Studio and Agency plans.')
+        throw planLimit('Removing the Pinloom badge is available on the Pro plan.')
       }
       updates.push('badge_visible = ?')
       params.push(body.badgeVisible ? 1 : 0)
@@ -549,7 +549,7 @@ function toNote(row: NoteListRow, messages: MessageShape[]) {
     viewport: parseJson<Record<string, unknown> | null>(row.viewport, null),
     userAgent: row.user_agent ?? null,
     context: parseJson<Record<string, unknown> | null>(row.context_json, null),
-    screenshotUrl: null,
+    screenshotUrl: row.screenshot_key ? '/api/app/screenshots?key=' + encodeURIComponent(row.screenshot_key) : null,
     clientName: row.link_client_name ?? row.reviewer_name ?? null,
     reviewLinkLabel: row.link_label ?? null,
     createdAt: row.created_at,
@@ -769,8 +769,8 @@ export async function createIntegration(request: Request): Promise<Response> {
     if (limits.integrations !== null && usage.integrations >= limits.integrations) {
       const message =
         limits.integrations === 1
-          ? 'The Free plan includes 1 integration. Upgrade to Studio for 5, or remove an integration first.'
-          : `Your plan includes ${limits.integrations} integrations. Upgrade to Agency for unlimited integrations, or remove one first.`
+          ? 'The Free plan includes 1 integration. Upgrade to Pro for unlimited integrations, or remove an integration first.'
+          : `Your plan includes ${limits.integrations} integrations. Upgrade to Pro for unlimited integrations, or remove one first.`
       throw planLimit(message)
     }
 

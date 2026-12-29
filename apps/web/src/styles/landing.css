@@ -2279,3 +2279,17 @@
     gap: 1.8rem;
   }
 }
+
+/* Two-plan pricing */
+.pricing-grid-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  .pricing-grid-two {
+    grid-template-columns: 1fr;
+    max-width: 540px;
+  }
+}

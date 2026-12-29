@@ -2,7 +2,7 @@ import type { WorkspaceRow } from './db.server'
 import { dbFirst } from './db.server'
 import { HttpError } from './http.server'
 
-export type PlanTier = 'FREE' | 'STUDIO' | 'AGENCY'
+export type PlanTier = 'FREE' | 'PRO'
 
 export type Usage = {
   projects: number
@@ -16,6 +16,8 @@ export type Limits = {
   integrations: number | null
   composio: boolean
   mcp: boolean
+  screenshots: boolean
+  team: boolean
   badge: boolean
 }
 
@@ -25,7 +27,8 @@ const PAST_DUE_GRACE_MS = 7 * DAY_MS
 
 export function normalizePlanTier(value: string | null | undefined): PlanTier {
   const upper = (value ?? '').toUpperCase()
-  return upper === 'STUDIO' || upper === 'AGENCY' ? upper : 'FREE'
+  // STUDIO and AGENCY are legacy plan names from earlier paid tiers. Both now mean Pro.
+  return upper === 'PRO' || upper === 'STUDIO' || upper === 'AGENCY' ? 'PRO' : 'FREE'
 }
 
 export type EntitlementWorkspace = Pick<
@@ -55,13 +58,28 @@ export function effectivePlan(workspace: EntitlementWorkspace, now: number = Dat
 }
 
 export function limitsForPlan(plan: PlanTier): Limits {
-  if (plan === 'STUDIO') {
-    return { projects: 5, notesPerMonth: null, integrations: 5, composio: false, mcp: false, badge: false }
+  if (plan === 'PRO') {
+    return {
+      projects: null,
+      notesPerMonth: null,
+      integrations: null,
+      composio: true,
+      mcp: true,
+      screenshots: true,
+      team: true,
+      badge: false,
+    }
   }
-  if (plan === 'AGENCY') {
-    return { projects: null, notesPerMonth: null, integrations: null, composio: true, mcp: true, badge: false }
+  return {
+    projects: 1,
+    notesPerMonth: FREE_NOTES_PER_MONTH,
+    integrations: 1,
+    composio: false,
+    mcp: false,
+    screenshots: false,
+    team: false,
+    badge: true,
   }
-  return { projects: 1, notesPerMonth: FREE_NOTES_PER_MONTH, integrations: 1, composio: false, mcp: false, badge: true }
 }
 
 export function startOfUtcMonth(now: number = Date.now()): number {

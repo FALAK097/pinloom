@@ -30,6 +30,7 @@ type PublicNote = {
   text: string
   status: 'OPEN' | 'RESOLVED'
   selector: string | null
+  screenshotUrl: string | null
   createdAt: number
   messages: PublicMessage[]
 }
@@ -187,6 +188,27 @@ function NoteCard({ note, accent }: { note: PublicNote; accent: string }) {
         >
           <span className="truncate">{note.selector}</span>
         </div>
+      ) : null}
+
+      {note.screenshotUrl ? (
+        <a
+          href={note.screenshotUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 block overflow-hidden rounded-2xl border-[1.5px] border-[#14151A] bg-[#F7F3EB] transition-transform hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_#14151A]"
+          aria-label="Open full page screenshot in a new tab"
+        >
+          <img
+            src={note.screenshotUrl}
+            alt={`Page screenshot for note ${note.ordinal}`}
+            loading="lazy"
+            className="block max-h-[420px] w-full object-cover object-top"
+          />
+          <span className="flex items-center justify-between gap-3 border-t-[1.5px] border-[#14151A] bg-[#FFFDF8] px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4D4F59]">
+            <span>Captured with this note</span>
+            <span className="text-[#14151A]">Open full size</span>
+          </span>
+        </a>
       ) : null}
 
       {note.messages.length > 0 ? (
