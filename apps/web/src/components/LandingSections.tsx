@@ -1,460 +1,570 @@
+import { BlotsAvatarGroup } from '@winkfold/avatars/blots'
 import {
-  ArrowRight,
-  ArrowUpRight,
+  Camera,
   Check,
-  CheckCheck,
-  Copy,
-  FileCode2,
-  Inbox as InboxIcon,
-  Link2,
+  Code2,
+  EyeOff,
+  FileText,
+  Image as ImageIcon,
+  Monitor,
   MousePointer2,
-  Send,
+  PhoneCall,
+  Users,
 } from 'lucide-react'
 
 import { site } from '../lib/site'
-import { Container } from './Container'
-import { IntegrationRow } from './marketing/IntegrationRow'
+import { AsciiBadge } from './asciicn/ascii-badge'
+import { LogoMark, STUDIO_AVATAR_COLORS } from './Brand'
+import { SectionBand } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
+import { Divider } from './dithercn/divider'
+import { RadialGlow } from './gradients/radial-glow'
+import { integrations } from './marketing/IntegrationRow'
+import { AiAgentTerminalMockup, ShowcaseSiteMockups } from './ProductMockups'
 
-export function ProblemSection() {
+const studioFacts = [
+  { value: '15.2 KB', label: 'Gzipped zero-dependency widget' },
+  { value: '0', label: 'Client logins required' },
+  { value: '1 line', label: 'Deferred script tag on any site' },
+  { value: 'MIT', label: 'Open source and self-hostable' },
+] as const
+
+const calmNotes = [
+  { num: 1, selector: 'h1.hero-title', text: 'Tighten hero spacing on mobile' },
+  { num: 2, selector: 'a.pricing-cta', text: 'Update pricing button label' },
+  { num: 3, selector: 'footer.contact', text: 'Swap footer contact email' },
+] as const
+
+export function StackShowcaseBand() {
   return (
-    <section className="section problem" aria-labelledby="problem-title">
-      <Container>
-        <div className="center-head">
-          <p className="eyebrow">The problem</p>
-          <h2 id="problem-title" className="section-title">
-            Client feedback gets lost between email, chat, and screenshots.
-          </h2>
-          <p className="section-lede">
-            “Quick thing, can you make the hero pop?” arrives with no page, no button, and no clue.
-            Pinloom turns that into a pin on the exact spot.
+    <SectionBand bleed="surface" className="showcase-band" aria-labelledby="showcase-title">
+      <div className="showcase-head">
+        <h2 id="showcase-title" className="section-title">
+          Works on any live site, stack, or CMS
+        </h2>
+        <p className="section-lede">
+          Next.js, Webflow, Shopify, WordPress, Astro, or plain HTML — one deferred script tag.
+        </p>
+      </div>
+
+      <ShowcaseSiteMockups />
+
+      <div className="showcase-split">
+        <div className="showcase-split-copy">
+          <div className="showcase-badge-row">
+            <AsciiBadge shape="square" size="sm" color="ink">
+              SHADOW DOM
+            </AsciiBadge>
+          </div>
+          <h2>Built for studios that ship client sites every week</h2>
+          <p>
+            Tiny 15.2 KB Shadow DOM widget. It stays invisible to normal visitors and activates only
+            with a valid review link.
           </p>
         </div>
 
-        <div className="problem-grid">
-          <article className="problem-panel problem-panel-messy" aria-label="Scattered feedback without Pinloom">
-            <span className="problem-label">Without Pinloom</span>
-            <div className="chaos-list">
-              <div className="chaos-bubble">
-                <span className="chaos-avatar" aria-hidden="true">
-                  WA
-                </span>
-                <div>
-                  <p>“Hey! Quick thing, can we make the hero pop more?”</p>
-                  <span>WhatsApp · 9:42 PM</span>
-                </div>
-              </div>
-              <div className="chaos-bubble">
-                <span className="chaos-avatar" aria-hidden="true">
-                  EM
-                </span>
-                <div>
-                  <p>“Which button do you mean? Sending a screenshot...”</p>
-                  <span>Email · 11:08 AM</span>
-                </div>
-              </div>
-              <div className="chaos-bubble">
-                <span className="chaos-avatar" aria-hidden="true">
-                  GC
-                </span>
-                <div>
-                  <p>“The blue one on the homepage? Or the other homepage?”</p>
-                  <span>Google Chat · 3:17 PM</span>
-                </div>
-              </div>
+        <dl className="facts-grid">
+          {studioFacts.map((fact) => (
+            <div className="fact-item" key={fact.label}>
+              <dt>{fact.value}</dt>
+              <dd>{fact.label}</dd>
             </div>
-            <p className="problem-caption">Which page? Which button? What did they mean?</p>
-          </article>
+          ))}
+        </dl>
+      </div>
+    </SectionBand>
+  )
+}
 
-          <article className="problem-panel problem-panel-clean" aria-label="A clear pinned note with Pinloom">
-            <span className="problem-label problem-label-good">With Pinloom</span>
-            <div className="problem-note">
-              <div className="problem-note-top">
-                <span className="problem-pin">
-                  <MousePointer2 size={13} aria-hidden="true" />
-                  h1.hero-title
+export function ProblemSection() {
+  return (
+    <SectionBand className="problem-section" aria-labelledby="problem-title">
+      <div className="center-head">
+        <span className="section-pill">Problem</span>
+        <h2 id="problem-title" className="section-title">
+          Feedback shouldn’t live across five apps and cropped screenshots.
+        </h2>
+      </div>
+
+      <div className="problem-grid">
+        <div className="problem-col">
+          <div className="problem-visual problem-visual-dark" aria-hidden="true">
+            <DitherGlow
+              className="effect-layer"
+              position="bottom-right"
+              palette={['#141312', '#262422', '#E54D2E']}
+              intensity={0.28}
+              radius={0.62}
+              speed={0.15}
+            />
+            <span className="problem-tag">Before</span>
+            <div className="chaos-stack">
+              <div className="chaos-pill">
+                <img src="/integrations/slack.svg" alt="" width={16} height={16} />
+                <div>
+                  <strong>Slack</strong>
+                  <span>Did you see my feedback doc?</span>
+                </div>
+              </div>
+              <div className="chaos-pill">
+                <img src="/integrations/gmail.svg" alt="" width={16} height={16} />
+                <div>
+                  <strong>Gmail</strong>
+                  <span>Re: Homepage v3 — which button?</span>
+                </div>
+              </div>
+              <div className="chaos-pill">
+                <PhoneCall size={15} strokeWidth={2} />
+                <div>
+                  <strong>Call</strong>
+                  <span>Client is calling · Got a quick min?</span>
+                </div>
+              </div>
+              <div className="chaos-file-row">
+                <span className="chaos-file">
+                  <FileText size={13} strokeWidth={2} />
+                  homepage-notes.pdf
                 </span>
-                <span className="problem-type">Copy change</span>
-              </div>
-              <p>“Could the headline feel warmer? Lead with the garden.”</p>
-              <div className="problem-meta">
-                <span>Maya · client</span>
-                <span>page /</span>
-                <span>1440 × 900</span>
+                <span className="chaos-file">
+                  <ImageIcon size={13} strokeWidth={2} />
+                  Screen Shot 4.21 PM.png
+                </span>
               </div>
             </div>
-            <div className="problem-flow" aria-hidden="true">
-              <span>Pinned on site</span>
-              <ArrowRight size={14} />
-              <span>Lands in inbox</span>
-              <ArrowRight size={14} />
-              <span>Fix packet ready</span>
-            </div>
-            <p className="problem-caption">One pin. All the context. Ready to fix.</p>
-          </article>
+          </div>
+          <p className="problem-caption">
+            Scattered threads, vague screenshots, and last-minute calls lead to rework and missed
+            details.
+          </p>
         </div>
-      </Container>
-    </section>
+
+        <div className="problem-col">
+          <div className="problem-visual problem-visual-light" aria-hidden="true">
+            <span className="problem-tag">After</span>
+            <div className="calm-stack">
+              {calmNotes.map((note) => (
+                <div className="calm-row calm-row-real" key={note.num}>
+                  <span className="calm-num">#{note.num}</span>
+                  <div className="calm-row-text">
+                    <div className="calm-row-top">
+                      <strong>Client</strong>
+                      <code>{note.selector}</code>
+                    </div>
+                    <span>{note.text}</span>
+                  </div>
+                  <span className="calm-check">
+                    <Check size={14} strokeWidth={2.5} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <p className="problem-caption">
+            With Pinloom, every note lands on the exact element, tracked until resolved in one calm
+            inbox.
+          </p>
+        </div>
+      </div>
+    </SectionBand>
   )
 }
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="section how-section" aria-labelledby="how-title">
-      <Container>
-        <div className="center-head">
-          <p className="eyebrow">How it works</p>
-          <h2 id="how-title" className="section-title">
-            Three tiny steps.
-          </h2>
-          <p className="section-lede">
-            No client accounts. No new tool for them to learn. Just one script, one link, and one
-            calm inbox.
-          </p>
-        </div>
+    <SectionBand id="how-it-works" className="how-section" aria-labelledby="how-title">
+      <div className="center-head">
+        <span className="section-pill">How it works</span>
+        <h2 id="how-title" className="section-title">
+          As simple as pasting one line and sharing a link.
+        </h2>
+      </div>
 
-        <div className="steps">
-          <article className="step">
-            <div className="step-copy">
-              <span className="step-label">
-                <b>1</b>
-                Add the script
-              </span>
-              <h3>One line on your site.</h3>
-              <p>
-                Paste a script tag into any site: WordPress, Webflow, Shopify, Next.js, or plain
-                HTML.
-              </p>
-            </div>
-            <div className="step-art">
-              <div className="step-panel step-panel-butter">
-                <div className="code-window">
-                  <div className="code-window-bar">
-                    <span>index.html</span>
-                    <span>before &lt;/body&gt;</span>
-                  </div>
-                  <pre>
-                    <code>
-                      <span className="tok-comment">&lt;!-- One line. That’s it. --&gt;</span>
-                      {'\n'}
-                      <span className="tok-tag">&lt;script</span>{' '}
-                      <span className="tok-attr">src</span>=
-                      <span className="tok-val">&quot;https://pinloom.morrowoodstudio.dev/widget.js&quot;</span>
-                      {'\n        '}
-                      <span className="tok-attr">data-pinloom-key</span>=
-                      <span className="tok-val">&quot;pk_live_7f3a…&quot;</span>{' '}
-                      <span className="tok-attr">defer</span>
-                      <span className="tok-tag">&gt;&lt;/script&gt;</span>
-                    </code>
-                  </pre>
-                </div>
-                <div className="step-note">
-                  <b>
-                    <i aria-hidden="true" />
-                    No build step
-                  </b>
-                  <span>Works on any site</span>
+      <div className="bento-two">
+        <article className="bento-card">
+          <div className="bento-stage" aria-hidden="true">
+            <div className="micro-card setup-mini">
+              <div className="setup-mini-head">
+                <AsciiBadge shape="square" size="sm" color="orange">
+                  1 LINE
+                </AsciiBadge>
+                <span className="setup-mini-active">
+                  <i />
+                  Active
+                </span>
+              </div>
+              <code className="micro-code">
+                &lt;script src=&quot;.../widget.js&quot; data-key=&quot;pk_live_8f4c&quot; defer&gt;&lt;/script&gt;
+              </code>
+              <div className="setup-mini-link-row">
+                <span className="setup-mini-link-label">Maya · Homepage v2</span>
+                <div className="micro-link-bar">
+                  <code className="micro-link-url">pinloom.morrowoodstudio.dev/r/kova-7k2</code>
+                  <span className="micro-copy-btn">Copy link</span>
                 </div>
               </div>
             </div>
-          </article>
+          </div>
+          <div className="bento-copy">
+            <h3>Drop one script, share one link</h3>
+            <p>Paste once and start reviewing right away. No build step or browser extension.</p>
+            <ul className="bento-list">
+              <li className="bento-list-item">
+                <Code2 size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Works on any HTML site</span>
+              </li>
+              <li className="bento-list-item">
+                <EyeOff size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Hidden from normal visitors</span>
+              </li>
+              <li className="bento-list-item">
+                <Users size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Unlimited client reviewers</span>
+              </li>
+            </ul>
+          </div>
+        </article>
 
-          <article className="step step-reverse">
-            <div className="step-copy">
-              <span className="step-label">
-                <b>2</b>
-                Share the link
-              </span>
-              <h3>Your client just clicks.</h3>
-              <p>
-                Send one private link. No sign-up. They point at what they mean and write in their
-                own words.
-              </p>
-            </div>
-            <div className="step-art">
-              <div className="step-panel step-panel-mint">
-                <div className="step-browser">
-                  <div className="browser-bar">
-                    <div className="browser-dots" aria-hidden="true">
-                      <span />
-                      <span />
-                      <span />
-                    </div>
-                    <div className="browser-url">marlowandmoss.com</div>
-                  </div>
-                  <div className="step-browser-body">
-                    <p className="mini-kicker">GARDEN DESIGN · EST. 2014</p>
-                    <div className="mini-heading">Gardens that feel like somewhere.</div>
-                    <div className="mini-label">h1.ds-title</div>
-                    <div className="step-popover">
-                      <p>“Could the headline feel warmer? Lead with the garden.”</p>
-                      <div className="step-popover-meta">
-                        <span className="pin-dot" aria-hidden="true" />
-                        Maya · Design change
-                      </div>
-                    </div>
-                  </div>
-                </div>
+        <article className="bento-card">
+          <div className="bento-stage" aria-hidden="true">
+            <div className="micro-card inspector-mini">
+              <div className="inspector-mini-top">
+                <span className="hero-inbox-pin">#3</span>
+                <span className="hero-inbox-type">Change</span>
+                <span className="hero-inbox-status">
+                  <i />
+                  Open
+                </span>
               </div>
+              <dl className="inspector-mini-dl">
+                <div>
+                  <dt>Selector</dt>
+                  <dd>
+                    <code>h1.hero-title</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Page</dt>
+                  <dd>
+                    <code>/</code>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Viewport</dt>
+                  <dd>1440×900</dd>
+                </div>
+                <div>
+                  <dt>Element</dt>
+                  <dd>&ldquo;Spaces built for daylight&rdquo;</dd>
+                </div>
+              </dl>
             </div>
-          </article>
+          </div>
+          <div className="bento-copy">
+            <h3>Visual, element-accurate notes</h3>
+            <p>
+              Skip the guessing games. Every note captures the exact selector, page URL, viewport,
+              and browser.
+            </p>
+            <ul className="bento-list">
+              <li className="bento-list-item">
+                <MousePointer2 size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Exact CSS selector &amp; element text</span>
+              </li>
+              <li className="bento-list-item">
+                <Monitor size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Viewport &amp; browser captured</span>
+              </li>
+              <li className="bento-list-item">
+                <Camera size={16} strokeWidth={1.9} aria-hidden="true" />
+                <span>Automatic screenshots on Pro</span>
+              </li>
+            </ul>
+            <a href="/signup" className="btn btn-primary btn-sm">
+              Start free
+            </a>
+          </div>
+        </article>
+      </div>
 
-          <article className="step">
-            <div className="step-copy">
-              <span className="step-label">
-                <b>3</b>
-                Send it once
-              </span>
-              <h3>You get the whole picture.</h3>
-              <p>
-                Notes land in your inbox, email, Slack, or Google Chat. Fix, resolve, and your
-                client sees it done on the same link.
-              </p>
+      <div className="bento-three">
+        <article className="bento-mini">
+          <div className="bento-mini-stage" aria-hidden="true">
+            <div className="micro-card micro-guests">
+              <BlotsAvatarGroup
+                names={['Maya', 'Theo', 'Nadia', 'Liam', 'Aria']}
+                max={4}
+                size={32}
+                colors={STUDIO_AVATAR_COLORS}
+                shape="circle"
+              />
+              <span className="micro-guests-label">Unlimited</span>
             </div>
-            <div className="step-art">
-              <div className="step-panel step-panel-lilac">
-                <div className="step-inbox">
-                  <div className="step-inbox-head">
-                    <b>Marlow &amp; Moss · Round 2</b>
-                    <span>2 notes</span>
-                  </div>
-                  <div className="step-inbox-item">
-                    <span className="step-check" aria-hidden="true">
-                      <Check size={13} strokeWidth={2.5} />
-                    </span>
-                    <div>
-                      <p>Hero heading: lead with the garden</p>
-                      <span>Resolved · client notified</span>
-                    </div>
-                  </div>
-                  <div className="step-inbox-item">
-                    <span className="step-check step-check-open" aria-hidden="true">
-                      <MousePointer2 size={12} />
-                    </span>
-                    <div>
-                      <p>Primary button: match the brand color</p>
-                      <span>Open · in your inbox</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="step-delivery">
-                  <Send size={12} aria-hidden="true" />
-                  Delivered · email + Slack
-                </div>
-              </div>
+          </div>
+          <h4>Unlimited guests</h4>
+          <p>Invite as many clients and stakeholders as you need on every plan.</p>
+        </article>
+
+        <article className="bento-mini">
+          <div className="bento-mini-stage" aria-hidden="true">
+            <div className="micro-link-pill">
+              <code>pinloom.dev/r/kova-7k2</code>
+              <MousePointer2 size={14} strokeWidth={2} />
             </div>
-          </article>
-        </div>
-      </Container>
-    </section>
+          </div>
+          <h4>No login needed</h4>
+          <p>Clients open one private link, click an element, and leave a note.</p>
+        </article>
+
+        <article className="bento-mini">
+          <div className="bento-mini-stage" aria-hidden="true">
+            <div className="micro-cursors">
+              <span className="cursor-chip cursor-chip-accent">Client</span>
+              <span className="cursor-chip cursor-chip-ink">Studio</span>
+            </div>
+          </div>
+          <h4>Closed-loop status</h4>
+          <p>Resolve a note and your client sees it done on the same link.</p>
+        </article>
+      </div>
+    </SectionBand>
   )
 }
 
-export function BenefitSection() {
+export function SixWaysSection() {
   return (
-    <section id="features" className="section benefits-section" aria-labelledby="benefits-title">
-      <Container>
-        <div className="center-head">
-          <p className="eyebrow">Why studios like it</p>
-          <h2 id="benefits-title" className="section-title">
-            Everything lands ready to fix.
-          </h2>
-          <p className="section-lede">
-            From the first pin to the final fix, every note keeps its context and travels with your
-            team, your tools, and your AI agent.
-          </p>
-        </div>
+    <SectionBand id="features" className="six-section" aria-labelledby="six-title">
+      <div className="center-head">
+        <h2 id="six-title" className="section-title">
+          Six ways Pinloom keeps client reviews moving.
+        </h2>
+      </div>
 
-        <div className="feature-grid">
-          <article className="feature-card">
-            <span className="feature-icon" aria-hidden="true">
-              <MousePointer2 size={19} />
-            </span>
-            <h3>Every note knows where it lives.</h3>
-            <p>
-              The page, the element, and your client’s words travel together. No more guessing which
-              button they meant.
-            </p>
-            <div className="feature-visual" aria-hidden="true">
-              <div className="context-chips">
-                <span className="ctx-chip ctx-chip-active">h1.ds-title</span>
-                <span className="ctx-chip">page /</span>
-                <span className="ctx-chip">1440 × 900</span>
-                <span className="ctx-chip">Chrome · macOS</span>
-              </div>
-              <div className="context-quote">“Gardens that feel like somewhere.”</div>
+      <div className="six-grid">
+        <article className="six-card">
+          <div className="six-stage" aria-hidden="true">
+            <div className="micro-card micro-pin-pill">
+              <span className="hero-pin-dot" />
+              <code>a.cta-primary</code>
+              <span className="micro-sep">·</span>
+              <code>/pricing</code>
+              <span className="micro-sep">·</span>
+              <span>1440×900</span>
+              <MousePointer2 size={14} strokeWidth={2} />
             </div>
-          </article>
+          </div>
+          <div className="six-copy">
+            <h3>Pin the exact element</h3>
+            <p>Every note keeps its selector, text, and screen size.</p>
+          </div>
+        </article>
 
-          <article className="feature-card">
-            <span className="feature-icon" aria-hidden="true">
-              <Link2 size={19} />
-            </span>
-            <h3>Clients just click.</h3>
-            <p>Send one private link. They point, type, and send. No accounts, no walkthrough.</p>
-            <div className="feature-visual" aria-hidden="true">
-              <div className="link-mock">
-                <Link2 size={15} />
-                <span>pinloom.morrowoodstudio.dev/r/marlow-7k2</span>
+        <article className="six-card">
+          <div className="six-stage" aria-hidden="true">
+            <div className="micro-card shot-mini">
+              <div className="shot-mini-viewport">
+                <div className="shot-mini-bar">
+                  <i />
+                  <i />
+                  <i />
+                  <span>kova-studio.co</span>
+                </div>
+                <div className="shot-mini-canvas">
+                  <div className="shot-mini-headline" />
+                  <div className="shot-mini-block" />
+                  <span className="shot-mini-pin">#2</span>
+                </div>
               </div>
-              <div className="link-meta">
-                <span className="link-tag">No login</span>
-                <span className="link-tag">Works on any device</span>
+              <div className="shot-mini-cap">
+                <span>1440×900 · CAPTURED ON SUBMIT</span>
+                <span className="shot-mini-open">OPEN ↗</span>
               </div>
             </div>
-          </article>
+          </div>
+          <div className="six-copy">
+            <h3>Capture page screenshots</h3>
+            <p>Pro attaches a screenshot so you see what your client saw.</p>
+          </div>
+        </article>
 
-          <article className="feature-card">
-            <span className="feature-icon" aria-hidden="true">
-              <InboxIcon size={19} />
-            </span>
-            <h3>One calm inbox.</h3>
-            <p>
-              Every note from every project sits in one place. Reply, resolve, and copy a fix packet
-              without digging through chat.
-            </p>
-            <div className="feature-visual" aria-hidden="true">
-              <div className="mini-note-row">
-                <span className="mini-note-dot" />
-                <div>
-                  <b>Headline feels warmer</b>
-                  <span>h1.ds-title · Open</span>
+        <article className="six-card">
+          <div className="six-stage" aria-hidden="true">
+            <div className="micro-card digest-mini">
+              <div className="digest-mini-head">
+                <div className="digest-mini-icons">
+                  <img src="/integrations/slack.svg" alt="" width={16} height={16} />
+                  <img src="/integrations/email.svg" alt="" width={16} height={16} />
                 </div>
+                <strong>Kova Studio · 3 notes from Maya</strong>
               </div>
-              <div className="mini-note-row is-done">
-                <Check size={13} />
-                <div>
-                  <b>Button matches the brand</b>
-                  <span>a.ds-cta · Resolved</span>
-                </div>
-              </div>
+              <ol className="digest-mini-list">
+                <li>
+                  <span>#1</span> Tighten hero spacing on mobile
+                </li>
+                <li>
+                  <span>#2</span> Update pricing button label
+                </li>
+              </ol>
+              <span className="digest-mini-link">Open in Inbox ↗</span>
             </div>
-          </article>
+          </div>
+          <div className="six-copy">
+            <h3>One tidy summary per round</h3>
+            <p>Get one clean recap instead of a ping for every comment.</p>
+          </div>
+        </article>
 
-          <article className="feature-card">
-            <span className="feature-icon" aria-hidden="true">
-              <Send size={19} />
-            </span>
-            <h3>Lands where you work.</h3>
-            <p>
-              One tidy summary per review in email, Slack, or Google Chat. Not a ping for every
-              note.
-            </p>
-            <div className="feature-visual" aria-hidden="true">
-              <div className="channel-row">
-                <span className="channel-icon">
-                  <img src="/integrations/email.svg" alt="" width={17} height={17} />
-                </span>
-                <div>
-                  <b>Email</b>
-                  <span>Your studio inbox</span>
-                </div>
+        <article className="six-card">
+          <div className="six-stage" aria-hidden="true">
+            <div className="micro-card thread-mini">
+              <div className="thread-mini-msg is-client">
+                Can we tighten the top padding?
               </div>
-              <div className="channel-row">
-                <span className="channel-icon">
-                  <img src="/integrations/slack.svg" alt="" width={17} height={17} />
-                </span>
-                <div>
-                  <b>Slack</b>
-                  <span>#client-review</span>
-                </div>
-              </div>
-              <div className="channel-row">
-                <span className="channel-icon">
-                  <img src="/integrations/google-chat.svg" alt="" width={17} height={17} />
-                </span>
-                <div>
-                  <b>Google Chat</b>
-                  <span>A space you already watch</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article className="feature-card" id="ai-agents">
-            <span className="feature-icon" aria-hidden="true">
-              <FileCode2 size={19} />
-            </span>
-            <h3>Hand it to your agent.</h3>
-            <p>
-              Copy one fix packet with every note, selector, and page detail. Paste it into Claude
-              Code, Codex, Cursor, or any agent. Pro adds MCP.
-            </p>
-            <div className="feature-visual" aria-hidden="true">
-              <div className="packet-mini">
-                <span className="packet-mini-bar">
-                  <FileCode2 size={12} />
-                  fix-packet.md
-                </span>
-                <code>
-                  <span className="tok-comment">## Hero heading · Design change</span>
-                  {'\n'}
-                  <span className="tok-attr">selector:</span> h1.ds-title{'\n'}
-                  <span className="tok-attr">page:</span> /{'\n'}
-                  <span className="tok-attr">note:</span> “Lead with the garden.”
-                </code>
-                <span className="packet-mini-btn">
-                  <Copy size={12} />
-                  Copy packet
+              <div className="thread-mini-msg is-studio">Tightened — live now.</div>
+              <div className="thread-mini-foot">
+                <span className="thread-mini-resolved">
+                  <Check size={11} strokeWidth={2.8} />
+                  Resolved
                 </span>
               </div>
             </div>
-          </article>
+          </div>
+          <div className="six-copy">
+            <h3>Reply and resolve in one place</h3>
+            <p>Keep feedback threads and approvals out of chat apps.</p>
+          </div>
+        </article>
 
-          <article className="feature-card">
-            <span className="feature-icon" aria-hidden="true">
-              <CheckCheck size={19} />
-            </span>
-            <h3>Close the loop.</h3>
-            <p>
-              Resolve a note and your client sees it marked done on the same link. Fixed, and
-              everyone knows.
-            </p>
-            <div className="feature-visual" aria-hidden="true">
-              <div className="status-track">
-                <div className="status-line is-live">
-                  <b>Open</b>
-                  <span>Maya · 2 min ago</span>
-                </div>
-                <div className="status-line is-done">
-                  <b>Resolved</b>
-                  <span>Client can see it</span>
-                </div>
-              </div>
+        <article className="six-card">
+          <div className="six-stage" aria-hidden="true">
+            <div className="micro-card micro-oss-card">
+              <img src="/integrations/github.svg" alt="" width={24} height={24} />
+              <AsciiBadge shape="square" size="sm" color="ink">
+                MIT · CLOUDFLARE
+              </AsciiBadge>
             </div>
-          </article>
-        </div>
-      </Container>
-    </section>
+          </div>
+          <div className="six-copy">
+            <h3>Open source &amp; self-hostable</h3>
+            <p>Run Pinloom Cloud or host it on your own Cloudflare account.</p>
+          </div>
+        </article>
+
+        <article id="ai-agents" className="six-card six-card-ai">
+          <div className="six-stage six-stage-terminal">
+            <div className="six-logos-row">
+              <img src="/integrations/cursor.svg" alt="Cursor" width={26} height={26} />
+              <img src="/integrations/claude.svg" alt="Claude" width={26} height={26} />
+              <img src="/integrations/openai.svg" alt="OpenAI" width={26} height={26} />
+            </div>
+            <AiAgentTerminalMockup />
+          </div>
+          <div className="six-copy">
+            <h3>Pinloom for AI agents</h3>
+            <p>
+              Copy a markdown fix packet or connect MCP so Cursor, Claude, or Codex can fix notes
+              directly.
+            </p>
+          </div>
+        </article>
+      </div>
+    </SectionBand>
   )
 }
 
-export function IntegrationsSection() {
+export function WorkflowSplitsSection() {
   return (
-    <section id="integrations" className="section integrations" aria-labelledby="integrations-title">
-      <Container>
-        <div className="center-head">
-          <p className="eyebrow">Integrations</p>
-          <h2 id="integrations-title" className="section-title">
-            Connected to the tools you already use.
-          </h2>
-          <p className="section-lede">
-            Email, Slack, and Google Chat are built in. Linear, GitHub, Jira, Notion, and Gmail
-            connect through Composio. Each new review round lands in the tools your team checks
-            every day.
-          </p>
+    <SectionBand id="integrations" className="splits-section" aria-labelledby="integrations-title">
+      <div className="split-row">
+        <div className="split-visual">
+          <div className="pm-flow">
+            <div className="pm-note-card" aria-hidden="true">
+              <span className="hero-pin-dot" />
+              <div className="pm-note-text">
+                <strong>#14</strong>
+                <span>Tighten mobile header spacing</span>
+              </div>
+            </div>
+
+            <svg
+              className="pm-arrow"
+              width="36"
+              height="40"
+              viewBox="0 0 36 40"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M18 3C18 14 18 24 18 35"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M12 29L18 35.5L24 29"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <ul className="pm-icons" aria-label="Supported integrations">
+              {integrations.map((item) => (
+                <li className="pm-icon-circle" key={item.name} title={item.name}>
+                  <img src={item.icon} alt={item.name} width={24} height={24} loading="lazy" />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        <IntegrationRow />
+        <div className="split-copy">
+          <h2 id="integrations-title">Send client notes straight to your tools</h2>
+          <p>
+            Email, Slack, and Google Chat webhooks are built in. Connect Linear, GitHub, Jira,
+            Notion, and Gmail in one click through Composio.
+          </p>
+          <a href="/signup" className="btn btn-primary">
+            Start free
+          </a>
+        </div>
+      </div>
 
-        <p className="integration-note">
-          <Check size={15} aria-hidden="true" />
-          <span>
-            Direct channels need no OAuth. Paste a Slack or Google Chat webhook URL and you are
-            set.
-          </span>
-        </p>
-      </Container>
-    </section>
+      <div className="split-row split-row-reverse">
+        <div className="split-copy">
+          <h2>Resolve rounds until you’re at “Inbox zero”</h2>
+          <p>
+            Fix, reply, and mark notes done in one calm inbox. Clients see live progress on the same
+            link — no status emails needed.
+          </p>
+          <a href="/signup" className="btn btn-primary">
+            Start free
+          </a>
+        </div>
+
+        <div className="split-visual">
+          <div className="inbox-zero-card">
+            <DitherGlow
+              className="effect-layer"
+              position="left"
+              palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+              intensity={0.24}
+              radius={0.55}
+              speed={0.15}
+            />
+            <div className="inbox-zero-content">
+              <LogoMark size={68} interactive />
+              <div className="inbox-zero-copy">
+                <strong>You have no open notes.</strong>
+                <span>All 4 notes resolved · Client notified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Divider className="dither-section-divider" color="grey" fade={0.6} thickness={2} />
+    </SectionBand>
   )
 }
 
@@ -487,10 +597,10 @@ const faqs = [
 
 export function FaqSection() {
   return (
-    <section className="section faq-section" aria-labelledby="faq-title">
-      <Container className="faq-grid">
+    <SectionBand className="faq-section" aria-labelledby="faq-title">
+      <div className="faq-grid">
         <div className="faq-intro">
-          <p className="eyebrow">Good questions</p>
+          <span className="section-pill">Questions</span>
           <h2 id="faq-title" className="section-title">
             The short answers.
           </h2>
@@ -510,7 +620,12 @@ export function FaqSection() {
                 {faq.q}
                 <span className="faq-plus" aria-hidden="true">
                   <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path d="M6 1.5V10.5M1.5 6H10.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                    <path
+                      d="M6 1.5V10.5M1.5 6H10.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                    />
                   </svg>
                 </span>
               </summary>
@@ -518,43 +633,57 @@ export function FaqSection() {
             </details>
           ))}
         </div>
-      </Container>
-    </section>
+      </div>
+    </SectionBand>
   )
 }
 
+const finalPillars = [
+  'No credit card required. Start free on one live site.',
+  'No client accounts or training needed.',
+  'Open-source core with AI fix packets & MCP.',
+] as const
+
 export function FinalCta() {
   return (
-    <section className="final-cta" aria-labelledby="final-cta-title">
-      <Container className="final-cta-inner">
-        <p className="eyebrow">
-          <span className="eyebrow-dot" />
-          Start this week
-        </p>
-        <h2 id="final-cta-title">Give your next client review a happier ending.</h2>
-        <p>Put Pinloom on one live project this week. Start free, or try the demo first.</p>
-        <div className="final-cta-actions">
-          <a href="/signup" className="btn btn-primary btn-lg">
-            Start free
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </a>
-          <a href="#demo" className="btn btn-secondary btn-lg">
-            <MousePointer2 size={17} aria-hidden="true" />
-            Try the live demo
-          </a>
+    <SectionBand className="final-cta" aria-labelledby="final-cta-title">
+      <Divider className="dither-section-divider dither-divider-top" color="grey" fade={0.6} thickness={2} />
+      <div className="final-cta-surface">
+        <RadialGlow
+          className="effect-layer"
+          colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
+          background="#FAF8F6"
+          speed={0.18}
+          grain={0.08}
+          maxDpr={1.25}
+        />
+        <div className="final-cta-scrim" aria-hidden="true" />
+        <div className="final-cta-inner">
+          <h2 id="final-cta-title" className="final-cta-title">
+            You’re two minutes away from cleaner client reviews.
+          </h2>
+
+          <ul className="final-cta-pillars">
+            {finalPillars.map((pillar) => (
+              <li key={pillar}>
+                <span className="final-cta-check" aria-hidden="true">
+                  <Check size={14} strokeWidth={2.6} />
+                </span>
+                <span>{pillar}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="final-cta-actions">
+            <a href="/signup" className="btn btn-primary btn-lg">
+              Start free
+            </a>
+            <a href="#demo" className="btn btn-secondary btn-lg">
+              Try live demo
+            </a>
+          </div>
         </div>
-        <ul className="final-cta-checks">
-          <li>
-            <Check size={15} aria-hidden="true" /> No credit card
-          </li>
-          <li>
-            <Check size={15} aria-hidden="true" /> No client accounts
-          </li>
-          <li>
-            <Check size={15} aria-hidden="true" /> Set up in two minutes
-          </li>
-        </ul>
-      </Container>
-    </section>
+      </div>
+    </SectionBand>
   )
 }

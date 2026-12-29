@@ -36,6 +36,17 @@ function SettingsPage() {
 
   const plan = normalizePlan(me.workspace.plan)
   const planName = plan === 'pro' ? 'Pro' : 'Free'
+  const authMethods = me.user.authMethods
+  const signInMethodLabel = authMethods?.google
+    ? authMethods.password
+      ? 'Email, password & Google'
+      : 'Google'
+    : 'Email and password'
+  const signOutHint = authMethods?.google
+    ? authMethods.password
+      ? 'Sign back in with Google or your email and password.'
+      : 'Sign back in with Google anytime.'
+    : 'You will need your email and password to sign back in.'
   const subscription = me.workspace.subscription
   const rawStatus = (subscription?.status ?? '').toLowerCase()
   const statusHealthy = rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'on_trial'
@@ -130,7 +141,7 @@ function SettingsPage() {
               </div>
               <div className="d-info-row">
                 <dt>Sign-in method</dt>
-                <dd>Email and password</dd>
+                <dd>{signInMethodLabel}</dd>
               </div>
             </dl>
 
@@ -146,7 +157,7 @@ function SettingsPage() {
                 <LogOut size={15} aria-hidden="true" />
                 Sign out
               </button>
-              <span className="d-hint">You will need your email and password to sign back in.</span>
+              <span className="d-hint">{signOutHint}</span>
             </div>
           </section>
         </div>

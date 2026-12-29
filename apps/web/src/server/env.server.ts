@@ -17,6 +17,8 @@ export interface AppEnv {
   RESEND_API_KEY?: string
   EMAIL_FROM?: string
   COMPOSIO_API_KEY?: string
+  GOOGLE_CLIENT_ID?: string
+  GOOGLE_CLIENT_SECRET?: string
 }
 
 export const DEFAULT_APP_URL = 'https://pinloom.morrowoodstudio.dev'

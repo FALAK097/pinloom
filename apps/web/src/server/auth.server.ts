@@ -1,6 +1,19 @@
 import { z } from 'zod'
 
-import { DUMMY_PASSWORD_HASH, hashPassword, randomHex, randomId, randomToken, sha256Hex, verifyPassword } from './crypto.server'
+import {
+  DUMMY_PASSWORD_HASH,
+  base64ToBytes,
+  bytesToBase64Url,
+  hashPassword,
+  hmacSha256Base64Url,
+  randomHex,
+  randomId,
+  randomToken,
+  sha256Base64Url,
+  sha256Hex,
+  timingSafeEqualStrings,
+  verifyPassword,
+} from './crypto.server'
 import { dbAll, dbFirst, dbRun, isUniqueConstraintError, type UserRow, type WorkspaceRow } from './db.server'
 import { effectivePlan, getUsage, limitsForPlan, type Limits, type PlanTier, type Usage } from './entitlements.server'
 import { env, getAppUrl } from './env.server'
@@ -18,6 +31,11 @@ import {
 
 export const SESSION_COOKIE = 'pinloom_session'
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const OAUTH_COOKIE = 'pinloom_oauth_state'
+const OAUTH_TTL_MS = 10 * 60 * 1000
+export const OAUTH_ONLY_PASSWORD_SENTINEL = 'oauth$google'
+const utf8Encoder = new TextEncoder()
+const utf8Decoder = new TextDecoder()
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,10 +69,16 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Enter your password.').max(200, 'Password must be 200 characters or fewer.'),
 })
 
+export type AuthMethods = {
+  password: boolean
+  google: boolean
+}
+
 export type SessionUser = {
   id: string
   name: string
   email: string
+  authMethods?: AuthMethods
 }
 
 export type SessionContext = {
@@ -218,11 +242,80 @@ async function loadWorkspaceSummaries(userId: string, now: number): Promise<Work
   }))
 }
 
+function getAuthBaseUrl(request: Request): string {
+  try {
+    const url = new URL(request.url)
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+      return url.origin
+    }
+  } catch {
+    // Fall back to configured app URL.
+  }
+  return getAppUrl()
+}
+
+function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4)
+  return base64ToBytes(padded)
+}
+
+function authErrorRedirect(
+  base: string,
+  mode: 'login' | 'signup',
+  code: string,
+  extra?: { invite?: string; plan?: 'pro'; interval?: 'monthly' | 'annual' },
+): string {
+  const params = new URLSearchParams()
+  params.set('oauth_error', code)
+  if (extra?.invite) params.set('invite', extra.invite)
+  if (extra?.plan) params.set('plan', extra.plan)
+  if (extra?.interval) params.set('interval', extra.interval)
+  return `${base}/${mode === 'signup' ? 'signup' : 'login'}?${params.toString()}`
+}
+
+function oauthStateCookie(request: Request, value: string, maxAgeSeconds: number): string {
+  return serializeCookie(OAUTH_COOKIE, value, {
+    maxAge: maxAgeSeconds,
+    expires: new Date(Date.now() + maxAgeSeconds * 1000),
+    httpOnly: true,
+    sameSite: 'Lax',
+    secure: isRequestSecure(request, getAuthBaseUrl(request)),
+    path: '/api/auth/google',
+  })
+}
+
+async function loadAuthMethods(userId: string): Promise<AuthMethods> {
+  let password = true
+  let google = false
+  try {
+    const userRow = await dbFirst<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = ?', userId)
+    if (userRow) {
+      password = userRow.password_hash !== OAUTH_ONLY_PASSWORD_SENTINEL
+    }
+  } catch {
+    // Keep conservative default.
+  }
+  try {
+    const oauthRow = await dbFirst<{ provider: string }>(
+      "SELECT provider FROM oauth_accounts WHERE user_id = ? AND provider = 'google' LIMIT 1",
+      userId,
+    )
+    google = Boolean(oauthRow)
+  } catch {
+    // Local DB may not have run 0005_google_oauth.sql yet.
+  }
+  return { password, google }
+}
+
 export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow, now: number = Date.now()): Promise<MePayload> {
   const plan = effectivePlan(workspace, now)
-  const [usage, workspaces] = await Promise.all([getUsage(workspace.id, now), loadWorkspaceSummaries(user.id, now)])
+  const [usage, workspaces, authMethods] = await Promise.all([
+    getUsage(workspace.id, now),
+    loadWorkspaceSummaries(user.id, now),
+    loadAuthMethods(user.id),
+  ])
   return {
-    user: { id: user.id, name: user.name, email: user.email },
+    user: { id: user.id, name: user.name, email: user.email, authMethods },
     workspace: {
       id: workspace.id,
       name: workspace.name,
@@ -467,6 +560,13 @@ export async function handleLogin(request: Request): Promise<Response> {
 
     const user = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
     const passwordOk = await verifyPassword(body.password, user?.password_hash ?? DUMMY_PASSWORD_HASH)
+    if (user && user.password_hash === OAUTH_ONLY_PASSWORD_SENTINEL) {
+      throw new HttpError(
+        401,
+        'google_only',
+        'This account uses Google sign-in. Click Continue with Google above.',
+      )
+    }
     if (!user || !passwordOk) {
       throw new HttpError(401, 'invalid_credentials', 'Email or password is incorrect.')
     }
@@ -550,5 +650,348 @@ export async function handleSwitchWorkspace(request: Request): Promise<Response>
     return jsonResponse(payload)
   } catch (error) {
     return toErrorResponse(error)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Google OAuth (Authorization Code + PKCE S256)
+// ---------------------------------------------------------------------------
+
+type OAuthStatePayload = {
+  state: string
+  codeVerifier: string
+  mode: 'login' | 'signup'
+  invite?: string
+  plan?: 'pro'
+  interval?: 'monthly' | 'annual'
+  createdAt: number
+}
+
+function redirectResponse(location: string, cookies: string[] = []): Response {
+  const headers = new Headers({
+    Location: location,
+    'Cache-Control': 'no-store',
+  })
+  for (const cookie of cookies) {
+    headers.append('Set-Cookie', cookie)
+  }
+  return new Response(null, { status: 302, headers })
+}
+
+export async function handleGoogleStart(request: Request): Promise<Response> {
+  const url = new URL(request.url)
+  const base = getAuthBaseUrl(request)
+  const mode: 'login' | 'signup' = url.searchParams.get('mode') === 'signup' ? 'signup' : 'login'
+  const rawInvite = url.searchParams.get('invite')?.trim() || ''
+  const invite = rawInvite && rawInvite.length <= 200 ? rawInvite : undefined
+  const rawPlan = url.searchParams.get('plan')?.toLowerCase() || ''
+  const plan = rawPlan === 'pro' || rawPlan === 'studio' || rawPlan === 'agency' ? ('pro' as const) : undefined
+  const rawInterval = url.searchParams.get('interval')
+  const interval = rawInterval === 'monthly' || rawInterval === 'annual' ? rawInterval : undefined
+
+  const clientId = env.GOOGLE_CLIENT_ID?.trim()
+  const clientSecret = env.GOOGLE_CLIENT_SECRET?.trim()
+  if (!clientId || !clientSecret) {
+    return redirectResponse(authErrorRedirect(base, mode, 'not_configured', { invite, plan, interval }))
+  }
+
+  const state = randomToken(24)
+  const codeVerifier = randomToken(32)
+  const codeChallenge = await sha256Base64Url(codeVerifier)
+
+  const statePayload: OAuthStatePayload = {
+    state,
+    codeVerifier,
+    mode,
+    ...(invite ? { invite } : {}),
+    ...(plan ? { plan } : {}),
+    ...(interval ? { interval } : {}),
+    createdAt: Date.now(),
+  }
+  const encodedPayload = bytesToBase64Url(utf8Encoder.encode(JSON.stringify(statePayload)))
+  const signature = await hmacSha256Base64Url(clientSecret, encodedPayload)
+  const signedCookie = `${encodedPayload}.${signature}`
+
+  const googleAuthUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth')
+  googleAuthUrl.searchParams.set('client_id', clientId)
+  googleAuthUrl.searchParams.set('redirect_uri', `${base}/api/auth/google/callback`)
+  googleAuthUrl.searchParams.set('response_type', 'code')
+  googleAuthUrl.searchParams.set('scope', 'openid email profile')
+  googleAuthUrl.searchParams.set('state', state)
+  googleAuthUrl.searchParams.set('code_challenge', codeChallenge)
+  googleAuthUrl.searchParams.set('code_challenge_method', 'S256')
+  googleAuthUrl.searchParams.set('prompt', 'select_account')
+
+  return redirectResponse(googleAuthUrl.toString(), [
+    oauthStateCookie(request, signedCookie, Math.floor(OAUTH_TTL_MS / 1000)),
+  ])
+}
+
+async function createSessionForUser(userId: string, activeWorkspaceId: string | null, now: number): Promise<string> {
+  const token = randomToken(32)
+  const tokenHash = await sha256Hex(token)
+  const expiresAt = now + SESSION_TTL_MS
+  await env.DB.batch([
+    env.DB.prepare(
+      'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
+    ).bind(tokenHash, userId, expiresAt, now, activeWorkspaceId),
+    env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?').bind(userId, now),
+  ])
+  return token
+}
+
+export async function handleGoogleCallback(request: Request): Promise<Response> {
+  const url = new URL(request.url)
+  const base = getAuthBaseUrl(request)
+  const clearCookie = oauthStateCookie(request, '', 0)
+
+  const clientId = env.GOOGLE_CLIENT_ID?.trim()
+  const clientSecret = env.GOOGLE_CLIENT_SECRET?.trim()
+  if (!clientId || !clientSecret) {
+    return redirectResponse(authErrorRedirect(base, 'login', 'not_configured'), [clearCookie])
+  }
+
+  const rawCookie = parseCookies(request.headers.get('cookie'))[OAUTH_COOKIE]
+  let saved: OAuthStatePayload | null = null
+  if (rawCookie) {
+    const dotIndex = rawCookie.indexOf('.')
+    if (dotIndex > 0) {
+      const encodedPayload = rawCookie.slice(0, dotIndex)
+      const providedSig = rawCookie.slice(dotIndex + 1)
+      const expectedSig = await hmacSha256Base64Url(clientSecret, encodedPayload)
+      if (timingSafeEqualStrings(providedSig, expectedSig)) {
+        try {
+          const parsed = JSON.parse(utf8Decoder.decode(fromBase64Url(encodedPayload))) as OAuthStatePayload
+          if (
+            parsed &&
+            typeof parsed.state === 'string' &&
+            typeof parsed.codeVerifier === 'string' &&
+            typeof parsed.createdAt === 'number' &&
+            Date.now() - parsed.createdAt <= OAUTH_TTL_MS &&
+            Date.now() >= parsed.createdAt - 5_000
+          ) {
+            saved = parsed
+          }
+        } catch {
+          saved = null
+        }
+      }
+    }
+  }
+
+  const mode: 'login' | 'signup' = saved?.mode === 'signup' ? 'signup' : 'login'
+  const extra = saved
+    ? {
+        ...(saved.invite ? { invite: saved.invite } : {}),
+        ...(saved.plan ? { plan: saved.plan } : {}),
+        ...(saved.interval ? { interval: saved.interval } : {}),
+      }
+    : undefined
+
+  const oauthError = url.searchParams.get('error')
+  if (oauthError) {
+    const code = oauthError === 'access_denied' ? 'cancelled' : 'failed'
+    return redirectResponse(authErrorRedirect(base, mode, code, extra), [clearCookie])
+  }
+
+  const code = url.searchParams.get('code')?.trim() || ''
+  const returnedState = url.searchParams.get('state')?.trim() || ''
+  if (!saved || !code || !returnedState || !timingSafeEqualStrings(returnedState, saved.state)) {
+    return redirectResponse(authErrorRedirect(base, mode, 'expired', extra), [clearCookie])
+  }
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: `${base}/api/auth/google/callback`,
+        grant_type: 'authorization_code',
+        code_verifier: saved.codeVerifier,
+      }).toString(),
+    })
+
+    if (!tokenRes.ok) {
+      return redirectResponse(authErrorRedirect(base, mode, 'failed', extra), [clearCookie])
+    }
+
+    const tokenData = (await tokenRes.json()) as { access_token?: unknown }
+    const accessToken = typeof tokenData.access_token === 'string' ? tokenData.access_token : ''
+    if (!accessToken) {
+      return redirectResponse(authErrorRedirect(base, mode, 'failed', extra), [clearCookie])
+    }
+
+    const profileRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (!profileRes.ok) {
+      return redirectResponse(authErrorRedirect(base, mode, 'failed', extra), [clearCookie])
+    }
+
+    const profile = (await profileRes.json()) as {
+      sub?: unknown
+      email?: unknown
+      email_verified?: unknown
+      name?: unknown
+      given_name?: unknown
+      picture?: unknown
+    }
+    const sub = typeof profile.sub === 'string' ? profile.sub.trim() : ''
+    const email = typeof profile.email === 'string' ? profile.email.trim().toLowerCase() : ''
+    const emailVerified = profile.email_verified === true
+    if (!sub || !email || !EMAIL_RE.test(email)) {
+      return redirectResponse(authErrorRedirect(base, mode, 'failed', extra), [clearCookie])
+    }
+    if (!emailVerified) {
+      return redirectResponse(authErrorRedirect(base, mode, 'unverified_email', extra), [clearCookie])
+    }
+
+    const avatarUrl = typeof profile.picture === 'string' && profile.picture.length <= 500 ? profile.picture : null
+    const rawName =
+      (typeof profile.name === 'string' && profile.name.trim()) ||
+      (typeof profile.given_name === 'string' && profile.given_name.trim()) ||
+      email.split('@')[0] ||
+      'Studio'
+    const displayName = rawName.slice(0, 80)
+    const now = Date.now()
+    let sessionToken = ''
+    let inviteApplied = false
+
+    // 1. Existing Google link
+    const existingOauth = await dbFirst<{ user_id: string }>(
+      "SELECT user_id FROM oauth_accounts WHERE provider = 'google' AND provider_account_id = ?",
+      sub,
+    )
+    if (existingOauth) {
+      await dbRun(
+        "UPDATE oauth_accounts SET email = ?, avatar_url = ?, updated_at = ? WHERE provider = 'google' AND provider_account_id = ?",
+        email,
+        avatarUrl,
+        now,
+        sub,
+      )
+      sessionToken = await createSessionForUser(existingOauth.user_id, null, now)
+    } else {
+      // 2. Existing user with matching verified email — link Google account
+      const existingUser = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', email)
+      if (existingUser) {
+        await dbRun(
+          "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
+          sub,
+          existingUser.id,
+          email,
+          avatarUrl,
+          now,
+          now,
+        )
+        sessionToken = await createSessionForUser(existingUser.id, null, now)
+      } else {
+        // 3. New user — apply matching invite if present, else create a new Free workspace
+        const userId = randomId('usr')
+        const invite = saved.invite ? await loadUsableInviteForSignup(saved.invite, email, now) : null
+        if (invite) {
+          const role = invite.role.toUpperCase() === 'ADMIN' ? 'ADMIN' : 'MEMBER'
+          const token = randomToken(32)
+          const tokenHash = await sha256Hex(token)
+          await env.DB.batch([
+            env.DB.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(
+              userId,
+              email,
+              displayName,
+              OAUTH_ONLY_PASSWORD_SENTINEL,
+              now,
+            ),
+            env.DB.prepare(
+              "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
+            ).bind(sub, userId, email, avatarUrl, now, now),
+            env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
+              invite.workspace.id,
+              userId,
+              role,
+              now,
+            ),
+            env.DB.prepare('UPDATE workspace_invites SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL').bind(
+              now,
+              invite.id,
+            ),
+            env.DB.prepare(
+              'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
+            ).bind(tokenHash, userId, now + SESSION_TTL_MS, now, invite.workspace.id),
+          ])
+          sessionToken = token
+          inviteApplied = true
+        } else {
+          const workspaceId = randomId('ws')
+          const workspaceName = studioNameFor(displayName)
+          const baseSlug = slugify(displayName)
+          for (let attempt = 0; attempt < 5; attempt += 1) {
+            const slug = `${baseSlug}-${randomHex(3)}`
+            const token = randomToken(32)
+            const tokenHash = await sha256Hex(token)
+            try {
+              await env.DB.batch([
+                env.DB.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(
+                  userId,
+                  email,
+                  displayName,
+                  OAUTH_ONLY_PASSWORD_SENTINEL,
+                  now,
+                ),
+                env.DB.prepare(
+                  "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
+                ).bind(sub, userId, email, avatarUrl, now, now),
+                env.DB.prepare(
+                  'INSERT INTO workspaces (id, name, slug, plan, cancel_at_period_end, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+                ).bind(workspaceId, workspaceName, slug, 'FREE', 0, now),
+                env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
+                  workspaceId,
+                  userId,
+                  'OWNER',
+                  now,
+                ),
+                env.DB.prepare(
+                  'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
+                ).bind(tokenHash, userId, now + SESSION_TTL_MS, now, workspaceId),
+              ])
+              sessionToken = token
+              break
+            } catch (error) {
+              if (!isUniqueConstraintError(error)) throw error
+              const message = error instanceof Error ? error.message : String(error)
+              if (/workspaces\.slug/i.test(message) && attempt < 4) continue
+              if (/sessions/i.test(message) && attempt < 4) continue
+              throw error
+            }
+          }
+          if (!sessionToken) throw new Error('Could not allocate a unique workspace slug.')
+        }
+      }
+    }
+
+    let destination = `${base}/app`
+    if (saved.invite && !inviteApplied) {
+      destination = `${base}/invite/${encodeURIComponent(saved.invite)}`
+    } else if (saved.plan === 'pro') {
+      destination = `${base}/app/billing?plan=pro&interval=${saved.interval ?? 'monthly'}`
+    }
+
+    const sessionCookieHeader = serializeCookie(SESSION_COOKIE, sessionToken, {
+      maxAge: Math.floor(SESSION_TTL_MS / 1000),
+      expires: new Date(now + SESSION_TTL_MS),
+      httpOnly: true,
+      sameSite: 'Lax',
+      secure: isRequestSecure(request, base),
+      path: '/',
+    })
+    return redirectResponse(destination, [clearCookie, sessionCookieHeader])
+  } catch (error) {
+    console.error('Google OAuth callback error', {
+      name: error instanceof Error ? error.name : 'unknown',
+      message: error instanceof Error ? error.message : String(error),
+    })
+    return redirectResponse(authErrorRedirect(base, mode, 'failed', extra), [clearCookie])
   }
 }

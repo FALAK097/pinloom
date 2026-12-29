@@ -7,6 +7,7 @@ import { Container } from './Container'
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -16,13 +17,21 @@ export function SiteHeader() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  useEffect(() => {
+    function onScroll() {
+      setScrolled(window.scrollY > 8)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
     <>
       <div className="announcement">
         <Container className="announcement-inner">
-          <a href="/#features" className="announcement-link">
-            <span className="announcement-badge">New</span>
-            <span>Your AI agent can now act on client notes over MCP.</span>
+          <a href="/#ai-agents" className="announcement-link">
+            <span>New: Your AI agent can now act on Pinloom notes over MCP.</span>
             <span className="announcement-more">
               See how it works
               <ArrowRight size={14} aria-hidden="true" />
@@ -31,7 +40,7 @@ export function SiteHeader() {
         </Container>
       </div>
 
-      <header className="site-header">
+      <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}>
         <Container className="nav-inner">
           <Logo />
 
@@ -44,10 +53,10 @@ export function SiteHeader() {
           </nav>
 
           <div className="nav-actions">
-            <a href="/login" className="nav-signin">
+            <a href="/login" className="btn btn-secondary btn-sm nav-signin">
               Sign in
             </a>
-            <a href="/signup" className="btn btn-primary btn-sm nav-cta">
+            <a href="/signup" className="btn btn-graphite btn-sm nav-cta">
               Start free
             </a>
             <button
@@ -73,14 +82,15 @@ export function SiteHeader() {
                     <ArrowUpRight size={18} aria-hidden="true" />
                   </a>
                 ))}
-                <a href="/login" onClick={() => setMenuOpen(false)}>
-                  Sign in
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </a>
               </nav>
-              <a href="/signup" className="btn btn-primary" onClick={() => setMenuOpen(false)}>
-                Start free
-              </a>
+              <div className="mobile-menu-actions">
+                <a href="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
+                  Sign in
+                </a>
+                <a href="/signup" className="btn btn-graphite" onClick={() => setMenuOpen(false)}>
+                  Start free
+                </a>
+              </div>
             </Container>
           </div>
         ) : null}

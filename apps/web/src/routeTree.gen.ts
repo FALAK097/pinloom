@@ -34,6 +34,7 @@ import { Route as ApiAppProjectsRouteImport } from './routes/api/app/projects'
 import { Route as ApiAppScreenshotsRouteImport } from './routes/api/app/screenshots'
 import { Route as ApiAppTeamRouteImport } from './routes/api/app/team'
 import { Route as ApiAppTokensRouteImport } from './routes/api/app/tokens'
+import { Route as ApiAuthGoogleRouteImport } from './routes/api/auth/google'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
@@ -50,6 +51,7 @@ import { Route as ApiAppProjectsIdRouteImport } from './routes/api/app/projects.
 import { Route as ApiAppReviewLinksIdRouteImport } from './routes/api/app/review-links.$id'
 import { Route as ApiAppTeamInviteRouteImport } from './routes/api/app/team.invite'
 import { Route as ApiAppTokensIdRouteImport } from './routes/api/app/tokens.$id'
+import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/google.callback'
 import { Route as ApiIntegrationsComposioCallbackRouteImport } from './routes/api/integrations/composio.callback'
 import { Route as ApiInvitesTokenAcceptRouteImport } from './routes/api/invites.$token.accept'
 import { Route as ApiV1ReviewNotesRouteImport } from './routes/api/v1/review.notes'
@@ -185,6 +187,11 @@ const ApiAppTokensRoute = ApiAppTokensRouteImport.update({
   path: '/api/app/tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthGoogleRoute = ApiAuthGoogleRouteImport.update({
+  id: '/api/auth/google',
+  path: '/api/auth/google',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
   id: '/api/auth/login',
   path: '/api/auth/login',
@@ -265,6 +272,11 @@ const ApiAppTokensIdRoute = ApiAppTokensIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiAppTokensRoute,
 } as any)
+const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
+  id: '/callback',
+  path: '/callback',
+  getParentRoute: () => ApiAuthGoogleRoute,
+} as any)
 const ApiIntegrationsComposioCallbackRoute =
   ApiIntegrationsComposioCallbackRouteImport.update({
     id: '/api/integrations/composio/callback',
@@ -340,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -356,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/api/app/review-links/$id': typeof ApiAppReviewLinksIdRoute
   '/api/app/team/invite': typeof ApiAppTeamInviteRoute
   '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
@@ -392,6 +406,7 @@ export interface FileRoutesByTo {
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -408,6 +423,7 @@ export interface FileRoutesByTo {
   '/api/app/review-links/$id': typeof ApiAppReviewLinksIdRoute
   '/api/app/team/invite': typeof ApiAppTeamInviteRoute
   '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
@@ -445,6 +461,7 @@ export interface FileRoutesById {
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
@@ -461,6 +478,7 @@ export interface FileRoutesById {
   '/api/app/review-links/$id': typeof ApiAppReviewLinksIdRoute
   '/api/app/team/invite': typeof ApiAppTeamInviteRoute
   '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
+  '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
@@ -499,6 +517,7 @@ export interface FileRouteTypes {
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/auth/google'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -515,6 +534,7 @@ export interface FileRouteTypes {
     | '/api/app/review-links/$id'
     | '/api/app/team/invite'
     | '/api/app/tokens/$id'
+    | '/api/auth/google/callback'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
@@ -551,6 +571,7 @@ export interface FileRouteTypes {
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/auth/google'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -567,6 +588,7 @@ export interface FileRouteTypes {
     | '/api/app/review-links/$id'
     | '/api/app/team/invite'
     | '/api/app/tokens/$id'
+    | '/api/auth/google/callback'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
@@ -603,6 +625,7 @@ export interface FileRouteTypes {
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/auth/google'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
@@ -619,6 +642,7 @@ export interface FileRouteTypes {
     | '/api/app/review-links/$id'
     | '/api/app/team/invite'
     | '/api/app/tokens/$id'
+    | '/api/auth/google/callback'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
@@ -651,6 +675,7 @@ export interface RootRouteChildren {
   ApiAppScreenshotsRoute: typeof ApiAppScreenshotsRoute
   ApiAppTeamRoute: typeof ApiAppTeamRouteWithChildren
   ApiAppTokensRoute: typeof ApiAppTokensRouteWithChildren
+  ApiAuthGoogleRoute: typeof ApiAuthGoogleRouteWithChildren
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
@@ -841,6 +866,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/google': {
+      id: '/api/auth/google'
+      path: '/api/auth/google'
+      fullPath: '/api/auth/google'
+      preLoaderRoute: typeof ApiAuthGoogleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/login': {
       id: '/api/auth/login'
       path: '/api/auth/login'
@@ -952,6 +984,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/app/tokens/$id'
       preLoaderRoute: typeof ApiAppTokensIdRouteImport
       parentRoute: typeof ApiAppTokensRoute
+    }
+    '/api/auth/google/callback': {
+      id: '/api/auth/google/callback'
+      path: '/callback'
+      fullPath: '/api/auth/google/callback'
+      preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
+      parentRoute: typeof ApiAuthGoogleRoute
     }
     '/api/integrations/composio/callback': {
       id: '/api/integrations/composio/callback'
@@ -1146,6 +1185,18 @@ const ApiAppTokensRouteWithChildren = ApiAppTokensRoute._addFileChildren(
   ApiAppTokensRouteChildren,
 )
 
+interface ApiAuthGoogleRouteChildren {
+  ApiAuthGoogleCallbackRoute: typeof ApiAuthGoogleCallbackRoute
+}
+
+const ApiAuthGoogleRouteChildren: ApiAuthGoogleRouteChildren = {
+  ApiAuthGoogleCallbackRoute: ApiAuthGoogleCallbackRoute,
+}
+
+const ApiAuthGoogleRouteWithChildren = ApiAuthGoogleRoute._addFileChildren(
+  ApiAuthGoogleRouteChildren,
+)
+
 interface ApiInvitesTokenRouteChildren {
   ApiInvitesTokenAcceptRoute: typeof ApiInvitesTokenAcceptRoute
 }
@@ -1193,6 +1244,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAppScreenshotsRoute: ApiAppScreenshotsRoute,
   ApiAppTeamRoute: ApiAppTeamRouteWithChildren,
   ApiAppTokensRoute: ApiAppTokensRouteWithChildren,
+  ApiAuthGoogleRoute: ApiAuthGoogleRouteWithChildren,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,

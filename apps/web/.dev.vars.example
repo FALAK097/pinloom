@@ -25,3 +25,10 @@ TURNSTILE_SITE_KEY=""
 
 # Phase 3
 COMPOSIO_API_KEY=""
+
+# Google OAuth (optional; enables "Continue with Google" on /login and /signup)
+# Authorized redirect URIs in Google Cloud Console:
+#   Local: http://localhost:3000/api/auth/google/callback
+#   Prod:  https://pinloom.morrowoodstudio.dev/api/auth/google/callback
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""

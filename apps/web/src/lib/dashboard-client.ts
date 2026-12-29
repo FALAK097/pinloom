@@ -17,8 +17,10 @@ export type Subscription = {
   cancelAtPeriodEnd?: boolean | null
 }
 
+export type AuthMethods = { password: boolean; google: boolean }
+
 export type Me = {
-  user: { id: string; name: string; email: string }
+  user: { id: string; name: string; email: string; authMethods?: AuthMethods }
   workspace: { id: string; name: string; plan: PlanId; subscription: Subscription | null }
   workspaces?: WorkspaceSummary[]
   usage: { projects: number; notesThisMonth: number; integrations: number }
@@ -343,11 +345,23 @@ export async function getMe(): Promise<Me | null> {
         ? (workspace.subscription as Subscription)
         : null
 
+    const rawAuthMethods =
+      user.authMethods && typeof user.authMethods === 'object'
+        ? (user.authMethods as Record<string, unknown>)
+        : null
+    const authMethods: AuthMethods | undefined = rawAuthMethods
+      ? {
+          password: rawAuthMethods.password !== false,
+          google: rawAuthMethods.google === true,
+        }
+      : undefined
+
     return {
       user: {
         id: asString(user.id),
         name: asString(user.name, 'Studio owner'),
         email: asString(user.email),
+        ...(authMethods ? { authMethods } : {}),
       },
       workspace: {
         id: asString(workspace.id),

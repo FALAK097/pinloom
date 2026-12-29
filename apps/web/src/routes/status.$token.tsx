@@ -50,7 +50,7 @@ const TYPE_LABEL: Record<string, string> = {
   question: 'Question',
 }
 
-const FALLBACK_ACCENT = '#0E7C5A'
+const FALLBACK_ACCENT = '#E54D2E'
 
 function safeAccent(value: string | undefined): string {
   return value && /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value) ? value : FALLBACK_ACCENT

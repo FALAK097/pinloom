@@ -1,4 +1,4 @@
-import { button, clear, h, icon, safeColor, setText } from './dom'
+import { button, clear, h, icon, mascotSvg, safeColor, setText } from './dom'
 import { CSS } from './styles'
 import { buildSelector, pickTarget, snapshotTarget } from './selector'
 import { fetchReview, newRoundKey, pageUrl, requestScreenshot, sendNotes, sortNotesNewestFirst, writeReviewerName } from './api'
@@ -153,7 +153,7 @@ export class Widget {
   private buildUi(): Ui {
     const launcherCount = h('span', { cls: 'pl-count', attrs: { 'aria-hidden': 'true', hidden: true } })
     const launcher = button('pl-launcher', { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': 'Leave feedback' }, [
-      h('span', { cls: 'pl-launcher-ico' }, [icon('chat', 15)]),
+      h('span', { cls: 'pl-launcher-ico' }, [mascotSvg(28)]),
       h('span', { cls: 'pl-launcher-label', text: 'Leave feedback' }),
       launcherCount,
     ])
@@ -183,7 +183,7 @@ export class Widget {
     const panelTitle = h('h2', { cls: 'pl-title', attrs: { id: 'pl-panel-title' } })
     const panelHead = h('header', { cls: 'pl-head' }, [
       h('div', { cls: 'pl-top' }, [
-        h('span', { cls: 'pl-brand' }, [h('span', { cls: 'pl-brandmark' }, [icon('chat', 13)]), 'Pinloom']),
+        h('span', { cls: 'pl-brand' }, [h('span', { cls: 'pl-brandmark' }, [mascotSvg(24)]), 'Pinloom']),
         panelDone,
       ]),
       panelProject,
@@ -696,7 +696,7 @@ export class Widget {
 
   private applyReview(): void {
     const color = safeColor(this.review.brandColor)
-    this.ui.root.style.setProperty('--accent', color || '#0E7C5A')
+    this.ui.root.style.setProperty('--accent', color || '#E54D2E')
     this.updateLauncher()
   }
 

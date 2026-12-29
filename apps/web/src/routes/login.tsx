@@ -2,12 +2,25 @@ import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
-import { AuthBoot, AuthShell, PasswordInput } from '../components/dashboard/AuthShell'
+import {
+  AuthBoot,
+  AuthDivider,
+  AuthShell,
+  GoogleAuthButton,
+  PasswordInput,
+  oauthErrorMessage,
+} from '../components/dashboard/AuthShell'
 import { cx, validateEmail } from '../components/dashboard/format'
 import { ApiError, errorMessage, getMe, login } from '../lib/dashboard-client'
 import { site } from '../lib/site'
 
-type AuthSearch = { plan?: 'pro'; interval?: 'monthly' | 'annual'; invite?: string; email?: string }
+type AuthSearch = {
+  plan?: 'pro'
+  interval?: 'monthly' | 'annual'
+  invite?: string
+  email?: string
+  oauth_error?: string
+}
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
   const requestedPlan = typeof search.plan === 'string' ? search.plan.toLowerCase() : ''
@@ -22,7 +35,11 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
     typeof search.email === 'string' && search.email.trim() && search.email.trim().length <= 254
       ? search.email.trim()
       : undefined
-  return { plan, interval, invite, email }
+  const oauth_error =
+    typeof search.oauth_error === 'string' && search.oauth_error.trim() && search.oauth_error.trim().length <= 60
+      ? search.oauth_error.trim()
+      : undefined
+  return { plan, interval, invite, email, oauth_error }
 }
 
 export const Route = createFileRoute('/login')({
@@ -46,7 +63,7 @@ function LoginPage() {
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [formError, setFormError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(oauthErrorMessage(search.oauth_error))
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -75,6 +92,11 @@ function LoginPage() {
   useEffect(() => {
     if (search.email) setEmail(search.email)
   }, [search.email])
+
+  useEffect(() => {
+    const next = oauthErrorMessage(search.oauth_error)
+    if (next) setFormError(next)
+  }, [search.oauth_error])
 
   if (checking) return <AuthBoot />
 
@@ -108,7 +130,9 @@ function LoginPage() {
         navigate({ to: '/app', replace: true })
       }
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      if (error instanceof ApiError && error.status === 401 && error.code === 'google_only') {
+        setFormError(error.message)
+      } else if (error instanceof ApiError && error.status === 401) {
         setFormError("That email and password don't match. Check both and try again.")
       } else if (error instanceof ApiError && error.status === 429) {
         setFormError(error.message || 'Too many attempts. Wait a minute and try again.')
@@ -150,6 +174,15 @@ function LoginPage() {
             <span>{formError}</span>
           </div>
         ) : null}
+
+        <GoogleAuthButton
+          mode="login"
+          invite={inviteToken}
+          plan={search.plan}
+          interval={search.interval}
+          disabled={submitting}
+        />
+        <AuthDivider label="or sign in with email" />
 
         <div className={cx('auth-field', emailError && 'has-error')}>
           <label className="auth-label" htmlFor={emailId}>

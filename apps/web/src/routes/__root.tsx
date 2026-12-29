@@ -7,7 +7,7 @@ import {
 import type { ReactNode } from 'react'
 
 import appCss from '../styles.css?url'
-import { Logo } from '../components/Brand'
+import { Logo, LogoMark } from '../components/Brand'
 import { Container } from '../components/Container'
 
 export const Route = createRootRoute({
@@ -73,10 +73,8 @@ function NotFound() {
   return (
     <main className="not-found">
       <Container size="narrow" className="not-found-inner">
-        <p className="eyebrow">
-          <span className="eyebrow-dot" />
-          404 · Lost in the loom
-        </p>
+        <LogoMark size={48} interactive />
+        <p className="section-pill">404</p>
         <h1>This page slipped off the pinboard.</h1>
         <p className="not-found-lede">
           The link is broken or the page has moved. Let’s get you back to something solid.

@@ -65,6 +65,28 @@ export async function sha256Hex(input: string | Uint8Array<ArrayBuffer>): Promis
   return bytesToHex(new Uint8Array(digest))
 }
 
+export async function sha256Base64Url(input: string | Uint8Array<ArrayBuffer>): Promise<string> {
+  const data: Uint8Array<ArrayBuffer> = typeof input === 'string' ? encoder.encode(input) : input
+  const digest = await webCrypto().subtle.digest('SHA-256', data)
+  return bytesToBase64Url(new Uint8Array(digest))
+}
+
+export async function hmacSha256Base64Url(secret: string, input: string): Promise<string> {
+  const key = await webCrypto().subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  )
+  const signature = await webCrypto().subtle.sign('HMAC', key, encoder.encode(input))
+  return bytesToBase64Url(new Uint8Array(signature))
+}
+
+export function timingSafeEqualStrings(a: string, b: string): boolean {
+  return timingSafeEqualBytes(encoder.encode(a), encoder.encode(b))
+}
+
 export function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false
   let diff = 0

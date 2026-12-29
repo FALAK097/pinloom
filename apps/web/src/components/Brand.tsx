@@ -1,30 +1,39 @@
 import { Link } from '@tanstack/react-router'
+import { BlocksAvatar } from '@winkfold/avatars/blocks'
+
+export const PINLOOM_MASCOT_AVATAR = 'blocks/bright-eyed' as const
+export const PINLOOM_MASCOT_COLORS = ['#E54D2E']
+
+export const STUDIO_AVATAR_COLORS = ['#E54D2E', '#F59E0B', '#12A150', '#0EA5E9', '#141312']
 
 type LogoMarkProps = {
   className?: string
+  size?: number
+  interactive?: boolean
   tone?: 'ink' | 'paper' | 'coral'
 }
 
-export function LogoMark({ className }: LogoMarkProps) {
+export function LogoMark({ className = '', size, interactive = true }: LogoMarkProps) {
+  const pixelSize = size ?? (className ? 64 : 32)
+  const wrapperStyle = size != null || !className ? { width: pixelSize, height: pixelSize } : undefined
+
   return (
-    <svg
-      viewBox="0 0 40 40"
-      className={className}
+    <span
+      className={`inline-flex shrink-0 items-center justify-center leading-none ${className}`}
+      style={wrapperStyle}
+      aria-label="Pinloom mascot"
       role="img"
-      aria-label="Pinloom mark"
-      xmlns="http://www.w3.org/2000/svg"
     >
-      <rect width="40" height="40" rx="11" fill="#0E7C5A" />
-      <path
-        d="M13.5 29.5V15.25C13.5 12.35 15.85 10 18.75 10h1.5c3.04 0 5.5 2.46 5.5 5.5s-2.46 5.5-5.5 5.5h-6.75"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="2.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <BlocksAvatar
+        avatar={PINLOOM_MASCOT_AVATAR}
+        colors={PINLOOM_MASCOT_COLORS}
+        size={pixelSize}
+        shape="auto"
+        motion="hover"
+        interactive={interactive}
+        style={{ width: '100%', height: '100%', display: 'block' }}
       />
-      <circle cx="26.6" cy="26.6" r="3.5" fill="#A7F3D0" />
-    </svg>
+    </span>
   )
 }
 
@@ -32,21 +41,29 @@ type LogoProps = {
   className?: string
   markClassName?: string
   wordClassName?: string
+  size?: number
+  interactive?: boolean
   tone?: 'ink' | 'paper'
   asLink?: boolean
 }
 
 export function Logo({
   className = '',
-  markClassName = 'h-8 w-8',
+  markClassName = '',
   wordClassName = '',
+  size = 30,
+  interactive = true,
   asLink = true,
 }: LogoProps) {
   const inner = (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <LogoMark className={markClassName} />
+      <LogoMark
+        className={markClassName}
+        size={markClassName ? undefined : size}
+        interactive={interactive}
+      />
       <span
-        className={`font-display text-[1.38rem] font-semibold leading-none tracking-[-0.04em] text-ink ${wordClassName}`}
+        className={`font-display text-[1.28rem] font-medium leading-none tracking-[-0.03em] text-ink ${wordClassName}`}
       >
         pinloom
       </span>

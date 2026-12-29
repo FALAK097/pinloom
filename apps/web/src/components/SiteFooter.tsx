@@ -8,12 +8,13 @@ import { Container } from './Container'
 const productLinks = [
   { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },
+  { label: 'Integrations', href: '/#integrations' },
   { label: 'Pricing', href: '/#pricing' },
   { label: 'Sign in', href: '/login' },
   { label: 'Start free', href: '/signup' },
 ]
 
-const moreLinks = [
+const resourceLinks = [
   { label: 'Contact', href: `mailto:${site.email}`, external: true },
   { label: 'GitHub', href: site.github, external: true },
   { label: 'Privacy', href: '/privacy' },
@@ -24,10 +25,18 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <Container>
+        <hr className="footer-rule" />
+
         <div className="footer-grid">
           <div className="footer-brand">
-            <Logo tone="paper" />
-            <p>Client feedback, pinned to the exact spot. Built for web studios that ship every week.</p>
+            <Logo />
+            <p>
+              Client feedback, pinned to the exact spot. Built for web studios that ship every week.
+            </p>
+            <div className="footer-badges">
+              <span className="footer-badge">MIT Open Source</span>
+              <span className="footer-badge">Built on Cloudflare</span>
+            </div>
           </div>
 
           <div className="footer-col">
@@ -55,9 +64,9 @@ export function SiteFooter() {
           </div>
 
           <div className="footer-col">
-            <h3>More</h3>
+            <h3>Resources</h3>
             <ul>
-              {moreLinks.map((link) =>
+              {resourceLinks.map((link) =>
                 'external' in link && link.external ? (
                   <li key={link.label}>
                     <a href={link.href} target="_blank" rel="noreferrer">
@@ -77,7 +86,6 @@ export function SiteFooter() {
         <div className="footer-bottom">
           <span>© 2026 Pinloom · Open source under the MIT License</span>
           <span className="footer-built">
-            <i aria-hidden="true" />
             Built by{' '}
             <a href={site.studio} target="_blank" rel="noreferrer">
               {site.studioName}

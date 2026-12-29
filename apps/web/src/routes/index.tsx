@@ -1,14 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { LandingContainer } from '../components/Container'
 import { Hero } from '../components/Hero'
 import { InteractiveDemo } from '../components/InteractiveDemo'
 import {
-  BenefitSection,
   FaqSection,
   FinalCta,
   HowItWorksSection,
-  IntegrationsSection,
   ProblemSection,
+  SixWaysSection,
+  StackShowcaseBand,
+  WorkflowSplitsSection,
 } from '../components/LandingSections'
 import { PricingSection } from '../components/PricingSection'
 import { SiteFooter } from '../components/SiteFooter'
@@ -43,7 +45,8 @@ const structuredData = {
       name: 'Pro',
       price: '10',
       priceCurrency: 'USD',
-      description: 'Unlimited sites and notes, screenshots, every integration, team members, and AI agent access. $70 a year.',
+      description:
+        'Unlimited sites and notes, screenshots, every integration, team members, and AI agent access. $70 a year.',
     },
   ],
 }
@@ -75,17 +78,18 @@ function HomePage() {
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main-content">
+      <LandingContainer id="main-content">
         <Hero />
-        <ProblemSection />
+        <StackShowcaseBand />
         <InteractiveDemo />
+        <ProblemSection />
         <HowItWorksSection />
-        <BenefitSection />
-        <IntegrationsSection />
+        <SixWaysSection />
+        <WorkflowSplitsSection />
         <PricingSection />
         <FaqSection />
         <FinalCta />
-      </main>
+      </LandingContainer>
       <SiteFooter />
       <CheckoutReturnNotice />
     </>
@@ -108,7 +112,7 @@ function CheckoutReturnNotice() {
           if (!message) return;
           const el = document.createElement('div');
           el.setAttribute('role', 'status');
-          el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:130;max-width:min(92vw,560px);padding:12px 16px;border:1px solid #E4E7EC;border-radius:12px;background:#FFFFFF;box-shadow:0 12px 32px rgba(16,24,40,.16);font:500 14px/1.4 system-ui,sans-serif;color:#101828;text-align:center';
+          el.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:130;max-width:min(92vw,560px);padding:12px 16px;border:1px solid #E5E2DF;border-radius:12px;background:#FFFFFF;box-shadow:0 12px 32px rgba(20,19,18,.14);font:500 14px/1.4 system-ui,sans-serif;color:#141312;text-align:center';
           el.textContent = message;
           document.body.appendChild(el);
           window.setTimeout(() => el.remove(), 9000);

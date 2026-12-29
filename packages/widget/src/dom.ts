@@ -81,6 +81,64 @@ export function icon(name: IconName, size = 16): SVGSVGElement {
   return svg
 }
 
+export function mascotSvg(size = 24): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg')
+  svg.setAttribute('viewBox', '0 0 200 200')
+  svg.setAttribute('width', String(size))
+  svg.setAttribute('height', String(size))
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('aria-hidden', 'true')
+  svg.setAttribute('focusable', 'false')
+
+  const bg = document.createElementNS(SVG_NS, 'rect')
+  bg.setAttribute('width', '200')
+  bg.setAttribute('height', '200')
+  bg.setAttribute('rx', '26')
+  bg.setAttribute('fill', '#E54D2E')
+
+  const leftOuter = document.createElementNS(SVG_NS, 'rect')
+  leftOuter.setAttribute('x', '20')
+  leftOuter.setAttribute('y', '58')
+  leftOuter.setAttribute('width', '66')
+  leftOuter.setAttribute('height', '66')
+  leftOuter.setAttribute('rx', '13')
+  leftOuter.setAttribute('fill', '#FAFAFA')
+
+  const leftInner = document.createElementNS(SVG_NS, 'rect')
+  leftInner.setAttribute('x', '27')
+  leftInner.setAttribute('y', '67')
+  leftInner.setAttribute('width', '52')
+  leftInner.setAttribute('height', '50')
+  leftInner.setAttribute('rx', '8')
+  leftInner.setAttribute('fill', '#1F1F1F')
+
+  const rightOuter = document.createElementNS(SVG_NS, 'rect')
+  rightOuter.setAttribute('x', '102')
+  rightOuter.setAttribute('y', '44')
+  rightOuter.setAttribute('width', '78')
+  rightOuter.setAttribute('height', '78')
+  rightOuter.setAttribute('rx', '15')
+  rightOuter.setAttribute('fill', '#FAFAFA')
+
+  const rightInner = document.createElementNS(SVG_NS, 'rect')
+  rightInner.setAttribute('x', '111')
+  rightInner.setAttribute('y', '54')
+  rightInner.setAttribute('width', '60')
+  rightInner.setAttribute('height', '58')
+  rightInner.setAttribute('rx', '9')
+  rightInner.setAttribute('fill', '#1F1F1F')
+
+  const mouth = document.createElementNS(SVG_NS, 'path')
+  mouth.setAttribute('d', 'M 66 150 Q 104 180 138 144')
+  mouth.setAttribute('fill', 'none')
+  mouth.setAttribute('stroke', '#1F1F1F')
+  mouth.setAttribute('stroke-width', '15')
+  mouth.setAttribute('stroke-linecap', 'butt')
+
+  svg.append(bg, leftOuter, leftInner, rightOuter, rightInner, mouth)
+  return svg
+}
+
 /** Accepts only hex colors so review data can never inject arbitrary CSS. */
 export function safeColor(value: string): string {
   const v = (value || '').trim()
