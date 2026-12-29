@@ -48,7 +48,6 @@ export const plans: Array<Plan> = [
       'Everything in Free, plus:',
       '5 active sites',
       'Unlimited feedback',
-      'Remove the Pinloom badge',
       'Email + Slack + Google Chat',
       'Fix packet for your agent',
       'Remove the Pinloom badge',
