@@ -64,14 +64,14 @@ function ComparePage() {
             <p className="compare-lede">{comparison.lede}</p>
 
             <div className="compare-actions">
-              <a href="/signup" className="btn btn-primary btn-lg">
+              <Link to="/signup" className="btn btn-primary btn-lg">
                 Start free
                 <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a href="/#demo" className="btn btn-secondary btn-lg">
+              </Link>
+              <Link to="/" hash="demo" className="btn btn-secondary btn-lg">
                 <MousePointer2 size={17} aria-hidden="true" />
                 Try the live demo
-              </a>
+              </Link>
             </div>
 
             <div className="compare-strip">
@@ -165,14 +165,14 @@ function ComparePage() {
               <p>Start free, or play with the live demo first. No card needed.</p>
             </div>
             <div className="compare-cta-actions">
-              <a href="/signup" className="btn btn-primary btn-lg">
+              <Link to="/signup" className="btn btn-primary btn-lg">
                 Start free
                 <ArrowRight size={18} aria-hidden="true" />
-              </a>
-              <a href="/#demo" className="btn btn-secondary btn-lg">
+              </Link>
+              <Link to="/" hash="demo" className="btn btn-secondary btn-lg">
                 <MousePointer2 size={17} aria-hidden="true" />
                 Try the live demo
-              </a>
+              </Link>
             </div>
           </Container>
         </section>

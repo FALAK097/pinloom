@@ -12,7 +12,7 @@ export function oauthErrorMessage(code?: string): string | null {
     case 'not_configured':
       return 'Google sign-in is not configured on this server yet. Use your email and password below.'
     case 'cancelled':
-      return 'Google sign-in was cancelled. Try again or continue with email.'
+      return 'Google sign-in was cancelled or access was denied. Try again or continue with email.'
     case 'expired':
       return 'That Google sign-in attempt expired. Please try again.'
     case 'unverified_email':
@@ -132,9 +132,9 @@ export function AuthShell({
           <div className="auth-legal">
             <Link to="/">Back to pinloom home</Link>
             <span aria-hidden="true">·</span>
-            <a href="/privacy">Privacy</a>
+            <Link to="/privacy">Privacy</Link>
             <span aria-hidden="true">·</span>
-            <a href="/terms">Terms</a>
+            <Link to="/terms">Terms</Link>
           </div>
         </section>
 

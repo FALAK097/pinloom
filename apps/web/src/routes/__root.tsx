@@ -1,14 +1,8 @@
-import {
-  HeadContent,
-  Link,
-  Scripts,
-  createRootRoute,
-} from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import { NotFoundPage, RouteErrorPage } from '../components/ErrorPages'
 import appCss from '../styles.css?url'
-import { Logo, LogoMark } from '../components/Brand'
-import { Container } from '../components/Container'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -28,8 +22,7 @@ export const Route = createRootRoute({
       { property: 'og:title', content: 'Pinloom · Client feedback, pinned to the exact spot' },
       {
         property: 'og:description',
-        content:
-          'Client feedback for web studios, pinned to the exact spot.',
+        content: 'Client feedback for web studios, pinned to the exact spot.',
       },
       { property: 'og:url', content: 'https://pinloom.morrowoodstudio.dev' },
       { property: 'og:image', content: 'https://pinloom.morrowoodstudio.dev/og.png' },
@@ -52,7 +45,8 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
-  notFoundComponent: NotFound,
+  notFoundComponent: NotFoundPage,
+  errorComponent: RouteErrorPage,
 })
 
 function RootDocument({ children }: { children: ReactNode }) {
@@ -66,31 +60,5 @@ function RootDocument({ children }: { children: ReactNode }) {
         <Scripts />
       </body>
     </html>
-  )
-}
-
-function NotFound() {
-  return (
-    <main className="not-found">
-      <Container size="narrow" className="not-found-inner">
-        <LogoMark size={48} interactive />
-        <p className="section-pill">404</p>
-        <h1>This page slipped off the pinboard.</h1>
-        <p className="not-found-lede">
-          The link is broken or the page has moved. Let’s get you back to something solid.
-        </p>
-        <div className="not-found-actions">
-          <Link to="/" className="btn btn-primary">
-            Back to Pinloom
-          </Link>
-          <a href="/signup" className="btn btn-secondary">
-            Start free
-          </a>
-        </div>
-        <div className="not-found-logo">
-          <Logo />
-        </div>
-      </Container>
-    </main>
   )
 }

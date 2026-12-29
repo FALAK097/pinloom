@@ -44,7 +44,17 @@ export function SiteFooter() {
             <ul>
               {productLinks.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href}>{link.label}</a>
+                  {link.href.startsWith('/#') ? (
+                    <Link to="/" hash={link.href.slice(2)}>
+                      {link.label}
+                    </Link>
+                  ) : link.href === '/login' ? (
+                    <Link to="/login">{link.label}</Link>
+                  ) : link.href === '/signup' ? (
+                    <Link to="/signup">{link.label}</Link>
+                  ) : (
+                    <a href={link.href}>{link.label}</a>
+                  )}
                 </li>
               ))}
             </ul>

@@ -3,7 +3,6 @@ import { ArrowRight, Sparkles, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import {
-  AuthBoot,
   AuthDivider,
   AuthShell,
   GoogleAuthButton,
@@ -51,7 +50,7 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
 export const Route = createFileRoute('/signup')({
   validateSearch: (search: Record<string, unknown>): AuthSearch => validateAuthSearch(search),
   head: () => ({
-    meta: [{ title: 'Create your studio | Pinloom' }],
+    meta: [{ title: 'Create an account | Pinloom' }],
   }),
   component: SignupPage,
 })
@@ -70,7 +69,6 @@ function SignupPage() {
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  const [checking, setChecking] = useState(true)
   const [name, setName] = useState('')
   const [email, setEmail] = useState(search.email ?? '')
   const [password, setPassword] = useState('')
@@ -84,19 +82,15 @@ function SignupPage() {
     let cancelled = false
     getMe()
       .then((me) => {
-        if (cancelled) return
-        if (me) {
-          if (search.invite) {
-            navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
-          } else {
-            navigate({ to: '/app', replace: true })
-          }
-          return
+        if (cancelled || !me) return
+        if (search.invite) {
+          navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
+        } else {
+          navigate({ to: '/app', replace: true })
         }
-        setChecking(false)
       })
       .catch(() => {
-        if (!cancelled) setChecking(false)
+        // Unauthenticated visitors stay on the sign-up form.
       })
     return () => {
       cancelled = true
@@ -111,8 +105,6 @@ function SignupPage() {
     const next = oauthErrorMessage(search.oauth_error)
     if (next) setFormError(next)
   }, [search.oauth_error])
-
-  if (checking) return <AuthBoot />
 
   const inviteToken = search.invite
 
@@ -187,7 +179,7 @@ function SignupPage() {
 
   return (
     <AuthShell
-      title={inviteToken ? 'Join your team' : 'Create your studio'}
+      title={inviteToken ? 'Join your team' : 'Create an account'}
       subtitle={
         inviteToken
           ? 'Create your account with the invited email and you will land in your team workspace right after.'
@@ -341,21 +333,19 @@ function SignupPage() {
         >
           <span>
             {submitting
-              ? inviteToken
-                ? 'Creating account...'
-                : 'Creating studio...'
+              ? 'Creating account...'
               : inviteToken
                 ? 'Create account and join'
                 : selectedPlan
-                  ? 'Create studio and continue'
-                  : 'Create studio'}
+                  ? 'Create account and continue'
+                  : 'Create account'}
           </span>
           {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
         </button>
 
         <p className="auth-terms">
-          By creating an account you agree to the <a href="/terms">terms</a> and{' '}
-          <a href="/privacy">privacy policy</a>.
+          By creating an account you agree to the <Link to="/terms">terms</Link> and{' '}
+          <Link to="/privacy">privacy policy</Link>.
         </p>
       </form>
     </AuthShell>

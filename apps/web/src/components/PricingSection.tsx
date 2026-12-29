@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import { useState } from 'react'
 
@@ -48,7 +49,7 @@ export function PricingSection() {
                   plan.monthly * 12 - plan.annualTotal,
                 )}`
               : 'Billed monthly · cancel anytime'
-          const href = isFree ? '/signup' : `/signup?plan=${plan.id}&interval=${interval}`
+          const signupSearch = isFree ? {} : { plan: 'pro' as const, interval }
 
           return (
             <article
@@ -77,12 +78,13 @@ export function PricingSection() {
                 </div>
                 <p className="plan-billed">{billed}</p>
 
-                <a
-                  href={href}
+                <Link
+                  to="/signup"
+                  search={signupSearch}
                   className={`btn plan-cta ${isFree ? 'btn-secondary' : 'btn-primary'}`}
                 >
                   {plan.cta}
-                </a>
+                </Link>
 
                 <ul className="plan-features">
                   {plan.features.map((feature) => {

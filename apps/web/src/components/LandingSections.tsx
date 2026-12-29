@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { BlotsAvatarGroup } from '@winkfold/avatars/blots'
 import {
   Camera,
@@ -279,9 +280,9 @@ export function HowItWorksSection() {
                 <span>Automatic screenshots on Pro</span>
               </li>
             </ul>
-            <a href="/signup" className="btn btn-primary btn-sm">
+            <Link to="/signup" className="btn btn-primary btn-sm">
               Start free
-            </a>
+            </Link>
           </div>
         </article>
       </div>
@@ -524,9 +525,9 @@ export function WorkflowSplitsSection() {
             Email, Slack, and Google Chat webhooks are built in. Connect Linear, GitHub, Jira,
             Notion, and Gmail in one click through Composio.
           </p>
-          <a href="/signup" className="btn btn-primary">
+          <Link to="/signup" className="btn btn-primary">
             Start free
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -537,9 +538,9 @@ export function WorkflowSplitsSection() {
             Fix, reply, and mark notes done in one calm inbox. Clients see live progress on the same
             link — no status emails needed.
           </p>
-          <a href="/signup" className="btn btn-primary">
+          <Link to="/signup" className="btn btn-primary">
             Start free
-          </a>
+          </Link>
         </div>
 
         <div className="split-visual">
@@ -675,9 +676,9 @@ export function FinalCta() {
           </ul>
 
           <div className="final-cta-actions">
-            <a href="/signup" className="btn btn-primary btn-lg">
+            <Link to="/signup" className="btn btn-primary btn-lg">
               Start free
-            </a>
+            </Link>
             <a href="#demo" className="btn btn-secondary btn-lg">
               Try live demo
             </a>

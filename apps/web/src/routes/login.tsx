@@ -3,7 +3,6 @@ import { ArrowRight, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import {
-  AuthBoot,
   AuthDivider,
   AuthShell,
   GoogleAuthButton,
@@ -58,7 +57,6 @@ function LoginPage() {
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
 
-  const [checking, setChecking] = useState(true)
   const [email, setEmail] = useState(search.email ?? '')
   const [password, setPassword] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
@@ -70,19 +68,15 @@ function LoginPage() {
     let cancelled = false
     getMe()
       .then((me) => {
-        if (cancelled) return
-        if (me) {
-          if (search.invite) {
-            navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
-          } else {
-            navigate({ to: '/app', replace: true })
-          }
-          return
+        if (cancelled || !me) return
+        if (search.invite) {
+          navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
+        } else {
+          navigate({ to: '/app', replace: true })
         }
-        setChecking(false)
       })
       .catch(() => {
-        if (!cancelled) setChecking(false)
+        // Unauthenticated visitors stay on the sign-in form.
       })
     return () => {
       cancelled = true
@@ -97,8 +91,6 @@ function LoginPage() {
     const next = oauthErrorMessage(search.oauth_error)
     if (next) setFormError(next)
   }, [search.oauth_error])
-
-  if (checking) return <AuthBoot />
 
   const inviteToken = search.invite
 
@@ -162,7 +154,7 @@ function LoginPage() {
         <p>
           New to Pinloom?{' '}
           <Link to="/signup" search={switchSearch} className="auth-link">
-            Create a studio account
+            Create an account
           </Link>
         </p>
       }

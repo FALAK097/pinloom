@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 
 import { SectionBand } from './Container'
@@ -20,9 +21,9 @@ export function Hero() {
           </p>
 
           <div className="hero-ctas">
-            <a href="/signup" className="btn btn-primary btn-lg">
+            <Link to="/signup" className="btn btn-primary btn-lg">
               Start free
-            </a>
+            </Link>
             <a href="#demo" className="btn btn-secondary btn-lg">
               Try live demo
             </a>

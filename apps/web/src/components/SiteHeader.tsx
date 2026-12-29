@@ -1,9 +1,35 @@
+import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { navLinks } from '../lib/site'
 import { Logo } from './Brand'
 import { Container } from './Container'
+
+function NavLinkItem({
+  href,
+  className,
+  onClick,
+  children,
+}: {
+  href: string
+  className?: string
+  onClick?: () => void
+  children: React.ReactNode
+}) {
+  if (href.startsWith('/#')) {
+    return (
+      <Link to="/" hash={href.slice(2)} className={className} onClick={onClick}>
+        {children}
+      </Link>
+    )
+  }
+  return (
+    <a href={href} className={className} onClick={onClick}>
+      {children}
+    </a>
+  )
+}
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -30,13 +56,13 @@ export function SiteHeader() {
     <>
       <div className="announcement">
         <Container className="announcement-inner">
-          <a href="/#ai-agents" className="announcement-link">
+          <Link to="/" hash="ai-agents" className="announcement-link">
             <span>New: Your AI agent can now act on Pinloom notes over MCP.</span>
             <span className="announcement-more">
               See how it works
               <ArrowRight size={14} aria-hidden="true" />
             </span>
-          </a>
+          </Link>
         </Container>
       </div>
 
@@ -46,19 +72,19 @@ export function SiteHeader() {
 
           <nav className="nav-links" aria-label="Primary">
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="nav-link">
+              <NavLinkItem key={link.href} href={link.href} className="nav-link">
                 {link.label}
-              </a>
+              </NavLinkItem>
             ))}
           </nav>
 
           <div className="nav-actions">
-            <a href="/login" className="btn btn-secondary btn-sm nav-signin">
+            <Link to="/login" className="btn btn-secondary btn-sm nav-signin">
               Sign in
-            </a>
-            <a href="/signup" className="btn btn-graphite btn-sm nav-cta">
+            </Link>
+            <Link to="/signup" className="btn btn-graphite btn-sm nav-cta">
               Start free
-            </a>
+            </Link>
             <button
               type="button"
               className="nav-menu-btn"
@@ -77,19 +103,19 @@ export function SiteHeader() {
             <Container>
               <nav aria-label="Mobile">
                 {navLinks.map((link) => (
-                  <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+                  <NavLinkItem key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
                     {link.label}
                     <ArrowUpRight size={18} aria-hidden="true" />
-                  </a>
+                  </NavLinkItem>
                 ))}
               </nav>
               <div className="mobile-menu-actions">
-                <a href="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
+                <Link to="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
                   Sign in
-                </a>
-                <a href="/signup" className="btn btn-graphite" onClick={() => setMenuOpen(false)}>
+                </Link>
+                <Link to="/signup" className="btn btn-graphite" onClick={() => setMenuOpen(false)}>
                   Start free
-                </a>
+                </Link>
               </div>
             </Container>
           </div>
