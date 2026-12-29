@@ -1,39 +1,30 @@
 # Pinloom
 
-> Open-source client feedback for web studios. Clients point at the exact element on a live or staging site, leave a note, and the studio receives an actionable fix packet by email, Slack, Google Chat, or an agent-ready export. No client accounts. No lost WhatsApp threads.
+> Client feedback for web studios, pinned to the exact spot. Clients point at anything on a live site, leave a note, and the studio gets it in a tidy inbox, email, Slack, or Google Chat, ready to fix. No client accounts.
 
-Pinloom is an MIT-licensed project by Morrowood Studio. The lightweight widget is budgeted under 15 kB gzipped, lives in an open Shadow DOM, and is designed not to slow down or alter the host site.
+Pinloom is an MIT-licensed project by Morrowood Studio.
 
-## Core workflow
+## How it works
 
-1. Add one script tag to a staging or live site.
+1. Add one script tag to the site.
 2. Send the client a private review link. They need no account.
-3. The client clicks an element, selects a note type (change, copy, bug, or question), and writes what they want.
-4. Pinloom captures the page URL, selector, element context, viewport, and an optional screenshot.
-5. The studio receives notes by email, Slack, or Google Chat.
-6. Notes export as a structured fix packet for Claude Code, Codex, Cursor, or any MCP-capable agent.
-7. The studio resolves the note and the client sees it is done.
+3. The client clicks an element, picks a note type (change, copy, bug, or question), and writes what they want.
+4. Each note keeps its page URL, element selector, element text, viewport, and browser.
+5. Notes land in the studio inbox and can be sent to email, Slack, or Google Chat.
+6. Open notes copy out as one markdown fix packet for Claude Code, Codex, Cursor, or any agent.
+7. The studio resolves a note and the client sees it marked done on the same link.
 
 ## Pricing
 
-- Free: $0. One active site, about 20 feedback items per month, one integration, unlimited client reviewers, Powered by Pinloom badge.
-- Studio: $19/month or $15/month billed annually. Five active sites, unlimited feedback, white-label widget, email + Slack + Google Chat, fix-packet export.
-- Agency: $49/month or $41/month billed annually. Unlimited sites, team members, MCP/agent handoff, priority support.
+- Free: $0. One active site, about 20 notes a month, one integration, unlimited client reviewers, and a Powered by Pinloom badge.
+- Studio: $19/month or $15/month billed yearly. Five active sites, unlimited notes, email, Slack, and Google Chat, fix packets, Pinloom badge removed.
+- Agency: $49/month or $41/month billed yearly. Unlimited sites, Composio app connections, Gmail delivery, priority email support.
 - Dodo Payments handles checkout, tax, subscriptions, and the customer portal.
-
-## Stack
-
-- TanStack Start on Vite 8, deployed to Cloudflare Workers with the Cloudflare Vite plugin.
-- Cloudflare D1, R2, Queues, and Turnstile for the hosted product.
-- Dodo Payments for billing.
-- Composio for OAuth app integrations after the direct email/webhook channel.
-- Vanilla TypeScript widget in an open Shadow DOM.
 
 ## Links
 
-- Website: https://pinloom.dev
-- Documentation: https://pinloom.dev/docs
-- Brand: https://pinloom.dev/brand
+- Website: https://pinloom.morrowoodstudio.dev
+- Compare: https://pinloom.morrowoodstudio.dev/compare/pastel
 - Source: https://github.com/FALAK097/pinloom
 - Studio: https://morrowoodstudio.dev
 - License: MIT

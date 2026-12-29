@@ -1,0 +1,549 @@
+// Typed client for the Pinloom studio dashboard API.
+// Every helper talks to the contract paths with cookie credentials and
+// throws an ApiError with a friendly message plus status and upgrade flags.
+
+export type PlanId = 'free' | 'studio' | 'agency'
+export type PaidPlanId = 'studio' | 'agency'
+export type BillingInterval = 'monthly' | 'annual'
+export type NoteStatus = 'OPEN' | 'RESOLVED'
+export type NoteType = 'change' | 'copy' | 'bug' | 'question'
+export type MessageAuthorKind = 'client' | 'studio' | 'system'
+export type IntegrationKind = 'email' | 'slack' | 'google_chat'
+export type Timestamp = string | number | null | undefined
+
+export type Subscription = {
+  status?: string | null
+  currentPeriodEnd?: Timestamp
+  cancelAtPeriodEnd?: boolean | null
+}
+
+export type Me = {
+  user: { id: string; name: string; email: string }
+  workspace: { id: string; name: string; plan: PlanId; subscription: Subscription | null }
+  usage: { projects: number; notesThisMonth: number; integrations: number }
+  limits: {
+    projects: number | null
+    notesPerMonth: number | null
+    integrations: number | null
+    composio: boolean
+    mcp: boolean
+    badge: boolean
+  }
+}
+
+export type ProjectSummary = {
+  id: string
+  name: string
+  siteUrl: string
+  publicKey: string
+  badgeVisible: boolean
+  brandColor: string | null
+  createdAt: Timestamp
+  openNotes: number
+  totalNotes: number
+  reviewLinksCount: number
+}
+
+export type ReviewLink = {
+  id: string
+  label: string | null
+  clientName: string | null
+  url: string | null
+  token?: string | null
+  expiresAt: Timestamp
+  revokedAt: Timestamp
+  createdAt: Timestamp
+  openNotes: number
+  totalNotes: number
+}
+
+export type ProjectDetail = {
+  project: ProjectSummary
+  reviewLinks: ReviewLink[]
+  usage: { notesThisMonth: number }
+}
+
+export type Message = {
+  id: string
+  authorKind: MessageAuthorKind
+  authorName: string | null
+  body: string
+  createdAt: Timestamp
+}
+
+export type Note = {
+  id: string
+  projectId: string
+  projectName: string | null
+  roundId: string | null
+  reviewLinkId: string | null
+  ordinal: number | null
+  type: string
+  text: string
+  status: string
+  url: string | null
+  selector: string | null
+  selectorQuality: string | null
+  targetText: string | null
+  targetHtml: string | null
+  targetRect: unknown
+  viewport: unknown
+  userAgent: string | null
+  context: unknown
+  screenshotUrl: string | null
+  clientName: string | null
+  reviewLinkLabel: string | null
+  createdAt: Timestamp
+  resolvedAt: Timestamp
+  messages: Message[]
+}
+
+export type Integration = {
+  id: string
+  kind: string
+  name: string | null
+  enabled: boolean
+  detail: string | null
+  createdAt: Timestamp
+}
+
+export type IntegrationsResult = {
+  integrations: Integration[]
+  composio: unknown
+}
+
+export class ApiError extends Error {
+  status: number
+  code?: string
+  upgrade: boolean
+
+  constructor(message: string, status: number, code?: string, upgrade = false) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.upgrade = upgrade
+  }
+}
+
+type ErrorPayload = {
+  error?: unknown
+  message?: unknown
+  upgrade?: unknown
+  code?: unknown
+}
+
+const STATUS_FALLBACKS: Record<number, string> = {
+  0: 'We could not reach Pinloom. Check your connection and try again.',
+  400: 'Please check the details and try again.',
+  401: 'Please sign in again to continue.',
+  402: 'You have reached your plan limit.',
+  403: 'You do not have access to that.',
+  404: 'We could not find that.',
+  409: 'That already exists.',
+  413: 'That input is too large.',
+  429: 'Too many attempts. Try again in a minute.',
+  500: 'Something went wrong on our side. Try again in a moment.',
+  502: 'The service is having a moment. Try again shortly.',
+  503: 'That service is not available right now.',
+}
+
+function fallbackMessage(status: number): string {
+  return STATUS_FALLBACKS[status] ?? (status >= 500 ? STATUS_FALLBACKS[500] : 'Something went wrong. Try again.')
+}
+
+function redirectToLogin() {
+  if (typeof window === 'undefined') return
+  const path = window.location.pathname
+  if (path === '/login' || path === '/signup') return
+  window.location.assign('/login')
+}
+
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  body?: unknown
+  signal?: AbortSignal
+  skipAuthRedirect?: boolean
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = 'GET', body, signal, skipAuthRedirect = false } = options
+
+  let response: Response
+  try {
+    response = await fetch(path, {
+      method,
+      credentials: 'include',
+      signal,
+      headers: {
+        Accept: 'application/json',
+        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new ApiError(fallbackMessage(0), 0, 'network_error')
+  }
+
+  const text = await response.text().catch(() => '')
+  let payload: unknown = null
+  if (text) {
+    try {
+      payload = JSON.parse(text)
+    } catch {
+      payload = null
+    }
+  }
+
+  if (!response.ok) {
+    const data = (payload && typeof payload === 'object' ? payload : {}) as ErrorPayload
+    const code = typeof data.error === 'string' ? data.error : typeof data.code === 'string' ? data.code : undefined
+    const message =
+      typeof data.message === 'string' && data.message.trim() ? data.message.trim() : fallbackMessage(response.status)
+    const upgrade = data.upgrade === true || response.status === 402 || code === 'plan_limit'
+    if (response.status === 401 && !skipAuthRedirect) redirectToLogin()
+    throw new ApiError(message, response.status, code, upgrade)
+  }
+
+  return payload as T
+}
+
+// ---------------------------------------------------------------------------
+// Normalizers. The API is the source of truth, but defaults keep the UI calm
+// if a field is missing while the backend and frontend ship side by side.
+// ---------------------------------------------------------------------------
+
+export function normalizePlan(value: unknown): PlanId {
+  const plan = typeof value === 'string' ? value.toLowerCase() : ''
+  if (plan === 'studio') return 'studio'
+  if (plan === 'agency') return 'agency'
+  return 'free'
+}
+
+function asNumber(value: unknown, fallback = 0): number {
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(n) ? n : fallback
+}
+
+function asString(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback
+}
+
+function asNullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined) return null
+  const n = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
+function normalizeMessage(raw: Partial<Message> | null | undefined, index: number): Message {
+  const kind = raw?.authorKind === 'client' || raw?.authorKind === 'studio' || raw?.authorKind === 'system' ? raw.authorKind : 'system'
+  return {
+    id: asString(raw?.id, `message-${index}`),
+    authorKind: kind,
+    authorName: typeof raw?.authorName === 'string' && raw.authorName ? raw.authorName : null,
+    body: asString(raw?.body),
+    createdAt: raw?.createdAt ?? null,
+  }
+}
+
+function normalizeNote(raw: Partial<Note> | null | undefined): Note {
+  const messages = Array.isArray(raw?.messages) ? raw!.messages.map((m, i) => normalizeMessage(m, i)) : []
+  return {
+    id: asString(raw?.id),
+    projectId: asString(raw?.projectId),
+    projectName: typeof raw?.projectName === 'string' && raw.projectName ? raw.projectName : null,
+    roundId: raw?.roundId ?? null,
+    reviewLinkId: raw?.reviewLinkId ?? null,
+    ordinal: asNullableNumber(raw?.ordinal),
+    type: asString(raw?.type, 'change').toLowerCase(),
+    text: asString(raw?.text),
+    status: asString(raw?.status, 'OPEN').toUpperCase() === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
+    url: typeof raw?.url === 'string' && raw.url ? raw.url : null,
+    selector: typeof raw?.selector === 'string' && raw.selector ? raw.selector : null,
+    selectorQuality: typeof raw?.selectorQuality === 'string' ? raw.selectorQuality : null,
+    targetText: typeof raw?.targetText === 'string' && raw.targetText ? raw.targetText : null,
+    targetHtml: typeof raw?.targetHtml === 'string' && raw.targetHtml ? raw.targetHtml : null,
+    targetRect: raw?.targetRect ?? null,
+    viewport: raw?.viewport ?? null,
+    userAgent: typeof raw?.userAgent === 'string' && raw.userAgent ? raw.userAgent : null,
+    context: raw?.context ?? null,
+    screenshotUrl: typeof raw?.screenshotUrl === 'string' && raw.screenshotUrl ? raw.screenshotUrl : null,
+    clientName: typeof raw?.clientName === 'string' && raw.clientName ? raw.clientName : null,
+    reviewLinkLabel: typeof raw?.reviewLinkLabel === 'string' && raw.reviewLinkLabel ? raw.reviewLinkLabel : null,
+    createdAt: raw?.createdAt ?? null,
+    resolvedAt: raw?.resolvedAt ?? null,
+    messages,
+  }
+}
+
+export function normalizeProject(raw: Partial<ProjectSummary> | null | undefined): ProjectSummary {
+  return {
+    id: asString(raw?.id),
+    name: asString(raw?.name, 'Untitled project'),
+    siteUrl: asString(raw?.siteUrl),
+    publicKey: asString(raw?.publicKey),
+    badgeVisible: raw?.badgeVisible !== false,
+    brandColor: typeof raw?.brandColor === 'string' && raw.brandColor ? raw.brandColor : null,
+    createdAt: raw?.createdAt ?? null,
+    openNotes: asNumber(raw?.openNotes),
+    totalNotes: asNumber(raw?.totalNotes),
+    reviewLinksCount: asNumber(raw?.reviewLinksCount),
+  }
+}
+
+export function normalizeReviewLink(raw: Partial<ReviewLink> | null | undefined): ReviewLink {
+  return {
+    id: asString(raw?.id),
+    label: typeof raw?.label === 'string' && raw.label ? raw.label : null,
+    clientName: typeof raw?.clientName === 'string' && raw.clientName ? raw.clientName : null,
+    url: typeof raw?.url === 'string' && raw.url ? raw.url : null,
+    token: typeof raw?.token === 'string' && raw.token ? raw.token : null,
+    expiresAt: raw?.expiresAt ?? null,
+    revokedAt: raw?.revokedAt ?? null,
+    createdAt: raw?.createdAt ?? null,
+    openNotes: asNumber(raw?.openNotes),
+    totalNotes: asNumber(raw?.totalNotes),
+  }
+}
+
+function normalizeIntegration(raw: Partial<Integration> | null | undefined): Integration {
+  return {
+    id: asString(raw?.id),
+    kind: asString(raw?.kind, 'email').toLowerCase(),
+    name: typeof raw?.name === 'string' && raw.name ? raw.name : null,
+    enabled: raw?.enabled !== false,
+    detail: typeof raw?.detail === 'string' && raw.detail ? raw.detail : null,
+    createdAt: raw?.createdAt ?? null,
+  }
+}
+
+function unwrap<T extends { id?: unknown }>(raw: unknown, key: string): T {
+  if (raw && typeof raw === 'object' && key in raw) {
+    const inner = (raw as Record<string, unknown>)[key]
+    if (inner && typeof inner === 'object') return inner as T
+  }
+  return raw as T
+}
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+export async function getMe(): Promise<Me | null> {
+  try {
+    const raw = await apiRequest<Record<string, unknown> | null>('/api/auth/me', { skipAuthRedirect: true })
+    if (!raw || typeof raw !== 'object' || !raw.user || !raw.workspace) return null
+    const user = raw.user as Record<string, unknown>
+    const workspace = raw.workspace as Record<string, unknown>
+    const usage = (raw.usage && typeof raw.usage === 'object' ? raw.usage : {}) as Record<string, unknown>
+    const limits = (raw.limits && typeof raw.limits === 'object' ? raw.limits : {}) as Record<string, unknown>
+    const subscription =
+      workspace.subscription && typeof workspace.subscription === 'object'
+        ? (workspace.subscription as Subscription)
+        : null
+
+    return {
+      user: {
+        id: asString(user.id),
+        name: asString(user.name, 'Studio owner'),
+        email: asString(user.email),
+      },
+      workspace: {
+        id: asString(workspace.id),
+        name: asString(workspace.name, 'My studio'),
+        plan: normalizePlan(workspace.plan),
+        subscription,
+      },
+      usage: {
+        projects: asNumber(usage.projects),
+        notesThisMonth: asNumber(usage.notesThisMonth),
+        integrations: asNumber(usage.integrations),
+      },
+      limits: {
+        projects: asNullableNumber(limits.projects),
+        notesPerMonth: asNullableNumber(limits.notesPerMonth),
+        integrations: asNullableNumber(limits.integrations),
+        composio: limits.composio === true,
+        mcp: limits.mcp === true,
+        badge: limits.badge !== false,
+      },
+    }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return null
+    throw error
+  }
+}
+
+export async function login(input: { email: string; password: string }): Promise<void> {
+  await apiRequest('/api/auth/login', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function signup(input: { name: string; email: string; password: string }): Promise<void> {
+  await apiRequest('/api/auth/signup', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function logout(): Promise<void> {
+  await apiRequest('/api/auth/logout', { method: 'POST', skipAuthRedirect: true })
+}
+
+// ---------------------------------------------------------------------------
+// Projects
+// ---------------------------------------------------------------------------
+
+export async function listProjects(): Promise<ProjectSummary[]> {
+  const data = await apiRequest<{ projects?: Partial<ProjectSummary>[] }>('/api/app/projects')
+  return Array.isArray(data?.projects) ? data.projects.map(normalizeProject) : []
+}
+
+export async function createProject(input: { name: string; siteUrl: string }): Promise<ProjectSummary> {
+  const data = await apiRequest<unknown>('/api/app/projects', { method: 'POST', body: input })
+  return normalizeProject(unwrap<Partial<ProjectSummary>>(data, 'project'))
+}
+
+export async function getProject(id: string): Promise<ProjectDetail> {
+  const data = await apiRequest<{
+    project?: Partial<ProjectSummary>
+    reviewLinks?: Partial<ReviewLink>[]
+    usage?: { notesThisMonth?: number }
+  }>(`/api/app/projects/${encodeURIComponent(id)}`)
+  return {
+    project: normalizeProject(data?.project),
+    reviewLinks: Array.isArray(data?.reviewLinks) ? data.reviewLinks.map(normalizeReviewLink) : [],
+    usage: { notesThisMonth: asNumber(data?.usage?.notesThisMonth) },
+  }
+}
+
+export async function updateProject(
+  id: string,
+  patch: { name?: string; siteUrl?: string; allowedOrigins?: string[]; badgeVisible?: boolean; brandColor?: string },
+): Promise<ProjectSummary> {
+  const data = await apiRequest<unknown>(`/api/app/projects/${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })
+  return normalizeProject(unwrap<Partial<ProjectSummary>>(data, 'project'))
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  await apiRequest(`/api/app/projects/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+// ---------------------------------------------------------------------------
+// Review links
+// ---------------------------------------------------------------------------
+
+export async function createReviewLink(
+  projectId: string,
+  input: { label?: string; clientName?: string; targetUrl?: string },
+): Promise<ReviewLink> {
+  const data = await apiRequest<unknown>(`/api/app/projects/${encodeURIComponent(projectId)}/review-links`, {
+    method: 'POST',
+    body: input,
+  })
+  return normalizeReviewLink(unwrap<Partial<ReviewLink>>(data, 'reviewLink'))
+}
+
+export async function revokeReviewLink(id: string): Promise<void> {
+  await apiRequest(`/api/app/review-links/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+// ---------------------------------------------------------------------------
+// Notes
+// ---------------------------------------------------------------------------
+
+export async function listNotes(params: {
+  status?: 'open' | 'resolved' | 'all'
+  projectId?: string
+  limit?: number
+  signal?: AbortSignal
+}): Promise<Note[]> {
+  const query = new URLSearchParams()
+  if (params.status) query.set('status', params.status)
+  if (params.projectId) query.set('projectId', params.projectId)
+  if (params.limit) query.set('limit', String(params.limit))
+  const suffix = query.toString() ? `?${query.toString()}` : ''
+  const data = await apiRequest<{ notes?: Partial<Note>[] }>(`/api/app/notes${suffix}`, { signal: params.signal })
+  return Array.isArray(data?.notes) ? data.notes.map(normalizeNote) : []
+}
+
+export async function updateNote(id: string, status: NoteStatus): Promise<Note> {
+  const data = await apiRequest<unknown>(`/api/app/notes/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { status },
+  })
+  return normalizeNote(unwrap<Partial<Note>>(data, 'note'))
+}
+
+export async function addNoteMessage(id: string, body: string): Promise<Message> {
+  const data = await apiRequest<unknown>(`/api/app/notes/${encodeURIComponent(id)}/messages`, {
+    method: 'POST',
+    body: { body },
+  })
+  const raw = unwrap<Partial<Message>>(data, 'message')
+  return normalizeMessage(raw, 0)
+}
+
+// ---------------------------------------------------------------------------
+// Integrations
+// ---------------------------------------------------------------------------
+
+export async function listIntegrations(): Promise<IntegrationsResult> {
+  const data = await apiRequest<{ integrations?: Partial<Integration>[]; composio?: unknown }>('/api/app/integrations')
+  return {
+    integrations: Array.isArray(data?.integrations) ? data.integrations.map(normalizeIntegration) : [],
+    composio: data?.composio ?? null,
+  }
+}
+
+export async function createIntegration(input: { kind: IntegrationKind; webhookUrl?: string; email?: string }): Promise<Integration> {
+  const data = await apiRequest<unknown>('/api/app/integrations', { method: 'POST', body: input })
+  return normalizeIntegration(unwrap<Partial<Integration>>(data, 'integration'))
+}
+
+export async function deleteIntegration(id: string): Promise<void> {
+  await apiRequest(`/api/app/integrations/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export async function testIntegration(id: string): Promise<{ ok: boolean; error?: string }> {
+  const data = await apiRequest<{ ok?: boolean; error?: string }>(`/api/app/integrations/${encodeURIComponent(id)}/test`, {
+    method: 'POST',
+  })
+  return { ok: data?.ok === true, error: typeof data?.error === 'string' ? data.error : undefined }
+}
+
+// ---------------------------------------------------------------------------
+// Billing
+// ---------------------------------------------------------------------------
+
+export async function createCheckout(plan: PaidPlanId, interval: BillingInterval): Promise<{ checkoutUrl: string }> {
+  const data = await apiRequest<{ checkoutUrl?: string; url?: string }>('/api/checkout', {
+    method: 'POST',
+    body: { plan, interval },
+  })
+  const checkoutUrl = data?.checkoutUrl || data?.url
+  if (!checkoutUrl) throw new ApiError('Checkout did not return a link. Try again in a moment.', 502)
+  return { checkoutUrl }
+}
+
+export async function createPortal(): Promise<{ portalUrl: string }> {
+  const data = await apiRequest<{ portalUrl?: string; url?: string }>('/api/billing/portal', { method: 'POST' })
+  const portalUrl = data?.portalUrl || data?.url
+  if (!portalUrl) throw new ApiError('The billing portal did not return a link. Try again in a moment.', 502)
+  return { portalUrl }
+}
+
+// ---------------------------------------------------------------------------
+// Small shared helpers
+// ---------------------------------------------------------------------------
+
+export function isPaidPlan(plan: PlanId): plan is PaidPlanId {
+  return plan === 'studio' || plan === 'agency'
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  return error instanceof ApiError
+}
+
+export function errorMessage(error: unknown, fallback = 'Something went wrong. Try again.'): string {
+  if (error instanceof ApiError) return error.message
+  if (error instanceof Error && error.message) return error.message
+  return fallback
+}

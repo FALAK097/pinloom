@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @pinloom/web dev",
-    "build": "pnpm --filter @pinloom/web build",
+    "build": "pnpm --filter @pinloom/widget build && pnpm --filter @pinloom/web build",
     "preview": "pnpm --filter @pinloom/web preview",
     "typecheck": "pnpm --filter @pinloom/web typecheck",
     "check": "pnpm typecheck && pnpm build",

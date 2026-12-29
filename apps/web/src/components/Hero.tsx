@@ -1,6 +1,6 @@
 import { ArrowUpRight, Check, MousePointer2, Send } from 'lucide-react'
 
-const proof = ['MIT licensed', 'No client accounts', 'Free plan, no card']
+const proof = ['Free plan, no card', 'No client accounts', 'One script tag']
 
 export function Hero() {
   return (
@@ -9,13 +9,15 @@ export function Hero() {
         <div className="hero-copy">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
-            Open-source client review for web studios
+            Client review for web studios
           </p>
 
           <h1 id="hero-title" className="hero-title">
-            Client feedback that lands on the{' '}
+            Client feedback,
+            <br />
+            pinned to the{' '}
             <span className="hero-mark">
-              exact element.
+              exact spot.
               <svg viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
                 <path
                   d="M5 17 C72 7 137 23 210 13 C274 4 332 16 395 8"
@@ -29,13 +31,12 @@ export function Hero() {
           </h1>
 
           <p className="hero-lede">
-            Your client clicks the thing that’s wrong and tells you what they want.{' '}
-            <strong>Pinloom captures the screenshot, selector, page, and device</strong> — then
-            hands your studio a fix-ready packet. No client accounts. No lost WhatsApp threads.
+            One tiny script lets your clients point at anything on their site and say what they
+            want. Notes land in your studio inbox, ready to fix.
           </p>
 
           <div className="hero-ctas">
-            <a href="#pricing" className="btn btn-primary btn-lg">
+            <a href="/signup" className="btn btn-primary btn-lg">
               Start free
               <ArrowUpRight size={18} aria-hidden="true" />
             </a>
@@ -45,7 +46,7 @@ export function Hero() {
             </a>
           </div>
 
-          <ul className="hero-proof" aria-label="Plan and licensing facts">
+          <ul className="hero-proof" aria-label="Good to know">
             {proof.map((item) => (
               <li key={item}>
                 <Check size={15} strokeWidth={2.4} aria-hidden="true" />
@@ -93,6 +94,7 @@ export function Hero() {
               <div className="browser-url">
                 <span>https://</span>marlowandmoss.com
               </div>
+              <span className="hero-url-tag">Client view</span>
             </div>
 
             <div className="hero-site">
@@ -174,7 +176,7 @@ export function Hero() {
 
           <div className="hero-sent">
             <Send size={13} />
-            Sent · 1 note → email + Slack
+            Sent to email + Slack
           </div>
 
           <div className="hero-note">
@@ -185,11 +187,11 @@ export function Hero() {
               </span>
               <span className="hero-note-type">Design change</span>
             </div>
-            <p>“Could the headline feel warmer? Maybe lead with the garden, not the service.”</p>
+            <p>“Could the headline feel warmer? Lead with the garden.”</p>
             <div className="hero-note-meta">
               <span>Maya · client</span>
               <span>·</span>
-              <span>page / · 1440×900</span>
+              <span>page /</span>
             </div>
           </div>
         </div>

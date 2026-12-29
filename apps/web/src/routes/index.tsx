@@ -3,14 +3,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { Hero } from '../components/Hero'
 import { InteractiveDemo } from '../components/InteractiveDemo'
 import {
-  AgentSection,
-  ComparisonSection,
+  BenefitSection,
   FaqSection,
-  FeatureBento,
   FinalCta,
   HowItWorksSection,
   IntegrationsSection,
-  PerformanceSection,
   ProblemSection,
 } from '../components/LandingSections'
 import { PricingSection } from '../components/PricingSection'
@@ -39,21 +36,21 @@ const structuredData = {
       name: 'Free',
       price: '0',
       priceCurrency: 'USD',
-      description: 'One active site, about 20 feedback items a month, one integration.',
+      description: 'One active site, about 20 notes a month, one integration.',
     },
     {
       '@type': 'Offer',
       name: 'Studio',
       price: '19',
       priceCurrency: 'USD',
-      description: 'Five active sites, unlimited feedback, white-label, email + Slack + Google Chat.',
+      description: 'Five active sites, unlimited notes, badge removal, email, Slack, and Google Chat.',
     },
     {
       '@type': 'Offer',
       name: 'Agency',
       price: '49',
       priceCurrency: 'USD',
-      description: 'Unlimited sites, team members, MCP and agent handoff, priority support.',
+      description: 'Unlimited sites, Composio app connections, Gmail delivery, and priority email support.',
     },
   ],
 }
@@ -63,11 +60,8 @@ export const Route = createFileRoute('/')({
     meta: [
       { title: site.title },
       { name: 'description', content: site.description },
-      { property: 'og:title', content: 'Pinloom — Point. Pin. Ship.' },
-      {
-        property: 'og:description',
-        content: 'The open-source review layer for client websites. Point. Pin. Ship.',
-      },
+      { property: 'og:title', content: 'Pinloom · Client feedback, pinned to the spot' },
+      { property: 'og:description', content: site.shortDescription },
       { property: 'og:url', content: site.url },
     ],
     links: [{ rel: 'canonical', href: site.url }],
@@ -93,11 +87,8 @@ function HomePage() {
         <ProblemSection />
         <InteractiveDemo />
         <HowItWorksSection />
-        <FeatureBento />
-        <AgentSection />
-        <PerformanceSection />
+        <BenefitSection />
         <IntegrationsSection />
-        <ComparisonSection />
         <PricingSection />
         <FaqSection />
         <FinalCta />
@@ -117,7 +108,7 @@ function CheckoutReturnNotice() {
           const state = params.get('checkout');
           if (!state) return;
           const messages = {
-            success: 'Payment received. Dodo is confirming your subscription — we will email your workspace link shortly.',
+            success: 'Payment received. Dodo is confirming your subscription. We will email your workspace link shortly.',
             cancelled: 'Checkout cancelled. No charge was made.'
           };
           const message = messages[state];

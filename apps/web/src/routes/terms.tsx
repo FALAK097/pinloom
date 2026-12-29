@@ -7,7 +7,7 @@ import { site } from '../lib/site'
 export const Route = createFileRoute('/terms')({
   head: () => ({
     meta: [
-      { title: 'Terms — Pinloom' },
+      { title: 'Terms · Pinloom' },
       {
         name: 'description',
         content: 'Terms for using Pinloom Cloud and the open-source Pinloom repository.',
@@ -30,13 +30,13 @@ function TermsPage() {
             Legal · plain English
           </p>
           <h1>Terms that fit on one page.</h1>
-          <p className="legal-updated">Last updated: 28 December 2026</p>
+          <p className="legal-updated">Last updated: 29 December 2026</p>
 
           <div className="legal-body">
             <h2>Open-source code</h2>
             <p>
               The Pinloom repository is licensed under the MIT License. You may use, modify and
-              self-host it under that licence. The code is provided “as is,” without warranties.
+              self-host it under that license. The code is provided “as is,” without warranties.
               Self-hosted deployments are operated by you, not by {site.studioName}.
             </p>
 
@@ -50,7 +50,7 @@ function TermsPage() {
 
             <h2>Plans, billing and cancellation</h2>
             <ul>
-              <li>Free: $0, one active site, about 20 feedback items per month, one integration and a Pinloom badge.</li>
+              <li>Free: $0, one active site, about 20 notes a month, one integration, and a Pinloom badge.</li>
               <li>Studio: $19 per month, or $180 per year ($15 per month equivalent).</li>
               <li>Agency: $49 per month, or $490 per year ($41 per month equivalent).</li>
               <li>

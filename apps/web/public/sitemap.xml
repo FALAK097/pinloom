@@ -1,27 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://pinloom.dev/</loc>
+    <loc>https://pinloom.morrowoodstudio.dev/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://pinloom.dev/docs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://pinloom.dev/brand</loc>
+    <loc>https://pinloom.morrowoodstudio.dev/compare/pastel</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
+    <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://pinloom.dev/privacy</loc>
+    <loc>https://pinloom.morrowoodstudio.dev/compare/marker-io</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pinloom.morrowoodstudio.dev/compare/bugherd</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pinloom.morrowoodstudio.dev/compare/agentation</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pinloom.morrowoodstudio.dev/compare/feedbucket</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pinloom.morrowoodstudio.dev/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://pinloom.dev/terms</loc>
+    <loc>https://pinloom.morrowoodstudio.dev/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

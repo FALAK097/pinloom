@@ -1,0 +1,487 @@
+import { z } from 'zod'
+
+import { EMAIL_RE } from './auth.server'
+import { randomId } from './crypto.server'
+import { dbAll, dbFirst, isUniqueConstraintError, type NoteMessageRow, type NoteRow, type WorkspaceRow } from './db.server'
+import { deliverRound } from './deliveries.server'
+import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
+import { env } from './env.server'
+import {
+  HttpError,
+  parseWith,
+  readJson,
+  reviewError,
+  reviewJson,
+  reviewPreflight,
+} from './http.server'
+
+const MAX_INGEST_BYTES = 1024 * 1024
+const ROUND_KEY_RE = /^[A-Za-z0-9._:-]+$/
+const FALLBACK_BRAND_COLOR = '#FF5A36'
+
+export type PublicMessage = {
+  id: string
+  authorKind: 'client' | 'studio' | 'system'
+  authorName: string | null
+  body: string
+  createdAt: number
+}
+
+export type PublicNote = {
+  id: string
+  ordinal: number
+  type: string
+  text: string
+  status: string
+  selector: string | null
+  createdAt: number
+  messages: PublicMessage[]
+}
+
+type ReviewLookupRow = {
+  link_id: string
+  link_client_name: string | null
+  link_target_url: string | null
+  link_expires_at: number | null
+  link_revoked_at: number | null
+  project_id: string
+  project_name: string
+  project_site_url: string
+  project_brand_color: string | null
+  project_badge_visible: number
+  project_archived_at: number | null
+  w_id: string
+  w_name: string
+  w_slug: string | null
+  w_plan: string
+  w_brand_color: string | null
+  w_logo_url: string | null
+  w_dodo_customer_id: string | null
+  w_dodo_subscription_id: string | null
+  w_dodo_product_id: string | null
+  w_subscription_status: string | null
+  w_current_period_end: number | null
+  w_cancel_at_period_end: number
+  w_past_due_ends_at: number | null
+  w_last_event_at: number | null
+  w_created_at: number
+}
+
+type ReviewContext = {
+  linkId: string
+  projectId: string
+  workspace: WorkspaceRow
+  projectName: string
+  clientName: string
+  brandColor: string
+  badgeVisible: boolean
+  siteUrl: string
+  targetUrl: string | null
+}
+
+function authorKind(value: string): PublicMessage['authorKind'] {
+  return value === 'studio' || value === 'system' ? value : 'client'
+}
+
+function serializePublicMessage(row: NoteMessageRow): PublicMessage {
+  return {
+    id: row.id,
+    authorKind: authorKind(row.author_kind),
+    authorName: row.author_name ?? null,
+    body: row.body,
+    createdAt: row.created_at,
+  }
+}
+
+async function loadMessagesByNoteIds(noteIds: string[]): Promise<Map<string, PublicMessage[]>> {
+  const grouped = new Map<string, PublicMessage[]>()
+  for (let offset = 0; offset < noteIds.length; offset += 50) {
+    const chunk = noteIds.slice(offset, offset + 50)
+    if (chunk.length === 0) continue
+    const placeholders = chunk.map(() => '?').join(', ')
+    const rows = await dbAll<NoteMessageRow>(
+      `SELECT * FROM note_messages WHERE note_id IN (${placeholders}) ORDER BY created_at ASC, rowid ASC`,
+      ...chunk,
+    )
+    for (const row of rows) {
+      const list = grouped.get(row.note_id)
+      const message = serializePublicMessage(row)
+      if (list) list.push(message)
+      else grouped.set(row.note_id, [message])
+    }
+  }
+  return grouped
+}
+
+function validColor(value: string | null | undefined): string | null {
+  if (!value) return null
+  const trimmed = value.trim()
+  return /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(trimmed) ? trimmed : null
+}
+
+async function findReviewByToken(token: string): Promise<ReviewContext | null> {
+  if (!token || token.length < 16 || token.length > 200) return null
+  const row = await dbFirst<ReviewLookupRow>(
+    `SELECT
+       rl.id AS link_id,
+       rl.client_name AS link_client_name,
+       rl.target_url AS link_target_url,
+       rl.expires_at AS link_expires_at,
+       rl.revoked_at AS link_revoked_at,
+       p.id AS project_id,
+       p.name AS project_name,
+       p.site_url AS project_site_url,
+       p.brand_color AS project_brand_color,
+       p.badge_visible AS project_badge_visible,
+       p.archived_at AS project_archived_at,
+       w.id AS w_id,
+       w.name AS w_name,
+       w.slug AS w_slug,
+       w.plan AS w_plan,
+       w.brand_color AS w_brand_color,
+       w.logo_url AS w_logo_url,
+       w.dodo_customer_id AS w_dodo_customer_id,
+       w.dodo_subscription_id AS w_dodo_subscription_id,
+       w.dodo_product_id AS w_dodo_product_id,
+       w.subscription_status AS w_subscription_status,
+       w.current_period_end AS w_current_period_end,
+       w.cancel_at_period_end AS w_cancel_at_period_end,
+       w.past_due_ends_at AS w_past_due_ends_at,
+       w.last_event_at AS w_last_event_at,
+       w.created_at AS w_created_at
+     FROM review_links rl
+     JOIN projects p ON p.id = rl.project_id
+     JOIN workspaces w ON w.id = p.workspace_id
+     WHERE rl.token = ?
+     LIMIT 1`,
+    token,
+  )
+  if (!row) return null
+  const now = Date.now()
+  if (row.link_revoked_at !== null) return null
+  if (row.link_expires_at !== null && row.link_expires_at <= now) return null
+  if (row.project_archived_at !== null) return null
+
+  const workspace: WorkspaceRow = {
+    id: row.w_id,
+    name: row.w_name,
+    slug: row.w_slug,
+    plan: row.w_plan,
+    brand_color: row.w_brand_color,
+    logo_url: row.w_logo_url,
+    dodo_customer_id: row.w_dodo_customer_id,
+    dodo_subscription_id: row.w_dodo_subscription_id,
+    dodo_product_id: row.w_dodo_product_id,
+    subscription_status: row.w_subscription_status,
+    current_period_end: row.w_current_period_end,
+    cancel_at_period_end: row.w_cancel_at_period_end,
+    past_due_ends_at: row.w_past_due_ends_at,
+    last_event_at: row.w_last_event_at,
+    created_at: row.w_created_at,
+  }
+  const plan = effectivePlan(workspace, now)
+  const limits = limitsForPlan(plan)
+  const brandColor = validColor(row.project_brand_color) ?? validColor(row.w_brand_color) ?? FALLBACK_BRAND_COLOR
+  // The Free plan always keeps the badge. Paid plans follow the project setting.
+  const badgeVisible = Boolean(row.project_badge_visible) || limits.badge
+
+  return {
+    linkId: row.link_id,
+    projectId: row.project_id,
+    workspace,
+    projectName: row.project_name,
+    clientName: row.link_client_name?.trim() || 'there',
+    brandColor,
+    badgeVisible,
+    siteUrl: row.project_site_url,
+    targetUrl: row.link_target_url,
+  }
+}
+
+async function loadPublicNotes(projectId: string): Promise<PublicNote[]> {
+  const rows = await dbAll<NoteRow>('SELECT * FROM notes WHERE project_id = ? ORDER BY created_at ASC, ordinal ASC', projectId)
+  const messages = await loadMessagesByNoteIds(rows.map((row) => row.id))
+  return rows.map((row) => ({
+    id: row.id,
+    ordinal: row.ordinal,
+    type: row.type,
+    text: row.text,
+    status: row.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
+    selector: row.selector ?? null,
+    createdAt: row.created_at,
+    messages: messages.get(row.id) ?? [],
+  }))
+}
+
+export async function handleGetReview(request: Request): Promise<Response> {
+  try {
+    const url = new URL(request.url)
+    const token = (url.searchParams.get('token') ?? '').trim()
+    const review = await findReviewByToken(token)
+    if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const notes = await loadPublicNotes(review.projectId)
+    return reviewJson({
+      review: {
+        projectName: review.projectName,
+        clientName: review.clientName,
+        brandColor: review.brandColor,
+        badgeVisible: review.badgeVisible,
+      },
+      notes,
+    })
+  } catch (error) {
+    if (error instanceof HttpError) return reviewError(error.status, error.code, error.message, error.extra)
+    console.error('review_get_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    return reviewError(500, 'internal_error', 'Could not load this review. Try again.')
+  }
+}
+
+export function handleReviewOptions(): Response {
+  return reviewPreflight()
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:') && Boolean(url.hostname)
+  } catch {
+    return false
+  }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+function jsonSize(value: unknown): number {
+  try {
+    return JSON.stringify(value)?.length ?? 0
+  } catch {
+    return Number.POSITIVE_INFINITY
+  }
+}
+
+function optionalTrimmed(max: number) {
+  return z
+    .string()
+    .trim()
+    .max(max)
+    .nullish()
+    .transform((value) => (value ? value : null))
+}
+
+const plainObjectField = (maxChars: number, label: string) =>
+  z
+    .unknown()
+    .refine((value) => isPlainObject(value), { message: `${label} must be a plain object.` })
+    .refine((value) => jsonSize(value) <= maxChars, { message: `${label} is too large.` })
+    .transform((value) => value as Record<string, unknown>)
+    .nullish()
+    .transform((value) => value ?? null)
+
+const viewportSchema = z.object({
+  width: z.number().finite().min(1, 'viewport.width is too small.').max(10000, 'viewport.width is too large.'),
+  height: z.number().finite().min(1, 'viewport.height is too small.').max(10000, 'viewport.height is too large.'),
+})
+
+const reviewerSchema = z
+  .object({
+    name: optionalTrimmed(80),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(254)
+      .nullish()
+      .transform((value) => (value ? value : null))
+      .refine((value) => value === null || EMAIL_RE.test(value), { message: 'reviewer.email is not a valid email.' }),
+  })
+  .nullish()
+  .transform((value) => ({ name: value?.name ?? null, email: value?.email ?? null }))
+
+const ingestNoteSchema = z.object({
+  type: z.enum(['change', 'copy', 'bug', 'question']),
+  text: z.string().trim().min(1, 'note.text is required.').max(2000, 'note.text is too long.'),
+  selector: z.string().trim().min(1, 'note.selector is required.').max(240, 'note.selector is too long.'),
+  selectorQuality: z.enum(['stable', 'semantic', 'path', 'fragile']),
+  targetText: optionalTrimmed(300),
+  targetHtml: optionalTrimmed(1600),
+  targetRect: plainObjectField(2000, 'note.targetRect'),
+  context: plainObjectField(8000, 'note.context'),
+})
+
+const ingestSchema = z.object({
+  token: z.string().trim().min(1).max(200),
+  roundKey: z
+    .string()
+    .trim()
+    .min(8, 'roundKey is too short.')
+    .max(100, 'roundKey is too long.')
+    .regex(ROUND_KEY_RE, 'roundKey has unsupported characters.'),
+  reviewer: reviewerSchema,
+  url: z
+    .string()
+    .trim()
+    .min(1, 'url is required.')
+    .max(2000, 'url is too long.')
+    .refine((value) => isHttpUrl(value), { message: 'url must be a valid http(s) URL.' }),
+  viewport: viewportSchema,
+  userAgent: z
+    .string()
+    .trim()
+    .max(400, 'userAgent is too long.')
+    .nullish()
+    .transform((value) => (value ? value : '')),
+  notes: z.array(ingestNoteSchema).min(1, 'Add at least one note.').max(50, 'Send at most 50 notes per round.'),
+})
+
+export async function handleReviewIngest(request: Request): Promise<Response> {
+  try {
+    const raw = await readJson(request, MAX_INGEST_BYTES)
+    const rawRecord = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null
+    const tokenValue = typeof rawRecord?.token === 'string' ? rawRecord.token.trim() : ''
+
+    const review = await findReviewByToken(tokenValue)
+    if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+
+    const body = parseWith(ingestSchema, raw)
+
+    // Idempotency: a retried round returns the existing round and notes.
+    const existingRound = await dbFirst<{ id: string }>(
+      'SELECT id FROM rounds WHERE project_id = ? AND client_key = ?',
+      review.projectId,
+      body.roundKey,
+    )
+    if (existingRound) {
+      const existingNotes = await dbAll<{ id: string }>('SELECT id FROM notes WHERE round_id = ? ORDER BY ordinal ASC', existingRound.id)
+      return reviewJson({ roundId: existingRound.id, noteIds: existingNotes.map((note) => note.id) }, 200)
+    }
+
+    const now = Date.now()
+    const plan = effectivePlan(review.workspace, now)
+    const limits = limitsForPlan(plan)
+    if (limits.notesPerMonth !== null) {
+      const usage = await getUsage(review.workspace.id, now)
+      if (usage.notesThisMonth + body.notes.length > limits.notesPerMonth) {
+        return reviewError(
+          402,
+          'plan_limit',
+          `This studio's Free plan includes ${limits.notesPerMonth} notes per month. Your notes were not saved. Ask the studio to upgrade, or try again next month.`,
+        )
+      }
+    }
+
+    const roundId = randomId('rnd')
+    const noteIds: string[] = []
+    const statements: D1PreparedStatement[] = [
+      env.DB.prepare(
+        'INSERT INTO rounds (id, project_id, review_link_id, client_key, reviewer_name, reviewer_email, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      ).bind(roundId, review.projectId, review.linkId, body.roundKey, body.reviewer.name, body.reviewer.email, now),
+    ]
+
+    const viewportJson = JSON.stringify(body.viewport)
+    const userAgent = body.userAgent || null
+    body.notes.forEach((note, index) => {
+      const noteId = randomId('note')
+      noteIds.push(noteId)
+      statements.push(
+        env.DB.prepare(
+          `INSERT INTO notes (id, project_id, round_id, review_link_id, ordinal, type, text, status, url, selector, selector_quality, target_text, target_html, target_rect, viewport, user_agent, context_json, screenshot_key, created_at, resolved_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, NULL)`,
+        ).bind(
+          noteId,
+          review.projectId,
+          roundId,
+          review.linkId,
+          index + 1,
+          note.type,
+          note.text,
+          body.url,
+          note.selector,
+          note.selectorQuality,
+          note.targetText,
+          note.targetHtml,
+          note.targetRect ? JSON.stringify(note.targetRect) : null,
+          viewportJson,
+          userAgent,
+          note.context ? JSON.stringify(note.context) : null,
+          now,
+        ),
+      )
+    })
+
+    try {
+      await env.DB.batch(statements)
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        const raced = await dbFirst<{ id: string }>(
+          'SELECT id FROM rounds WHERE project_id = ? AND client_key = ?',
+          review.projectId,
+          body.roundKey,
+        )
+        if (raced) {
+          const ids = await dbAll<{ id: string }>('SELECT id FROM notes WHERE round_id = ? ORDER BY ordinal ASC', raced.id)
+          return reviewJson({ roundId: raced.id, noteIds: ids.map((note) => note.id) }, 200)
+        }
+      }
+      throw error
+    }
+
+    try {
+      await deliverRound(env, review.projectId, review.workspace.id, roundId)
+    } catch (error) {
+      console.error('review_delivery_failed', {
+        roundId,
+        name: error instanceof Error ? error.name : 'unknown',
+      })
+    }
+
+    return reviewJson({ roundId, noteIds }, 201)
+  } catch (error) {
+    if (error instanceof HttpError) return reviewError(error.status, error.code, error.message, error.extra)
+    console.error('review_ingest_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    return reviewError(500, 'internal_error', 'Could not save feedback. Try again.')
+  }
+}
+
+function redirectTo(location: string): Response {
+  return new Response(null, { status: 302, headers: { Location: location, 'Cache-Control': 'no-store' } })
+}
+
+export async function handleReviewRedirect(request: Request, token: string): Promise<Response> {
+  const unavailableUrl = new URL('/review-unavailable', request.url).toString()
+  try {
+    if (!token || token.length > 200) return redirectTo(unavailableUrl)
+    const row = await dbFirst<{
+      target_url: string | null
+      site_url: string
+      revoked_at: number | null
+      expires_at: number | null
+    }>(
+      `SELECT rl.target_url, rl.revoked_at, rl.expires_at, p.site_url
+       FROM review_links rl
+       JOIN projects p ON p.id = rl.project_id
+       WHERE rl.token = ? AND p.archived_at IS NULL
+       LIMIT 1`,
+      token,
+    )
+    if (!row || row.revoked_at !== null) return redirectTo(unavailableUrl)
+    if (row.expires_at !== null && row.expires_at <= Date.now()) return redirectTo(unavailableUrl)
+
+    const target = row.target_url || row.site_url
+    let targetUrl: URL
+    try {
+      targetUrl = new URL(target)
+    } catch {
+      return redirectTo(unavailableUrl)
+    }
+    if (targetUrl.protocol !== 'http:' && targetUrl.protocol !== 'https:') return redirectTo(unavailableUrl)
+    targetUrl.searchParams.set('pinloom_review', token)
+    return redirectTo(targetUrl.toString())
+  } catch (error) {
+    console.error('review_redirect_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    return redirectTo(unavailableUrl)
+  }
+}

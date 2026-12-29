@@ -1,0 +1,349 @@
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  CreditCard,
+  FolderKanban,
+  Globe,
+  Inbox,
+  Info,
+  LogOut,
+  Menu,
+  Plug,
+  Settings,
+  TriangleAlert,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+
+import { LogoMark } from '../Brand'
+import { errorMessage, logout, normalizePlan, type Me } from '../../lib/dashboard-client'
+import { cx, initials } from './format'
+import { PlanTag, Spinner } from './ui'
+
+// ---------------------------------------------------------------------------
+// Context
+// ---------------------------------------------------------------------------
+
+type ToastTone = 'default' | 'success' | 'error'
+
+type Toast = { id: string; message: string; tone: ToastTone }
+
+type DashboardContextValue = {
+  me: Me
+  setMe: (me: Me) => void
+  refreshMe: () => Promise<Me | null>
+  notify: (message: string, tone?: ToastTone) => void
+}
+
+const DashboardContext = createContext<DashboardContextValue | null>(null)
+
+export function useDashboard(): DashboardContextValue {
+  const value = useContext(DashboardContext)
+  if (!value) throw new Error('useDashboard must be used inside DashboardProvider')
+  return value
+}
+
+export function DashboardProvider({
+  me,
+  setMe,
+  refreshMe,
+  children,
+}: {
+  me: Me
+  setMe: (me: Me) => void
+  refreshMe: () => Promise<Me | null>
+  children: ReactNode
+}) {
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const counter = useRef(0)
+
+  const dismiss = useCallback((id: string) => {
+    setToasts((previous) => previous.filter((toast) => toast.id !== id))
+  }, [])
+
+  const notify = useCallback((message: string, tone: ToastTone = 'default') => {
+    counter.current += 1
+    const id = `toast-${Date.now()}-${counter.current}`
+    setToasts((previous) => [...previous.slice(-2), { id, message, tone }])
+    window.setTimeout(() => {
+      setToasts((previous) => previous.filter((toast) => toast.id !== id))
+    }, 3400)
+  }, [])
+
+  const value = useMemo<DashboardContextValue>(
+    () => ({ me, setMe, refreshMe, notify }),
+    [me, setMe, refreshMe, notify],
+  )
+
+  return (
+    <DashboardContext.Provider value={value}>
+      {children}
+      <ToastViewport toasts={toasts} onDismiss={dismiss} />
+    </DashboardContext.Provider>
+  )
+}
+
+function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: string) => void }) {
+  return (
+    <div className="d-toasts" aria-live="polite" aria-atomic="false">
+      {toasts.map((toast) => {
+        const Icon = toast.tone === 'success' ? CheckCircle2 : toast.tone === 'error' ? TriangleAlert : Info
+        return (
+          <div key={toast.id} className={cx('d-toast', `d-toast-${toast.tone}`)} role="status">
+            <span className="d-toast-icon" aria-hidden="true">
+              <Icon size={16} />
+            </span>
+            <span className="d-toast-msg">{toast.message}</span>
+            <button type="button" className="d-toast-close" onClick={() => onDismiss(toast.id)} aria-label="Dismiss notification">
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Chrome (sidebar + mobile bar + main region)
+// ---------------------------------------------------------------------------
+
+type NavItem = { label: string; to: '/app' | '/app/projects' | '/app/integrations' | '/app/billing' | '/app/settings'; icon: LucideIcon }
+
+const PRIMARY_NAV: NavItem[] = [
+  { label: 'Inbox', to: '/app', icon: Inbox },
+  { label: 'Projects', to: '/app/projects', icon: FolderKanban },
+  { label: 'Integrations', to: '/app/integrations', icon: Plug },
+]
+
+const ACCOUNT_NAV: NavItem[] = [
+  { label: 'Billing & plan', to: '/app/billing', icon: CreditCard },
+  { label: 'Settings', to: '/app/settings', icon: Settings },
+]
+
+function isActivePath(pathname: string, href: string): boolean {
+  if (href === '/app') return pathname === '/app' || pathname === '/app/'
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+export function DashboardChrome({ children }: { children: ReactNode }) {
+  const { me, notify } = useDashboard()
+  const navigate = useNavigate()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const [navOpen, setNavOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  const plan = normalizePlan(me.workspace.plan)
+  const workspaceName = me.workspace.name || 'My studio'
+
+  useEffect(() => {
+    setNavOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!navOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40)
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setNavOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+      window.clearTimeout(focusTimer)
+      menuButtonRef.current?.focus()
+    }
+  }, [navOpen])
+
+  async function handleSignOut() {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      await logout()
+      navigate({ to: '/login', replace: true })
+    } catch (error) {
+      notify(errorMessage(error, 'We could not sign you out. Try again.'), 'error')
+      setSigningOut(false)
+    }
+  }
+
+  return (
+    <div className={cx('d-shell', navOpen && 'nav-open')}>
+      <a href="#d-content" className="d-skip">
+        Skip to content
+      </a>
+
+      <div className="d-side-overlay" onClick={() => setNavOpen(false)} aria-hidden="true" />
+
+      <aside id="d-sidebar" className="d-sidebar" aria-label="Dashboard navigation">
+        <div className="d-side-head">
+          <Link to="/app" className="d-brand" aria-label="Pinloom Studio dashboard">
+            <LogoMark className="d-brand-mark" />
+            <span className="d-brand-word">pinloom</span>
+            <span className="d-brand-tag">Studio</span>
+          </Link>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="d-icon-btn d-sidebar-close"
+            onClick={() => setNavOpen(false)}
+            aria-label="Close navigation"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="d-workspace" title={workspaceName}>
+          <span className="d-workspace-glyph" aria-hidden="true">
+            {initials(workspaceName)}
+          </span>
+          <span className="d-workspace-text">
+            <span className="d-workspace-label">Workspace</span>
+            <strong>{workspaceName}</strong>
+          </span>
+          <PlanTag plan={plan} />
+        </div>
+
+        <nav className="d-nav" aria-label="Studio sections">
+          <p className="d-nav-label">Workspace</p>
+          {PRIMARY_NAV.map((item) => {
+            const active = isActivePath(pathname, item.to)
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cx('d-nav-item', active && 'is-active')}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{item.label}</span>
+              </Link>
+            )
+          })}
+
+          <p className="d-nav-label d-nav-label-gap">Account</p>
+          {ACCOUNT_NAV.map((item) => {
+            const active = isActivePath(pathname, item.to)
+            const Icon = item.icon
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cx('d-nav-item', active && 'is-active')}
+                aria-current={active ? 'page' : undefined}
+              >
+                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <span>{item.label}</span>
+              </Link>
+            )
+          })}
+        </nav>
+
+        <div className="d-side-foot">
+          <div className="d-user">
+            <span className="d-avatar d-avatar-ink" aria-hidden="true">
+              {initials(me.user.name)}
+            </span>
+            <span className="d-user-text">
+              <strong>{me.user.name}</strong>
+              <span>{me.user.email}</span>
+            </span>
+          </div>
+          <div className="d-side-links">
+            <a href="/" target="_blank" rel="noreferrer" className="d-side-link">
+              <Globe size={15} aria-hidden="true" />
+              <span>View site</span>
+              <ArrowUpRight size={13} className="d-side-link-end" aria-hidden="true" />
+            </a>
+            <button type="button" className="d-side-link" onClick={handleSignOut} disabled={signingOut}>
+              {signingOut ? <Spinner size={14} /> : <LogOut size={15} aria-hidden="true" />}
+              <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <header className="d-topbar">
+        <button
+          ref={menuButtonRef}
+          type="button"
+          className="d-icon-btn d-topbar-menu"
+          onClick={() => setNavOpen(true)}
+          aria-label="Open navigation"
+          aria-expanded={navOpen}
+          aria-controls="d-sidebar"
+        >
+          <Menu size={19} aria-hidden="true" />
+        </button>
+        <Link to="/app" className="d-topbar-brand" aria-label="Pinloom Studio dashboard">
+          <LogoMark className="d-topbar-mark" />
+          <span>pinloom</span>
+        </Link>
+        <span className="d-topbar-spacer" />
+        <PlanTag plan={plan} />
+      </header>
+
+      <div className="d-content">
+        <main id="d-content" className="d-main" tabIndex={-1}>
+          <div className="d-main-inner">{children}</div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Boot screens while the session is checked
+// ---------------------------------------------------------------------------
+
+export function DashboardBoot({ label = 'Opening your studio...' }: { label?: string }) {
+  return (
+    <div className="d-boot" role="status" aria-live="polite">
+      <div className="d-boot-inner">
+        <LogoMark className="d-boot-mark" />
+        <div className="d-boot-bar" aria-hidden="true">
+          <span />
+        </div>
+        <p>{label}</p>
+      </div>
+    </div>
+  )
+}
+
+export function DashboardBootError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="d-boot">
+      <div className="d-boot-card" role="alert">
+        <span className="d-boot-icon" aria-hidden="true">
+          <TriangleAlert size={20} />
+        </span>
+        <h1>We could not open your dashboard</h1>
+        <p>{message}</p>
+        <div className="d-boot-actions">
+          <button type="button" className="d-btn d-btn-primary d-btn-sm" onClick={onRetry}>
+            Try again
+          </button>
+          <Link to="/" className="d-btn d-btn-secondary d-btn-sm">
+            Back to site
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}

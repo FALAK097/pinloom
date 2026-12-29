@@ -1,12 +1,11 @@
 export const site = {
   name: 'Pinloom',
-  domain: 'pinloom.dev',
-  url: 'https://pinloom.dev',
-  title: 'Pinloom — Client feedback that lands on the exact element',
+  domain: 'pinloom.morrowoodstudio.dev',
+  url: 'https://pinloom.morrowoodstudio.dev',
+  title: 'Pinloom · Client feedback, pinned to the exact spot',
   description:
-    'Open-source client feedback for web studios. Your client points at the exact element, leaves a note, and your studio gets a fix-ready packet by email, Slack, Google Chat, or agent handoff.',
-  shortDescription:
-    'Client feedback that lands on the exact element — and closes the loop.',
+    'Client feedback for web studios. One tiny script lets clients point at anything on their site and leave a note. Notes land in a tidy inbox, email, Slack, or Google Chat, ready to fix.',
+  shortDescription: 'Client feedback, pinned to the exact spot.',
   github: 'https://github.com/FALAK097/pinloom',
   studio: 'https://morrowoodstudio.dev',
   studioName: 'Morrowood Studio',
@@ -16,8 +15,7 @@ export const site = {
 } as const
 
 export const navLinks = [
-  { label: 'Demo', href: '/#demo' },
+  { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },
   { label: 'Pricing', href: '/#pricing' },
-  { label: 'Docs', href: '/docs' },
 ] as const

@@ -2,7 +2,6 @@ import { Check } from 'lucide-react'
 import { useState } from 'react'
 
 import { formatPrice, plans, type BillingInterval } from '../lib/pricing'
-import { CheckoutButton } from './CheckoutButton'
 
 export function PricingSection() {
   const [interval, setInterval] = useState<BillingInterval>('monthly')
@@ -13,15 +12,13 @@ export function PricingSection() {
         <div className="pricing-head">
           <p className="eyebrow">
             <span className="eyebrow-dot" />
-            Simple pricing
+            Pricing
           </p>
           <h2 id="pricing-title" className="section-title mt-5">
-            Flat studio pricing. Not another per-client tax.
+            Simple pricing for studios.
           </h2>
           <p className="section-lede">
-            Unlimited client reviewers on every plan. Start free, upgrade when the review rounds
-            start stacking up. Prices in USD — Dodo Payments handles tax and local currency at
-            checkout.
+            Start free. Upgrade when reviews start stacking up. Prices in USD.
           </p>
 
           <div className="pricing-toggle" role="group" aria-label="Billing interval">
@@ -53,6 +50,9 @@ export function PricingSection() {
                     plan.monthly * 12 - plan.annualTotal,
                   )}`
                 : 'Billed monthly · cancel anytime'
+            const href = isFree
+              ? '/signup'
+              : `/signup?plan=${plan.id}&interval=${interval}`
 
             return (
               <article
@@ -61,7 +61,7 @@ export function PricingSection() {
               >
                 {plan.featured ? (
                   <span className="price-ribbon">
-                    <span className="pin-dot" style={{ width: '0.4rem', height: '0.4rem' }} />
+                    <span className="pin-dot" aria-hidden="true" />
                     Most studios
                   </span>
                 ) : null}
@@ -79,35 +79,29 @@ export function PricingSection() {
                 </div>
                 <p className="price-billed">{billed}</p>
 
-                {isFree ? (
-                  <a href="#demo" className="btn btn-secondary price-cta">
-                    {plan.cta}
-                  </a>
-                ) : (
-                  <CheckoutButton
-                    plan={plan.id as 'studio' | 'agency'}
-                    interval={interval}
-                    label={plan.cta}
-                    featured={plan.featured}
-                  />
-                )}
+                <a
+                  href={href}
+                  className={`btn price-cta ${plan.featured ? 'btn-primary' : 'btn-secondary'}`}
+                >
+                  {plan.cta}
+                </a>
 
                 <ul className="price-features">
-                  {plan.features.map((feature, index) => (
-                    <li className="price-feature" key={feature}>
-                      {index === 0 && feature.endsWith('plus:') ? null : (
-                        <Check size={14} strokeWidth={2.6} aria-hidden="true" />
-                      )}
-                      <span>{feature}</span>
-                    </li>
-                  ))}
+                  {plan.features.map((feature) => {
+                    const isLabel = feature.endsWith('plus:')
+                    return (
+                      <li className={`price-feature ${isLabel ? 'price-feature-label' : ''}`} key={feature}>
+                        {isLabel ? null : <Check size={14} strokeWidth={2.6} aria-hidden="true" />}
+                        <span>{feature}</span>
+                      </li>
+                    )
+                  })}
                 </ul>
 
                 <p className="price-note">
-                  <strong>{isFree ? 'No trial clock.' : 'Secure checkout by Dodo Payments.'}</strong>
                   {isFree
-                    ? 'Try the live demo first, then put the free plan on one real project.'
-                    : 'Taxes and local currency are calculated at checkout. Cancel from the customer portal.'}
+                    ? 'Try the demo first, then start on one real project.'
+                    : 'Secure checkout by Dodo Payments. Cancel anytime from the customer portal.'}
                 </p>
               </article>
             )
@@ -115,13 +109,11 @@ export function PricingSection() {
         </div>
 
         <div className="pricing-foot">
-          <span>Unlimited client reviewers</span>
+          <span>Unlimited client reviewers on every plan</span>
           <span>·</span>
-          <span>No per-seat client charges</span>
+          <span>Prices in USD</span>
           <span>·</span>
-          <span>Annual prices shown as monthly equivalent</span>
-          <span>·</span>
-          <span>Need a self-hosted licence? The code is MIT.</span>
+          <span>Cancel anytime</span>
         </div>
       </div>
     </section>

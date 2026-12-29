@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marlow &amp; Moss | Garden Design Studio</title>
+    <meta
+      name="description"
+      content="Marlow & Moss is a garden design studio in Bandra. Thoughtful landscapes for city homes and weekend places."
+    />
+    <style>
+      :root {
+        --cream: #f4f0e6;
+        --leaf: #1f3b2c;
+        --leaf-soft: #526757;
+        --terra: #a24e38;
+        --ink: #1e3327;
+        --line: rgba(31, 59, 44, 0.2);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+      }
+      .m-wrap {
+        width: min(1180px, calc(100% - 3rem));
+        margin-inline: auto;
+      }
+      header.m-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        padding: 1.6rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .m-brand {
+        font-family: "Courier New", monospace;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-decoration: none;
+      }
+      .m-brand em {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.05rem;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+      .m-links {
+        display: flex;
+        gap: 2rem;
+        font-family: "Courier New", monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--leaf-soft);
+      }
+      .m-links a {
+        text-decoration: none;
+      }
+      .m-nav-cta {
+        padding: 0.58rem 0.95rem;
+        border: 1px solid var(--leaf);
+        border-radius: 99px;
+        font-family: "Courier New", monospace;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+      }
+      .m-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+        gap: clamp(2rem, 5vw, 5rem);
+        align-items: center;
+        padding: clamp(3rem, 7vw, 6rem) 0 clamp(3rem, 6vw, 5rem);
+      }
+      .m-kicker {
+        margin: 0;
+        font-family: "Courier New", monospace;
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        color: var(--leaf-soft);
+      }
+      .m-hero h1 {
+        margin: 1rem 0 0;
+        max-width: 11ch;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(3.3rem, 6.5vw, 6.3rem);
+        line-height: 0.9;
+        letter-spacing: -0.045em;
+        text-wrap: balance;
+      }
+      .m-hero h1 em {
+        color: var(--terra);
+        font-weight: 400;
+      }
+      .m-hero-copy > p.m-lede {
+        max-width: 31rem;
+        margin: 1.6rem 0 0;
+        font-size: clamp(1.02rem, 1.5vw, 1.16rem);
+        line-height: 1.58;
+        color: var(--leaf-soft);
+      }
+      .m-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.7rem;
+        margin-top: 2rem;
+      }
+      .m-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.9rem 1.25rem;
+        border: 1px solid var(--leaf);
+        border-radius: 99px;
+        background: var(--leaf);
+        color: var(--cream);
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .m-btn-ghost {
+        background: transparent;
+        color: var(--leaf);
+      }
+      .m-art {
+        position: relative;
+        aspect-ratio: 0.9;
+        max-height: 560px;
+        border: 1.5px solid var(--leaf);
+        border-radius: 260px 260px 20px 20px;
+        overflow: hidden;
+        background: #c4d5bd;
+        box-shadow: 8px 8px 0 0 var(--leaf);
+      }
+      .m-art svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .m-art-tag {
+        position: absolute;
+        left: 1rem;
+        bottom: 1rem;
+        padding: 0.5rem 0.7rem;
+        border: 1px solid var(--leaf);
+        border-radius: 8px;
+        background: var(--cream);
+        font-family: "Courier New", monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.05em;
+      }
+      .m-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
+        padding: 1.8rem 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .m-strip strong {
+        display: block;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-size: 1.9rem;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+      .m-strip span {
+        display: block;
+        margin-top: 0.3rem;
+        font-family: "Courier New", monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--leaf-soft);
+      }
+      section.m-services {
+        padding: clamp(3.5rem, 7vw, 6rem) 0;
+      }
+      .m-section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+      .m-section-head h2 {
+        max-width: 15ch;
+        margin: 0.8rem 0 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(2.4rem, 4.6vw, 4rem);
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+      }
+      .m-section-head p {
+        max-width: 25rem;
+        margin: 0;
+        color: var(--leaf-soft);
+        line-height: 1.6;
+      }
+      .m-cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 2.4rem;
+      }
+      .m-card {
+        display: flex;
+        flex-direction: column;
+        min-height: 300px;
+        padding: 1.4rem;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: rgba(255, 253, 248, 0.5);
+      }
+      .m-card-num {
+        font-family: "Courier New", monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.1em;
+        color: var(--leaf-soft);
+      }
+      .m-card h3 {
+        margin: auto 0 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+      .m-card p {
+        margin: 0.75rem 0 0;
+        color: var(--leaf-soft);
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+      .m-quote {
+        padding: clamp(3rem, 7vw, 6rem) 0;
+        text-align: center;
+      }
+      .m-quote blockquote {
+        max-width: 25ch;
+        margin: 0 auto;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-size: clamp(2rem, 4.6vw, 4rem);
+        font-weight: 500;
+        font-style: italic;
+        line-height: 1.02;
+        letter-spacing: -0.035em;
+      }
+      .m-quote cite {
+        display: block;
+        margin-top: 1.4rem;
+        font-family: "Courier New", monospace;
+        font-size: 0.66rem;
+        font-style: normal;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--leaf-soft);
+      }
+      .m-journal {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: clamp(2rem, 6vw, 6rem);
+        align-items: center;
+        padding: clamp(3rem, 6vw, 5rem) 0;
+        border-top: 1px solid var(--line);
+      }
+      .m-journal-art {
+        aspect-ratio: 1.2;
+        border: 1px solid var(--leaf);
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 30% 30%, #e8d6a5 0 12%, transparent 13%),
+          linear-gradient(145deg, #b9ccb0, #6e8f71 55%, #2f523c);
+        box-shadow: 6px 6px 0 0 var(--leaf);
+      }
+      .m-journal h2 {
+        margin: 0.9rem 0 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+        line-height: 0.97;
+        letter-spacing: -0.04em;
+      }
+      .m-journal p {
+        max-width: 28rem;
+        margin: 1.1rem 0 0;
+        color: var(--leaf-soft);
+        line-height: 1.62;
+      }
+      footer.m-footer {
+        margin-top: 2rem;
+        padding: 2.5rem 0 3rem;
+        border-top: 1px solid var(--line);
+      }
+      .m-footer-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 2rem;
+        flex-wrap: wrap;
+      }
+      .m-footer h2 {
+        max-width: 15ch;
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        font-weight: 500;
+        font-size: clamp(2.4rem, 5vw, 4.2rem);
+        line-height: 0.96;
+        letter-spacing: -0.04em;
+      }
+      .m-footer-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 3rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--line);
+        font-family: "Courier New", monospace;
+        font-size: 0.62rem;
+        letter-spacing: 0.04em;
+        color: var(--leaf-soft);
+      }
+      @media (max-width: 820px) {
+        .m-links {
+          display: none;
+        }
+        .m-hero {
+          grid-template-columns: 1fr;
+          gap: 2rem;
+        }
+        .m-art {
+          order: -1;
+          max-height: 360px;
+          aspect-ratio: 1.25;
+          border-radius: 180px 180px 18px 18px;
+        }
+        .m-strip {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .m-cards {
+          grid-template-columns: 1fr;
+        }
+        .m-card {
+          min-height: 210px;
+        }
+        .m-journal {
+          grid-template-columns: 1fr;
+        }
+        .m-journal-art {
+          display: none;
+        }
+        .m-nav-cta {
+          display: none;
+        }
+      }
+      @media (max-width: 520px) {
+        .m-wrap {
+          width: calc(100% - 2rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="m-wrap">
+      <header class="m-nav">
+        <a href="#top" class="m-brand">MARLOW <em>&amp;</em> MOSS</a>
+        <nav class="m-links" aria-label="Primary">
+          <a href="#services">Gardens</a>
+          <a href="#process">Process</a>
+          <a href="#journal">Journal</a>
+        </nav>
+        <a href="#visit" class="m-nav-cta">Plan a visit</a>
+      </header>
+
+      <main id="top">
+        <section class="m-hero">
+          <div class="m-hero-copy">
+            <p class="m-kicker">GARDEN DESIGN · EST. 2014 · BANDRA</p>
+            <h1>Gardens that feel like <em>somewhere.</em></h1>
+            <p class="m-lede">
+              Thoughtful landscapes for city homes and weekend places. We design, plant, and tend
+              the whole thing, from the first sketch to the tenth monsoon.
+            </p>
+            <div class="m-cta-row">
+              <a href="#visit" class="m-btn">Book a garden visit <span aria-hidden="true">↗</span></a>
+              <a href="#services" class="m-btn m-btn-ghost">See how we work</a>
+            </div>
+          </div>
+          <div class="m-art" aria-hidden="true">
+            <svg viewBox="0 0 520 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#d9e5d2" />
+                  <stop offset="1" stop-color="#eee3cd" />
+                </linearGradient>
+              </defs>
+              <rect width="520" height="560" fill="url(#sky)" />
+              <circle cx="382" cy="136" r="74" fill="#f2d58c" />
+              <path d="M0 402 C108 334 178 372 262 336 C352 300 432 322 520 302 L520 560 L0 560 Z" fill="#7f9c7a" />
+              <path d="M0 468 C128 414 230 460 330 420 C412 388 470 402 520 390 L520 560 L0 560 Z" fill="#4f7558" />
+              <path d="M0 522 C140 486 302 522 520 468 L520 560 L0 560 Z" fill="#244635" />
+              <path d="M84 420 C88 332 86 250 78 180" stroke="#234333" stroke-width="7" stroke-linecap="round" fill="none" />
+              <path d="M80 232 C46 202 36 170 40 144 C72 158 94 184 80 232 Z" fill="#315b41" />
+              <path d="M84 272 C124 230 150 204 160 164 C112 178 86 208 84 272 Z" fill="#3f6c4b" />
+              <path d="M82 330 C44 302 22 270 24 240 C62 254 88 284 82 330 Z" fill="#2c543c" />
+              <path d="M438 450 C430 378 420 324 400 272" stroke="#224031" stroke-width="6" stroke-linecap="round" fill="none" />
+              <path d="M416 310 C452 278 462 246 458 214 C426 234 410 262 416 310 Z" fill="#355f45" />
+              <path d="M430 374 C388 344 372 310 376 278 C410 296 434 326 430 374 Z" fill="#3e6a4b" />
+              <path d="M232 462 C232 414 238 370 250 324" stroke="#203b2d" stroke-width="5" stroke-linecap="round" fill="none" />
+              <circle cx="252" cy="306" r="30" fill="#d98461" />
+              <circle cx="222" cy="340" r="20" fill="#e7a47e" />
+              <circle cx="280" cy="340" r="22" fill="#cf7553" />
+              <circle cx="253" cy="350" r="17" fill="#f0bd8c" />
+              <path d="M318 498 L390 498 L376 532 L334 532 Z" fill="#b45e43" />
+              <path d="M328 476 C328 446 336 424 354 408 C372 424 380 446 380 476 Z" fill="#d97958" />
+              <path d="M354 478 L354 440" stroke="#6a3528" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <span class="m-art-tag">Bandra West · planted 2025</span>
+          </div>
+        </section>
+
+        <div class="m-strip" aria-label="Studio facts">
+          <div><strong>42</strong><span>Gardens planted</span></div>
+          <div><strong>11</strong><span>Years outside</span></div>
+          <div><strong>3</strong><span>People, no subcontractors</span></div>
+          <div><strong>1</strong><span>Promise: it gets better</span></div>
+        </div>
+
+        <section class="m-services" id="services">
+          <div class="m-section-head">
+            <div>
+              <p class="m-kicker">WHAT WE DO</p>
+              <h2>One studio, from first sketch to tenth monsoon.</h2>
+            </div>
+            <p>
+              We keep the team small and the thinking slow. Most gardens begin as a single walk
+              around your terrace, and grow from there.
+            </p>
+          </div>
+          <div class="m-cards">
+            <article class="m-card">
+              <span class="m-card-num">01 / DESIGN</span>
+              <h3>Garden design</h3>
+              <p>Planting plans, paths, lighting and everything in between, drawn for how you actually live outside.</p>
+            </article>
+            <article class="m-card">
+              <span class="m-card-num">02 / PLANTING</span>
+              <h3>Planting</h3>
+              <p>Right plant, right place. We choose species for your light, your soil and your appetite for watering.</p>
+            </article>
+            <article class="m-card">
+              <span class="m-card-num">03 / CARE</span>
+              <h3>Garden care</h3>
+              <p>Seasonal tending, pruning and replanting so the garden gets better every single year.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="m-quote">
+          <blockquote>“We asked for a garden. They gave us a room without a ceiling.”</blockquote>
+          <cite>Priya &amp; Tom · Bandra</cite>
+        </section>
+
+        <section class="m-journal" id="journal">
+          <div class="m-journal-art" aria-hidden="true"></div>
+          <div>
+            <p class="m-kicker">FROM THE JOURNAL</p>
+            <h2>What to plant when the monsoon is late.</h2>
+            <p>
+              A short field guide to hardy natives, smarter watering, and the two mistakes we see
+              on almost every new terrace. Written by our team, tested in real gardens.
+            </p>
+            <div class="m-cta-row">
+              <a href="#visit" class="m-btn m-btn-ghost">Read the journal</a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="m-footer" id="visit">
+        <div class="m-footer-top">
+          <div>
+            <p class="m-kicker">PLAN A VISIT</p>
+            <h2>Tell us about the light in your garden.</h2>
+          </div>
+          <a href="mailto:hello@marlowandmoss.example" class="m-btn">hello@marlowandmoss.example <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="m-footer-bottom">
+          <span>© 2026 Marlow &amp; Moss. A fictional studio for the Pinloom demo.</span>
+          <span>Bandra West · Alibaug · By appointment</span>
+        </div>
+      </footer>
+    </div>
+
+    <script src="/widget.js" data-pinloom-key="pk_live_demo" defer></script>
+  </body>
+</html>

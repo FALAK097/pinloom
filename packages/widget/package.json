@@ -1,0 +1,15 @@
+{
+  "name": "@pinloom/widget",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pinloom client review widget. Vanilla TypeScript, Shadow DOM isolated, zero runtime dependencies.",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "6.0.2"
+  }
+}

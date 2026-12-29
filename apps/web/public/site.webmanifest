@@ -1,7 +1,7 @@
 {
   "name": "Pinloom",
   "short_name": "Pinloom",
-  "description": "Open-source client feedback that lands on the exact element and closes the loop.",
+  "description": "Client feedback, pinned to the exact spot.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F7F3EB",

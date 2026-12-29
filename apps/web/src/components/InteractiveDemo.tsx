@@ -1,15 +1,12 @@
 import {
   ArrowUpRight,
   Check,
-  CheckCheck,
   Copy,
   FileCode2,
   Inbox,
   MousePointer2,
   RotateCcw,
   Send,
-  Sparkles,
-  Undo2,
   X,
 } from 'lucide-react'
 import {
@@ -20,6 +17,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react'
 
 const TARGETS = {
@@ -45,17 +43,17 @@ const TARGETS = {
   },
   'service-1': {
     selector: '.ds-service:nth-child(1)',
-    name: 'Service card — Garden design',
+    name: 'Service card: Garden design',
     tag: '<article class="ds-service">',
   },
   'service-2': {
     selector: '.ds-service:nth-child(2)',
-    name: 'Service card — Planting',
+    name: 'Service card: Planting',
     tag: '<article class="ds-service">',
   },
   'service-3': {
     selector: '.ds-service:nth-child(3)',
-    name: 'Service card — Garden care',
+    name: 'Service card: Garden care',
     tag: '<article class="ds-service">',
   },
   testimonial: {
@@ -67,13 +65,22 @@ const TARGETS = {
 
 type TargetId = keyof typeof TARGETS
 type NoteType = 'change' | 'copy' | 'bug' | 'question'
-type NoteStatus = 'draft' | 'sent' | 'resolved'
+type NoteStatus = 'draft' | 'open' | 'resolved'
+type PanelTab = 'inbox' | 'packet'
+type DemoView = 'client' | 'studio'
 
 type DemoNote = {
   id: string
   targetId: TargetId
   type: NoteType
   text: string
+  status: NoteStatus
+  author: string
+}
+
+type Pin = {
+  id: string
+  ordinal: number
   status: NoteStatus
 }
 
@@ -93,7 +100,7 @@ const TYPE_LABEL: Record<NoteType, string> = {
 
 const STATUS_LABEL: Record<NoteStatus, string> = {
   draft: 'Draft',
-  sent: 'Open',
+  open: 'Open',
   resolved: 'Resolved',
 }
 
@@ -102,15 +109,17 @@ const SAMPLE_NOTES: Array<DemoNote> = [
     id: 'sample-title',
     targetId: 'hero-title',
     type: 'change',
-    text: 'Could the headline feel warmer? Maybe lead with the garden, not the service.',
-    status: 'sent',
+    text: 'Could the headline feel warmer? Lead with the garden.',
+    status: 'open',
+    author: 'Maya',
   },
   {
     id: 'sample-cta',
     targetId: 'hero-cta',
     type: 'copy',
-    text: "Make this the same coral as the logo — and say 'Book a visit'.",
-    status: 'sent',
+    text: 'Match the logo coral and say “Book a visit”.',
+    status: 'open',
+    author: 'Maya',
   },
 ]
 
@@ -121,25 +130,36 @@ function nextNoteId() {
   return `note-${noteSequence}`
 }
 
-function buildPacket(sentNotes: Array<{ note: DemoNote; index: number }>) {
+function packageNoteLines(note: DemoNote, ordinal: number) {
+  const target = TARGETS[note.targetId]
+  return {
+    heading: `## ${ordinal}. ${target.name} · ${TYPE_LABEL[note.type]}`,
+    selector: target.selector,
+    element: target.tag,
+    status: STATUS_LABEL[note.status].toLowerCase(),
+    text: note.text,
+  }
+}
+
+function buildPacket(entries: Array<{ note: DemoNote; ordinal: number }>) {
   const lines = [
     '# Pinloom fix packet',
     '',
     'project: Marlow & Moss',
     'page: /',
-    'viewport: 1440 × 900',
-    `notes: ${sentNotes.length}`,
+    'viewport: 1440 x 900',
+    `notes: ${entries.length}`,
     '',
   ]
 
-  for (const { note, index } of sentNotes) {
-    const target = TARGETS[note.targetId]
+  for (const { note, ordinal } of entries) {
+    const parts = packageNoteLines(note, ordinal)
     lines.push(
-      `## ${index}. ${target.name} — ${TYPE_LABEL[note.type]}`,
-      `- selector: ${target.selector}`,
-      `- element: ${target.tag}`,
-      `- status: ${STATUS_LABEL[note.status].toLowerCase()}`,
-      `- client note: "${note.text}"`,
+      parts.heading,
+      `- selector: ${parts.selector}`,
+      `- element: ${parts.element}`,
+      `- status: ${parts.status}`,
+      `- client note: "${parts.text}"`,
       '',
     )
   }
@@ -148,25 +168,89 @@ function buildPacket(sentNotes: Array<{ note: DemoNote; index: number }>) {
   return lines.join('\n')
 }
 
+type SiteTargetProps = {
+  id: TargetId
+  as?: ElementType
+  className?: string
+  picking: boolean
+  active: boolean
+  pins: Array<Pin>
+  onPick: (id: TargetId, event: MouseEvent | KeyboardEvent) => void
+  children: ReactNode
+}
+
+function SiteTarget({
+  id,
+  as: Tag = 'div',
+  className = '',
+  picking,
+  active,
+  pins,
+  onPick,
+  children,
+}: SiteTargetProps) {
+  const meta = TARGETS[id]
+
+  return (
+    <Tag
+      data-pin-target={id}
+      data-pin-label={meta.selector}
+      className={`pl-target ${className} ${picking ? 'pl-pickable' : ''} ${active ? 'pl-active' : ''}`}
+      role={picking ? 'button' : undefined}
+      tabIndex={picking ? 0 : -1}
+      aria-label={picking ? `Comment on ${meta.name}` : undefined}
+      onClick={picking ? (event: MouseEvent) => onPick(id, event) : undefined}
+      onKeyDown={
+        picking
+          ? (event: KeyboardEvent) => {
+              if (event.key === 'Enter' || event.key === ' ') onPick(id, event)
+            }
+          : undefined
+      }
+    >
+      {children}
+      {pins.map((pin) => (
+        <span key={pin.id} className={`pl-pin pl-pin-${pin.status}`} aria-hidden="true">
+          {pin.ordinal}
+        </span>
+      ))}
+    </Tag>
+  )
+}
+
 export function InteractiveDemo() {
-  const [notes, setNotes] = useState<Array<DemoNote>>([])
+  const [notes, setNotes] = useState<Array<DemoNote>>(() => SAMPLE_NOTES.map((note) => ({ ...note })))
   const [picking, setPicking] = useState(true)
   const [composerFor, setComposerFor] = useState<TargetId | null>(null)
   const [draftType, setDraftType] = useState<NoteType>('change')
   const [draftText, setDraftText] = useState('')
-  const [panelTab, setPanelTab] = useState<'inbox' | 'agent'>('inbox')
-  const [delivered, setDelivered] = useState(false)
+  const [panelTab, setPanelTab] = useState<PanelTab>('inbox')
+  const [view, setView] = useState<DemoView>('client')
+  const [receipt, setReceipt] = useState<{ count: number; at: string } | null>(null)
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
   const [announcement, setAnnouncement] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const inboxTabRef = useRef<HTMLButtonElement>(null)
+  const packetTabRef = useRef<HTMLButtonElement>(null)
 
-  const draftCount = notes.filter((note) => note.status === 'draft').length
+  const draftEntries = notes
+    .map((note, index) => ({ note, ordinal: index + 1 }))
+    .filter(({ note }) => note.status === 'draft')
   const sentEntries = notes
-    .map((note, index) => ({ note, index: index + 1 }))
+    .map((note, index) => ({ note, ordinal: index + 1 }))
     .filter(({ note }) => note.status !== 'draft')
+  const draftCount = draftEntries.length
   const sentCount = sentEntries.length
+  const seedNotes = notes.filter((note) => note.author === 'Maya')
   const packet = buildPacket(sentEntries)
   const composerTarget = composerFor ? TARGETS[composerFor] : null
+
+  const pinsByTarget = notes.reduce<Partial<Record<TargetId, Array<Pin>>>>((acc, note, index) => {
+    const list = acc[note.targetId] ?? []
+    list.push({ id: note.id, ordinal: index + 1, status: note.status })
+    acc[note.targetId] = list
+    return acc
+  }, {})
 
   useEffect(() => {
     if (!composerFor) return
@@ -181,12 +265,19 @@ export function InteractiveDemo() {
     setComposerFor(targetId)
     setDraftType('change')
     setDraftText('')
-    setPanelTab('inbox')
   }
 
   function closeComposer() {
     setComposerFor(null)
     setDraftText('')
+  }
+
+  function togglePicking() {
+    if (picking) closeComposer()
+    setPicking(!picking)
+    setAnnouncement(
+      picking ? 'Comment mode off.' : 'Comment mode on. Click any element on the site to add a note.',
+    )
   }
 
   function addNote() {
@@ -198,56 +289,58 @@ export function InteractiveDemo() {
       type: draftType,
       text,
       status: 'draft',
+      author: 'You',
     }
     setNotes((current) => [...current, note])
     setComposerFor(null)
     setDraftText('')
     setPanelTab('inbox')
-    setAnnouncement(`Note pinned to ${TARGETS[note.targetId].name}. It is waiting in the studio inbox.`)
+    setView('studio')
+    setAnnouncement(`Note pinned to ${TARGETS[note.targetId].name}. It is a draft, ready to send.`)
   }
 
   function sendNotes() {
     if (draftCount === 0) return
+    const count = draftCount
     setNotes((current) =>
-      current.map((note) => (note.status === 'draft' ? { ...note, status: 'sent' } : note)),
+      current.map((note) => (note.status === 'draft' ? { ...note, status: 'open' } : note)),
     )
-    setDelivered(true)
-    setPicking(false)
+    setReceipt({
+      count,
+      at: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }),
+    })
     setPanelTab('inbox')
+    setView('studio')
     setAnnouncement(
-      `${draftCount} note${draftCount === 1 ? '' : 's'} sent to the studio inbox by email and Slack.`,
+      `${count} ${count === 1 ? 'note' : 'notes'} sent to the studio by email, Slack, and Google Chat.`,
     )
-  }
-
-  function runSample() {
-    setNotes(SAMPLE_NOTES.map((note) => ({ ...note })))
-    setComposerFor(null)
-    setDraftText('')
-    setPicking(false)
-    setDelivered(true)
-    setCopied('idle')
-    setPanelTab('inbox')
-    setAnnouncement('Sample review loaded. Two client notes are ready in the studio inbox.')
   }
 
   function resetDemo() {
-    setNotes([])
+    setNotes(SAMPLE_NOTES.map((note) => ({ ...note })))
     setComposerFor(null)
     setDraftText('')
+    setDraftType('change')
     setPicking(true)
-    setDelivered(false)
-    setCopied('idle')
     setPanelTab('inbox')
-    setAnnouncement('Demo reset. Comment mode is on. Click any element on the site.')
+    setView('client')
+    setReceipt(null)
+    setCopied('idle')
+    setAnnouncement('Demo reset. Two sample notes are waiting in the studio inbox.')
   }
 
   function toggleStatus(noteId: string) {
+    const ordinal = notes.findIndex((note) => note.id === noteId)
+    const target = notes[ordinal]
+    if (!target || target.status === 'draft') return
+    const nextStatus: NoteStatus = target.status === 'resolved' ? 'open' : 'resolved'
     setNotes((current) =>
       current.map((note) =>
-        note.id === noteId && note.status !== 'draft'
-          ? { ...note, status: note.status === 'resolved' ? 'sent' : 'resolved' }
-          : note,
+        note.id === noteId && note.status !== 'draft' ? { ...note, status: nextStatus } : note,
       ),
+    )
+    setAnnouncement(
+      `Note ${ordinal + 1} ${nextStatus === 'resolved' ? 'marked resolved.' : 'reopened.'}`,
     )
   }
 
@@ -263,47 +356,19 @@ export function InteractiveDemo() {
     window.setTimeout(() => setCopied('idle'), 2200)
   }
 
-  type TargetProps = {
-    id: TargetId
-    as?: ElementType
-    className?: string
-    children: ReactNode
+  function openTab(tab: PanelTab, ref?: RefObject<HTMLButtonElement | null>) {
+    setPanelTab(tab)
+    ref?.current?.focus()
   }
 
-  function Target({ id, as: Tag = 'div', className = '', children }: TargetProps) {
-    const meta = TARGETS[id]
-    const entries = notes
-      .map((note, index) => ({ note, index: index + 1 }))
-      .filter(({ note }) => note.targetId === id)
-    const isActive = composerFor === id
-
-    return (
-      <Tag
-        data-pin-target={id}
-        data-pin-label={meta.selector}
-        className={`pl-target ${className} ${picking ? 'pl-pickable' : ''} ${
-          isActive ? 'pl-active' : ''
-        }`}
-        role={picking ? 'button' : undefined}
-        tabIndex={picking ? 0 : -1}
-        aria-label={picking ? `Comment on ${meta.name}` : undefined}
-        onClick={picking ? (event: MouseEvent) => handleTargetPick(id, event) : undefined}
-        onKeyDown={
-          picking
-            ? (event: KeyboardEvent) => {
-                if (event.key === 'Enter' || event.key === ' ') handleTargetPick(id, event)
-              }
-            : undefined
-        }
-      >
-        {children}
-        {entries.map(({ note, index }) => (
-          <span key={note.id} className={`pl-pin pl-pin-${note.status}`} aria-hidden="true">
-            {index}
-          </span>
-        ))}
-      </Tag>
-    )
+  function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') {
+      return
+    }
+    event.preventDefault()
+    const next: PanelTab =
+      event.key === 'Home' ? 'inbox' : event.key === 'End' ? 'packet' : panelTab === 'inbox' ? 'packet' : 'inbox'
+    openTab(next, next === 'inbox' ? inboxTabRef : packetTabRef)
   }
 
   return (
@@ -313,274 +378,368 @@ export function InteractiveDemo() {
           <div className="demo-head-copy">
             <p className="eyebrow">
               <span className="eyebrow-dot" />
-              Live, clickable demo
+              Live demo
             </p>
             <h2 id="demo-title" className="section-title">
-              Try the loop.
+              Try it yourself.
             </h2>
             <p className="section-lede">
-              This is not a video. Click any element on the site, leave a note, send it, and watch
-              what lands in the studio inbox — and in the fix packet your agent receives.
+              Click anything on the site and leave a note. Then send it and watch it land in the
+              studio inbox.
             </p>
           </div>
           <div className="demo-head-side">
             <span className="demo-hint-pill">
               <MousePointer2 size={13} aria-hidden="true" />
-              No signup. Nothing leaves this page.
+              Nothing leaves this page
             </span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={resetDemo}>
+              <RotateCcw size={14} aria-hidden="true" />
+              Reset demo
+            </button>
           </div>
         </div>
 
-        <div className="demo-toolbar-top">
-          <span className="demo-toolbar-label">
-            <i />
-            Client site · marlowandmoss.com
-          </span>
-          <div className="demo-toolbar-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={runSample}>
-              <Sparkles size={14} aria-hidden="true" />
-              Run a sample review
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={resetDemo}>
-              <RotateCcw size={14} aria-hidden="true" />
-              Start over
-            </button>
-          </div>
+        <div className="demo-switch" role="group" aria-label="Demo view">
+          <button
+            type="button"
+            aria-pressed={view === 'client'}
+            aria-controls="demo-pane-client"
+            onClick={() => setView('client')}
+          >
+            <MousePointer2 size={14} aria-hidden="true" />
+            Client review
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === 'studio'}
+            aria-controls="demo-pane-studio"
+            onClick={() => setView('studio')}
+          >
+            <Inbox size={14} aria-hidden="true" />
+            Studio inbox
+            {draftCount > 0 ? <span className="demo-switch-dot" aria-hidden="true" /> : null}
+          </button>
         </div>
 
         <div className="demo-shell">
-          <div className="demo-browser">
-            <div className="browser-bar">
-              <div className="browser-dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="browser-url demo-browser-url">
-                <span aria-hidden="true">https://</span>marlowandmoss.com
-              </div>
+          <div
+            className="demo-pane demo-pane-client"
+            id="demo-pane-client"
+            data-active={view === 'client'}
+          >
+            <div className="demo-pane-head">
+              <span className="demo-role">
+                <i aria-hidden="true" />
+                Client review
+              </span>
+              <span className="demo-pane-sub">Marlow &amp; Moss · shared link</span>
             </div>
 
-            <div className="demo-viewport">
-              <div className="demo-site">
-                <div className="ds-nav">
-                  <span className="ds-brand">
-                    MARLOW <i>&amp;</i> MOSS
-                  </span>
-                  <div className="ds-links" aria-hidden="true">
-                    <span>Gardens</span>
-                    <span>Process</span>
-                    <span>Journal</span>
-                  </div>
-                  <span className="ds-nav-cta" aria-hidden="true">
-                    Plan a visit
-                  </span>
+            <div className="demo-browser">
+              <div className="browser-bar">
+                <div className="browser-dots" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
                 </div>
+                <div className="browser-url demo-browser-url">
+                  <span aria-hidden="true">https://</span>marlowandmoss.com
+                </div>
+              </div>
 
-                <div className="ds-hero">
-                  <div>
-                    <Target id="hero-eyebrow" as="p" className="ds-eyebrow">
-                      GARDEN DESIGN · EST. 2014
-                    </Target>
-                    <Target id="hero-title" as="h1" className="ds-title">
-                      Gardens that feel like <em>somewhere.</em>
-                    </Target>
-                    <Target id="hero-copy" as="p" className="ds-copy">
-                      Thoughtful landscapes for city homes and weekend places. We design, plant,
-                      and tend the whole thing.
-                    </Target>
-                    <Target id="hero-cta" as="span" className="ds-cta">
-                      Book a garden visit
-                      <ArrowUpRight size={12} aria-hidden="true" />
-                    </Target>
+              <div className="demo-viewport">
+                <div className="demo-site">
+                  <div className="ds-nav">
+                    <span className="ds-brand">
+                      MARLOW <i>&amp;</i> MOSS
+                    </span>
+                    <div className="ds-links" aria-hidden="true">
+                      <span>Gardens</span>
+                      <span>Process</span>
+                      <span>Journal</span>
+                    </div>
+                    <span className="ds-nav-cta" aria-hidden="true">
+                      Plan a visit
+                    </span>
                   </div>
 
-                  <div className="ds-art" aria-hidden="true">
-                    <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-                      <defs>
-                        <linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0" stopColor="#d7e3d0" />
-                          <stop offset="1" stopColor="#e9dfca" />
-                        </linearGradient>
-                      </defs>
-                      <rect width="320" height="340" fill="url(#pl-sky)" />
-                      <circle cx="238" cy="88" r="45" fill="#f4d98e" />
-                      <path d="M0 252 C70 206 105 234 160 208 C220 180 268 200 320 188 L320 340 L0 340 Z" fill="#7d9a78" />
-                      <path d="M0 290 C78 254 146 286 204 260 C254 238 292 246 320 240 L320 340 L0 340 Z" fill="#4f7558" />
-                      <path d="M0 322 C88 296 190 322 320 288 L320 340 L0 340 Z" fill="#244635" />
-                      <path d="M42 260 C44 206 44 156 40 112" stroke="#234333" strokeWidth="5" strokeLinecap="round" fill="none" />
-                      <path d="M40 144 C18 126 14 106 16 90 C36 98 48 112 40 144 Z" fill="#315b41" />
-                      <path d="M42 168 C66 142 82 126 88 102 C60 110 44 128 42 168 Z" fill="#3f6c4b" />
-                      <path d="M41 202 C18 186 6 166 6 148 C28 156 44 174 41 202 Z" fill="#2c543c" />
-                      <path d="M273 278 C268 232 262 198 250 166" stroke="#224031" strokeWidth="4" strokeLinecap="round" fill="none" />
-                      <path d="M258 190 C280 170 286 150 284 130 C264 142 254 160 258 190 Z" fill="#355f45" />
-                      <path d="M266 226 C242 208 232 188 234 170 C254 180 268 198 266 226 Z" fill="#3e6a4b" />
-                      <path d="M146 280 C146 250 148 222 156 194" stroke="#203b2d" strokeWidth="3" strokeLinecap="round" fill="none" />
-                      <circle cx="157" cy="184" r="18" fill="#d98461" />
-                      <circle cx="139" cy="204" r="12" fill="#e7a47e" />
-                      <circle cx="174" cy="204" r="13" fill="#cf7553" />
-                      <circle cx="158" cy="210" r="10" fill="#f0bd8c" />
-                      <path d="M196 300 L238 300 L228 322 L206 322 Z" fill="#b45e43" />
-                      <path d="M202 286 C202 268 206 254 217 246 C228 254 232 268 232 286 Z" fill="#d97958" />
-                      <path d="M217 286 L217 264" stroke="#6a3528" strokeWidth="2" strokeLinecap="round" />
-                    </svg>
+                  <div className="ds-hero">
+                    <div>
+                      <SiteTarget
+                        id="hero-eyebrow"
+                        as="p"
+                        className="ds-eyebrow"
+                        picking={picking}
+                        active={composerFor === 'hero-eyebrow'}
+                        pins={pinsByTarget['hero-eyebrow'] ?? []}
+                        onPick={handleTargetPick}
+                      >
+                        GARDEN DESIGN · EST. 2014
+                      </SiteTarget>
+                      <SiteTarget
+                        id="hero-title"
+                        as="h1"
+                        className="ds-title"
+                        picking={picking}
+                        active={composerFor === 'hero-title'}
+                        pins={pinsByTarget['hero-title'] ?? []}
+                        onPick={handleTargetPick}
+                      >
+                        Gardens that feel like <em>somewhere.</em>
+                      </SiteTarget>
+                      <SiteTarget
+                        id="hero-copy"
+                        as="p"
+                        className="ds-copy"
+                        picking={picking}
+                        active={composerFor === 'hero-copy'}
+                        pins={pinsByTarget['hero-copy'] ?? []}
+                        onPick={handleTargetPick}
+                      >
+                        Thoughtful landscapes for city homes and weekend places. We design, plant,
+                        and tend the whole thing.
+                      </SiteTarget>
+                      <SiteTarget
+                        id="hero-cta"
+                        as="span"
+                        className="ds-cta"
+                        picking={picking}
+                        active={composerFor === 'hero-cta'}
+                        pins={pinsByTarget['hero-cta'] ?? []}
+                        onPick={handleTargetPick}
+                      >
+                        Book a garden visit
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </SiteTarget>
+                    </div>
+
+                    <div className="ds-art" aria-hidden="true">
+                      <svg viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                        <defs>
+                          <linearGradient id="pl-sky" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stopColor="#d7e3d0" />
+                            <stop offset="1" stopColor="#e9dfca" />
+                          </linearGradient>
+                        </defs>
+                        <rect width="320" height="340" fill="url(#pl-sky)" />
+                        <circle cx="238" cy="88" r="45" fill="#f4d98e" />
+                        <path d="M0 252 C70 206 105 234 160 208 C220 180 268 200 320 188 L320 340 L0 340 Z" fill="#7d9a78" />
+                        <path d="M0 290 C78 254 146 286 204 260 C254 238 292 246 320 240 L320 340 L0 340 Z" fill="#4f7558" />
+                        <path d="M0 322 C88 296 190 322 320 288 L320 340 L0 340 Z" fill="#244635" />
+                        <path d="M42 260 C44 206 44 156 40 112" stroke="#234333" strokeWidth="5" strokeLinecap="round" fill="none" />
+                        <path d="M40 144 C18 126 14 106 16 90 C36 98 48 112 40 144 Z" fill="#315b41" />
+                        <path d="M42 168 C66 142 82 126 88 102 C60 110 44 128 42 168 Z" fill="#3f6c4b" />
+                        <path d="M41 202 C18 186 6 166 6 148 C28 156 44 174 41 202 Z" fill="#2c543c" />
+                        <path d="M273 278 C268 232 262 198 250 166" stroke="#224031" strokeWidth="4" strokeLinecap="round" fill="none" />
+                        <path d="M258 190 C280 170 286 150 284 130 C264 142 254 160 258 190 Z" fill="#355f45" />
+                        <path d="M266 226 C242 208 232 188 234 170 C254 180 268 198 266 226 Z" fill="#3e6a4b" />
+                        <path d="M146 280 C146 250 148 222 156 194" stroke="#203b2d" strokeWidth="3" strokeLinecap="round" fill="none" />
+                        <circle cx="157" cy="184" r="18" fill="#d98461" />
+                        <circle cx="139" cy="204" r="12" fill="#e7a47e" />
+                        <circle cx="174" cy="204" r="13" fill="#cf7553" />
+                        <circle cx="158" cy="210" r="10" fill="#f0bd8c" />
+                        <path d="M196 300 L238 300 L228 322 L206 322 Z" fill="#b45e43" />
+                        <path d="M202 286 C202 268 206 254 217 246 C228 254 232 268 232 286 Z" fill="#d97958" />
+                        <path d="M217 286 L217 264" stroke="#6a3528" strokeWidth="2" strokeLinecap="round" />
+                      </svg>
+                    </div>
                   </div>
-                </div>
 
-                <div className="ds-services">
-                  <Target id="service-1" as="article" className="ds-service">
-                    <span className="ds-num">01 / DESIGN</span>
-                    <h3>Garden design</h3>
-                    <p>Planting plans, paths, lighting and everything in between.</p>
-                  </Target>
-                  <Target id="service-2" as="article" className="ds-service">
-                    <span className="ds-num">02 / PLANTING</span>
-                    <h3>Planting</h3>
-                    <p>Right plant, right place, chosen for how you actually live outside.</p>
-                  </Target>
-                  <Target id="service-3" as="article" className="ds-service">
-                    <span className="ds-num">03 / CARE</span>
-                    <h3>Garden care</h3>
-                    <p>Seasonal tending so the garden gets better every year.</p>
-                  </Target>
-                </div>
+                  <div className="ds-services">
+                    <SiteTarget
+                      id="service-1"
+                      as="article"
+                      className="ds-service"
+                      picking={picking}
+                      active={composerFor === 'service-1'}
+                      pins={pinsByTarget['service-1'] ?? []}
+                      onPick={handleTargetPick}
+                    >
+                      <span className="ds-num">01 / DESIGN</span>
+                      <h3>Garden design</h3>
+                      <p>Planting plans, paths, lighting and everything in between.</p>
+                    </SiteTarget>
+                    <SiteTarget
+                      id="service-2"
+                      as="article"
+                      className="ds-service"
+                      picking={picking}
+                      active={composerFor === 'service-2'}
+                      pins={pinsByTarget['service-2'] ?? []}
+                      onPick={handleTargetPick}
+                    >
+                      <span className="ds-num">02 / PLANTING</span>
+                      <h3>Planting</h3>
+                      <p>Right plant, right place, chosen for how you actually live outside.</p>
+                    </SiteTarget>
+                    <SiteTarget
+                      id="service-3"
+                      as="article"
+                      className="ds-service"
+                      picking={picking}
+                      active={composerFor === 'service-3'}
+                      pins={pinsByTarget['service-3'] ?? []}
+                      onPick={handleTargetPick}
+                    >
+                      <span className="ds-num">03 / CARE</span>
+                      <h3>Garden care</h3>
+                      <p>Seasonal tending so the garden gets better every year.</p>
+                    </SiteTarget>
+                  </div>
 
-                <Target id="testimonial" as="blockquote" className="ds-quote">
-                  “We asked for a garden. They gave us a room without a ceiling.”
-                  <footer>— Priya &amp; Tom, Bandra</footer>
-                </Target>
+                  <SiteTarget
+                    id="testimonial"
+                    as="blockquote"
+                    className="ds-quote"
+                    picking={picking}
+                    active={composerFor === 'testimonial'}
+                    pins={pinsByTarget['testimonial'] ?? []}
+                    onPick={handleTargetPick}
+                  >
+                    “We asked for a garden. They gave us a room without a ceiling.”
+                    <footer>Priya &amp; Tom, Bandra</footer>
+                  </SiteTarget>
+                </div>
 
                 {composerFor && composerTarget ? (
-                  <div className="demo-composer" role="dialog" aria-label={`Note on ${composerTarget.name}`}>
-                    <div className="demo-composer-head">
-                      <span className="demo-composer-target" title={composerTarget.selector}>
-                        <i />
-                        {composerTarget.selector}
-                      </span>
-                      <button
-                        type="button"
-                        className="demo-composer-close"
-                        onClick={closeComposer}
-                        aria-label="Close note composer"
-                      >
-                        <X size={15} aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    <div className="demo-types" role="group" aria-label="Note type">
-                      {NOTE_TYPES.map((type) => (
-                        <button
-                          key={type.id}
-                          type="button"
-                          className={`demo-type-btn type-${type.id}`}
-                          aria-pressed={draftType === type.id}
-                          onClick={() => setDraftType(type.id)}
-                        >
-                          <span className="demo-type-icon" aria-hidden="true" />
-                          {type.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <label className="sr-only" htmlFor="demo-note-text">
-                      What should change?
-                    </label>
-                    <textarea
-                      id="demo-note-text"
-                      ref={textareaRef}
-                      className="demo-textarea"
-                      placeholder="Tell the studio what you want — in your own words."
-                      value={draftText}
-                      onChange={(event) => setDraftText(event.target.value)}
-                      onKeyDown={(event) => {
-                        if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') addNote()
-                        if (event.key === 'Escape') closeComposer()
-                      }}
-                    />
-
-                    <div className="demo-composer-foot">
-                      <span className="demo-context">
-                        <b>Auto-captured with this note</b>
-                        page / · 1440×900 · selector · element context
-                      </span>
-                      <div className="demo-composer-actions">
-                        <button type="button" className="btn btn-ghost btn-sm" onClick={closeComposer}>
-                          Cancel
-                        </button>
+                  <div className="demo-composer-wrap">
+                    <div
+                      className="demo-composer"
+                      role="dialog"
+                      aria-label={`New note on ${composerTarget.name}`}
+                    >
+                      <div className="demo-composer-head">
+                        <span className="demo-composer-target" title={composerTarget.selector}>
+                          <i aria-hidden="true" />
+                          {composerTarget.selector}
+                        </span>
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
-                          disabled={!draftText.trim()}
-                          onClick={addNote}
+                          className="demo-composer-close"
+                          onClick={closeComposer}
+                          aria-label="Close note"
                         >
-                          Pin note
+                          <X size={15} aria-hidden="true" />
                         </button>
+                      </div>
+
+                      <div className="demo-types" role="group" aria-label="Note type">
+                        {NOTE_TYPES.map((type) => (
+                          <button
+                            key={type.id}
+                            type="button"
+                            className={`demo-type-btn type-${type.id}`}
+                            aria-pressed={draftType === type.id}
+                            onClick={() => setDraftType(type.id)}
+                          >
+                            {type.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <label className="sr-only" htmlFor="demo-note-text">
+                        What should change?
+                      </label>
+                      <textarea
+                        id="demo-note-text"
+                        ref={textareaRef}
+                        className="demo-textarea"
+                        rows={3}
+                        placeholder="What should change? Say it in your own words."
+                        value={draftText}
+                        onChange={(event) => setDraftText(event.target.value)}
+                        onKeyDown={(event) => {
+                          if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') addNote()
+                          if (event.key === 'Escape') closeComposer()
+                        }}
+                      />
+
+                      <div className="demo-composer-foot">
+                        <span className="demo-context">Page, element, and screen size are saved with it.</span>
+                        <div className="demo-composer-actions">
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={closeComposer}>
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            disabled={!draftText.trim()}
+                            onClick={addNote}
+                          >
+                            Pin note
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
                 ) : null}
               </div>
-            </div>
 
-            <div className="demo-browser-toolbar">
-              <button
-                type="button"
-                className="demo-mode-btn"
-                aria-pressed={picking}
-                onClick={() => {
-                  setPicking((value) => !value)
-                  if (picking) closeComposer()
-                }}
-              >
-                <i aria-hidden="true" />
-                {picking ? 'Comment mode on' : 'Comment mode off'}
-              </button>
-              <span className="demo-toolbar-meta">
-                <b>
+              <div className="demo-browser-foot">
+                <button
+                  type="button"
+                  className="demo-mode-btn"
+                  aria-pressed={picking}
+                  onClick={togglePicking}
+                >
                   <i aria-hidden="true" />
-                  {notes.length} {notes.length === 1 ? 'note' : 'notes'}
-                </b>
-                {draftCount > 0 ? <span>· {draftCount} draft</span> : null}
-              </span>
+                  {picking ? 'Comment mode on' : 'Comment mode off'}
+                </button>
+                <span className="demo-browser-count">
+                  {notes.length} {notes.length === 1 ? 'pin' : 'pins'} on this page
+                </span>
+              </div>
             </div>
           </div>
 
-          <aside className="demo-panel" aria-label="Studio inbox preview">
+          <aside
+            className="demo-pane demo-panel"
+            id="demo-pane-studio"
+            data-active={view === 'studio'}
+            aria-label="Studio inbox preview"
+          >
             <div className="demo-panel-head">
               <div>
-                <span className="demo-panel-overline">Studio view</span>
-                <h3>Inbox</h3>
+                <span className="demo-role demo-role-studio">
+                  <i aria-hidden="true" />
+                  Studio inbox
+                </span>
+                <h3>Marlow &amp; Moss</h3>
               </div>
-              <span className="demo-demo-tag">
-                <i aria-hidden="true" />
-                Demo data
-              </span>
+              <span className="demo-demo-tag">Live preview</span>
             </div>
 
-            <div className="demo-tabs" role="tablist" aria-label="Studio preview">
+            <div className="demo-tabs" role="tablist" aria-label="Studio panel">
               <button
+                ref={inboxTabRef}
                 type="button"
                 role="tab"
                 id="demo-tab-inbox"
                 aria-selected={panelTab === 'inbox'}
                 aria-controls="demo-panel-inbox"
+                tabIndex={panelTab === 'inbox' ? 0 : -1}
                 className="demo-tab"
                 onClick={() => setPanelTab('inbox')}
+                onKeyDown={handleTabKeys}
               >
                 Inbox
                 <span className="demo-tab-count">{notes.length}</span>
               </button>
               <button
+                ref={packetTabRef}
                 type="button"
                 role="tab"
-                id="demo-tab-agent"
-                aria-selected={panelTab === 'agent'}
-                aria-controls="demo-panel-agent"
+                id="demo-tab-packet"
+                aria-selected={panelTab === 'packet'}
+                aria-controls="demo-panel-packet"
+                tabIndex={panelTab === 'packet' ? 0 : -1}
                 className="demo-tab"
-                onClick={() => setPanelTab('agent')}
+                onClick={() => setPanelTab('packet')}
+                onKeyDown={handleTabKeys}
               >
                 <FileCode2 size={13} aria-hidden="true" />
-                Agent handoff
+                Fix packet
               </button>
             </div>
 
@@ -590,130 +749,146 @@ export function InteractiveDemo() {
                   id="demo-panel-inbox"
                   role="tabpanel"
                   aria-labelledby="demo-tab-inbox"
+                  className="demo-panel-pane"
                 >
-                  {notes.length === 0 ? (
-                    <div className="inbox-empty">
-                      <div className="inbox-empty-art" aria-hidden="true">
-                        <Inbox size={32} strokeWidth={1.7} />
-                      </div>
-                      <h4>Your studio inbox is quiet.</h4>
-                      <p>
-                        Click any element on the site, write a note, and pin it. Drafts wait here
-                        until you hit send.
-                      </p>
-                      <button type="button" className="btn btn-secondary btn-sm" onClick={runSample}>
-                        <Sparkles size={14} aria-hidden="true" />
-                        Run a sample review
-                      </button>
-                      <span className="inbox-empty-hint">
-                        <MousePointer2 size={12} aria-hidden="true" />
-                        Comment mode is on
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      {delivered && sentCount > 0 ? (
-                        <div className="delivery-receipt">
-                          <span className="delivery-receipt-icon" aria-hidden="true">
-                            <Check size={14} strokeWidth={2.4} />
-                          </span>
-                          <div>
-                            <b>
-                              {sentCount} {sentCount === 1 ? 'note' : 'notes'} delivered
-                            </b>
-                            <span>Email · Slack #client-review · Google Chat</span>
-                          </div>
+                  {receipt ? (
+                    <div className="demo-receipt" role="status">
+                      <div className="demo-receipt-head">
+                        <span className="demo-receipt-check" aria-hidden="true">
+                          <Check size={15} strokeWidth={2.6} />
+                        </span>
+                        <div>
+                          <b>
+                            {receipt.count} {receipt.count === 1 ? 'note' : 'notes'} sent to your studio
+                          </b>
+                          <span>One message per channel, {receipt.at}</span>
                         </div>
-                      ) : null}
-
-                      <div className="inbox-list">
-                        {notes.map((note, index) => {
-                          const target = TARGETS[note.targetId]
-                          return (
-                            <article
-                              key={note.id}
-                              className={`note-card ${
-                                note.status === 'resolved' ? 'note-card-resolved' : ''
-                              }`}
-                            >
-                              <div className="note-card-top">
-                                <span className="note-target" title={target.selector}>
-                                  <span
-                                    className={`note-pin note-pin-${note.status}`}
-                                    aria-hidden="true"
-                                  >
-                                    {index + 1}
-                                  </span>
-                                  {target.selector}
-                                </span>
-                                <span className={`note-status note-status-${note.status}`}>
-                                  {STATUS_LABEL[note.status]}
-                                </span>
-                              </div>
-                              <div className="note-type-line">
-                                <i aria-hidden="true" />
-                                {TYPE_LABEL[note.type]}
-                              </div>
-                              <p className="note-text">{note.text}</p>
-                              <div className="note-meta">
-                                <span>page /</span>
-                                <span>1440×900</span>
-                                <span>selector + element</span>
-                              </div>
-                              {note.status !== 'draft' ? (
-                                <button
-                                  type="button"
-                                  className={`note-resolve-btn ${
-                                    note.status === 'resolved' ? 'is-resolved' : ''
-                                  }`}
-                                  onClick={() => toggleStatus(note.id)}
-                                >
-                                  {note.status === 'resolved' ? (
-                                    <>
-                                      <Undo2 size={12} aria-hidden="true" />
-                                      Reopen note
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Check size={12} aria-hidden="true" />
-                                      Mark resolved
-                                    </>
-                                  )}
-                                </button>
-                              ) : null}
-                            </article>
-                          )
-                        })}
                       </div>
-                    </>
-                  )}
+                      <ul className="demo-receipt-channels" aria-label="Delivered to">
+                        <li>
+                          <img src="/integrations/email.svg" alt="" width={15} height={15} />
+                          Email
+                          <Check size={12} aria-hidden="true" />
+                        </li>
+                        <li>
+                          <img src="/integrations/slack.svg" alt="" width={15} height={15} />
+                          Slack #client-review
+                          <Check size={12} aria-hidden="true" />
+                        </li>
+                        <li>
+                          <img src="/integrations/google-chat.svg" alt="" width={15} height={15} />
+                          Google Chat
+                          <Check size={12} aria-hidden="true" />
+                        </li>
+                      </ul>
+                    </div>
+                  ) : seedNotes.length > 0 ? (
+                    <div className="demo-brief">
+                      <span className="demo-brief-icon" aria-hidden="true">
+                        <Inbox size={14} />
+                      </span>
+                      <p>
+                        <b>Maya left {seedNotes.length} notes</b> from the review link. Add your own
+                        with comment mode.
+                      </p>
+                    </div>
+                  ) : null}
+
+                  <div className="dc-list">
+                    {notes.map((note, index) => {
+                      const ordinal = index + 1
+                      const target = TARGETS[note.targetId]
+                      return (
+                        <article
+                          key={note.id}
+                          className={`dc-card dc-card-${note.status}`}
+                        >
+                          <div className="dc-card-top">
+                            <span className="dc-target" title={target.selector}>
+                              <span className={`dc-pin dc-pin-${note.status}`} aria-hidden="true">
+                                {ordinal}
+                              </span>
+                              <code>{target.selector}</code>
+                            </span>
+                            <span className={`dc-status dc-status-${note.status}`}>
+                              {STATUS_LABEL[note.status]}
+                            </span>
+                          </div>
+                          <p className="dc-text">{note.text}</p>
+                          <div className="dc-meta">
+                            <span className={`dc-type dc-type-${note.type}`}>
+                              <i aria-hidden="true" />
+                              {TYPE_LABEL[note.type]}
+                            </span>
+                            <span>
+                              {note.author} · page / · 1440 × 900
+                            </span>
+                          </div>
+                          {note.status === 'draft' ? (
+                            <p className="dc-draft-hint">Draft. Send it to deliver to your studio.</p>
+                          ) : (
+                            <button
+                              type="button"
+                              className={`dc-resolve ${note.status === 'resolved' ? 'is-resolved' : ''}`}
+                              onClick={() => toggleStatus(note.id)}
+                              aria-label={
+                                note.status === 'resolved'
+                                  ? `Reopen note ${ordinal}`
+                                  : `Mark note ${ordinal} resolved`
+                              }
+                            >
+                              {note.status === 'resolved' ? (
+                                <>
+                                  <RotateCcw size={12} aria-hidden="true" />
+                                  Reopen
+                                </>
+                              ) : (
+                                <>
+                                  <Check size={12} aria-hidden="true" />
+                                  Mark resolved
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </article>
+                      )
+                    })}
+                  </div>
                 </div>
               ) : (
                 <div
-                  id="demo-panel-agent"
+                  id="demo-panel-packet"
                   role="tabpanel"
-                  aria-labelledby="demo-tab-agent"
+                  aria-labelledby="demo-tab-packet"
+                  className="demo-panel-pane"
                 >
                   {sentCount === 0 ? (
-                    <div className="demo-agent-empty">
-                      <div className="inbox-empty-art" aria-hidden="true">
-                        <FileCode2 size={30} strokeWidth={1.7} />
+                    <div className="demo-empty">
+                      <div className="demo-empty-art" aria-hidden="true">
+                        <FileCode2 size={26} strokeWidth={1.7} />
                       </div>
                       <h4>Send a note first.</h4>
                       <p>
-                        The fix packet builds itself from the pinned element, your client’s words
-                        and the page context. No extra prompting.
+                        The fix packet builds itself from every pinned element and your client’s
+                        words.
                       </p>
                     </div>
                   ) : (
                     <>
                       <div className="packet-head">
-                        <span>fix-packet.md · {sentCount} notes</span>
-                        <button type="button" className="packet-copy-btn" onClick={copyPacket}>
+                        <span className="packet-file">
+                          <FileCode2 size={13} aria-hidden="true" />
+                          fix-packet.md
+                        </span>
+                        <button
+                          type="button"
+                          className={`packet-copy-btn ${copied === 'copied' ? 'is-copied' : ''}`}
+                          onClick={copyPacket}
+                        >
                           {copied === 'copied' ? (
-                            <Check size={12} aria-hidden="true" />
+                            <Check size={13} aria-hidden="true" />
                           ) : (
-                            <Copy size={12} aria-hidden="true" />
+                            <Copy size={13} aria-hidden="true" />
                           )}
                           {copied === 'copied'
                             ? 'Copied'
@@ -727,26 +902,23 @@ export function InteractiveDemo() {
                         {'\n\n'}
                         <span className="p-k">project:</span> Marlow &amp; Moss{'\n'}
                         <span className="p-k">page:</span> /{'\n'}
-                        <span className="p-k">viewport:</span> 1440 × 900{'\n'}
+                        <span className="p-k">viewport:</span> 1440 x 900{'\n'}
                         <span className="p-k">notes:</span> {sentCount}
                         {'\n\n'}
-                        {sentEntries.map(({ note, index }) => {
-                          const target = TARGETS[note.targetId]
+                        {sentEntries.map(({ note, ordinal }) => {
+                          const parts = packageNoteLines(note, ordinal)
                           return (
                             <span key={note.id}>
-                              <span className="p-h">
-                                ## {index}. {target.name} — {TYPE_LABEL[note.type]}
-                              </span>
+                              <span className="p-h">{parts.heading}</span>
                               {'\n'}
-                              <span className="p-k">- selector:</span> {target.selector}
+                              <span className="p-k">- selector:</span> {parts.selector}
                               {'\n'}
-                              <span className="p-k">- element:</span> {target.tag}
+                              <span className="p-k">- element:</span> {parts.element}
                               {'\n'}
-                              <span className="p-k">- status:</span>{' '}
-                              {STATUS_LABEL[note.status].toLowerCase()}
+                              <span className="p-k">- status:</span> {parts.status}
                               {'\n'}
                               <span className="p-k">- client note:</span>{' '}
-                              <span className="p-v">&quot;{note.text}&quot;</span>
+                              <span className="p-v">&quot;{parts.text}&quot;</span>
                               {'\n\n'}
                             </span>
                           )
@@ -756,8 +928,8 @@ export function InteractiveDemo() {
                         </span>
                       </pre>
                       <p className="packet-note">
-                        Works in Claude Code, Codex, Cursor, or any MCP client. Pinloom never runs
-                        your agent for you.
+                        Paste into Claude Code, Codex, Cursor, or any agent. Pinloom never runs your
+                        agent for you.
                       </p>
                     </>
                   )}
@@ -768,33 +940,19 @@ export function InteractiveDemo() {
             <div className="demo-panel-foot">
               {draftCount > 0 ? (
                 <>
-                  <button
-                    type="button"
-                    className="btn btn-primary demo-send-btn"
-                    onClick={sendNotes}
-                  >
+                  <button type="button" className="btn btn-primary demo-send-btn" onClick={sendNotes}>
                     <Send size={15} aria-hidden="true" />
                     Send {draftCount} {draftCount === 1 ? 'note' : 'notes'} to studio
                   </button>
                   <p className="demo-foot-caption">
-                    One message to email, Slack and Google Chat. Not three pings per note.
-                  </p>
-                </>
-              ) : sentCount > 0 ? (
-                <>
-                  <div className="demo-toolbar-meta" style={{ justifyContent: 'center' }}>
-                    <b>
-                      <CheckCheck size={14} aria-hidden="true" />
-                      {sentCount === 1 ? '1 note' : `${sentCount} notes`} in the loop
-                    </b>
-                  </div>
-                  <p className="demo-foot-caption">
-                    Resolve a note above, or open Agent handoff to see the fix packet.
+                    Delivered once to email, Slack, and Google Chat.
                   </p>
                 </>
               ) : (
-                <p className="demo-foot-caption" style={{ marginTop: 0 }}>
-                  Nothing is sent until you press send. This demo never leaves your browser.
+                <p className="demo-foot-caption">
+                  {picking
+                    ? 'Comment mode is on. Click any element on the site to add another note.'
+                    : 'Turn on comment mode to add another note.'}
                 </p>
               )}
             </div>

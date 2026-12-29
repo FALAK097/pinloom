@@ -16,7 +16,7 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { name: 'theme-color', content: '#F7F3EB' },
       { name: 'color-scheme', content: 'light' },
-      { title: 'Pinloom — Client feedback that lands on the exact element' },
+      { title: 'Pinloom · Client feedback, pinned to the exact spot' },
       {
         name: 'description',
         content:
@@ -24,23 +24,23 @@ export const Route = createRootRoute({
       },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'Pinloom' },
-      { property: 'og:title', content: 'Pinloom — Client feedback that lands on the exact element' },
+      { property: 'og:title', content: 'Pinloom · Client feedback, pinned to the exact spot' },
       {
         property: 'og:description',
         content:
-          'The open-source review layer for client websites. Point. Pin. Ship.',
+          'Client feedback for web studios, pinned to the exact spot.',
       },
-      { property: 'og:url', content: 'https://pinloom.dev' },
-      { property: 'og:image', content: 'https://pinloom.dev/og.png' },
+      { property: 'og:url', content: 'https://pinloom.morrowoodstudio.dev' },
+      { property: 'og:image', content: 'https://pinloom.morrowoodstudio.dev/og.png' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'Pinloom — Client feedback that lands on the exact element' },
+      { name: 'twitter:title', content: 'Pinloom · Client feedback, pinned to the exact spot' },
       {
         name: 'twitter:description',
-        content: 'The open-source review layer for client websites. Point. Pin. Ship.',
+        content: 'Client feedback for web studios, pinned to the exact spot.',
       },
-      { name: 'twitter:image', content: 'https://pinloom.dev/og.png' },
+      { name: 'twitter:image', content: 'https://pinloom.morrowoodstudio.dev/og.png' },
     ],
     links: [
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
@@ -82,9 +82,9 @@ function NotFound() {
         <Link to="/" className="btn btn-primary">
           Back to Pinloom
         </Link>
-        <Link to="/docs" className="btn btn-secondary">
-          Read the docs
-        </Link>
+        <a href="/signup" className="btn btn-secondary">
+          Start free
+        </a>
       </div>
       <div className="mt-16">
         <Logo />

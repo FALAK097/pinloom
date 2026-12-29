@@ -1,0 +1,778 @@
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Link2,
+  MessageSquare,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+  TriangleAlert,
+  User,
+} from 'lucide-react'
+import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
+
+import { useDashboard } from '../components/dashboard/DashboardShell'
+import { cx, formatShortDate, initials, prettyUrl, projectTileColor, reviewLinkState } from '../components/dashboard/format'
+import { NoteCard, NoteDrawer, NoteListSkeleton } from '../components/dashboard/notes'
+import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
+import {
+  ConfirmDialog,
+  CopyButton,
+  Field,
+  InlineNotice,
+  Spinner,
+  StatusPill,
+} from '../components/dashboard/ui'
+import {
+  ApiError,
+  createReviewLink,
+  deleteProject,
+  errorMessage,
+  getProject,
+  listNotes,
+  revokeReviewLink,
+  type Note,
+  type ProjectDetail,
+  type ReviewLink,
+} from '../lib/dashboard-client'
+
+export const Route = createFileRoute('/app/projects/$projectId')({
+  head: () => ({
+    meta: [{ title: 'Project setup | Pinloom Studio' }],
+  }),
+  component: ProjectDetailPage,
+})
+
+const WIDGET_SCRIPT_BASE = 'https://pinloom.morrowoodstudio.dev/widget.js'
+
+function resolveLinkUrl(link: ReviewLink): string {
+  const raw = link.url?.trim()
+  if (raw) {
+    if (/^https?:\/\//i.test(raw)) return raw
+    if (raw.startsWith('/')) {
+      return typeof window !== 'undefined' ? `${window.location.origin}${raw}` : raw
+    }
+  }
+  if (link.token) {
+    const origin = typeof window !== 'undefined' ? window.location.origin : ''
+    return `${origin}/r/${link.token}`
+  }
+  return ''
+}
+
+function ProjectDetailPage() {
+  const { projectId } = Route.useParams()
+  const navigate = useNavigate()
+  const { notify } = useDashboard()
+  const labelId = useId()
+  const clientId = useId()
+
+  const [detail, setDetail] = useState<ProjectDetail | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
+
+  const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const [label, setLabel] = useState('')
+  const [clientName, setClientName] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [linkError, setLinkError] = useState<string | null>(null)
+  const [linkUpgrade, setLinkUpgrade] = useState(false)
+  const [newestLinkId, setNewestLinkId] = useState<string | null>(null)
+  const [revokeConfirmId, setRevokeConfirmId] = useState<string | null>(null)
+  const [revokingId, setRevokingId] = useState<string | null>(null)
+  const [linkActionError, setLinkActionError] = useState<string | null>(null)
+
+  const [notes, setNotes] = useState<Note[]>([])
+  const [notesLoading, setNotesLoading] = useState(true)
+  const [notesError, setNotesError] = useState<string | null>(null)
+  const [notesKey, setNotesKey] = useState(0)
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setError(null)
+    setNotFound(false)
+    setDetail(null)
+    setNotes([])
+    setSelectedNoteId(null)
+    setNewestLinkId(null)
+    setLinkError(null)
+    setLinkUpgrade(false)
+    getProject(projectId)
+      .then((data) => {
+        if (cancelled) return
+        setDetail(data)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        if (err instanceof ApiError && err.status === 404) {
+          setNotFound(true)
+        } else {
+          setError(errorMessage(err, 'We could not load this project. Try again.'))
+        }
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [projectId, reloadKey])
+
+  const loadedProjectId = detail?.project.id ?? null
+
+  useEffect(() => {
+    if (!loadedProjectId) return
+    let cancelled = false
+    setNotesLoading(true)
+    setNotesError(null)
+    listNotes({ projectId: loadedProjectId, status: 'all', limit: 100 })
+      .then((list) => {
+        if (cancelled) return
+        setNotes(list)
+        setNotesLoading(false)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        setNotesError(errorMessage(err, 'We could not load notes for this project.'))
+        setNotesLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [loadedProjectId, notesKey])
+
+  const selectedNote = useMemo(
+    () => notes.find((note) => note.id === selectedNoteId) ?? null,
+    [notes, selectedNoteId],
+  )
+
+  function handleNoteUpdate(updated: Note) {
+    const previous = notes.find((note) => note.id === updated.id)
+    setNotes((current) => current.map((note) => (note.id === updated.id ? updated : note)))
+    if (previous && previous.status !== updated.status) {
+      const delta = updated.status === 'RESOLVED' ? -1 : 1
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              project: { ...current.project, openNotes: Math.max(0, current.project.openNotes + delta) },
+            }
+          : current,
+      )
+    }
+  }
+
+  async function handleCreateLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (creating || !detail) return
+    setCreating(true)
+    setLinkError(null)
+    setLinkUpgrade(false)
+    try {
+      const link = await createReviewLink(projectId, {
+        label: label.trim() || undefined,
+        clientName: clientName.trim() || undefined,
+      })
+      const ready: ReviewLink = { ...link, url: resolveLinkUrl(link) || link.url }
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              project: { ...current.project, reviewLinksCount: current.project.reviewLinksCount + 1 },
+              reviewLinks: [ready, ...current.reviewLinks],
+            }
+          : current,
+      )
+      setNewestLinkId(ready.id)
+      setRevokeConfirmId(null)
+      setLabel('')
+      setClientName('')
+      notify('Review link created. Copy it and send it to your client.', 'success')
+    } catch (err) {
+      setLinkUpgrade(err instanceof ApiError && (err.status === 402 || err.upgrade))
+      setLinkError(errorMessage(err, 'We could not create the review link. Try again.'))
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  async function handleRevoke(linkId: string) {
+    if (revokingId) return
+    setRevokingId(linkId)
+    setLinkActionError(null)
+    try {
+      await revokeReviewLink(linkId)
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              reviewLinks: current.reviewLinks.map((link) =>
+                link.id === linkId ? { ...link, revokedAt: new Date().toISOString() } : link,
+              ),
+            }
+          : current,
+      )
+      setRevokeConfirmId(null)
+      if (newestLinkId === linkId) setNewestLinkId(null)
+      notify('Review link revoked. Clients can no longer open it.', 'success')
+    } catch (err) {
+      setLinkActionError(errorMessage(err, 'We could not revoke that link. Try again.'))
+    } finally {
+      setRevokingId(null)
+    }
+  }
+
+  async function handleDelete() {
+    if (!detail || deleting) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteProject(detail.project.id)
+      notify('Project deleted.', 'success')
+      await navigate({ to: '/app/projects', replace: true })
+    } catch (err) {
+      setDeleteError(errorMessage(err, 'We could not delete the project. Try again.'))
+      setDeleting(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="d-page" aria-busy="true" aria-label="Loading project">
+        <span className="d-skel d-skel-line" style={{ width: 110, height: 14 }} />
+        <div className="d-skel-row" style={{ marginTop: 20 }}>
+          <span className="d-skel d-skel-glyph" />
+          <div className="d-skel-stack">
+            <span className="d-skel d-skel-line" style={{ width: 220, height: 24 }} />
+            <span className="d-skel d-skel-line" style={{ width: 160, height: 12 }} />
+          </div>
+        </div>
+        <div className="d-skel" style={{ height: 320, borderRadius: 22, marginTop: 26 }} />
+        <div className="d-skel" style={{ height: 190, borderRadius: 22, marginTop: 20 }} />
+      </div>
+    )
+  }
+
+  if (notFound) {
+    return (
+      <div className="d-page">
+        <Link to="/app/projects" className="d-back-link">
+          <ArrowLeft size={15} aria-hidden="true" />
+          All projects
+        </Link>
+        <div className="d-state-card">
+          <span className="d-state-icon d-state-icon-butter" aria-hidden="true">
+            <TriangleAlert size={22} />
+          </span>
+          <h2>Project not found</h2>
+          <p>It may have been deleted, or the link is out of date.</p>
+          <div className="d-state-actions">
+            <Link to="/app/projects" className="d-btn d-btn-primary d-btn-sm">
+              Back to projects
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (error || !detail) {
+    return (
+      <div className="d-page">
+        <Link to="/app/projects" className="d-back-link">
+          <ArrowLeft size={15} aria-hidden="true" />
+          All projects
+        </Link>
+        <div className="d-state-card" role="alert">
+          <span className="d-state-icon d-state-icon-coral" aria-hidden="true">
+            <TriangleAlert size={22} />
+          </span>
+          <h2>We could not load this project</h2>
+          <p>{error ?? 'Try again in a moment.'}</p>
+          <div className="d-state-actions">
+            <button
+              type="button"
+              className="d-btn d-btn-primary d-btn-sm"
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const { project, reviewLinks } = detail
+  const tileColor = projectTileColor(project)
+  const snippet = `<script src="${WIDGET_SCRIPT_BASE}" data-pinloom-key="${project.publicKey}" defer></script>`
+  const newestLink = reviewLinks.find((link) => link.id === newestLinkId) ?? null
+  const newestUrl = newestLink ? resolveLinkUrl(newestLink) : ''
+  const latestActive = reviewLinks.find((link) => reviewLinkState(link) === 'active') ?? null
+  const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive) : ''
+
+  return (
+    <div className="d-page">
+      <Link to="/app/projects" className="d-back-link">
+        <ArrowLeft size={15} aria-hidden="true" />
+        All projects
+      </Link>
+
+      <header className="d-project-head">
+        <div className="d-project-head-main">
+          <span className="d-project-glyph d-project-glyph-lg" style={{ background: tileColor }} aria-hidden="true">
+            {initials(project.name).slice(0, 1)}
+          </span>
+          <div className="d-project-head-text">
+            <h1 className="d-page-title">{project.name}</h1>
+            <div className="d-project-head-meta">
+              {project.siteUrl ? (
+                <a href={project.siteUrl} target="_blank" rel="noreferrer" className="d-project-url d-project-url-lg">
+                  <span>{prettyUrl(project.siteUrl)}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="d-muted">No site URL</span>
+              )}
+              <span className="d-meta-dot" aria-hidden="true" />
+              <span>{project.openNotes} open</span>
+              <span className="d-meta-dot" aria-hidden="true" />
+              <span>{project.totalNotes} total notes</span>
+            </div>
+          </div>
+        </div>
+        <div className="d-project-head-actions">
+          <button type="button" className="d-btn d-btn-secondary d-btn-sm" onClick={() => setEditOpen(true)}>
+            <Pencil size={14} aria-hidden="true" />
+            Edit
+          </button>
+          <button
+            type="button"
+            className="d-btn d-btn-ghost d-btn-sm d-btn-ghost-danger"
+            onClick={() => {
+              setDeleteError(null)
+              setDeleteOpen(true)
+            }}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+            Delete
+          </button>
+        </div>
+      </header>
+
+      <section className="d-setup" aria-labelledby="setup-title">
+        <div className="d-setup-head">
+          <div>
+            <p className="d-eyebrow">Setup</p>
+            <h2 id="setup-title">Get Pinloom live in three steps</h2>
+          </div>
+          <span className="d-setup-time">
+            <Clock size={14} aria-hidden="true" />
+            About 2 minutes
+          </span>
+        </div>
+
+        <ol className="d-steps">
+          <li className="d-step">
+            <span className="d-step-num" aria-hidden="true">
+              1
+            </span>
+            <div className="d-step-body">
+              <h3>Add the script to your site</h3>
+              <p>
+                Paste this before the closing <code>&lt;/body&gt;</code> tag on every page you want clients
+                to review.
+              </p>
+              <div className="d-snippet">
+                <pre>
+                  <code>{snippet}</code>
+                </pre>
+                <CopyButton value={snippet} label="Copy script" copiedLabel="Copied" variant="dark" size="sm" />
+              </div>
+              <p className="d-step-note">
+                Site builders: add it as a custom code block in the footer. React or Next.js: put it in your
+                root layout. No other setup needed.
+              </p>
+            </div>
+          </li>
+
+          <li className="d-step">
+            <span className="d-step-num" aria-hidden="true">
+              2
+            </span>
+            <div className="d-step-body">
+              <h3>Create a review link</h3>
+              <p>
+                A private link for one client or one round. It opens your live site with the Pinloom pin
+                tool turned on.
+              </p>
+
+              <form className="d-link-form" onSubmit={handleCreateLink}>
+                <Field label="Label" htmlFor={labelId} optional hint="For you, like Homepage round 1.">
+                  <input
+                    id={labelId}
+                    className="d-input"
+                    type="text"
+                    value={label}
+                    onChange={(event) => setLabel(event.target.value)}
+                    placeholder="Homepage review"
+                    maxLength={80}
+                    disabled={creating}
+                    autoComplete="off"
+                  />
+                </Field>
+                <Field label="Client name" htmlFor={clientId} optional hint="Shown on notes so you know who wrote them.">
+                  <input
+                    id={clientId}
+                    className="d-input"
+                    type="text"
+                    value={clientName}
+                    onChange={(event) => setClientName(event.target.value)}
+                    placeholder="Dana at Acme"
+                    maxLength={80}
+                    disabled={creating}
+                    autoComplete="off"
+                  />
+                </Field>
+                <button type="submit" className="d-btn d-btn-primary d-link-submit" disabled={creating}>
+                  {creating ? <Spinner size={15} /> : <Plus size={16} aria-hidden="true" />}
+                  <span>{creating ? 'Creating...' : 'Create review link'}</span>
+                </button>
+              </form>
+
+              {linkError ? (
+                linkUpgrade ? (
+                  <InlineNotice
+                    tone="upgrade"
+                    title="Review link limit reached"
+                    action={
+                      <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm">
+                        See plans
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </Link>
+                    }
+                  >
+                    {linkError}
+                  </InlineNotice>
+                ) : (
+                  <InlineNotice tone="error">{linkError}</InlineNotice>
+                )
+              ) : null}
+
+              {newestLink && newestUrl ? (
+                <div className="d-new-link" role="status">
+                  <div className="d-new-link-head">
+                    <span className="d-new-link-icon" aria-hidden="true">
+                      <CheckCircle2 size={17} />
+                    </span>
+                    <div>
+                      <strong>Review link ready</strong>
+                      <span>
+                        {newestLink.clientName ? `Send this to ${newestLink.clientName}.` : 'Send this to your client.'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="d-new-link-row">
+                    <code>{newestUrl}</code>
+                    <div className="d-new-link-actions">
+                      <CopyButton value={newestUrl} label="Copy link" copiedLabel="Copied" variant="dark" size="sm" />
+                      <a href={newestUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-secondary d-btn-sm">
+                        <ExternalLink size={14} aria-hidden="true" />
+                        Open
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {linkActionError ? (
+                <p className="d-inline-error" role="alert">
+                  {linkActionError}
+                </p>
+              ) : null}
+
+              {reviewLinks.length > 0 ? (
+                <ul className="d-link-list" aria-label="Review links">
+                  {reviewLinks.map((link) => (
+                    <ReviewLinkRow
+                      key={link.id}
+                      link={link}
+                      highlighted={link.id === newestLinkId}
+                      confirming={revokeConfirmId === link.id}
+                      busy={revokingId === link.id}
+                      actionsDisabled={Boolean(revokingId) && revokingId !== link.id}
+                      onAskRevoke={() => setRevokeConfirmId(link.id)}
+                      onCancelRevoke={() => setRevokeConfirmId(null)}
+                      onConfirmRevoke={() => void handleRevoke(link.id)}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="d-link-empty">No review links yet. Create one above, then copy it in step 3.</p>
+              )}
+            </div>
+          </li>
+
+          <li className="d-step">
+            <span className="d-step-num" aria-hidden="true">
+              3
+            </span>
+            <div className="d-step-body">
+              <h3>Share it with your client</h3>
+              <p>
+                Send the review link by email or chat. Your client opens it, clicks any element they want
+                changed, and leaves a note. No account needed.
+              </p>
+              <div className="d-step3-row">
+                {latestActiveUrl ? (
+                  <CopyButton value={latestActiveUrl} label="Copy latest active link" copiedLabel="Copied" variant="secondary" size="sm" />
+                ) : (
+                  <span className="d-hint">Create a review link in step 2 first.</span>
+                )}
+                <Link to="/app/integrations" className="d-textlink">
+                  Send new notes to Slack or email
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </li>
+        </ol>
+
+        <div className="d-how">
+          <span className="d-how-icon" aria-hidden="true">
+            <Sparkles size={15} />
+          </span>
+          <p>
+            <strong>How it works:</strong> your client pins a note on their site, it lands in your inbox, and
+            you can reply, resolve, or copy a fix packet for your AI agent.{' '}
+          </p>
+        </div>
+      </section>
+
+      <section className="d-panel" aria-labelledby="project-notes-title">
+        <div className="d-panel-head">
+          <div>
+            <h2 id="project-notes-title">Feedback on this project</h2>
+            <p>Notes pinned on this site, newest first.</p>
+          </div>
+          <Link to="/app" search={{ projectId: project.id }} className="d-btn d-btn-secondary d-btn-sm">
+            Open in inbox
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+
+        {notesLoading ? (
+          <NoteListSkeleton count={2} />
+        ) : notesError ? (
+          <div className="d-inline-state" role="alert">
+            <p>{notesError}</p>
+            <button
+              type="button"
+              className="d-btn d-btn-secondary d-btn-sm"
+              onClick={() => setNotesKey((key) => key + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        ) : notes.length === 0 ? (
+          <div className="d-notes-empty">
+            <span className="d-notes-empty-icon" aria-hidden="true">
+              <MessageSquare size={20} />
+            </span>
+            <div>
+              <strong>No notes yet</strong>
+              <p>Share an active review link above. Client notes will show up here and in your inbox.</p>
+            </div>
+          </div>
+        ) : (
+          <ul className="d-note-list" aria-label="Project notes">
+            {notes.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                showProject={false}
+                active={note.id === selectedNoteId}
+                onOpen={(next) => setSelectedNoteId(next.id)}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <ProjectFormModal
+        open={editOpen}
+        mode="edit"
+        project={project}
+        onClose={() => setEditOpen(false)}
+        onSaved={(updated) => {
+          setDetail((current) =>
+            current
+              ? {
+                  ...current,
+                  project: {
+                    ...current.project,
+                    name: updated.name,
+                    siteUrl: updated.siteUrl,
+                    publicKey: updated.publicKey || current.project.publicKey,
+                  },
+                }
+              : current,
+          )
+          setEditOpen(false)
+          notify('Project updated.', 'success')
+        }}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        title={`Delete ${project.name}?`}
+        description={
+          <>
+            This removes the project, its review links, and every note inside it. Clients with an open review
+            link will see that the review is no longer available. This cannot be undone.
+          </>
+        }
+        confirmLabel={deleting ? 'Deleting...' : 'Delete project'}
+        loading={deleting}
+        error={deleteError}
+        onConfirm={() => void handleDelete()}
+        onClose={() => {
+          if (!deleting) {
+            setDeleteOpen(false)
+            setDeleteError(null)
+          }
+        }}
+      />
+
+      <NoteDrawer note={selectedNote} onClose={() => setSelectedNoteId(null)} onUpdate={handleNoteUpdate} />
+    </div>
+  )
+}
+
+function ReviewLinkRow({
+  link,
+  highlighted,
+  confirming,
+  busy,
+  actionsDisabled,
+  onAskRevoke,
+  onCancelRevoke,
+  onConfirmRevoke,
+}: {
+  link: ReviewLink
+  highlighted: boolean
+  confirming: boolean
+  busy: boolean
+  actionsDisabled: boolean
+  onAskRevoke: () => void
+  onCancelRevoke: () => void
+  onConfirmRevoke: () => void
+}) {
+  const state = reviewLinkState(link)
+  const url = resolveLinkUrl(link)
+  const tone = state === 'active' ? 'mint' : state === 'expired' ? 'butter' : 'neutral'
+
+  return (
+    <li className={cx('d-link-row', state === 'revoked' && 'is-revoked', highlighted && 'is-new')}>
+      <div className="d-link-row-main">
+        <div className="d-link-row-title">
+          <strong>{link.label || 'Review link'}</strong>
+          {link.clientName ? (
+            <span className="d-link-client">
+              <User size={12} aria-hidden="true" />
+              {link.clientName}
+            </span>
+          ) : null}
+          <StatusPill tone={tone} dot>
+            {state === 'active' ? 'Active' : state === 'expired' ? 'Expired' : 'Revoked'}
+          </StatusPill>
+        </div>
+        <div className="d-link-row-url">
+          <Link2 size={13} aria-hidden="true" />
+          <code title={url || undefined}>{url || 'Link unavailable'}</code>
+        </div>
+        <div className="d-link-row-meta">
+          <span>
+            <strong>{link.openNotes}</strong> open
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <strong>{link.totalNotes}</strong> total
+          </span>
+          {link.createdAt ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Created {formatShortDate(link.createdAt)}</span>
+            </>
+          ) : null}
+          {link.expiresAt && state !== 'revoked' ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Expires {formatShortDate(link.expiresAt)}</span>
+            </>
+          ) : null}
+          {link.revokedAt ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Revoked {formatShortDate(link.revokedAt)}</span>
+            </>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="d-link-row-actions">
+        {confirming ? (
+          <div className="d-confirm-inline" role="group" aria-label="Confirm revoking this review link">
+            <span>Revoke this link?</span>
+            <button type="button" className="d-btn d-btn-secondary d-btn-xs" onClick={onCancelRevoke} disabled={busy}>
+              Keep
+            </button>
+            <button type="button" className="d-btn d-btn-danger d-btn-xs" onClick={onConfirmRevoke} disabled={busy}>
+              {busy ? 'Revoking...' : 'Revoke'}
+            </button>
+          </div>
+        ) : state === 'revoked' ? (
+          <span className="d-link-revoked">Clients can no longer open it</span>
+        ) : (
+          <>
+            <CopyButton
+              value={url}
+              label="Copy"
+              copiedLabel="Copied"
+              size="sm"
+              variant="secondary"
+              disabled={!url || actionsDisabled}
+            />
+            {url ? (
+              <a href={url} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
+                <ExternalLink size={14} aria-hidden="true" />
+                Open
+              </a>
+            ) : null}
+            <button
+              type="button"
+              className="d-btn d-btn-ghost d-btn-sm d-btn-ghost-danger"
+              onClick={onAskRevoke}
+              disabled={actionsDisabled}
+            >
+              Revoke
+            </button>
+          </>
+        )}
+      </div>
+    </li>
+  )
+}

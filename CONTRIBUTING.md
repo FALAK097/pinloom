@@ -5,7 +5,7 @@ Thanks for being here. Pinloom is early; small, focused pull requests are the fa
 ## Before you build
 
 1. Open an issue for anything larger than a typo or one-file fix. Describe the client/studio problem first, then the proposed change.
-2. Check the [roadmap](docs/roadmap.md) and [architecture](docs/architecture.md) to see whether the phase is already planned or explicitly out of scope.
+2. Keep changes focused on the core loop: projects, review links, widget, inbox, delivery and billing.
 3. For UI changes, include before/after screenshots at 1440px and 390px. We review in Ardia/Chromium.
 
 ## Local setup
@@ -35,7 +35,7 @@ Node 22.12+ and pnpm 12 are expected. Do not add Next.js or a server-side site p
 - [ ] The change is scoped to one problem and linked to an issue where one exists.
 - [ ] `pnpm typecheck` and `pnpm build` pass.
 - [ ] Tests added/updated for logic, API contracts or widget behavior as appropriate.
-- [ ] Docs updated in the same PR (this README, `docs/*`, `/docs` route, env example) when behaviour or setup changes.
+- [ ] README and `.dev.vars.example` updated in the same PR when behaviour or setup changes.
 - [ ] UI change has screenshots at desktop and mobile, including keyboard/focus states.
 - [ ] No secrets, note text or reviewer PII in logs, fixtures or analytics.
 - [ ] No shipped-status claim was changed to “live” before the phase acceptance criteria pass.

@@ -7,7 +7,6 @@ Pinloom handles client feedback, screenshots and OAuth-connected destinations on
 | Version | Supported |
 |---|---|
 | `main` (pre-1.0) | ✅ Security fixes land on `main` |
-| Latest published widget | ✅ until 12 months after a major release |
 
 ## Reporting a vulnerability
 
@@ -50,4 +49,4 @@ We aim to acknowledge within 2 business days and to give a remediation plan with
 - Composio tool calls are allow-listed presets with destructive tools disabled; tokens stay at Composio.
 - No secrets in the repository. Use `.dev.vars` / Cloudflare secrets.
 
-See [docs/architecture.md](docs/architecture.md) for the full design and Phase 1 security checklist.
+See the Security design notes above and the server modules under `apps/web/src/server/` for implementation details.
