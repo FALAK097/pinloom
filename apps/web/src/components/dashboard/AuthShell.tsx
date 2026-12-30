@@ -1,30 +1,23 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Check, ClipboardCopy, Eye, EyeOff } from 'lucide-react'
+import { ArrowLeft, Check, Eye, EyeOff } from 'lucide-react'
 import { useState, type ReactNode, type RefObject } from 'react'
 
 import { Logo, LogoMark } from '../Brand'
 import { Container } from '../Container'
-import { MeshGradient } from '../gradients/mesh-gradient'
 import { cx } from './format'
 
 export function GoogleAuthButton({
   mode,
   invite,
-  plan,
-  interval,
   disabled = false,
 }: {
   mode: 'login' | 'signup'
   invite?: string
-  plan?: 'pro'
-  interval?: 'monthly' | 'annual'
   disabled?: boolean
 }) {
   const params = new URLSearchParams()
   params.set('mode', mode)
   if (invite) params.set('invite', invite)
-  if (plan) params.set('plan', plan)
-  if (interval) params.set('interval', interval)
   const href = `/api/auth/google?${params.toString()}`
 
   return (
@@ -95,7 +88,7 @@ export function AuthShell({
   return (
     <div className="auth-page">
       <Link to="/" className="auth-home-link" aria-label="Back to Home" title="Back to Home">
-        <ArrowLeft size={18} aria-hidden="true" />
+        <ArrowLeft size={16} aria-hidden="true" />
       </Link>
       <Container className="auth-layout">
         <section className="auth-panel" aria-label="Account">
@@ -119,19 +112,7 @@ export function AuthShell({
         </section>
 
         <aside className="auth-side" aria-hidden="true">
-          <MeshGradient
-            className="auth-side-bg"
-            colors={['#FAF8F6', '#FDEBE4', '#F2ECE6', '#F6D4C7']}
-            background="#F7F5F3"
-            speed={0.2}
-            grain={0.08}
-            blur={0.78}
-            maxDpr={1.25}
-          />
-          <div className="auth-side-scrim" />
-
           <div className="auth-side-inner">
-            <p className="section-pill auth-side-eyebrow">For web studios</p>
             <h2>Client feedback that lands on the exact element.</h2>
             <p className="auth-side-lede">
               Stop translating cropped screenshots and email threads. Clients pin a note right on
@@ -141,61 +122,46 @@ export function AuthShell({
             <ul className="auth-points">
               <li>
                 <span className="auth-point-icon">
-                  <Check size={13} strokeWidth={2.8} />
+                  <Check size={14} />
                 </span>
                 No client accounts. Just one private link.
               </li>
               <li>
                 <span className="auth-point-icon">
-                  <Check size={13} strokeWidth={2.8} />
+                  <Check size={14} />
                 </span>
                 Email, Slack, and Google Chat alerts built in.
               </li>
               <li>
                 <span className="auth-point-icon">
-                  <Check size={13} strokeWidth={2.8} />
+                  <Check size={14} />
                 </span>
                 Copy a markdown fix packet or connect MCP.
               </li>
             </ul>
 
-            <div className="auth-mockup-stack">
-              <div className="auth-mockup-note">
-                <div className="auth-mockup-note-top">
-                  <span className="d-pin">#14</span>
-                  <span className="auth-mockup-project">Kova Studio</span>
-                  <span className="d-typechip d-typechip-sky">Change</span>
-                  <span className="auth-mockup-open">
-                    <i />
-                    Open
-                  </span>
-                </div>
-                <p className="auth-mockup-note-text">
-                  Tighten the spacing above the hero headline on desktop.
-                </p>
-                <div className="auth-mockup-note-meta">
-                  <code>h1.hero-title</code>
-                  <span>1440×900</span>
-                  <span>Maya · /</span>
-                </div>
+            <div className="auth-mockup-note">
+              <div className="auth-mockup-note-top">
+                <span className="d-pin">#14</span>
+                <span className="auth-mockup-project">Kova Studio</span>
+                <span className="d-typechip d-typechip-sky">Change</span>
+                <span className="auth-mockup-open">
+                  <i />
+                  Open
+                </span>
               </div>
-
-              <div className="auth-mockup-packet">
-                <div className="auth-mockup-packet-head">
-                  <span className="auth-mockup-packet-title">Fix packet · 1 open note</span>
-                  <span className="auth-mockup-copy">
-                    <ClipboardCopy size={12} />
-                    Copy fix packet
-                  </span>
-                </div>
-                <code className="auth-mockup-packet-code">
-                  ## Pin #14 · h1.hero-title (1440×900)
-                </code>
+              <p className="auth-mockup-note-text">
+                Tighten the spacing above the hero headline on desktop.
+              </p>
+              <div className="auth-mockup-note-meta">
+                <code>h1.hero-title</code>
+                <span>1440×900</span>
+                <span>Maya · /</span>
               </div>
             </div>
 
             <p className="auth-side-foot">
-              MIT open source <span aria-hidden="true">·</span> 7-day refund policy <span aria-hidden="true">·</span> Self-host free
+              MIT open source <span aria-hidden="true">·</span> No client accounts
             </p>
           </div>
         </aside>
@@ -303,7 +269,7 @@ export function PasswordInput({
         aria-pressed={visible}
         disabled={disabled}
       >
-        {visible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+        {visible ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
       </button>
     </div>
   )

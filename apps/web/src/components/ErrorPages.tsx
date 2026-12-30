@@ -2,10 +2,8 @@ import { Link, useRouter, useRouterState } from '@tanstack/react-router'
 import { ArrowLeft, RefreshCw, RotateCcw } from 'lucide-react'
 
 import { site } from '../lib/site'
-import { AsciiBadge } from './asciicn/ascii-badge'
 import { Logo, LogoMark } from './Brand'
 import { Container } from './Container'
-import { DitherGlow } from './dithercn/dither-glow'
 import { Divider } from './dithercn/divider'
 import { DitherNumeral } from './dithercn/not-found'
 
@@ -51,23 +49,12 @@ function ErrorShell({
       <main className="status-error-main" id="main-content">
         <Container size="narrow" className="status-error-wrap">
           <section className="status-error-card" aria-labelledby="status-error-title">
-            <DitherGlow
-              className="effect-layer"
-              position="top-right"
-              palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-              intensity={0.2}
-              radius={0.58}
-              speed={0.14}
-            />
-
             <div className="status-error-content">
               <div className="status-error-top">
                 <div className="status-error-mascot">
-                  <LogoMark size={56} interactive />
+                  <LogoMark size={48} interactive />
                 </div>
-                <AsciiBadge shape="square" size="sm" color="orange">
-                  {badge}
-                </AsciiBadge>
+                <span className="plan-badge-refund">{badge}</span>
               </div>
 
               <div className="status-error-numeral" aria-hidden="true">
@@ -157,7 +144,7 @@ export function RouteErrorPage({ error, reset }: { error: unknown; reset?: () =>
       actions={
         <>
           <button type="button" className="btn btn-primary" onClick={handleRetry}>
-            <RotateCcw size={15} aria-hidden="true" />
+            <RotateCcw size={16} aria-hidden="true" />
             Try again
           </button>
           <Link to="/" className="btn btn-secondary">
@@ -168,7 +155,7 @@ export function RouteErrorPage({ error, reset }: { error: unknown; reset?: () =>
             className="btn btn-ghost"
             onClick={() => window.location.reload()}
           >
-            <RefreshCw size={15} aria-hidden="true" />
+            <RefreshCw size={16} aria-hidden="true" />
             Reload page
           </button>
         </>

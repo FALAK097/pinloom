@@ -52,6 +52,7 @@ describe('Branded platform email templates', () => {
     expect(email.html).toContain('#E54D2E')
     expect(email.html).toContain('pinloom')
     expect(email.html).toContain('Morrowood Studio')
+    expect(email.html).not.toMatch(/border(?:-(?:top|right|bottom|left))?:\s*\d/)
   })
 
   it('escapes HTML in user-provided strings to prevent XSS', () => {

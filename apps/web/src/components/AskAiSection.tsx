@@ -38,7 +38,6 @@ export function AskAiSection() {
     <SectionBand id="ask-ai" className="ask-ai-section" aria-labelledby="ask-ai-title">
       <div className="ask-ai-grid">
         <div className="ask-ai-intro">
-          <p className="ask-ai-eyebrow">An outside opinion</p>
           <h2 id="ask-ai-title" className="ask-ai-title">
             Don’t just take our word for it.
           </h2>
@@ -69,9 +68,9 @@ export function AskAiSection() {
                   <img src={provider.icon} alt="" width={32} height={32} aria-hidden="true" />
                   <span>{provider.label}</span>
                   {isCopied ? (
-                    <Check size={19} strokeWidth={1.8} aria-hidden="true" />
+                    <Check size={20} aria-hidden="true" />
                   ) : (
-                    <ArrowUpRight size={20} strokeWidth={1.8} aria-hidden="true" />
+                    <ArrowUpRight size={20} aria-hidden="true" />
                   )}
                 </a>
               )
@@ -90,7 +89,7 @@ export function AskAiSection() {
           <details className="ask-ai-details">
             <summary>
               <span>What will it ask?</span>
-              <ChevronDown size={18} strokeWidth={1.8} aria-hidden="true" />
+              <ChevronDown size={16} aria-hidden="true" />
             </summary>
             <p>{prompt}</p>
             <button
@@ -99,9 +98,9 @@ export function AskAiSection() {
               onClick={() => copyPrompt('Copied the question to your clipboard.', 'details')}
             >
               {copiedId === 'details' ? (
-                <Check size={14} strokeWidth={2} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
               ) : (
-                <ClipboardCopy size={14} strokeWidth={2} aria-hidden="true" />
+                <ClipboardCopy size={14} aria-hidden="true" />
               )}
               {copiedId === 'details' ? 'Copied' : 'Copy question'}
             </button>

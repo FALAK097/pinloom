@@ -24,7 +24,7 @@ Built by Morrowood Studio. MIT licensed and free forever when self-hosted with o
 ## Remote MCP Server & REST API
 
 - MCP endpoint: `POST https://pinloom.morrowoodstudio.dev/api/mcp` — Streamable HTTP (stateless JSON-RPC 2.0), protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`.
-- Authentication: `Authorization: Bearer plm_<token>` — workspace-scoped token created in Settings → Agent access or `POST /api/app/tokens`. The same token authenticates every REST route under `/api/app/*` and `GET /api/auth/me`.
+- Authentication: `Authorization: Bearer plm_<token>` — workspace-scoped token created in Settings → API keys or `POST /api/app/tokens`. The same token authenticates every REST route under `/api/app/*` and `GET /api/auth/me`.
 - MCP capabilities: **23 tools**, **3 resources** (`pinloom://workspace/overview`, `pinloom://projects`, `pinloom://guide`), **3 prompts** (`fix_open_notes`, `triage_inbox`, `draft_client_reply`).
 - Tools: `get_workspace`, `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project`, `create_review_link`, `revoke_review_link`, `list_notes`, `get_note`, `get_fix_packet`, `reply_to_note`, `resolve_note`, `reopen_note`, `list_integrations`, `create_integration`, `delete_integration`, `test_integration`, `list_team`, `invite_team_member`, `revoke_team_invite`, `update_team_member_role`, `remove_team_member`.
 - Full REST access: projects, review links, notes and messages, integrations, Composio, team, tokens, and screenshots — see `/openapi.json`.

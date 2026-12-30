@@ -1,11 +1,13 @@
 import DodoPayments from 'dodopayments'
 
+import { recordAuditEvent } from './audit.server'
 import { dbFirst, dbRun, type WorkspaceRow } from './db.server'
 import {
   paymentFailedEmail,
   refundConfirmedEmail,
   subscriptionActiveEmail,
   subscriptionCancelledEmail,
+  subscriptionExpiredEmail,
 } from './email-templates.server'
 import { sendPlatformEmail } from './email.server'
 import { normalizePlanTier, type PlanTier } from './entitlements.server'
@@ -113,8 +115,8 @@ export async function createWorkspaceCheckout(input: {
   const appUrl = getAppUrl()
   const session = await client.checkoutSessions.create({
     product_cart: [{ product_id: productId, quantity: 1 }],
-    return_url: `${appUrl}/app/billing?checkout=success`,
-    cancel_url: `${appUrl}/app/billing?checkout=cancelled`,
+    return_url: `${appUrl}/app/settings?tab=billing&checkout=success`,
+    cancel_url: `${appUrl}/app/settings?tab=billing&checkout=cancelled`,
     customer: { email: input.email, name: input.name },
     metadata: {
       product: 'pinloom',
@@ -147,7 +149,7 @@ export async function createCustomerPortalSession(customerId: string): Promise<{
   const client = createDodoClient()
   const appUrl = getAppUrl()
   const session = await client.customers.customerPortal.create(customerId, {
-    return_url: `${appUrl}/app/billing`,
+    return_url: `${appUrl}/app/settings?tab=billing`,
   })
   if (!session.link) throw new Error('Dodo did not return a portal link.')
   return { portalUrl: session.link }
@@ -392,6 +394,21 @@ async function applySubscriptionEvent(
     status: mappedStatus,
   })
 
+  if (workspace.plan !== nextPlan || workspace.subscription_status !== mappedStatus) {
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      action: 'billing.subscription_updated',
+      targetType: 'subscription',
+      targetId: subscriptionId ?? workspace.id,
+      summary:
+        nextPlan === 'NONE'
+          ? `Billing status updated to ${mappedStatus}`
+          : `Plan updated to ${nextPlan} (${mappedStatus})`,
+      metadata: { eventType, plan: nextPlan, status: mappedStatus },
+      createdAt: now,
+    })
+  }
+
   if (!options?.skipEmail) {
     await sendBillingEventEmail(eventType, workspace, {
       webhookId: options?.webhookId,
@@ -476,6 +493,25 @@ async function sendBillingEventEmail(
         html: content.html,
         text: content.text,
         template: 'subscription_cancelled',
+        userId: owner.id,
+        workspaceId: workspace.id,
+        idempotencyKey: `dodo:${eventType}:${keySuffix}`,
+      })
+      return
+    }
+
+    if (eventType === 'subscription.expired' || eventType === 'subscription.failed') {
+      const content = subscriptionExpiredEmail({
+        name: owner.name,
+        workspaceName: workspace.name,
+        appUrl,
+      })
+      await sendPlatformEmail(env, {
+        to: owner.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: 'subscription_expired',
         userId: owner.id,
         workspaceId: workspace.id,
         idempotencyKey: `dodo:${eventType}:${keySuffix}`,

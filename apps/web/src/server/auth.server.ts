@@ -144,6 +144,7 @@ type WorkspaceSummary = {
 export type MePayload = {
   isSelfHosted: boolean
   user: SessionUser
+  onboardingCompleted: boolean
   workspace: {
     id: string
     name: string
@@ -364,13 +365,17 @@ async function loadAuthMethods(userId: string): Promise<AuthMethods> {
 export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow, now: number = Date.now()): Promise<MePayload> {
   const plan = effectivePlan(workspace, now)
   const selfHosted = isSelfHosted()
-  const [usage, workspaces, authMethods, userRow] = await Promise.all([
+  const [usage, workspaces, authMethods, userRow, onboardingRow] = await Promise.all([
     getUsage(workspace.id, now),
     loadWorkspaceSummaries(user.id, now),
     loadAuthMethods(user.id),
     dbFirst<{ email_verified_at: number | null }>('SELECT email_verified_at FROM users WHERE id = ?', user.id).catch(
       () => null,
     ),
+    dbFirst<{ completed_at: number | null }>(
+      'SELECT completed_at FROM workspace_onboarding WHERE workspace_id = ?',
+      workspace.id,
+    ).catch(() => null),
   ])
   const lastPaymentAt = workspace.last_payment_at ?? null
   const refundEligibleUntil =
@@ -379,6 +384,7 @@ export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow,
       : null
   return {
     isSelfHosted: selfHosted,
+    onboardingCompleted: Boolean(onboardingRow?.completed_at),
     user: {
       id: user.id,
       name: user.name,
@@ -1398,10 +1404,8 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
     let destination = `${base}/app`
     if (saved.invite && !inviteApplied) {
       destination = `${base}/invite/${encodeURIComponent(saved.invite)}`
-    } else if (saved.plan === 'pro' && !isPlanActive(activePlan)) {
-      destination = `${base}/app/billing?plan=pro&interval=${saved.interval ?? 'monthly'}&autostart=1`
-    } else if (isNewAccount && !inviteApplied && !isSelfHosted() && !isPlanActive(activePlan)) {
-      destination = `${base}/app/billing?welcome=1`
+    } else if (!isPlanActive(activePlan) && !isSelfHosted()) {
+      destination = `${base}/onboarding`
     }
 
     const sessionCookieHeader = serializeCookie(SESSION_COOKIE, sessionToken, {

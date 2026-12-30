@@ -388,7 +388,6 @@ export function InteractiveDemo() {
     <section id="demo" className="section demo-section" aria-labelledby="demo-title">
       <div className="demo-head">
         <div className="demo-head-copy">
-          <p className="section-pill">Interactive demo</p>
           <h2 id="demo-title" className="section-title">
             Try it yourself.
           </h2>
@@ -750,7 +749,7 @@ export function InteractiveDemo() {
                   <div className="demo-receipt" role="status">
                     <div className="demo-receipt-head">
                       <span className="demo-receipt-check" aria-hidden="true">
-                        <Check size={15} strokeWidth={2.5} />
+                        <Check size={16} />
                       </span>
                       <div>
                         <b>

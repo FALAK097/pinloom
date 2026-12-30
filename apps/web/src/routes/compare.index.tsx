@@ -3,7 +3,6 @@ import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 
 import { LandingContainer, SectionBand } from '../components/Container'
-import { DitherGlow } from '../components/dithercn/dither-glow'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import {
@@ -95,7 +94,7 @@ function CompareIndexPage() {
           <div className="compare-highlights" aria-label="Pinloom highlights">
             {highlights.map((item) => (
               <span key={item} className="compare-highlight-pill">
-                <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
                 {item}
               </span>
             ))}
@@ -133,14 +132,6 @@ function CompareIndexPage() {
                 params={{ slug: item.slug }}
                 className="compare-dir-card"
               >
-                <DitherGlow
-                  className="effect-layer compare-dir-dither"
-                  position="top-right"
-                  palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-                  intensity={0.18}
-                  radius={0.55}
-                  speed={0.12}
-                />
                 <div className="compare-dir-card-inner">
                   <div className="compare-dir-card-top">
                     <span className="compare-dir-cat">
@@ -255,7 +246,6 @@ function CompareIndexPage() {
         >
           <div className="faq-grid">
             <div className="faq-intro">
-              <span className="section-pill">Questions</span>
               <h2 id="compare-index-faq-title" className="section-title">
                 Questions about switching.
               </h2>

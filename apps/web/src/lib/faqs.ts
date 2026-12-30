@@ -46,7 +46,7 @@ export const AGENT_FAQS: FaqItem[] = [
   },
   {
     q: 'How does authentication work for MCP?',
-    a: 'Generate a scoped API token in Settings → Agent access and pass it as a Bearer token to https://pinloom.morrowoodstudio.dev/api/mcp — or to any REST route under /api/app/*. Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.',
+    a: 'Generate a scoped API token in Settings → API keys and pass it as a Bearer token to https://pinloom.morrowoodstudio.dev/api/mcp — or to any REST route under /api/app/*. Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.',
   },
   {
     q: 'How is MCP access priced?',

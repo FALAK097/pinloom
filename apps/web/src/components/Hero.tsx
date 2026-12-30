@@ -17,11 +17,11 @@ export function Hero() {
 
           <p className="hero-lede">
             Add one script tag, send a private review link, and let clients pin notes right on the
-            page. Use Pinloom Cloud ($10/mo, 7-day refund) or self-host free under MIT.
+            page. $10/mo Cloud or free MIT self-host.
           </p>
 
           <div className="hero-ctas">
-            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+            <Link to="/signup" className="btn btn-primary btn-lg">
               Get started
             </Link>
             <a href="#demo" className="btn btn-secondary btn-lg">
@@ -32,7 +32,7 @@ export function Hero() {
           <ul className="hero-proof" aria-label="Included">
             {proof.map((item) => (
               <li key={item}>
-                <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
                 {item}
               </li>
             ))}

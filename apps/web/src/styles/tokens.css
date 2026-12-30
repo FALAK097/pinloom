@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Pinloom canonical design tokens
+   One source of truth shared across marketing, dashboard, auth, onboarding,
+   client status, and error surfaces. Zero violet/lavender anywhere.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* 1. Strict 4/8pt spacing scale */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* 2. Layout rails */
+  --rail-max: 1160px;
+  --wrap: 1160px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --header-h: 64px;
+  --d-shell-w: 248px;
+
+  /* 3. Neutral surfaces (Warm Stone) */
+  --surface-canvas: #ffffff;
+  --surface-subtle: #f5f5f4;
+  --surface-muted: #eceae7;
+  --surface-inverse: #141312;
+
+  /* 4. Ink (WCAG AA+ on canvas & subtle) */
+  --ink-primary: #141312;
+  --ink-secondary: #504b46;
+  --ink-muted: #6e6761;
+  --ink-on-inverse: #f5f5f4;
+
+  /* 5. Borders (3 hairlines) */
+  --border-subtle: #eceae7;
+  --border-default: #e2dfdc;
+  --border-strong: #c8c3be;
+
+  /* 6. Semantic accents */
+  /* Primary: Pin Vermilion */
+  --accent-solid: #e54d2e;
+  --accent-hover: #ce3f22;
+  --accent-deep: #a83219;
+  --accent-soft: #fff1ed;
+  --accent-tint: #fff7f5;
+  --accent-border: #f7cfc4;
+  --accent-text: #a83219;
+
+  /* Success */
+  --success-solid: #12a150;
+  --success-text: #0d7a3c;
+  --success-soft: #ecfdf3;
+  --success-border: #b7e9cc;
+
+  /* Warning */
+  --warning-solid: #d97706;
+  --warning-text: #9a4a06;
+  --warning-soft: #fffaeb;
+  --warning-border: #f9dfa0;
+
+  /* Danger */
+  --danger-solid: #d92d20;
+  --danger-hover: #b42318;
+  --danger-text: #b42318;
+  --danger-soft: #fef3f2;
+  --danger-border: #f9c9c5;
+
+  /* Info */
+  --info-solid: #0284c7;
+  --info-text: #075985;
+  --info-soft: #f0f9ff;
+  --info-border: #bae6fd;
+
+  /* Graphite utility */
+  --graphite-solid: #2e2d2b;
+  --graphite-hover: #1c1b1a;
+
+  /* 7. Radius (4 steps + pill) */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* 8. Elevation (3 levels — flat by default) */
+  --elev-0: none;
+  --elev-1: 0 2px 8px rgb(20 19 18 / 0.06), 0 1px 2px rgb(20 19 18 / 0.04);
+  --elev-2: 0 16px 40px -8px rgb(20 19 18 / 0.14), 0 4px 12px -2px rgb(20 19 18 / 0.05);
+
+  /* 9. Refined 8-step type scale + mono floor (12px minimum) */
+  --text-display: clamp(2.5rem, 4.2vw, 3.5rem);
+  --text-h1: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-h2: 1.5rem;
+  --text-h3: 1.125rem;
+  --text-lead: 1.125rem;
+  --text-body: 1rem;
+  --text-ui: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-mono: 0.75rem;
+
+  /* 10. Motion & interaction states */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px var(--accent-solid);
+
+  /* 11. Control heights */
+  --btn-h-xs: 32px;
+  --btn-h-sm: 36px;
+  --btn-h-md: 40px;
+  --btn-h-lg: 44px;
+
+  /* ------------------------------------------------------------------------
+     Legacy token aliases mapped onto the canonical system
+     ------------------------------------------------------------------------ */
+  --color-bg: var(--surface-canvas);
+  --color-paper: var(--surface-subtle);
+  --color-paper-deep: var(--surface-muted);
+  --color-surface: var(--surface-canvas);
+  --color-cream: var(--surface-canvas);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-2: #222120;
+  --color-ink-soft: var(--ink-secondary);
+  --color-ink-mute: var(--ink-muted);
+
+  --color-line: var(--border-default);
+  --color-line-soft: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-primary: var(--accent-solid);
+  --color-primary-hover: var(--accent-hover);
+  --color-primary-deep: var(--accent-deep);
+  --color-primary-soft: var(--accent-soft);
+  --color-primary-tint: var(--accent-tint);
+
+  --color-graphite: var(--graphite-solid);
+  --color-graphite-hover: var(--graphite-hover);
+
+  --color-success: var(--success-solid);
+  --color-success-soft: var(--success-soft);
+
+  --color-coral: var(--accent-solid);
+  --color-coral-deep: var(--accent-hover);
+  --color-iris: var(--accent-solid);
+  --color-leaf: var(--success-solid);
+  --color-butter: var(--warning-border);
+  --color-butter-soft: var(--warning-soft);
+  --color-mint: var(--success-border);
+  --color-mint-soft: var(--success-soft);
+  --color-sky: var(--info-border);
+  --color-sky-soft: var(--info-soft);
+
+  --radius-xl: var(--radius-lg);
+
+  --shadow-float: var(--elev-1);
+  --shadow-pop: var(--elev-2);
+  --shadow-pin: var(--elev-2);
+  --shadow-pin-sm: var(--elev-1);
+  --shadow-pin-coral: 0 8px 24px rgb(229 77 46 / 0.22);
+
+  /* Dither & ASCII palettes tuned to Warm Stone + Pin Vermilion */
+  --dither-ink: #141312;
+  --dither-paper: #ffffff;
+  --dither-cell: 3px;
+  --dither-bloom: 0;
+  --dither-color-orange: #e54d2e;
+  --dither-color-red: #ce3f22;
+  --dither-color-green: #12a150;
+  --dither-color-grey: #c8c3be;
+  --dither-color-blue: #0284c7;
+  --dither-color-purple: #504b46;
+  --dither-color-pink: #f4a38d;
+
+  --ascii-ink: #141312;
+  --ascii-paper: #ffffff;
+  --ascii-cell: 14px;
+  --ascii-font: var(--font-mono);
+  --ascii-glow: 0;
+  --ascii-color-orange: #e54d2e;
+  --ascii-color-red: #ce3f22;
+  --ascii-color-green: #12a150;
+  --ascii-color-grey: #6e6761;
+  --ascii-color-blue: #0284c7;
+  --ascii-color-purple: #504b46;
+  --ascii-color-pink: #f4a38d;
+}
+
+.ascii-terminal-dark {
+  --ascii-ink: #f5f5f4;
+  --ascii-paper: #161514;
+  --ascii-color-grey: #a8a29e;
+  --ascii-color-green: #4ade80;
+  --ascii-color-orange: #f26b4e;
+  --ascii-color-blue: #7dd3fc;
+}
+
+/* Unified Lucide icon stroke weight across the entire app */
+svg.lucide {
+  stroke-width: 1.75;
+  flex-shrink: 0;
+}

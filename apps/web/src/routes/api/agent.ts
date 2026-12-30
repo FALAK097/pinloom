@@ -28,6 +28,9 @@ const MCP_TOOL_NAMES = [
 
 const REST_ROUTES = [
   { method: 'GET', path: '/api/auth/me', purpose: 'Current user, workspace, plan, usage, and limits.' },
+  { method: 'PATCH', path: '/api/app/profile', purpose: 'Update your display name.' },
+  { method: 'PATCH', path: '/api/app/workspace', purpose: 'Rename the current workspace (owner or admin).' },
+  { method: 'GET', path: '/api/app/audit?limit=', purpose: 'List recent workspace audit events.' },
   { method: 'GET,POST', path: '/api/app/projects', purpose: 'List or create projects.' },
   { method: 'GET,PATCH,DELETE', path: '/api/app/projects/{id}', purpose: 'Read, update, or delete a project.' },
   { method: 'POST', path: '/api/app/projects/{id}/review-links', purpose: 'Create a private client review link.' },

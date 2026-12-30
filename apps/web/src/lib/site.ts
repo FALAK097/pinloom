@@ -24,6 +24,7 @@ export const STUDIO_AVATAR_COLORS = ['#E54D2E', '#F59E0B', '#12A150', '#0EA5E9',
 export const navLinks = [
   { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },
+  { label: 'AI agents', href: '/agents' },
   { label: 'Self-host', href: '/self-host' },
   { label: 'Pricing', href: '/#pricing' },
 ] as const

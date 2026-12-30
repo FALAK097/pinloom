@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { hasBearerAuth } from './agent-auth.server'
+import { recordAuditEvent } from './audit.server'
 import { EMAIL_RE, requireSession, type SessionUser } from './auth.server'
 import { randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
@@ -174,7 +175,7 @@ export async function listProjects(request: Request): Promise<Response> {
 }
 
 export async function createProject(request: Request): Promise<Response> {
-  return withApp(request, async ({ workspace, limits, now }) => {
+  return withApp(request, async ({ workspace, user, limits, now }) => {
     const body = parseWith(createProjectSchema, await readJson(request, 16 * 1024))
     const siteUrl = normalizeSiteUrl(body.siteUrl)
     if (!siteUrl) throw new HttpError(400, 'invalid_request', 'siteUrl must be a valid http(s) URL.')
@@ -216,6 +217,16 @@ export async function createProject(request: Request): Promise<Response> {
 
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new Error('Project was not created.')
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'project.created',
+      targetType: 'project',
+      targetId: projectId,
+      summary: `Created project ${row.name}`,
+      metadata: { siteUrl },
+      createdAt: now,
+    })
     return jsonResponse({ project: toProjectSummary(row) }, 201)
   })
 }
@@ -254,7 +265,7 @@ const patchProjectSchema = z.object({
 })
 
 export async function updateProject(request: Request, projectId: string): Promise<Response> {
-  return withApp(request, async ({ workspace, limits }) => {
+  return withApp(request, async ({ workspace, user, limits, now }) => {
     const existing = await dbFirst<ProjectRow>(
       'SELECT * FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL',
       projectId,
@@ -328,14 +339,25 @@ export async function updateProject(request: Request, projectId: string): Promis
 
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new HttpError(404, 'not_found', 'Project not found.')
+    const changed = Object.keys(body).filter((key) => (body as Record<string, unknown>)[key] !== undefined)
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'project.updated',
+      targetType: 'project',
+      targetId: projectId,
+      summary: `Updated project ${row.name}`,
+      metadata: { changed },
+      createdAt: now,
+    })
     return jsonResponse({ project: toProjectSummary(row) })
   })
 }
 
 export async function deleteProject(request: Request, projectId: string): Promise<Response> {
-  return withApp(request, async ({ workspace }) => {
-    const existing = await dbFirst<{ id: string }>(
-      'SELECT id FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL',
+  return withApp(request, async ({ workspace, user, now }) => {
+    const existing = await dbFirst<{ id: string; name: string }>(
+      'SELECT id, name FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL',
       projectId,
       workspace.id,
     )
@@ -348,6 +370,15 @@ export async function deleteProject(request: Request, projectId: string): Promis
       env.DB.prepare('DELETE FROM review_links WHERE project_id = ?').bind(projectId),
       env.DB.prepare('DELETE FROM projects WHERE id = ? AND workspace_id = ?').bind(projectId, workspace.id),
     ])
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'project.deleted',
+      targetType: 'project',
+      targetId: projectId,
+      summary: `Deleted project ${existing.name}`,
+      createdAt: now,
+    })
     return jsonResponse({ ok: true })
   })
 }
@@ -394,7 +425,7 @@ const createReviewLinkSchema = z.object({
 })
 
 export async function createReviewLink(request: Request, projectId: string): Promise<Response> {
-  return withApp(request, async ({ workspace, limits, now }) => {
+  return withApp(request, async ({ workspace, user, limits, now }) => {
     if (!limits.active) {
       throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
     }
@@ -467,12 +498,22 @@ export async function createReviewLink(request: Request, projectId: string): Pro
     )
     const row = await loadReviewLink(linkId)
     if (!row) throw new Error('Review link was not created.')
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'review_link.created',
+      targetType: 'review_link',
+      targetId: linkId,
+      summary: `Created a review link for ${project.name}`,
+      metadata: { projectId, clientName: clientName ?? null },
+      createdAt: now,
+    })
     return jsonResponse({ reviewLink: toReviewLink(row, requestOrigin(request)) }, 201)
   })
 }
 
 export async function revokeReviewLink(request: Request, linkId: string): Promise<Response> {
-  return withApp(request, async ({ workspace, now }) => {
+  return withApp(request, async ({ workspace, user, now }) => {
     const row = await dbFirst<ReviewLinkRow & { workspace_id: string }>(
       `SELECT rl.*, p.workspace_id AS workspace_id
        FROM review_links rl
@@ -487,6 +528,15 @@ export async function revokeReviewLink(request: Request, linkId: string): Promis
     }
     const updated = await loadReviewLink(linkId)
     if (!updated) throw new HttpError(404, 'not_found', 'Review link not found.')
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'review_link.revoked',
+      targetType: 'review_link',
+      targetId: linkId,
+      summary: 'Revoked a client review link',
+      createdAt: now,
+    })
     return jsonResponse({ ok: true, reviewLink: toReviewLink(updated, requestOrigin(request)) })
   })
 }
@@ -641,7 +691,7 @@ const patchNoteSchema = z.object({
 })
 
 export async function updateNote(request: Request, noteId: string): Promise<Response> {
-  return withApp(request, async ({ workspace, now }) => {
+  return withApp(request, async ({ workspace, user, now }) => {
     const existing = await dbFirst<{ id: string; status: string }>(
       `SELECT n.id, n.status FROM notes n JOIN projects p ON p.id = n.project_id
        WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL`,
@@ -652,7 +702,8 @@ export async function updateNote(request: Request, noteId: string): Promise<Resp
 
     const body = parseWith(patchNoteSchema, await readJson(request, 8 * 1024))
     const nextStatus = body.status
-    if ((existing.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN') !== nextStatus) {
+    const statusChanged = (existing.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN') !== nextStatus
+    if (statusChanged) {
       const resolvedAt = nextStatus === 'RESOLVED' ? now : null
       await env.DB.batch([
         env.DB.prepare('UPDATE notes SET status = ?, resolved_at = ? WHERE id = ?').bind(nextStatus, resolvedAt, noteId),
@@ -664,6 +715,18 @@ export async function updateNote(request: Request, noteId: string): Promise<Resp
 
     const note = await loadNote(noteId, workspace.id)
     if (!note) throw new HttpError(404, 'not_found', 'Note not found.')
+    if (statusChanged) {
+      await recordAuditEvent({
+        workspaceId: workspace.id,
+        actor: { id: user.id, name: user.name, email: user.email },
+        action: nextStatus === 'RESOLVED' ? 'note.resolved' : 'note.reopened',
+        targetType: 'note',
+        targetId: noteId,
+        summary: `${nextStatus === 'RESOLVED' ? 'Resolved' : 'Reopened'} a note in ${note.projectName ?? 'a project'}`,
+        metadata: { projectId: note.projectId },
+        createdAt: now,
+      })
+    }
     return jsonResponse({ note })
   })
 }
@@ -699,6 +762,15 @@ export async function createNoteMessage(request: Request, noteId: string): Promi
       message.body,
       now,
     )
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'note.replied',
+      targetType: 'note',
+      targetId: noteId,
+      summary: 'Replied to a client note',
+      createdAt: now,
+    })
     return jsonResponse({ message }, 201)
   })
 }
@@ -843,19 +915,37 @@ export async function createIntegration(request: Request): Promise<Response> {
     )
     const row = await dbFirst<IntegrationRow>('SELECT * FROM integrations WHERE id = ?', integrationId)
     if (!row) throw new Error('Integration was not created.')
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'integration.connected',
+      targetType: 'integration',
+      targetId: integrationId,
+      summary: `Connected ${integrationKindLabel(kind)}`,
+      createdAt: now,
+    })
     return jsonResponse({ integration: toIntegration(row) }, 201)
   })
 }
 
 export async function deleteIntegration(request: Request, integrationId: string): Promise<Response> {
-  return withApp(request, async ({ workspace }) => {
-    const existing = await dbFirst<{ id: string }>(
-      'SELECT id FROM integrations WHERE id = ? AND workspace_id = ?',
+  return withApp(request, async ({ workspace, user, now }) => {
+    const existing = await dbFirst<{ id: string; kind: string; name: string | null }>(
+      'SELECT id, kind, name FROM integrations WHERE id = ? AND workspace_id = ?',
       integrationId,
       workspace.id,
     )
     if (!existing) throw new HttpError(404, 'not_found', 'Integration not found.')
     await dbRun('DELETE FROM integrations WHERE id = ? AND workspace_id = ?', integrationId, workspace.id)
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: user.id, name: user.name, email: user.email },
+      action: 'integration.removed',
+      targetType: 'integration',
+      targetId: integrationId,
+      summary: `Removed ${existing.name || integrationKindLabel(existing.kind)}`,
+      createdAt: now,
+    })
     return jsonResponse({ ok: true })
   })
 }

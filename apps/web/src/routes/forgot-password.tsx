@@ -210,7 +210,7 @@ function ForgotPasswordPage() {
 
           <button type="submit" className="d-btn d-btn-primary auth-submit" disabled={submitting}>
             <span>{submitting ? 'Updating password...' : 'Reset password & sign in'}</span>
-            {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
+            {!submitting ? <ArrowRight size={16} aria-hidden="true" /> : null}
           </button>
 
           <div className="auth-otp-meta">

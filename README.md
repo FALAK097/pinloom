@@ -139,7 +139,7 @@ API routes live under:
 
 ## Agent-first MCP server & REST API
 
-Every workspace exposes a full-product, stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with one workspace-scoped `Authorization: Bearer plm_*` token created in Settings → Agent access. The **same token** authenticates every authenticated REST route under `/api/app/*` and `GET /api/auth/me`, so agents can do everything the dashboard can do.
+Every workspace exposes a full-product, stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with one workspace-scoped `Authorization: Bearer plm_*` token created in Settings → API keys. The **same token** authenticates every authenticated REST route under `/api/app/*` and `GET /api/auth/me`, so agents can do everything the dashboard can do.
 
 MCP capabilities: **23 tools**, **3 resources**, **3 prompts** — all workspace-scoped (tool schemas never accept a `workspaceId`):
 

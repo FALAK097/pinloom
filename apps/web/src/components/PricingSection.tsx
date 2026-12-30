@@ -4,9 +4,7 @@ import { useState } from 'react'
 
 import { formatPrice, plans, type BillingInterval } from '../lib/pricing'
 import { site } from '../lib/site'
-import { AsciiBadge } from './asciicn/ascii-badge'
 import { SectionBand } from './Container'
-import { DitherGlow } from './dithercn/dither-glow'
 import { EnterpriseContactModal } from './EnterpriseContactModal'
 
 const SELF_HOST_CMD = 'curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash'
@@ -25,7 +23,6 @@ export function PricingSection() {
   return (
     <SectionBand id="pricing" className="pricing-section" aria-labelledby="pricing-title">
       <div className="pricing-head">
-        <span className="section-pill">Pricing</span>
         <h2 id="pricing-title" className="section-title">
           Flat studio pricing. Free when you self-host.
         </h2>
@@ -73,22 +70,12 @@ export function PricingSection() {
               key={plan.id}
               className={`plan-card ${isPro ? 'plan-card-pro' : 'plan-card-enterprise'}`}
             >
-              {isPro ? (
-                <DitherGlow
-                  className="effect-layer"
-                  position="top-right"
-                  palette={['#FFFFFF', '#FDE8E0', '#E54D2E']}
-                  intensity={0.22}
-                  radius={0.52}
-                  speed={0.15}
-                />
-              ) : null}
               <div className="plan-card-content">
                 <div className="plan-head-row">
                   <h3 className="plan-name">{plan.name}</h3>
                   {isPro ? (
                     <span className="plan-badge-refund">
-                      <ShieldCheck size={12} aria-hidden="true" />
+                      <ShieldCheck size={14} aria-hidden="true" />
                       7-day refund
                     </span>
                   ) : (
@@ -110,11 +97,7 @@ export function PricingSection() {
                 <p className="plan-billed">{billed}</p>
 
                 {isPro ? (
-                  <Link
-                    to="/signup"
-                    search={{ plan: 'pro', interval }}
-                    className="btn plan-cta btn-primary"
-                  >
+                  <Link to="/signup" className="btn plan-cta btn-primary">
                     {plan.cta}
                   </Link>
                 ) : (
@@ -135,7 +118,7 @@ export function PricingSection() {
                         className={`plan-feature ${isLabel ? 'plan-feature-label' : ''}`}
                         key={feature}
                       >
-                        {isLabel ? null : <Check size={14} strokeWidth={2.5} aria-hidden="true" />}
+                        {isLabel ? null : <Check size={14} aria-hidden="true" />}
                         <span>{feature}</span>
                       </li>
                     )
@@ -160,22 +143,12 @@ export function PricingSection() {
         })}
       </div>
 
-      {/* Prominent visual self-hosting banner */}
+      {/* Self-hosting banner */}
       <div className="pricing-selfhost-banner">
-        <DitherGlow
-          className="effect-layer"
-          position="bottom-left"
-          palette={['#FAF8F6', '#FDEAE3', '#E54D2E']}
-          intensity={0.22}
-          radius={0.62}
-          speed={0.14}
-        />
         <div className="pricing-selfhost-inner">
           <div className="pricing-selfhost-copy">
             <div className="pricing-selfhost-badge-row">
-              <AsciiBadge shape="square" size="sm" color="orange">
-                MIT · $0 SELF-HOSTED
-              </AsciiBadge>
+              <span className="plan-badge-refund">MIT · $0 self-hosted</span>
             </div>
             <h3>Want Pinloom for free? Run one curl command.</h3>
             <p>
@@ -232,7 +205,7 @@ export function PricingSection() {
                 aria-label={copied ? 'Copied install command' : 'Copy install command'}
                 title={copied ? 'Copied' : 'Copy install command'}
               >
-                {copied ? <Check size={13} /> : <ClipboardCopy size={13} />}
+                {copied ? <Check size={14} /> : <ClipboardCopy size={14} />}
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { navLinks } from '../lib/site'
@@ -60,74 +60,60 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <>
-      <div className="announcement">
-        <Container className="announcement-inner">
-          <Link to="/agents" className="announcement-link">
-            <span>New: Your AI agent can now act on Pinloom notes over MCP.</span>
-            <span className="announcement-more">
-              See how it works
-              <ArrowRight size={14} aria-hidden="true" />
-            </span>
+    <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}>
+      <Container className="nav-inner">
+        <Logo />
+
+        <nav className="nav-links" aria-label="Primary">
+          {navLinks.map((link) => (
+            <NavLinkItem key={link.href} href={link.href} className="nav-link">
+              {link.label}
+            </NavLinkItem>
+          ))}
+        </nav>
+
+        <div className="nav-actions">
+          <Link to="/login" className="nav-link nav-signin">
+            Sign in
           </Link>
-        </Container>
-      </div>
+          <Link to="/signup" className="btn btn-primary btn-sm nav-cta">
+            Get started
+          </Link>
+          <button
+            type="button"
+            className="nav-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          </button>
+        </div>
+      </Container>
 
-      <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}>
-        <Container className="nav-inner">
-          <Logo />
-
-          <nav className="nav-links" aria-label="Primary">
-            {navLinks.map((link) => (
-              <NavLinkItem key={link.href} href={link.href} className="nav-link">
-                {link.label}
-              </NavLinkItem>
-            ))}
-          </nav>
-
-          <div className="nav-actions">
-            <Link to="/login" className="btn btn-secondary btn-sm nav-signin">
-              Sign in
-            </Link>
-            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-sm nav-cta">
-              Get started
-            </Link>
-            <button
-              type="button"
-              className="nav-menu-btn"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
-            </button>
-          </div>
-        </Container>
-
-        {menuOpen ? (
-          <div id="mobile-menu" className="mobile-menu">
-            <Container>
-              <nav aria-label="Mobile">
-                {navLinks.map((link) => (
-                  <NavLinkItem key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
-                    {link.label}
-                    <ArrowUpRight size={18} aria-hidden="true" />
-                  </NavLinkItem>
-                ))}
-              </nav>
-              <div className="mobile-menu-actions">
-                <Link to="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
-                  Sign in
-                </Link>
-                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary" onClick={() => setMenuOpen(false)}>
-                  Get started
-                </Link>
-              </div>
-            </Container>
-          </div>
-        ) : null}
-      </header>
-    </>
+      {menuOpen ? (
+        <div id="mobile-menu" className="mobile-menu">
+          <Container>
+            <nav aria-label="Mobile">
+              {navLinks.map((link) => (
+                <NavLinkItem key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+                  {link.label}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </NavLinkItem>
+              ))}
+            </nav>
+            <div className="mobile-menu-actions">
+              <Link to="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
+                Sign in
+              </Link>
+              <Link to="/signup" className="btn btn-primary" onClick={() => setMenuOpen(false)}>
+                Get started
+              </Link>
+            </div>
+          </Container>
+        </div>
+      ) : null}
+    </header>
   )
 }

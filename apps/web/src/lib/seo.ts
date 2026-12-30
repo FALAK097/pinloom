@@ -136,7 +136,7 @@ export function softwareApplicationSchema(): Record<string, unknown> {
         price: '10',
         priceCurrency: 'USD',
         availability: 'https://schema.org/InStock',
-        url: `${site.url}/signup?plan=pro&interval=monthly`,
+        url: `${site.url}/signup`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           price: '10',
@@ -152,7 +152,7 @@ export function softwareApplicationSchema(): Record<string, unknown> {
         price: '70',
         priceCurrency: 'USD',
         availability: 'https://schema.org/InStock',
-        url: `${site.url}/signup?plan=pro&interval=annual`,
+        url: `${site.url}/signup`,
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
           price: '70',

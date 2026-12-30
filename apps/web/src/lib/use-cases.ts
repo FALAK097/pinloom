@@ -511,7 +511,7 @@ export default function RootLayout({
       },
       {
         q: 'How does the Next.js + MCP coding agent workflow work?',
-        a: 'On Pro, generate a scoped token in Settings → Agent access and add https://pinloom.morrowoodstudio.dev/api/mcp to Claude Code, Cursor, or Codex. Your agent uses list_projects, list_notes, get_fix_packet, reply_to_note, and resolve_note.',
+        a: 'On Pro, generate a scoped token in Settings → API keys and add https://pinloom.morrowoodstudio.dev/api/mcp to Claude Code, Cursor, or Codex. Your agent uses list_projects, list_notes, get_fix_packet, reply_to_note, and resolve_note.',
       },
       {
         q: 'Does Pinloom replace local developer toolbars like Agentation?',

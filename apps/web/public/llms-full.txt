@@ -169,7 +169,7 @@ Every dashboard workflow is also available over REST with the same `plm_*` beare
 curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash
 ```
 
-- Open `http://localhost:3000`, create an account, then generate a token in Settings → Agent access.
+- Open `http://localhost:3000`, create an account, then generate a token in Settings → API keys.
 - `SELF_HOSTED=true` is the default and unlocks every Pro feature for $0.
 - Installs natively into `~/.pinloom` (`app`, `data`, `node`, `tools`, `pinloom.env`, `pinloom.log`, `bin/pinloom`). No Docker, no git clone, no sudo.
 - D1/R2/KV state persists in `~/.pinloom/data`; migrations run automatically at startup.
@@ -326,7 +326,7 @@ No. Clients open one private review link, click an element, and leave a note in 
 Any agent that accepts Markdown or MCP: Claude Code, Cursor, Codex, and custom HTTP MCP clients. You can also copy the Markdown fix packet into any chat.
 
 **How does authentication work for MCP?**
-Generate a scoped API token (`plm_*`) in Settings → Agent access (`https://pinloom.morrowoodstudio.dev/app/settings`). Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.
+Generate a scoped API token (`plm_*`) in Settings → API keys (`https://pinloom.morrowoodstudio.dev/app/settings`). Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.
 
 **How is MCP access priced?**
 Both structured Markdown fix packets and the 23-tool remote MCP server are included on Cloud Pro ($10/mo or $70/yr, 7-day refund policy) and unlocked for $0 on MIT self-hosted deployments.

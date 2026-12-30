@@ -3,8 +3,6 @@ import { ArrowRight, Check } from 'lucide-react'
 import { useState } from 'react'
 
 import { LandingContainer, SectionBand } from '../components/Container'
-import { DitherGlow } from '../components/dithercn/dither-glow'
-import { RadialGlow } from '../components/gradients/radial-glow'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import {
@@ -86,7 +84,7 @@ function UseCasesIndexPage() {
           <div className="uc-highlights" aria-label="Pinloom highlights">
             {highlights.map((item) => (
               <span key={item} className="uc-highlight-pill">
-                <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
                 {item}
               </span>
             ))}
@@ -123,14 +121,6 @@ function UseCasesIndexPage() {
                 params={{ slug: item.slug }}
                 className="uc-card"
               >
-                <DitherGlow
-                  className="effect-layer uc-card-dither"
-                  position="top-right"
-                  palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-                  intensity={0.18}
-                  radius={0.55}
-                  speed={0.12}
-                />
                 <div className="uc-card-inner">
                   <div className="uc-card-top">
                     <span className="uc-badge">{item.badge}</span>
@@ -190,23 +180,14 @@ function UseCasesIndexPage() {
 
         <SectionBand className="final-cta" aria-labelledby="uc-index-cta-title">
           <div className="final-cta-surface">
-            <RadialGlow
-              className="effect-layer"
-              colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
-              background="#FAF8F6"
-              speed={0.18}
-              grain={0.05}
-              maxDpr={1.25}
-            />
-            <div className="final-cta-scrim" aria-hidden="true" />
             <div className="final-cta-inner">
               <h2 id="uc-index-cta-title" className="final-cta-title">
                 Start collecting pinned client feedback in under two minutes.
               </h2>
               <div className="final-cta-actions">
-                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+                <Link to="/signup" className="btn btn-primary btn-lg">
                   Get started
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link to="/self-host" className="btn btn-secondary btn-lg">
                   Self-host free (MIT)

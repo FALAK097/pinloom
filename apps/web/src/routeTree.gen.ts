@@ -14,6 +14,7 @@ import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ReviewUnavailableRouteImport } from './routes/review-unavailable'
@@ -23,6 +24,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
+import { Route as ApiOnboardingRouteImport } from './routes/api/onboarding'
 import { Route as AppBillingRouteImport } from './routes/app.billing'
 import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
 import { Route as AppProjectsRouteImport } from './routes/app.projects'
@@ -35,13 +37,16 @@ import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as StatusTokenRouteImport } from './routes/status.$token'
 import { Route as UseCasesIndexRouteImport } from './routes/use-cases.index'
 import { Route as UseCasesSlugRouteImport } from './routes/use-cases.$slug'
+import { Route as ApiAppAuditRouteImport } from './routes/api/app/audit'
 import { Route as ApiAppComposioRouteImport } from './routes/api/app/composio'
 import { Route as ApiAppIntegrationsRouteImport } from './routes/api/app/integrations'
 import { Route as ApiAppNotesRouteImport } from './routes/api/app/notes'
+import { Route as ApiAppProfileRouteImport } from './routes/api/app/profile'
 import { Route as ApiAppProjectsRouteImport } from './routes/api/app/projects'
 import { Route as ApiAppScreenshotsRouteImport } from './routes/api/app/screenshots'
 import { Route as ApiAppTeamRouteImport } from './routes/api/app/team'
 import { Route as ApiAppTokensRouteImport } from './routes/api/app/tokens'
+import { Route as ApiAppWorkspaceRouteImport } from './routes/api/app/workspace'
 import { Route as ApiAuthForgotPasswordRouteImport } from './routes/api/auth/forgot-password'
 import { Route as ApiAuthGoogleRouteImport } from './routes/api/auth/google'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
@@ -53,11 +58,13 @@ import { Route as ApiAuthResetPasswordRouteImport } from './routes/api/auth/rese
 import { Route as ApiAuthSignupRouteImport } from './routes/api/auth/signup'
 import { Route as ApiAuthVerifyOtpRouteImport } from './routes/api/auth/verify-otp'
 import { Route as ApiAuthWorkspaceRouteImport } from './routes/api/auth/workspace'
+import { Route as ApiBillingAbandonRouteImport } from './routes/api/billing/abandon'
 import { Route as ApiBillingPortalRouteImport } from './routes/api/billing/portal'
 import { Route as ApiBillingSyncRouteImport } from './routes/api/billing/sync'
 import { Route as ApiContactEnterpriseRouteImport } from './routes/api/contact/enterprise'
 import { Route as ApiEmailsUnsubscribeRouteImport } from './routes/api/emails/unsubscribe'
 import { Route as ApiInvitesTokenRouteImport } from './routes/api/invites.$token'
+import { Route as ApiOnboardingAbandonRouteImport } from './routes/api/onboarding/abandon'
 import { Route as ApiV1ReviewRouteImport } from './routes/api/v1/review'
 import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/app.projects.$projectId'
@@ -104,6 +111,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -147,6 +159,11 @@ const ApiCheckoutRoute = ApiCheckoutRouteImport.update({
 const ApiMcpRoute = ApiMcpRouteImport.update({
   id: '/api/mcp',
   path: '/api/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOnboardingRoute = ApiOnboardingRouteImport.update({
+  id: '/api/onboarding',
+  path: '/api/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppBillingRoute = AppBillingRouteImport.update({
@@ -209,6 +226,11 @@ const UseCasesSlugRoute = UseCasesSlugRouteImport.update({
   path: '/use-cases/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAppAuditRoute = ApiAppAuditRouteImport.update({
+  id: '/api/app/audit',
+  path: '/api/app/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAppComposioRoute = ApiAppComposioRouteImport.update({
   id: '/api/app/composio',
   path: '/api/app/composio',
@@ -222,6 +244,11 @@ const ApiAppIntegrationsRoute = ApiAppIntegrationsRouteImport.update({
 const ApiAppNotesRoute = ApiAppNotesRouteImport.update({
   id: '/api/app/notes',
   path: '/api/app/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppProfileRoute = ApiAppProfileRouteImport.update({
+  id: '/api/app/profile',
+  path: '/api/app/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAppProjectsRoute = ApiAppProjectsRouteImport.update({
@@ -242,6 +269,11 @@ const ApiAppTeamRoute = ApiAppTeamRouteImport.update({
 const ApiAppTokensRoute = ApiAppTokensRouteImport.update({
   id: '/api/app/tokens',
   path: '/api/app/tokens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppWorkspaceRoute = ApiAppWorkspaceRouteImport.update({
+  id: '/api/app/workspace',
+  path: '/api/app/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthForgotPasswordRoute = ApiAuthForgotPasswordRouteImport.update({
@@ -299,6 +331,11 @@ const ApiAuthWorkspaceRoute = ApiAuthWorkspaceRouteImport.update({
   path: '/api/auth/workspace',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBillingAbandonRoute = ApiBillingAbandonRouteImport.update({
+  id: '/api/billing/abandon',
+  path: '/api/billing/abandon',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBillingPortalRoute = ApiBillingPortalRouteImport.update({
   id: '/api/billing/portal',
   path: '/api/billing/portal',
@@ -323,6 +360,11 @@ const ApiInvitesTokenRoute = ApiInvitesTokenRouteImport.update({
   id: '/api/invites/$token',
   path: '/api/invites/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOnboardingAbandonRoute = ApiOnboardingAbandonRouteImport.update({
+  id: '/abandon',
+  path: '/abandon',
+  getParentRoute: () => ApiOnboardingRoute,
 } as any)
 const ApiV1ReviewRoute = ApiV1ReviewRouteImport.update({
   id: '/api/v1/review',
@@ -434,6 +476,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
@@ -443,6 +486,7 @@ export interface FileRoutesByFullPath {
   '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/onboarding': typeof ApiOnboardingRouteWithChildren
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
@@ -455,13 +499,16 @@ export interface FileRoutesByFullPath {
   '/use-cases/$slug': typeof UseCasesSlugRoute
   '/compare/': typeof CompareIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
+  '/api/app/audit': typeof ApiAppAuditRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
+  '/api/app/profile': typeof ApiAppProfileRoute
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/app/workspace': typeof ApiAppWorkspaceRoute
   '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
   '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
@@ -473,11 +520,13 @@ export interface FileRoutesByFullPath {
   '/api/auth/signup': typeof ApiAuthSignupRoute
   '/api/auth/verify-otp': typeof ApiAuthVerifyOtpRoute
   '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
+  '/api/billing/abandon': typeof ApiBillingAbandonRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
   '/api/billing/sync': typeof ApiBillingSyncRoute
   '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
+  '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -505,6 +554,7 @@ export interface FileRoutesByTo {
   '/app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
@@ -514,6 +564,7 @@ export interface FileRoutesByTo {
   '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/onboarding': typeof ApiOnboardingRouteWithChildren
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
@@ -526,13 +577,16 @@ export interface FileRoutesByTo {
   '/use-cases/$slug': typeof UseCasesSlugRoute
   '/compare': typeof CompareIndexRoute
   '/use-cases': typeof UseCasesIndexRoute
+  '/api/app/audit': typeof ApiAppAuditRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
+  '/api/app/profile': typeof ApiAppProfileRoute
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/app/workspace': typeof ApiAppWorkspaceRoute
   '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
   '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
@@ -544,11 +598,13 @@ export interface FileRoutesByTo {
   '/api/auth/signup': typeof ApiAuthSignupRoute
   '/api/auth/verify-otp': typeof ApiAuthVerifyOtpRoute
   '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
+  '/api/billing/abandon': typeof ApiBillingAbandonRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
   '/api/billing/sync': typeof ApiBillingSyncRoute
   '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
+  '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -577,6 +633,7 @@ export interface FileRoutesById {
   '/app': typeof AppRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
@@ -586,6 +643,7 @@ export interface FileRoutesById {
   '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/mcp': typeof ApiMcpRoute
+  '/api/onboarding': typeof ApiOnboardingRouteWithChildren
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
@@ -598,13 +656,16 @@ export interface FileRoutesById {
   '/use-cases/$slug': typeof UseCasesSlugRoute
   '/compare/': typeof CompareIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
+  '/api/app/audit': typeof ApiAppAuditRoute
   '/api/app/composio': typeof ApiAppComposioRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
+  '/api/app/profile': typeof ApiAppProfileRoute
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/app/workspace': typeof ApiAppWorkspaceRoute
   '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
   '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
@@ -616,11 +677,13 @@ export interface FileRoutesById {
   '/api/auth/signup': typeof ApiAuthSignupRoute
   '/api/auth/verify-otp': typeof ApiAuthVerifyOtpRoute
   '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
+  '/api/billing/abandon': typeof ApiBillingAbandonRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
   '/api/billing/sync': typeof ApiBillingSyncRoute
   '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
+  '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -650,6 +713,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/forgot-password'
     | '/login'
+    | '/onboarding'
     | '/privacy'
     | '/refund-policy'
     | '/review-unavailable'
@@ -659,6 +723,7 @@ export interface FileRouteTypes {
     | '/api/agent'
     | '/api/checkout'
     | '/api/mcp'
+    | '/api/onboarding'
     | '/app/billing'
     | '/app/integrations'
     | '/app/projects'
@@ -671,13 +736,16 @@ export interface FileRouteTypes {
     | '/use-cases/$slug'
     | '/compare/'
     | '/use-cases/'
+    | '/api/app/audit'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
+    | '/api/app/profile'
     | '/api/app/projects'
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/app/workspace'
     | '/api/auth/forgot-password'
     | '/api/auth/google'
     | '/api/auth/login'
@@ -689,11 +757,13 @@ export interface FileRouteTypes {
     | '/api/auth/signup'
     | '/api/auth/verify-otp'
     | '/api/auth/workspace'
+    | '/api/billing/abandon'
     | '/api/billing/portal'
     | '/api/billing/sync'
     | '/api/contact/enterprise'
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
+    | '/api/onboarding/abandon'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -721,6 +791,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/forgot-password'
     | '/login'
+    | '/onboarding'
     | '/privacy'
     | '/refund-policy'
     | '/review-unavailable'
@@ -730,6 +801,7 @@ export interface FileRouteTypes {
     | '/api/agent'
     | '/api/checkout'
     | '/api/mcp'
+    | '/api/onboarding'
     | '/app/billing'
     | '/app/integrations'
     | '/app/projects'
@@ -742,13 +814,16 @@ export interface FileRouteTypes {
     | '/use-cases/$slug'
     | '/compare'
     | '/use-cases'
+    | '/api/app/audit'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
+    | '/api/app/profile'
     | '/api/app/projects'
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/app/workspace'
     | '/api/auth/forgot-password'
     | '/api/auth/google'
     | '/api/auth/login'
@@ -760,11 +835,13 @@ export interface FileRouteTypes {
     | '/api/auth/signup'
     | '/api/auth/verify-otp'
     | '/api/auth/workspace'
+    | '/api/billing/abandon'
     | '/api/billing/portal'
     | '/api/billing/sync'
     | '/api/contact/enterprise'
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
+    | '/api/onboarding/abandon'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -792,6 +869,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/forgot-password'
     | '/login'
+    | '/onboarding'
     | '/privacy'
     | '/refund-policy'
     | '/review-unavailable'
@@ -801,6 +879,7 @@ export interface FileRouteTypes {
     | '/api/agent'
     | '/api/checkout'
     | '/api/mcp'
+    | '/api/onboarding'
     | '/app/billing'
     | '/app/integrations'
     | '/app/projects'
@@ -813,13 +892,16 @@ export interface FileRouteTypes {
     | '/use-cases/$slug'
     | '/compare/'
     | '/use-cases/'
+    | '/api/app/audit'
     | '/api/app/composio'
     | '/api/app/integrations'
     | '/api/app/notes'
+    | '/api/app/profile'
     | '/api/app/projects'
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/app/workspace'
     | '/api/auth/forgot-password'
     | '/api/auth/google'
     | '/api/auth/login'
@@ -831,11 +913,13 @@ export interface FileRouteTypes {
     | '/api/auth/signup'
     | '/api/auth/verify-otp'
     | '/api/auth/workspace'
+    | '/api/billing/abandon'
     | '/api/billing/portal'
     | '/api/billing/sync'
     | '/api/contact/enterprise'
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
+    | '/api/onboarding/abandon'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -864,6 +948,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  OnboardingRoute: typeof OnboardingRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ReviewUnavailableRoute: typeof ReviewUnavailableRoute
@@ -873,6 +958,7 @@ export interface RootRouteChildren {
   ApiAgentRoute: typeof ApiAgentRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiMcpRoute: typeof ApiMcpRoute
+  ApiOnboardingRoute: typeof ApiOnboardingRouteWithChildren
   CompareSlugRoute: typeof CompareSlugRoute
   InviteTokenRoute: typeof InviteTokenRoute
   RTokenRoute: typeof RTokenRoute
@@ -880,13 +966,16 @@ export interface RootRouteChildren {
   UseCasesSlugRoute: typeof UseCasesSlugRoute
   CompareIndexRoute: typeof CompareIndexRoute
   UseCasesIndexRoute: typeof UseCasesIndexRoute
+  ApiAppAuditRoute: typeof ApiAppAuditRoute
   ApiAppComposioRoute: typeof ApiAppComposioRoute
   ApiAppIntegrationsRoute: typeof ApiAppIntegrationsRouteWithChildren
   ApiAppNotesRoute: typeof ApiAppNotesRouteWithChildren
+  ApiAppProfileRoute: typeof ApiAppProfileRoute
   ApiAppProjectsRoute: typeof ApiAppProjectsRouteWithChildren
   ApiAppScreenshotsRoute: typeof ApiAppScreenshotsRoute
   ApiAppTeamRoute: typeof ApiAppTeamRouteWithChildren
   ApiAppTokensRoute: typeof ApiAppTokensRouteWithChildren
+  ApiAppWorkspaceRoute: typeof ApiAppWorkspaceRoute
   ApiAuthForgotPasswordRoute: typeof ApiAuthForgotPasswordRoute
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRouteWithChildren
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
@@ -898,6 +987,7 @@ export interface RootRouteChildren {
   ApiAuthSignupRoute: typeof ApiAuthSignupRoute
   ApiAuthVerifyOtpRoute: typeof ApiAuthVerifyOtpRoute
   ApiAuthWorkspaceRoute: typeof ApiAuthWorkspaceRoute
+  ApiBillingAbandonRoute: typeof ApiBillingAbandonRoute
   ApiBillingPortalRoute: typeof ApiBillingPortalRoute
   ApiBillingSyncRoute: typeof ApiBillingSyncRoute
   ApiContactEnterpriseRoute: typeof ApiContactEnterpriseRoute
@@ -945,6 +1035,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -1008,6 +1105,13 @@ declare module '@tanstack/react-router' {
       path: '/api/mcp'
       fullPath: '/api/mcp'
       preLoaderRoute: typeof ApiMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/onboarding': {
+      id: '/api/onboarding'
+      path: '/api/onboarding'
+      fullPath: '/api/onboarding'
+      preLoaderRoute: typeof ApiOnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/billing': {
@@ -1094,6 +1198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UseCasesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/app/audit': {
+      id: '/api/app/audit'
+      path: '/api/app/audit'
+      fullPath: '/api/app/audit'
+      preLoaderRoute: typeof ApiAppAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/app/composio': {
       id: '/api/app/composio'
       path: '/api/app/composio'
@@ -1113,6 +1224,13 @@ declare module '@tanstack/react-router' {
       path: '/api/app/notes'
       fullPath: '/api/app/notes'
       preLoaderRoute: typeof ApiAppNotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/profile': {
+      id: '/api/app/profile'
+      path: '/api/app/profile'
+      fullPath: '/api/app/profile'
+      preLoaderRoute: typeof ApiAppProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/app/projects': {
@@ -1141,6 +1259,13 @@ declare module '@tanstack/react-router' {
       path: '/api/app/tokens'
       fullPath: '/api/app/tokens'
       preLoaderRoute: typeof ApiAppTokensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/workspace': {
+      id: '/api/app/workspace'
+      path: '/api/app/workspace'
+      fullPath: '/api/app/workspace'
+      preLoaderRoute: typeof ApiAppWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/forgot-password': {
@@ -1220,6 +1345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthWorkspaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/billing/abandon': {
+      id: '/api/billing/abandon'
+      path: '/api/billing/abandon'
+      fullPath: '/api/billing/abandon'
+      preLoaderRoute: typeof ApiBillingAbandonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/billing/portal': {
       id: '/api/billing/portal'
       path: '/api/billing/portal'
@@ -1254,6 +1386,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/invites/$token'
       preLoaderRoute: typeof ApiInvitesTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/onboarding/abandon': {
+      id: '/api/onboarding/abandon'
+      path: '/abandon'
+      fullPath: '/api/onboarding/abandon'
+      preLoaderRoute: typeof ApiOnboardingAbandonRouteImport
+      parentRoute: typeof ApiOnboardingRoute
     }
     '/api/v1/review': {
       id: '/api/v1/review'
@@ -1428,6 +1567,18 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface ApiOnboardingRouteChildren {
+  ApiOnboardingAbandonRoute: typeof ApiOnboardingAbandonRoute
+}
+
+const ApiOnboardingRouteChildren: ApiOnboardingRouteChildren = {
+  ApiOnboardingAbandonRoute: ApiOnboardingAbandonRoute,
+}
+
+const ApiOnboardingRouteWithChildren = ApiOnboardingRoute._addFileChildren(
+  ApiOnboardingRouteChildren,
+)
+
 interface ApiAppIntegrationsIdRouteChildren {
   ApiAppIntegrationsIdTestRoute: typeof ApiAppIntegrationsIdTestRoute
 }
@@ -1569,6 +1720,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  OnboardingRoute: OnboardingRoute,
   PrivacyRoute: PrivacyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ReviewUnavailableRoute: ReviewUnavailableRoute,
@@ -1578,6 +1730,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAgentRoute: ApiAgentRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiMcpRoute: ApiMcpRoute,
+  ApiOnboardingRoute: ApiOnboardingRouteWithChildren,
   CompareSlugRoute: CompareSlugRoute,
   InviteTokenRoute: InviteTokenRoute,
   RTokenRoute: RTokenRoute,
@@ -1585,13 +1738,16 @@ const rootRouteChildren: RootRouteChildren = {
   UseCasesSlugRoute: UseCasesSlugRoute,
   CompareIndexRoute: CompareIndexRoute,
   UseCasesIndexRoute: UseCasesIndexRoute,
+  ApiAppAuditRoute: ApiAppAuditRoute,
   ApiAppComposioRoute: ApiAppComposioRoute,
   ApiAppIntegrationsRoute: ApiAppIntegrationsRouteWithChildren,
   ApiAppNotesRoute: ApiAppNotesRouteWithChildren,
+  ApiAppProfileRoute: ApiAppProfileRoute,
   ApiAppProjectsRoute: ApiAppProjectsRouteWithChildren,
   ApiAppScreenshotsRoute: ApiAppScreenshotsRoute,
   ApiAppTeamRoute: ApiAppTeamRouteWithChildren,
   ApiAppTokensRoute: ApiAppTokensRouteWithChildren,
+  ApiAppWorkspaceRoute: ApiAppWorkspaceRoute,
   ApiAuthForgotPasswordRoute: ApiAuthForgotPasswordRoute,
   ApiAuthGoogleRoute: ApiAuthGoogleRouteWithChildren,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
@@ -1603,6 +1759,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSignupRoute: ApiAuthSignupRoute,
   ApiAuthVerifyOtpRoute: ApiAuthVerifyOtpRoute,
   ApiAuthWorkspaceRoute: ApiAuthWorkspaceRoute,
+  ApiBillingAbandonRoute: ApiBillingAbandonRoute,
   ApiBillingPortalRoute: ApiBillingPortalRoute,
   ApiBillingSyncRoute: ApiBillingSyncRoute,
   ApiContactEnterpriseRoute: ApiContactEnterpriseRoute,

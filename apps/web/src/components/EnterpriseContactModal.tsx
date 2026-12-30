@@ -109,18 +109,17 @@ export function EnterpriseContactModal({
       <div className="ent-modal">
         <div className="ent-modal-head">
           <div>
-            <span className="section-pill">Enterprise</span>
             <h2 id={titleId}>Talk to our team</h2>
             <p>Dedicated Cloudflare hosting, custom invoicing, SLAs, or security reviews.</p>
           </div>
           <button type="button" className="ent-close" onClick={handleClose} aria-label="Close modal">
-            <X size={18} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
         {sent ? (
           <div className="ent-success">
-            <CheckCircle2 size={32} aria-hidden="true" />
+            <CheckCircle2 size={24} aria-hidden="true" />
             <h3>Inquiry received</h3>
             <p>
               We sent a confirmation to <strong>{email}</strong> and will reply within one business
@@ -134,7 +133,7 @@ export function EnterpriseContactModal({
           <form className="ent-form" onSubmit={handleSubmit} noValidate>
             {error ? (
               <div className="ent-error" role="alert">
-                <TriangleAlert size={15} aria-hidden="true" />
+                <TriangleAlert size={16} aria-hidden="true" />
                 <span>{error}</span>
               </div>
             ) : null}
@@ -213,7 +212,7 @@ export function EnterpriseContactModal({
                 Or email {site.email}
               </a>
               <button type="submit" className="btn btn-primary" disabled={submitting}>
-                <Send size={15} aria-hidden="true" />
+                <Send size={16} aria-hidden="true" />
                 {submitting ? 'Sending...' : 'Send inquiry'}
               </button>
             </div>

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, initials, prettyUrl, projectTileColor } from '../components/dashboard/format'
 import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
-import { CopyButton, PageHeader } from '../components/dashboard/ui'
+import { PageHeader } from '../components/dashboard/ui'
 import {
   errorMessage,
   listProjects,
@@ -57,8 +57,6 @@ function ProjectsPage() {
 
   const plan = normalizePlan(me.workspace.plan)
   const isInactive = !me.isSelfHosted && plan === 'none'
-  const projectCount = Math.max(projects.length, me.usage.projects)
-  const planName = me.isSelfHosted ? 'Self-hosted' : plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Inactive'
 
   function handleSaved(project: ProjectSummary) {
     setCreateOpen(false)
@@ -70,20 +68,17 @@ function ProjectsPage() {
     <div className="d-page">
       <PageHeader
         title="Projects"
-        description="The sites you review with clients. Each one gets a script tag and its own review links."
+        description="Sites you review with clients."
         actions={
           <>
-            <span className="d-usage-chip" title="Plan status">
-              <strong>{planName}</strong>
-              <span>
-                {isInactive ? 'Subscription required' : `${projectCount} ${projectCount === 1 ? 'site' : 'sites'}`}
-              </span>
-              {isInactive ? (
-                <Link to="/app/billing" className="d-usage-upgrade">
+            {isInactive ? (
+              <span className="d-usage-chip" title="Plan status">
+                <span>Subscription required</span>
+                <Link to="/app/settings" search={{ tab: 'billing' }} className="d-usage-upgrade">
                   Activate
                 </Link>
-              ) : null}
-            </span>
+              </span>
+            ) : null}
             <button type="button" className="d-btn d-btn-primary d-btn-sm" onClick={() => setCreateOpen(true)}>
               <Plus size={16} aria-hidden="true" />
               New project
@@ -135,7 +130,6 @@ function ProjectsPage() {
           <span className="d-state-icon d-state-icon-butter" aria-hidden="true">
             <FolderPlus size={24} />
           </span>
-          <p className="d-eyebrow">No projects yet</p>
           <h2>Start with your first site</h2>
           <p>
             Add the site you want to review. We will hand you a one-line script tag and a private
@@ -202,16 +196,6 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
         </div>
       </dl>
 
-      <div className="d-project-key">
-        <span className="d-mini-label">Public key</span>
-        <div className="d-key-row">
-          <code title={project.publicKey}>{project.publicKey || 'Not available'}</code>
-          {project.publicKey ? (
-            <CopyButton value={project.publicKey} iconOnly ariaLabel="Copy public key" variant="ghost" size="sm" />
-          ) : null}
-        </div>
-      </div>
-
       <div className="d-project-foot">
         <Link
           to="/app/projects/$projectId"
@@ -219,7 +203,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
           className="d-btn d-btn-secondary d-btn-sm"
         >
           Open project
-          <ArrowRight size={15} aria-hidden="true" />
+          <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </div>
     </article>

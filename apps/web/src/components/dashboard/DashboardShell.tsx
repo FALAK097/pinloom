@@ -1,18 +1,14 @@
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import {
-  ArrowUpRight,
   CheckCircle2,
-  CreditCard,
+  ChevronDown,
   FolderKanban,
-  Globe,
   Inbox,
   Info,
   LogOut,
   Menu,
-  Plug,
   Settings,
   TriangleAlert,
-  Users,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -123,21 +119,16 @@ function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
 
 type NavItem = {
   label: string
-  to: '/app' | '/app/projects' | '/app/integrations' | '/app/team' | '/app/billing' | '/app/settings'
+  to: '/app' | '/app/projects' | '/app/settings'
   icon: LucideIcon
 }
 
 const PRIMARY_NAV: NavItem[] = [
   { label: 'Inbox', to: '/app', icon: Inbox },
   { label: 'Projects', to: '/app/projects', icon: FolderKanban },
-  { label: 'Integrations', to: '/app/integrations', icon: Plug },
-  { label: 'Team', to: '/app/team', icon: Users },
 ]
 
-const ACCOUNT_NAV: NavItem[] = [
-  { label: 'Billing & plan', to: '/app/billing', icon: CreditCard },
-  { label: 'Settings', to: '/app/settings', icon: Settings },
-]
+const ACCOUNT_NAV: NavItem[] = [{ label: 'Settings', to: '/app/settings', icon: Settings }]
 
 function isActivePath(pathname: string, href: string): boolean {
   if (href === '/app') return pathname === '/app' || pathname === '/app/'
@@ -146,10 +137,8 @@ function isActivePath(pathname: string, href: string): boolean {
 
 export function DashboardChrome({ children }: { children: ReactNode }) {
   const { me, notify } = useDashboard()
-  const navigate = useNavigate()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [navOpen, setNavOpen] = useState(false)
-  const [signingOut, setSigningOut] = useState(false)
   const [switchingWorkspace, setSwitchingWorkspace] = useState(false)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -180,18 +169,6 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
       menuBtn?.focus()
     }
   }, [navOpen])
-
-  async function handleSignOut() {
-    if (signingOut) return
-    setSigningOut(true)
-    try {
-      await logout()
-      navigate({ to: '/login', replace: true })
-    } catch (error) {
-      notify(errorMessage(error, 'We could not sign you out. Try again.'), 'error')
-      setSigningOut(false)
-    }
-  }
 
   async function handleSwitchWorkspace(nextWorkspaceId: string) {
     if (switchingWorkspace || !nextWorkspaceId || nextWorkspaceId === me.workspace.id) return
@@ -226,7 +203,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
             onClick={() => setNavOpen(false)}
             aria-label="Close navigation"
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -235,7 +212,6 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
             {initials(workspaceName)}
           </span>
           <span className="d-workspace-text">
-            <span className="d-workspace-label">{canSwitchWorkspace ? 'Switch workspace' : 'Workspace'}</span>
             {canSwitchWorkspace ? (
               <select
                 className="d-ws-select"
@@ -261,7 +237,6 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
         </div>
 
         <nav className="d-nav" aria-label="Studio sections">
-          <p className="d-nav-label">Workspace</p>
           {PRIMARY_NAV.map((item) => {
             const active = isActivePath(pathname, item.to)
             const Icon = item.icon
@@ -272,13 +247,14 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
                 className={cx('d-nav-item', active && 'is-active')}
                 aria-current={active ? 'page' : undefined}
               >
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             )
           })}
 
-          <p className="d-nav-label d-nav-label-gap">Account</p>
+          <div className="d-nav-divider" aria-hidden="true" />
+
           {ACCOUNT_NAV.map((item) => {
             const active = isActivePath(pathname, item.to)
             const Icon = item.icon
@@ -289,7 +265,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
                 className={cx('d-nav-item', active && 'is-active')}
                 aria-current={active ? 'page' : undefined}
               >
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 <span>{item.label}</span>
               </Link>
             )
@@ -297,26 +273,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="d-side-foot">
-          <div className="d-user">
-            <span className="d-avatar d-avatar-ink" aria-hidden="true">
-              {initials(me.user.name)}
-            </span>
-            <span className="d-user-text">
-              <strong>{me.user.name}</strong>
-              <span>{me.user.email}</span>
-            </span>
-          </div>
-          <div className="d-side-links">
-            <a href="/" target="_blank" rel="noreferrer" className="d-side-link">
-              <Globe size={15} aria-hidden="true" />
-              <span>View site</span>
-              <ArrowUpRight size={13} className="d-side-link-end" aria-hidden="true" />
-            </a>
-            <button type="button" className="d-side-link" onClick={handleSignOut} disabled={signingOut}>
-              {signingOut ? <Spinner size={14} /> : <LogOut size={15} aria-hidden="true" />}
-              <span>{signingOut ? 'Signing out...' : 'Sign out'}</span>
-            </button>
-          </div>
+          <ProfileMenu me={me} variant="sidebar" />
         </div>
       </aside>
 
@@ -330,7 +287,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
           aria-expanded={navOpen}
           aria-controls="d-sidebar"
         >
-          <Menu size={19} aria-hidden="true" />
+          <Menu size={20} aria-hidden="true" />
         </button>
         <Link to="/app" className="d-topbar-brand" aria-label="Pinloom dashboard">
           <LogoMark className="d-topbar-mark" />
@@ -338,6 +295,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
         </Link>
         <span className="d-topbar-spacer" />
         <PlanTag plan={plan} selfHosted={me.isSelfHosted} />
+        <ProfileMenu me={me} variant="topbar" />
       </header>
 
       <div className="d-content">
@@ -345,6 +303,112 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
           <Container className="d-main-inner">{children}</Container>
         </main>
       </div>
+    </div>
+  )
+}
+
+function ProfileMenu({ me, variant }: { me: Me; variant: 'sidebar' | 'topbar' }) {
+  const navigate = useNavigate()
+  const { notify } = useDashboard()
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const [open, setOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!open) return
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('mousedown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  async function handleSignOut() {
+    if (signingOut) return
+    setSigningOut(true)
+    try {
+      await logout()
+      navigate({ to: '/login', replace: true })
+    } catch (error) {
+      notify(errorMessage(error, 'We could not sign you out. Try again.'), 'error')
+      setSigningOut(false)
+    }
+  }
+
+  return (
+    <div className={cx('d-profile-menu', variant === 'topbar' && 'is-topbar')} ref={rootRef}>
+      {variant === 'sidebar' ? (
+        <button
+          type="button"
+          className="d-user d-profile-trigger"
+          onClick={() => setOpen((current) => !current)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+        >
+          <span className="d-avatar d-avatar-ink" aria-hidden="true">
+            {initials(me.user.name)}
+          </span>
+          <span className="d-user-text">
+            <strong>{me.user.name}</strong>
+            <span>{me.user.email}</span>
+          </span>
+          <ChevronDown size={14} className="d-profile-chevron" aria-hidden="true" />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="d-topbar-profile"
+          onClick={() => setOpen((current) => !current)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-label={`Account menu for ${me.user.name}`}
+        >
+          <span className="d-avatar d-avatar-ink" aria-hidden="true">
+            {initials(me.user.name)}
+          </span>
+        </button>
+      )}
+
+      {open ? (
+        <div className="d-profile-popover" role="menu" aria-label="Account menu">
+          <div className="d-profile-popover-head">
+            <strong>{me.user.name}</strong>
+            <span>{me.user.email}</span>
+          </div>
+          <Link
+            to="/app/settings"
+            search={{ tab: 'profile' }}
+            role="menuitem"
+            className="d-profile-item"
+            onClick={() => setOpen(false)}
+          >
+            <Settings size={16} aria-hidden="true" />
+            Profile settings
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            className="d-profile-item"
+            onClick={() => void handleSignOut()}
+            disabled={signingOut}
+          >
+            {signingOut ? <Spinner size={14} /> : <LogOut size={16} aria-hidden="true" />}
+            {signingOut ? 'Signing out...' : 'Sign out'}
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

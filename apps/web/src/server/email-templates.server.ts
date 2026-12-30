@@ -6,11 +6,9 @@ export type EmailContent = {
 
 const BRAND_PRIMARY = '#E54D2E'
 const BRAND_INK = '#141312'
-const BRAND_INK_2 = '#2E2B28'
-const BRAND_MUTED = '#504B46'
+const BRAND_BODY = '#2E2B28'
+const BRAND_MUTED = '#78716B'
 const BRAND_BG = '#FAF8F6'
-const BRAND_SURFACE = '#F5F2EF'
-const BRAND_BORDER = '#E5E2DF'
 const STUDIO_EMAIL = 'hello@morrowoodstudio.dev'
 
 function escapeHtml(value: string): string {
@@ -42,28 +40,14 @@ function shortDate(timestamp: number): string {
 }
 
 function renderButton(label: string, href: string): string {
-  const url = escapeHtml(href)
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0 6px;">
-    <tr>
-      <td style="border-radius:10px;background:${BRAND_PRIMARY};">
-        <a href="${url}" style="display:inline-block;padding:12px 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1.2;color:#FFFFFF;text-decoration:none;border-radius:10px;">${escapeHtml(label)}</a>
-      </td>
-    </tr>
-  </table>`
+  return `<p style="margin:24px 0 0;">
+    <a href="${escapeHtml(href)}" style="display:inline-block;padding:12px 20px;border-radius:8px;background:${BRAND_PRIMARY};color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;line-height:1.2;text-decoration:none;">${escapeHtml(label)}</a>
+  </p>`
 }
 
-function renderOtpBox(code: string, caption?: string): string {
-  return `<div style="margin:20px 0;padding:20px 16px;border-radius:12px;background:${BRAND_SURFACE};border:1px solid ${BRAND_BORDER};text-align:center;">
-    <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:0.28em;color:${BRAND_INK};padding-left:0.28em;">${escapeHtml(code)}</div>
-    ${caption ? `<div style="margin-top:8px;font-size:12px;color:${BRAND_MUTED};">${escapeHtml(caption)}</div>` : ''}
-  </div>`
-}
-
-function renderCallout(title: string, body: string): string {
-  return `<div style="margin:18px 0;padding:14px 16px;border-radius:10px;background:${BRAND_SURFACE};border-left:3px solid ${BRAND_PRIMARY};font-size:13px;line-height:1.55;color:${BRAND_INK_2};">
-    <strong style="color:${BRAND_INK};">${escapeHtml(title)}</strong><br />
-    ${body}
-  </div>`
+function renderOtp(code: string, caption: string): string {
+  return `<p style="margin:18px 0 4px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:34px;font-weight:700;line-height:1.1;letter-spacing:0.26em;color:${BRAND_INK};">${escapeHtml(code)}</p>
+  <p style="margin:0;font-size:13px;color:${BRAND_MUTED};">${escapeHtml(caption)}</p>`
 }
 
 function renderLayout(options: {
@@ -75,13 +59,15 @@ function renderLayout(options: {
   unsubscribeUrl?: string
 }): string {
   const preheader = escapeHtml(options.preheader)
-  const eyebrow = escapeHtml(options.eyebrow ?? 'Pinloom')
+  const eyebrow = options.eyebrow
+    ? `<p style="margin:0 0 10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${BRAND_PRIMARY};">${escapeHtml(options.eyebrow)}</p>`
+    : ''
   const heading = escapeHtml(options.heading)
   const footerNote = options.footerNote
-    ? `<p style="margin:0 0 8px;font-size:12px;line-height:1.5;color:${BRAND_MUTED};">${escapeHtml(options.footerNote)}</p>`
+    ? `<p style="margin:0 0 8px;font-size:12px;line-height:1.55;color:${BRAND_MUTED};">${escapeHtml(options.footerNote)}</p>`
     : ''
   const unsub = options.unsubscribeUrl
-    ? ` &nbsp;&middot;&nbsp; <a href="${escapeHtml(options.unsubscribeUrl)}" style="color:${BRAND_MUTED};text-decoration:underline;">Unsubscribe</a>`
+    ? ` &middot; <a href="${escapeHtml(options.unsubscribeUrl)}" style="color:${BRAND_MUTED};text-decoration:underline;">Unsubscribe</a>`
     : ''
 
   return `<!doctype html>
@@ -89,35 +75,30 @@ function renderLayout(options: {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="color-scheme" content="light" />
-  <meta name="supported-color-schemes" content="light" />
+  <meta name="color-scheme" content="light only" />
+  <meta name="supported-color-schemes" content="light only" />
   <title>${heading}</title>
 </head>
-<body style="margin:0;padding:0;background:${BRAND_BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_INK};-webkit-font-smoothing:antialiased;">
+<body style="margin:0;padding:0;background:${BRAND_BG};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:${BRAND_BODY};-webkit-font-smoothing:antialiased;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${preheader}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND_BG};padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BRAND_BG};">
     <tr>
-      <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#FFFFFF;border:1px solid ${BRAND_BORDER};border-radius:16px;overflow:hidden;">
+      <td align="center" style="padding:36px 20px 44px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
           <tr>
-            <td style="padding:20px 28px 0;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td style="width:26px;height:26px;border-radius:7px;background:${BRAND_PRIMARY};text-align:center;vertical-align:middle;font-size:14px;font-weight:800;color:#FFFFFF;">P</td>
-                  <td style="padding-left:9px;font-size:16px;font-weight:700;letter-spacing:-0.02em;color:${BRAND_INK};">pinloom</td>
-                  <td style="padding-left:10px;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:${BRAND_MUTED};">&middot;&nbsp;${eyebrow}</td>
-                </tr>
-              </table>
+            <td style="padding:0 0 34px;">
+              <a href="https://pinloom.morrowoodstudio.dev" style="display:inline-block;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:${BRAND_INK};text-decoration:none;">pinloom<span style="color:${BRAND_PRIMARY};">.</span></a>
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 28px 28px;font-size:15px;line-height:1.6;color:${BRAND_INK_2};">
-              <h1 style="margin:0 0 14px;font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-0.02em;color:${BRAND_INK};">${heading}</h1>
+            <td style="font-size:15px;line-height:1.65;color:${BRAND_BODY};">
+              ${eyebrow}
+              <h1 style="margin:0 0 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:28px;font-weight:700;line-height:1.16;letter-spacing:-0.03em;color:${BRAND_INK};">${heading}</h1>
               ${options.bodyHtml}
             </td>
           </tr>
           <tr>
-            <td style="padding:18px 28px;background:${BRAND_SURFACE};border-top:1px solid ${BRAND_BORDER};font-size:12px;line-height:1.55;color:${BRAND_MUTED};">
+            <td style="padding:34px 0 0;font-size:12px;line-height:1.6;color:${BRAND_MUTED};">
               ${footerNote}
               <p style="margin:0;">Pinloom by <a href="https://morrowoodstudio.dev" style="color:${BRAND_MUTED};text-decoration:underline;">Morrowood Studio</a> &middot; <a href="mailto:${STUDIO_EMAIL}" style="color:${BRAND_MUTED};text-decoration:underline;">${STUDIO_EMAIL}</a>${unsub}</p>
             </td>
@@ -128,6 +109,14 @@ function renderLayout(options: {
   </table>
 </body>
 </html>`
+}
+
+function p(content: string): string {
+  return `<p style="margin:0 0 14px;">${content}</p>`
+}
+
+function link(href: string, label: string): string {
+  return `<a href="${escapeHtml(href)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">${escapeHtml(label)}</a>`
 }
 
 // ---------------------------------------------------------------------------
@@ -144,28 +133,23 @@ export function otpVerificationEmail(input: {
   const text = [
     greeting,
     '',
-    'Welcome to Pinloom! Enter this 6-digit code to verify your email address:',
+    'Enter this 6-digit code to verify your email:',
     '',
     `    ${input.code}`,
     '',
-    `This code expires in ${input.expiresMinutes} minutes.`,
-    '',
-    'If you did not create a Pinloom account, you can safely ignore this email.',
-    '',
-    `— The Pinloom team (${STUDIO_EMAIL})`,
+    `Expires in ${input.expiresMinutes} minutes. If you didn't create an account, ignore this email.`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Your Pinloom verification code is ${input.code}.`,
+    preheader: `Your verification code is ${input.code}.`,
     eyebrow: 'Verify email',
-    heading: 'Verify your email address',
+    heading: 'Verify your email',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 8px;">Enter the 6-digit code below to verify your email and finish setting up your Pinloom workspace.</p>
-      ${renderOtpBox(input.code, `Expires in ${input.expiresMinutes} minutes`)}
-      <p style="margin:14px 0 0;font-size:13px;color:${BRAND_MUTED};">If you didn't request this code, you can safely ignore this email. No account will be activated without it.</p>
+      ${p(escapeHtml(greeting))}
+      ${p('Enter this 6-digit code to verify your email address:')}
+      ${renderOtp(input.code, `Expires in ${input.expiresMinutes} minutes`)}
+      <p style="margin:22px 0 0;font-size:13px;color:${BRAND_MUTED};">If you didn't create an account, ignore this email.</p>
     `,
-    footerNote: 'This is a transactional security email for your Pinloom account.',
   })
 
   return { subject, html, text }
@@ -181,28 +165,23 @@ export function loginOtpEmail(input: {
   const text = [
     greeting,
     '',
-    'Use this one-time 6-digit code to sign in to your Pinloom account:',
+    'Use this one-time code to sign in:',
     '',
     `    ${input.code}`,
     '',
-    `This code expires in ${input.expiresMinutes} minutes and can only be used once.`,
-    '',
-    'If you did not try to sign in, you can safely ignore this email.',
-    '',
-    `— The Pinloom team (${STUDIO_EMAIL})`,
+    `Expires in ${input.expiresMinutes} minutes and works once. If you didn't try to sign in, ignore this email.`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Your one-time sign-in code is ${input.code}.`,
+    preheader: `Your sign-in code is ${input.code}.`,
     eyebrow: 'Sign in',
-    heading: 'Your one-time sign-in code',
+    heading: 'Your sign-in code',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 8px;">Enter this code on the Pinloom sign-in page to access your workspace without a password.</p>
-      ${renderOtpBox(input.code, `Expires in ${input.expiresMinutes} minutes · Single use`)}
-      <p style="margin:14px 0 0;font-size:13px;color:${BRAND_MUTED};">Didn't request this? Someone may have mistyped your email. Your account remains safe.</p>
+      ${p(escapeHtml(greeting))}
+      ${p('Use this one-time code to sign in to Pinloom:')}
+      ${renderOtp(input.code, `Expires in ${input.expiresMinutes} minutes · Single use`)}
+      <p style="margin:22px 0 0;font-size:13px;color:${BRAND_MUTED};">If you didn't try to sign in, ignore this email.</p>
     `,
-    footerNote: 'This is a transactional security email for your Pinloom account.',
   })
 
   return { subject, html, text }
@@ -219,28 +198,25 @@ export function passwordResetEmail(input: {
   const text = [
     greeting,
     '',
-    'We received a request to reset your Pinloom password.',
+    'Reset your Pinloom password with this code:',
     '',
-    `Verification code: ${input.code}`,
-    `Or open this link directly: ${input.resetUrl}`,
+    `    ${input.code}`,
     '',
-    `This code expires in ${input.expiresMinutes} minutes.`,
-    '',
-    'If you did not request a password reset, you can safely ignore this email — your password has not changed.',
+    `Or open: ${input.resetUrl}`,
+    `Expires in ${input.expiresMinutes} minutes. If you didn't ask for this, ignore this email.`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Use code ${input.code} to reset your Pinloom password.`,
+    preheader: `Use code ${input.code} to reset your password.`,
     eyebrow: 'Password reset',
     heading: 'Reset your password',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 8px;">Use the 6-digit verification code below — or click the button — to choose a new password for your Pinloom account.</p>
-      ${renderOtpBox(input.code, `Expires in ${input.expiresMinutes} minutes`)}
+      ${p(escapeHtml(greeting))}
+      ${p('Use this code to choose a new password:')}
+      ${renderOtp(input.code, `Expires in ${input.expiresMinutes} minutes`)}
       ${renderButton('Reset password', input.resetUrl)}
-      <p style="margin:16px 0 0;font-size:13px;color:${BRAND_MUTED};">If you didn't ask to reset your password, ignore this email. Your existing password stays active.</p>
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">If you didn't ask for this, ignore this email. Your password stays the same.</p>
     `,
-    footerNote: 'For your security, resetting your password signs out all other active sessions.',
   })
 
   return { subject, html, text }
@@ -255,26 +231,23 @@ export function passwordChangedEmail(input: {
   const text = [
     greeting,
     '',
-    'This confirms that the password for your Pinloom account was just updated.',
+    'Your Pinloom password was just changed. All other active sessions were signed out.',
     '',
-    'All other active sessions were signed out for your security.',
+    `If you didn't do this, email ${STUDIO_EMAIL} right away.`,
     '',
-    `If you did not make this change, reply to ${STUDIO_EMAIL} immediately so we can help secure your account.`,
-    '',
-    `Open Pinloom: ${input.appUrl}/login`,
+    `Open Pinloom: ${input.appUrl}/app`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: 'Your Pinloom password was just updated.',
-    eyebrow: 'Security alert',
-    heading: 'Your password was changed',
+    preheader: 'Your Pinloom password was updated.',
+    eyebrow: 'Security',
+    heading: 'Password updated',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">This confirms that the password for your Pinloom account was just updated. All other active sessions have been signed out.</p>
+      ${p(escapeHtml(greeting))}
+      ${p('Your Pinloom password was changed. All other active sessions were signed out.')}
       ${renderButton('Open Pinloom', `${input.appUrl}/app`)}
-      <p style="margin:16px 0 0;font-size:13px;color:${BRAND_MUTED};">Didn't do this? Contact <a href="mailto:${STUDIO_EMAIL}" style="color:${BRAND_PRIMARY};text-decoration:underline;">${STUDIO_EMAIL}</a> right away.</p>
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">Didn't do this? Email ${link(`mailto:${STUDIO_EMAIL}`, STUDIO_EMAIL)} right away.</p>
     `,
-    footerNote: 'This is a transactional security notification.',
   })
 
   return { subject, html, text }
@@ -291,55 +264,41 @@ export function welcomeEmail(input: {
   isSelfHosted: boolean
   hasActivePlan: boolean
 }): EmailContent {
-  const subject = 'Welcome to Pinloom — pin client feedback directly on live sites'
+  const subject = 'Welcome to Pinloom'
   const greeting = safeGreeting(input.name)
-  const billingLine = input.isSelfHosted
-    ? 'Your self-hosted MIT edition includes every Pro feature with no billing limits.'
+  const active = input.hasActivePlan || input.isSelfHosted
+  const ctaLabel = active ? 'Open workspace' : 'Activate Pro'
+  const ctaUrl = active ? `${input.appUrl}/app` : `${input.appUrl}/app/settings?tab=billing`
+  const statusLine = input.isSelfHosted
+    ? 'Your self-hosted edition includes every Pro feature.'
     : input.hasActivePlan
-      ? 'Your workspace is active and ready for unlimited sites, notes, screenshots, team members, and MCP.'
-      : 'Pinloom Cloud Pro is $10/month (or $70/year) with a 7-day full refund policy from payment. Prefer to self-host? Pinloom is MIT open source and free to run with one curl command or on your own Cloudflare account.'
-  const ctaLabel = input.hasActivePlan || input.isSelfHosted ? 'Open your workspace' : 'Activate Pro or explore billing'
-  const ctaUrl = input.hasActivePlan || input.isSelfHosted ? `${input.appUrl}/app` : `${input.appUrl}/app/billing`
+      ? 'Your Pro workspace is active.'
+      : 'Activate Pro ($10/mo or $70/yr, 7-day full refund) to start collecting feedback. Or self-host free under MIT.'
 
   const text = [
     greeting,
     '',
-    `Welcome to Pinloom! Your workspace "${input.workspaceName}" is ready.`,
+    `Your workspace "${input.workspaceName}" is ready.`,
     '',
-    'How to run your first review in 2 minutes:',
-    '1. Create a project and paste the 15.2 KB deferred script tag onto your staging or live site.',
-    '2. Send your client a private review link (zero client logins needed).',
-    '3. Read pinned notes with exact CSS selectors, screenshots, and fix packets in your inbox.',
+    'Add one script tag, share a review link, and clients can pin feedback directly on the element.',
     '',
-    billingLine,
+    statusLine,
     '',
     `${ctaLabel}: ${ctaUrl}`,
     `Self-hosting guide: ${input.appUrl}/self-host`,
-    `AI Agents & MCP: ${input.appUrl}/agents`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Your workspace ${input.workspaceName} is ready on Pinloom.`,
+    preheader: `Your Pinloom workspace ${input.workspaceName} is ready.`,
     eyebrow: 'Welcome',
     heading: 'Welcome to Pinloom',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 16px;">Your workspace <strong>${escapeHtml(input.workspaceName)}</strong> is verified and ready. Here is how to run your first review round in under two minutes:</p>
-      <ol style="margin:0 0 16px;padding-left:20px;">
-        <li style="margin:0 0 8px;"><strong>Drop one script tag</strong> — paste the 15.2 KB deferred Shadow DOM snippet on any site.</li>
-        <li style="margin:0 0 8px;"><strong>Share a private review link</strong> — clients pin feedback directly on elements with zero logins.</li>
-        <li style="margin:0;"><strong>Ship faster</strong> — reply in one inbox, notify Slack/Email, or hand fix packets to Claude Code, Cursor, or Codex over MCP.</li>
-      </ol>
-      ${renderCallout(
-        input.isSelfHosted ? 'Self-hosted MIT edition' : input.hasActivePlan ? 'Workspace active' : 'Simple pricing & 7-day refund policy',
-        escapeHtml(billingLine) +
-          (input.isSelfHosted
-            ? ''
-            : ` <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">Self-hosting guide</a>`),
-      )}
+      ${p(escapeHtml(greeting))}
+      ${p(`Your workspace <strong>${escapeHtml(input.workspaceName)}</strong> is ready. Add one script tag, share a review link, and clients can pin feedback on the exact element.`)}
+      ${p(escapeHtml(statusLine))}
       ${renderButton(ctaLabel, ctaUrl)}
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">Prefer to run it yourself? ${link(`${input.appUrl}/self-host`, 'Self-host under MIT')}.</p>
     `,
-    footerNote: 'Reply to this email anytime — a real human reads every message.',
   })
 
   return { subject, html, text }
@@ -355,31 +314,26 @@ export function workspaceInviteEmail(input: {
 }): EmailContent {
   const roleLabel = input.role === 'ADMIN' ? 'an admin' : 'a member'
   const expires = shortDate(input.expiresAt)
-  const subject = `${input.inviterName} invited you to ${input.workspaceName} on Pinloom`
+  const subject = `${input.inviterName} invited you to ${input.workspaceName}`
   const text = [
     'Hi,',
     '',
     `${input.inviterName} invited you to join ${input.workspaceName} on Pinloom as ${roleLabel}.`,
     '',
-    'Accept the invite:',
-    input.url,
+    `Accept the invite: ${input.url}`,
     '',
-    `This invite expires on ${expires}. Use ${input.to} when you create your account or sign in.`,
-    '',
-    'If you were not expecting this invite, you can ignore this email.',
+    `Expires ${expires}. Use ${input.to} when you sign up or sign in.`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `${input.inviterName} invited you to join ${input.workspaceName} on Pinloom.`,
+    preheader: `Join ${input.workspaceName} on Pinloom.`,
     eyebrow: 'Team invite',
-    heading: `Join ${input.workspaceName} on Pinloom`,
+    heading: `Join ${input.workspaceName}`,
     bodyHtml: `
-      <p style="margin:0 0 14px;"><strong>${escapeHtml(input.inviterName)}</strong> invited you to join <strong>${escapeHtml(input.workspaceName)}</strong> as ${roleLabel}. You will share the inbox, client review links, projects, and integrations with the rest of the team.</p>
+      ${p(`<strong>${escapeHtml(input.inviterName)}</strong> invited you to join <strong>${escapeHtml(input.workspaceName)}</strong> as ${roleLabel}.`)}
       ${renderButton('Accept invite', input.url)}
-      <p style="margin:18px 0 0;font-size:13px;color:${BRAND_MUTED};">Expires on ${escapeHtml(expires)}. Use <strong>${escapeHtml(input.to)}</strong> when you sign up or sign in.</p>
-      <p style="margin:10px 0 0;font-size:12px;color:${BRAND_MUTED};">Or paste this link into your browser:<br /><span style="word-break:break-all;">${escapeHtml(input.url)}</span></p>
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">Expires ${escapeHtml(expires)}. Use ${escapeHtml(input.to)} when you sign up or sign in.</p>
     `,
-    footerNote: 'If you were not expecting this invitation, you can safely ignore this email.',
   })
 
   return { subject, html, text }
@@ -393,25 +347,25 @@ export function inviteAcceptedEmail(input: {
   role: string
   appUrl: string
 }): EmailContent {
-  const subject = `${input.memberName} joined ${input.workspaceName} on Pinloom`
+  const subject = `${input.memberName} joined ${input.workspaceName}`
   const greeting = safeGreeting(input.inviterName)
   const roleLabel = input.role.toUpperCase() === 'ADMIN' ? 'Admin' : 'Member'
   const text = [
     greeting,
     '',
-    `${input.memberName} (${input.memberEmail}) accepted their invite and joined ${input.workspaceName} as ${roleLabel}.`,
+    `${input.memberName} (${input.memberEmail}) joined ${input.workspaceName} as ${roleLabel}.`,
     '',
-    `Manage your team: ${input.appUrl}/app/team`,
+    `Manage team: ${input.appUrl}/app/settings?tab=members`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `${input.memberName} accepted your invite to ${input.workspaceName}.`,
-    eyebrow: 'Team update',
+    preheader: `${input.memberName} joined ${input.workspaceName}.`,
+    eyebrow: 'Team',
     heading: `${input.memberName} joined your team`,
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;"><strong>${escapeHtml(input.memberName)}</strong> (${escapeHtml(input.memberEmail)}) accepted their invite and joined <strong>${escapeHtml(input.workspaceName)}</strong> as <strong>${escapeHtml(roleLabel)}</strong>.</p>
-      ${renderButton('Open team settings', `${input.appUrl}/app/team`)}
+      ${p(escapeHtml(greeting))}
+      ${p(`<strong>${escapeHtml(input.memberName)}</strong> (${escapeHtml(input.memberEmail)}) joined <strong>${escapeHtml(input.workspaceName)}</strong> as ${escapeHtml(roleLabel)}.`)}
+      ${renderButton('Open team settings', `${input.appUrl}/app/settings?tab=members`)}
     `,
   })
 
@@ -423,26 +377,24 @@ export function memberRemovedEmail(input: {
   workspaceName: string
   appUrl: string
 }): EmailContent {
-  const subject = `Your access to ${input.workspaceName} on Pinloom ended`
+  const subject = `Your access to ${input.workspaceName} ended`
   const greeting = safeGreeting(input.memberName)
   const text = [
     greeting,
     '',
-    `You have been removed from the ${input.workspaceName} workspace on Pinloom. You no longer have access to its projects, inbox, or integrations.`,
+    `You were removed from ${input.workspaceName} on Pinloom and no longer have access to its projects, inbox, or integrations.`,
     '',
-    'If you think this was a mistake, reach out to the workspace owner.',
-    '',
-    `Open Pinloom: ${input.appUrl}/app`,
+    'If this seems wrong, contact the workspace owner.',
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Access to ${input.workspaceName} on Pinloom has been removed.`,
-    eyebrow: 'Team update',
+    preheader: `Access to ${input.workspaceName} ended.`,
+    eyebrow: 'Team',
     heading: `Removed from ${input.workspaceName}`,
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">Your membership in <strong>${escapeHtml(input.workspaceName)}</strong> has ended, so you no longer have access to its projects, inbox, or integrations.</p>
-      <p style="margin:0;font-size:13px;color:${BRAND_MUTED};">If this seems unexpected, please contact the workspace owner directly.</p>
+      ${p(escapeHtml(greeting))}
+      ${p(`You were removed from <strong>${escapeHtml(input.workspaceName)}</strong> on Pinloom and no longer have access to its projects, inbox, or integrations.`)}
+      ${p('If this seems wrong, contact the workspace owner.')}
     `,
   })
 
@@ -450,7 +402,7 @@ export function memberRemovedEmail(input: {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Onboarding Sequence (Day 1, Day 3, Day 7)
+// 3. Onboarding & Drop-off Emails
 // ---------------------------------------------------------------------------
 
 export function onboardingDay1Email(input: {
@@ -459,55 +411,37 @@ export function onboardingDay1Email(input: {
   unsubscribeUrl: string
   hasProjects: boolean
 }): EmailContent {
-  const subject = input.hasProjects
-    ? 'Ready to send your first client review link?'
-    : 'Install Pinloom on any site in 2 minutes'
+  const subject = input.hasProjects ? 'Send your first client review link' : 'Add Pinloom to your site in 2 minutes'
   const greeting = safeGreeting(input.name)
   const scriptTag = `<script src="${input.appUrl}/widget.js" data-pinloom-key="pk_live_..." defer></script>`
-
   const text = [
     greeting,
     '',
     input.hasProjects
-      ? 'You already created a project in Pinloom — nice! The fastest win is sending your first private review link so your client can pin feedback directly on the live page (no logins needed).'
-      : 'Pinloom adds visual feedback to any live website with one 15.2 KB deferred Shadow DOM script tag — completely invisible to normal visitors.',
+      ? 'Open your project, create a review link, and send it to your client.'
+      : 'Add one script tag to your site to start collecting visual feedback.',
     '',
-    'Your snippet:',
     scriptTag,
     '',
-    'Platform guides:',
-    `- Webflow: ${input.appUrl}/use-cases/webflow`,
-    `- Shopify: ${input.appUrl}/use-cases/shopify`,
-    `- WordPress: ${input.appUrl}/use-cases/wordpress`,
-    `- Next.js: ${input.appUrl}/use-cases/nextjs`,
-    '',
-    `Open Pinloom: ${input.appUrl}/app/projects`,
-    '',
-    `Unsubscribe from onboarding tips: ${input.unsubscribeUrl}`,
+    `Open projects: ${input.appUrl}/app/projects`,
+    `Unsubscribe: ${input.unsubscribeUrl}`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: 'One 15.2 KB script tag, zero client logins, any stack.',
+    preheader: 'One script tag. Zero client logins.',
     eyebrow: 'Getting started · 1/3',
-    heading: input.hasProjects ? 'Send your first review link' : 'Set up Pinloom in 2 minutes',
+    heading: input.hasProjects ? 'Send your first review link' : 'Add Pinloom to your site',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">${
+      ${p(escapeHtml(greeting))}
+      ${p(
         input.hasProjects
-          ? 'Your first project is set up — awesome! Open it, create a private review link, and send it to your client. They click any element and leave a note with zero logins.'
-          : 'Pinloom works on any live site or CMS with a single 15.2 KB deferred script tag inside an isolated Shadow DOM. Normal visitors never see it.'
-      }</p>
-      <div style="margin:16px 0;padding:12px 14px;border-radius:10px;background:#141312;color:#FAF8F6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.5;word-break:break-all;">${escapeHtml(scriptTag)}</div>
-      <p style="margin:0 0 10px;font-size:14px;">Copy-paste guides for your stack:</p>
-      <p style="margin:0 0 6px;font-size:14px;">
-        <a href="${escapeHtml(`${input.appUrl}/use-cases/webflow`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">Webflow</a> &middot;
-        <a href="${escapeHtml(`${input.appUrl}/use-cases/shopify`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">Shopify</a> &middot;
-        <a href="${escapeHtml(`${input.appUrl}/use-cases/wordpress`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">WordPress</a> &middot;
-        <a href="${escapeHtml(`${input.appUrl}/use-cases/nextjs`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">Next.js</a>
-      </p>
-      ${renderButton(input.hasProjects ? 'Create a review link' : 'Add your first project', `${input.appUrl}/app/projects`)}
+          ? 'Open your project, create a review link, and send it to your client. They can pin notes directly on the page.'
+          : 'Add this one script tag to your site. Normal visitors never see it.',
+      )}
+      <p style="margin:16px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;line-height:1.6;color:${BRAND_INK};word-break:break-all;">${escapeHtml(scriptTag)}</p>
+      ${renderButton(input.hasProjects ? 'Create review link' : 'Add your first project', `${input.appUrl}/app/projects`)}
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">Guides: ${link(`${input.appUrl}/use-cases/webflow`, 'Webflow')} · ${link(`${input.appUrl}/use-cases/shopify`, 'Shopify')} · ${link(`${input.appUrl}/use-cases/wordpress`, 'WordPress')} · ${link(`${input.appUrl}/use-cases/nextjs`, 'Next.js')}</p>
     `,
-    footerNote: 'Onboarding tip 1 of 3. You can unsubscribe anytime.',
     unsubscribeUrl: input.unsubscribeUrl,
   })
 
@@ -519,35 +453,29 @@ export function onboardingDay3Email(input: {
   appUrl: string
   unsubscribeUrl: string
 }): EmailContent {
-  const subject = 'Hand client feedback straight to Claude Code, Cursor, or Codex'
+  const subject = 'Turn client notes into fixes with AI'
   const greeting = safeGreeting(input.name)
   const text = [
     greeting,
     '',
-    'Stop translating cropped screenshots into prompts by hand. Every Pinloom note captures the exact CSS selector, element text, HTML snippet, route, and viewport.',
+    'Every Pinloom note includes the exact selector, page, and viewport.',
     '',
-    'Two ways to ship fixes with AI agents:',
-    '1. Copy a structured Markdown Fix Packet straight from your inbox.',
-    `2. Connect Claude Code, Cursor, or Codex to Pinloom's remote MCP server at ${input.appUrl}/api/mcp with a scoped token from Settings → Agent access.`,
+    'Copy a Markdown fix packet from your inbox, or connect Claude Code, Cursor, or Codex to our MCP server.',
     '',
-    `Read the full MCP guide: ${input.appUrl}/agents`,
-    `Unsubscribe from onboarding tips: ${input.unsubscribeUrl}`,
+    `MCP guide: ${input.appUrl}/agents`,
+    `Unsubscribe: ${input.unsubscribeUrl}`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: 'Fix packets + remote MCP server for Claude Code, Cursor & Codex.',
+    preheader: 'Fix packets and MCP for Claude Code, Cursor, and Codex.',
     eyebrow: 'Getting started · 2/3',
-    heading: 'Turn client pins into clean PRs over MCP',
+    heading: 'Turn notes into fixes with AI',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">Every pinned note captures the exact CSS selector, visible text, element HTML, route, and viewport — ready for your coding agent on the very first try.</p>
-      <ul style="margin:0 0 16px;padding-left:20px;">
-        <li style="margin:0 0 8px;"><strong>Markdown fix packets:</strong> copy an entire open round in one click and paste into any agent.</li>
-        <li style="margin:0;"><strong>Remote MCP server:</strong> connect Claude Code, Cursor, or Codex so agents call <code>list_notes</code>, <code>get_fix_packet</code>, <code>reply_to_note</code>, and <code>resolve_note</code>.</li>
-      </ul>
-      ${renderButton('See MCP setup guide', `${input.appUrl}/agents`)}
+      ${p(escapeHtml(greeting))}
+      ${p('Every Pinloom note includes the exact selector, page, and viewport.')}
+      ${p('Copy a Markdown fix packet from your inbox, or connect Claude Code, Cursor, or Codex to the Pinloom MCP server.')}
+      ${renderButton('See MCP setup', `${input.appUrl}/agents`)}
     `,
-    footerNote: 'Onboarding tip 2 of 3. You can unsubscribe anytime.',
     unsubscribeUrl: input.unsubscribeUrl,
   })
 
@@ -560,49 +488,122 @@ export function onboardingDay7Email(input: {
   unsubscribeUrl: string
   isPro: boolean
 }): EmailContent {
-  const subject = input.isPro
-    ? 'Connect Slack, Linear, GitHub & invite your team'
-    : 'Cloud Pro (7-day refund) or self-host Pinloom for free'
+  const subject = input.isPro ? 'Connect your tools and invite your team' : 'Activate Pro or self-host for free'
   const greeting = safeGreeting(input.name)
   const text = [
     greeting,
     '',
-    'A quick roundup to help you get the most out of Pinloom:',
-    `- Direct channels: Email, Slack, and Google Chat webhooks deliver one tidy recap per review round (${input.appUrl}/app/integrations).`,
-    '- Composio apps: Connect Linear, GitHub, Jira, Notion, or Gmail in one OAuth click.',
-    `- Shared team inbox: Invite unlimited teammates with Owner, Admin, and Member roles (${input.appUrl}/app/team).`,
-    '',
+    'A few ways to get more from Pinloom:',
+    '- Connect Email, Slack, or Google Chat in Settings.',
+    '- Invite your team to a shared inbox.',
     input.isPro
-      ? 'Remember: every Pinloom Cloud payment is covered by our 7-day full refund policy from payment.'
-      : `Pinloom Cloud Pro is $10/month ($70/year) with a 7-day full refund policy. Or self-host the entire MIT codebase for free with one curl command or on your own Cloudflare account: ${input.appUrl}/self-host`,
+      ? 'Every payment is covered by our 7-day full refund policy.'
+      : `Activate Pro ($10/mo or $70/yr, 7-day refund) or self-host under MIT for free: ${input.appUrl}/self-host`,
     '',
-    `Refund policy: ${input.appUrl}/refund-policy`,
-    `Unsubscribe from onboarding tips: ${input.unsubscribeUrl}`,
+    `Open settings: ${input.appUrl}/app/settings`,
+    `Unsubscribe: ${input.unsubscribeUrl}`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: input.isPro
-      ? 'Route feedback rounds to Slack, Linear, GitHub, and your whole team.'
-      : 'Everything in Pinloom Pro — with a 7-day refund policy or free MIT self-hosting.',
+    preheader: input.isPro ? 'Connect your tools and invite your team.' : 'Activate Pro or self-host for free.',
     eyebrow: 'Getting started · 3/3',
-    heading: input.isPro ? 'Close the loop with your whole team' : 'Two ways to run Pinloom',
+    heading: input.isPro ? 'Get more from Pinloom' : 'Choose how to run Pinloom',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">Here are three power features that make client revision rounds effortless:</p>
+      ${p(escapeHtml(greeting))}
+      ${p('A few ways to get more from Pinloom:')}
       <ul style="margin:0 0 16px;padding-left:20px;">
-        <li style="margin:0 0 8px;"><strong>One recap per round:</strong> route feedback to Email, Slack, or Google Chat webhooks.</li>
-        <li style="margin:0 0 8px;"><strong>Composio app sync:</strong> open issues in Linear, GitHub, Jira, or Notion automatically.</li>
-        <li style="margin:0;"><strong>Shared studio inbox:</strong> invite unlimited teammates with zero per-seat surcharges.</li>
+        <li style="margin:0 0 8px;">Connect Email, Slack, or Google Chat in Settings.</li>
+        <li style="margin:0 0 8px;">Invite your team to a shared inbox.</li>
+        <li style="margin:0;">Connect Linear, GitHub, Jira, Notion, or Gmail.</li>
       </ul>
-      ${renderCallout(
-        input.isPro ? '7-day refund policy' : 'Managed Cloud or Free MIT Self-Host',
+      <p style="margin:0 0 14px;font-size:13px;color:${BRAND_MUTED};">${
         input.isPro
-          ? `Every payment is covered by our <a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">7-day full refund policy</a>. Need a hand or custom enterprise setup? Just reply to this email.`
-          : `Go live on Pinloom Cloud Pro ($10/mo or $70/yr) with a <a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">7-day full refund policy</a> — or <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host for free with one curl command or on Cloudflare (MIT)</a>.`,
-      )}
-      ${renderButton(input.isPro ? 'Open integrations' : 'View plans & self-hosting', input.isPro ? `${input.appUrl}/app/integrations` : `${input.appUrl}/app/billing`)}
+          ? `Every payment is covered by our ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}.`
+          : `Activate Pro ($10/mo or $70/yr, ${link(`${input.appUrl}/refund-policy`, '7-day refund')}) or ${link(`${input.appUrl}/self-host`, 'self-host under MIT for free')}.`
+      }</p>
+      ${renderButton(input.isPro ? 'Open integrations' : 'View plans', input.isPro ? `${input.appUrl}/app/settings?tab=integrations` : `${input.appUrl}/app/settings?tab=billing`)}
     `,
-    footerNote: 'Onboarding tip 3 of 3. Thanks for building with Pinloom!',
+    unsubscribeUrl: input.unsubscribeUrl,
+  })
+
+  return { subject, html, text }
+}
+
+export function onboardingAbandonedEmail(input: {
+  name?: string | null
+  workspaceName: string
+  appUrl: string
+  unsubscribeUrl: string
+}): EmailContent {
+  const subject = `Finish setting up ${input.workspaceName}`
+  const greeting = safeGreeting(input.name)
+  const setupUrl = `${input.appUrl}/onboarding`
+  const text = [
+    greeting,
+    '',
+    `You started setting up ${input.workspaceName} but didn't finish.`,
+    'Your progress is saved. Pick up where you left off:',
+    '',
+    setupUrl,
+    '',
+    `Unsubscribe: ${input.unsubscribeUrl}`,
+  ].join('\n')
+
+  const html = renderLayout({
+    preheader: 'Your workspace setup is saved. Pick up where you left off.',
+    eyebrow: 'Setup reminder',
+    heading: 'Finish setting up your workspace',
+    bodyHtml: `
+      ${p(escapeHtml(greeting))}
+      ${p(`You started setting up <strong>${escapeHtml(input.workspaceName)}</strong> but didn't finish. Your progress is saved.`)}
+      ${renderButton('Continue setup', setupUrl)}
+    `,
+    unsubscribeUrl: input.unsubscribeUrl,
+  })
+
+  return { subject, html, text }
+}
+
+export function paymentAbandonedEmail(input: {
+  name?: string | null
+  workspaceName: string
+  appUrl: string
+  unsubscribeUrl: string
+  startedCheckout?: boolean
+}): EmailContent {
+  const subject = input.startedCheckout
+    ? `Your checkout wasn't completed — ${input.workspaceName} is still inactive`
+    : `Activate ${input.workspaceName} on Pinloom`
+  const greeting = safeGreeting(input.name)
+  const billingUrl = `${input.appUrl}/app/settings?tab=billing`
+  const intro = input.startedCheckout
+    ? `You opened checkout for ${input.workspaceName} but didn't finish. No charge was made.`
+    : `${input.workspaceName} is ready. Activate Pinloom to start collecting feedback.`
+
+  const text = [
+    greeting,
+    '',
+    intro,
+    '',
+    'Pro is $10/mo or $70/yr with a 7-day full refund policy. Prefer free? Self-host under MIT.',
+    '',
+    `Finish activation: ${billingUrl}`,
+    `Self-hosting: ${input.appUrl}/self-host`,
+    `Unsubscribe: ${input.unsubscribeUrl}`,
+  ].join('\n')
+
+  const html = renderLayout({
+    preheader: input.startedCheckout
+      ? 'No charge was made. Finish activating your workspace.'
+      : 'Your Pinloom workspace is ready to activate.',
+    eyebrow: 'Activation reminder',
+    heading: input.startedCheckout ? 'Finish activating your workspace' : 'Unlock your workspace',
+    bodyHtml: `
+      ${p(escapeHtml(greeting))}
+      ${p(escapeHtml(intro))}
+      ${p(`Pro is $10/mo or $70/yr with a ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}. Prefer free? ${link(`${input.appUrl}/self-host`, 'Self-host under MIT')}.`)}
+      ${renderButton('Finish activation', billingUrl)}
+    `,
     unsubscribeUrl: input.unsubscribeUrl,
   })
 
@@ -610,7 +611,7 @@ export function onboardingDay7Email(input: {
 }
 
 // ---------------------------------------------------------------------------
-// 4. Billing & Refund Emails (Dodo Payments)
+// 4. Billing & Refund Emails
 // ---------------------------------------------------------------------------
 
 export function subscriptionActiveEmail(input: {
@@ -621,50 +622,38 @@ export function subscriptionActiveEmail(input: {
   isRenewal: boolean
   appUrl: string
 }): EmailContent {
-  const subject = input.isRenewal
-    ? `Pinloom Pro renewed for ${input.workspaceName}`
-    : `Pinloom Pro is active for ${input.workspaceName}`
+  const subject = input.isRenewal ? `Pinloom Pro renewed for ${input.workspaceName}` : `Pinloom Pro is active for ${input.workspaceName}`
   const greeting = safeGreeting(input.name)
-  const priceText =
-    input.interval === 'annual' ? '$70/year' : input.interval === 'monthly' ? '$10/month' : 'Pro plan'
-  const renewLine = input.periodEnd ? `Next renewal date: ${shortDate(input.periodEnd)}.` : 'Manage billing anytime in your customer portal.'
-
+  const priceText = input.interval === 'annual' ? '$70/year' : input.interval === 'monthly' ? '$10/month' : 'Pro'
+  const renewLine = input.periodEnd ? `Next renewal: ${shortDate(input.periodEnd)}.` : 'Manage billing in the customer portal.'
   const text = [
     greeting,
     '',
     input.isRenewal
-      ? `Your Pinloom Pro subscription (${priceText}) for ${input.workspaceName} has renewed.`
-      : `Thanks for upgrading! Pinloom Pro (${priceText}) is now active for ${input.workspaceName}.`,
+      ? `Your Pinloom Pro subscription (${priceText}) for ${input.workspaceName} renewed.`
+      : `Pinloom Pro (${priceText}) is now active for ${input.workspaceName}.`,
     '',
     renewLine,
+    'Every payment is covered by a 7-day full refund policy.',
     '',
-    '7-Day Refund Policy: Every Pinloom Cloud payment is covered by a full refund within 7 days of payment via Dodo Payments. Read more or request a refund:',
-    `${input.appUrl}/refund-policy`,
-    '',
-    `Open billing: ${input.appUrl}/app/billing`,
+    `Manage billing: ${input.appUrl}/app/settings?tab=billing`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: input.isRenewal
-      ? `Your Pinloom Pro subscription for ${input.workspaceName} renewed.`
-      : `Pinloom Pro is now active for ${input.workspaceName}.`,
+    preheader: input.isRenewal ? `Pinloom Pro for ${input.workspaceName} renewed.` : `Pinloom Pro is active for ${input.workspaceName}.`,
     eyebrow: 'Billing',
     heading: input.isRenewal ? 'Subscription renewed' : 'Pinloom Pro is active',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">${
+      ${p(escapeHtml(greeting))}
+      ${p(
         input.isRenewal
-          ? `Your <strong>Pinloom Pro</strong> subscription (${escapeHtml(priceText)}) for <strong>${escapeHtml(input.workspaceName)}</strong> has renewed.`
-          : `Thanks for supporting Pinloom! <strong>${escapeHtml(input.workspaceName)}</strong> now has unlimited sites, notes, automatic screenshots, team members, Composio integrations, badge removal, and remote MCP access.`
-      }</p>
-      <p style="margin:0 0 14px;font-size:14px;color:${BRAND_MUTED};">${escapeHtml(renewLine)}</p>
-      ${renderCallout(
-        '7-day full refund guarantee',
-        `Every Pinloom Cloud payment is eligible for a full refund within 7 calendar days of payment, processed through Dodo Payments (our merchant of record). <a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">View refund policy</a>.`,
+          ? `Your <strong>Pinloom Pro</strong> subscription (${escapeHtml(priceText)}) for <strong>${escapeHtml(input.workspaceName)}</strong> renewed.`
+          : `<strong>${escapeHtml(input.workspaceName)}</strong> now has full Pinloom Pro access.`,
       )}
-      ${renderButton('Manage billing', `${input.appUrl}/app/billing`)}
+      ${p(escapeHtml(renewLine))}
+      ${p(`Covered by our ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}.`)}
+      ${renderButton('Manage billing', `${input.appUrl}/app/settings?tab=billing`)}
     `,
-    footerNote: 'Billing receipts and VAT invoices are issued by Dodo Payments.',
   })
 
   return { subject, html, text }
@@ -676,31 +665,30 @@ export function paymentFailedEmail(input: {
   graceEndsAt?: number | null
   appUrl: string
 }): EmailContent {
-  const subject = `Action needed: payment issue for ${input.workspaceName} on Pinloom`
+  const subject = `Payment issue for ${input.workspaceName}`
   const greeting = safeGreeting(input.name)
   const graceLine = input.graceEndsAt
-    ? `Your workspace stays active during a grace period until ${shortDate(input.graceEndsAt)}.`
-    : 'Please update your payment method in the billing portal to avoid interruption.'
+    ? `Your workspace stays active until ${shortDate(input.graceEndsAt)}.`
+    : 'Update your payment method to keep access.'
 
   const text = [
     greeting,
     '',
-    `We could not process the latest payment for ${input.workspaceName} on Pinloom.`,
+    `We could not process the latest payment for ${input.workspaceName}.`,
     graceLine,
     '',
-    `Update payment method: ${input.appUrl}/app/billing`,
+    `Update payment method: ${input.appUrl}/app/settings?tab=billing`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Please update your payment method for ${input.workspaceName}.`,
-    eyebrow: 'Billing alert',
-    heading: 'We could not process your payment',
+    preheader: `Update your payment method for ${input.workspaceName}.`,
+    eyebrow: 'Billing',
+    heading: 'Payment didn’t go through',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">The latest renewal payment for <strong>${escapeHtml(input.workspaceName)}</strong> did not go through. ${escapeHtml(graceLine)}</p>
-      ${renderButton('Update payment method', `${input.appUrl}/app/billing`)}
+      ${p(escapeHtml(greeting))}
+      ${p(`We could not process the latest payment for <strong>${escapeHtml(input.workspaceName)}</strong>. ${escapeHtml(graceLine)}`)}
+      ${renderButton('Update payment method', `${input.appUrl}/app/settings?tab=billing`)}
     `,
-    footerNote: `Need help? Reply to ${STUDIO_EMAIL}.`,
   })
 
   return { subject, html, text }
@@ -715,19 +703,18 @@ export function subscriptionCancelledEmail(input: {
   const subject = `Pinloom Pro cancelled for ${input.workspaceName}`
   const greeting = safeGreeting(input.name)
   const accessLine = input.periodEnd
-    ? `Your workspace keeps full Pro access until ${shortDate(input.periodEnd)}.`
-    : 'Your subscription has been cancelled and will not renew.'
+    ? `You keep Pro access until ${shortDate(input.periodEnd)}.`
+    : 'Your subscription will not renew.'
 
   const text = [
     greeting,
     '',
-    `Your Pinloom Pro subscription for ${input.workspaceName} has been cancelled.`,
+    `Your Pinloom Pro subscription for ${input.workspaceName} was cancelled.`,
     accessLine,
     '',
-    `Need a refund? Payments made within the last 7 days qualify for a full refund: ${input.appUrl}/refund-policy`,
-    `Want to keep running Pinloom for free? Self-host our MIT codebase with one curl command or on Cloudflare: ${input.appUrl}/self-host`,
-    '',
-    `Manage billing: ${input.appUrl}/app/billing`,
+    `Refunds (7 days): ${input.appUrl}/refund-policy`,
+    `Self-host free: ${input.appUrl}/self-host`,
+    `Manage billing: ${input.appUrl}/app/settings?tab=billing`,
   ].join('\n')
 
   const html = renderLayout({
@@ -735,13 +722,43 @@ export function subscriptionCancelledEmail(input: {
     eyebrow: 'Billing',
     heading: 'Subscription cancelled',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">Your Pinloom Pro subscription for <strong>${escapeHtml(input.workspaceName)}</strong> has been cancelled. ${escapeHtml(accessLine)}</p>
-      ${renderCallout(
-        'Refunds & free self-hosting',
-        `If your payment was within the last 7 days, email us for a full refund (<a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">refund policy</a>). You can also <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host Pinloom for free (MIT)</a> anytime.`,
-      )}
-      ${renderButton('View billing', `${input.appUrl}/app/billing`)}
+      ${p(escapeHtml(greeting))}
+      ${p(`Your Pinloom Pro subscription for <strong>${escapeHtml(input.workspaceName)}</strong> was cancelled. ${escapeHtml(accessLine)}`)}
+      ${p(`Payments within 7 days qualify for a full refund — see the ${link(`${input.appUrl}/refund-policy`, 'refund policy')}. You can also ${link(`${input.appUrl}/self-host`, 'self-host for free under MIT')}.`)}
+      ${renderButton('View billing', `${input.appUrl}/app/settings?tab=billing`)}
+    `,
+  })
+
+  return { subject, html, text }
+}
+
+export function subscriptionExpiredEmail(input: {
+  name?: string | null
+  workspaceName: string
+  appUrl: string
+}): EmailContent {
+  const subject = `Pinloom Pro for ${input.workspaceName} ended`
+  const greeting = safeGreeting(input.name)
+  const billingUrl = `${input.appUrl}/app/settings?tab=billing`
+
+  const text = [
+    greeting,
+    '',
+    `Your Pinloom Pro subscription for ${input.workspaceName} ended and the workspace is inactive.`,
+    '',
+    `Reactivate: ${billingUrl}`,
+    `Self-host free: ${input.appUrl}/self-host`,
+  ].join('\n')
+
+  const html = renderLayout({
+    preheader: `Your Pinloom Pro subscription for ${input.workspaceName} ended.`,
+    eyebrow: 'Billing',
+    heading: 'Subscription ended',
+    bodyHtml: `
+      ${p(escapeHtml(greeting))}
+      ${p(`Your Pinloom Pro subscription for <strong>${escapeHtml(input.workspaceName)}</strong> ended and the workspace is now inactive.`)}
+      ${renderButton('Reactivate Pro', billingUrl)}
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">Or ${link(`${input.appUrl}/self-host`, 'self-host Pinloom for free under MIT')}.</p>
     `,
   })
 
@@ -754,26 +771,28 @@ export function refundConfirmedEmail(input: {
   amountFormatted?: string | null
   appUrl: string
 }): EmailContent {
-  const subject = `Refund processed for ${input.workspaceName} on Pinloom`
+  const subject = `Refund processed for ${input.workspaceName}`
   const greeting = safeGreeting(input.name)
   const amountText = input.amountFormatted ? ` of ${input.amountFormatted}` : ''
   const text = [
     greeting,
     '',
-    `A refund${amountText} for ${input.workspaceName} has been processed via Dodo Payments.`,
-    'Depending on your bank or card issuer, funds typically appear within 5–10 business days.',
+    `A refund${amountText} for ${input.workspaceName} was processed through Dodo Payments.`,
+    'Funds usually arrive within 5–10 business days.',
     '',
-    `If you still want to use Pinloom, you can resubscribe anytime at ${input.appUrl}/app/billing or self-host the MIT open-source edition for free at ${input.appUrl}/self-host.`,
+    `Reactivate anytime: ${input.appUrl}/app/settings?tab=billing`,
+    `Self-host free: ${input.appUrl}/self-host`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: `Your Pinloom refund for ${input.workspaceName} has been processed.`,
-    eyebrow: 'Refund confirmed',
-    heading: 'Your refund has been processed',
+    preheader: `Your refund for ${input.workspaceName} was processed.`,
+    eyebrow: 'Billing',
+    heading: 'Refund processed',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">We processed a refund${escapeHtml(amountText)} for <strong>${escapeHtml(input.workspaceName)}</strong> through Dodo Payments. Depending on your bank or card provider, it typically arrives in <strong>5–10 business days</strong>.</p>
-      <p style="margin:0;font-size:14px;color:${BRAND_MUTED};">You're welcome back anytime on <a href="${escapeHtml(`${input.appUrl}/app/billing`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">Pinloom Cloud</a>, or deploy the <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">MIT self-hosted edition for free</a>.</p>
+      ${p(escapeHtml(greeting))}
+      ${p(`We processed a refund${escapeHtml(amountText)} for <strong>${escapeHtml(input.workspaceName)}</strong> through Dodo Payments. It usually arrives within 5–10 business days.`)}
+      ${renderButton('Open billing', `${input.appUrl}/app/settings?tab=billing`)}
+      <p style="margin:20px 0 0;font-size:13px;color:${BRAND_MUTED};">Or ${link(`${input.appUrl}/self-host`, 'self-host Pinloom for free under MIT')}.</p>
     `,
   })
 
@@ -781,7 +800,7 @@ export function refundConfirmedEmail(input: {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Enterprise Inquiry Emails
+// 5. Enterprise Emails
 // ---------------------------------------------------------------------------
 
 export function enterpriseInquiryEmail(input: {
@@ -792,7 +811,7 @@ export function enterpriseInquiryEmail(input: {
   message: string
   submittedAt: number
 }): EmailContent {
-  const subject = `[Enterprise] ${input.company} (${input.teamSize}) — ${input.name}`
+  const subject = `[Enterprise] ${input.company} — ${input.name}`
   const text = [
     'New Pinloom Enterprise inquiry',
     '',
@@ -811,13 +830,9 @@ export function enterpriseInquiryEmail(input: {
     eyebrow: 'Enterprise lead',
     heading: `Enterprise inquiry: ${input.company}`,
     bodyHtml: `
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;font-size:14px;border-collapse:collapse;">
-        <tr><td style="padding:6px 0;color:${BRAND_MUTED};width:110px;">Name</td><td style="padding:6px 0;font-weight:600;color:${BRAND_INK};">${escapeHtml(input.name)}</td></tr>
-        <tr><td style="padding:6px 0;color:${BRAND_MUTED};">Work email</td><td style="padding:6px 0;"><a href="mailto:${escapeHtml(input.email)}" style="color:${BRAND_PRIMARY};">${escapeHtml(input.email)}</a></td></tr>
-        <tr><td style="padding:6px 0;color:${BRAND_MUTED};">Company</td><td style="padding:6px 0;color:${BRAND_INK};">${escapeHtml(input.company)}</td></tr>
-        <tr><td style="padding:6px 0;color:${BRAND_MUTED};">Team size</td><td style="padding:6px 0;color:${BRAND_INK};">${escapeHtml(input.teamSize)}</td></tr>
-      </table>
-      <div style="padding:14px 16px;border-radius:10px;background:${BRAND_SURFACE};border:1px solid ${BRAND_BORDER};white-space:pre-wrap;font-size:14px;line-height:1.55;">${escapeHtml(input.message)}</div>
+      ${p(`<strong>${escapeHtml(input.name)}</strong> · ${link(`mailto:${input.email}`, input.email)}`)}
+      ${p(`Company: ${escapeHtml(input.company)}<br />Team size: ${escapeHtml(input.teamSize)}`)}
+      <p style="margin:20px 0 0;white-space:pre-wrap;">${escapeHtml(input.message)}</p>
     `,
     footerNote: `Reply directly to ${input.email}.`,
   })
@@ -830,29 +845,24 @@ export function enterpriseConfirmationEmail(input: {
   company: string
   appUrl: string
 }): EmailContent {
-  const subject = `We received your Pinloom Enterprise inquiry (${input.company})`
+  const subject = `We received your Pinloom Enterprise inquiry`
   const greeting = safeGreeting(input.name)
   const text = [
     greeting,
     '',
-    `Thanks for reaching out about Pinloom Enterprise for ${input.company}. We received your message and will reply within one business day.`,
+    `Thanks for reaching out about Pinloom Enterprise for ${input.company}. We'll reply within one business day.`,
     '',
-    `In the meantime, you can explore our MIT self-hosting guide (free forever with one curl command or on Cloudflare): ${input.appUrl}/self-host`,
-    '',
-    `— Morrowood Studio (${STUDIO_EMAIL})`,
+    `In the meantime, you can self-host Pinloom for free under MIT: ${input.appUrl}/self-host`,
   ].join('\n')
 
   const html = renderLayout({
-    preheader: 'We received your Pinloom Enterprise message and will reply shortly.',
+    preheader: 'We received your Enterprise inquiry and will reply shortly.',
     eyebrow: 'Enterprise',
     heading: 'Thanks for reaching out',
     bodyHtml: `
-      <p style="margin:0 0 14px;">${escapeHtml(greeting)}</p>
-      <p style="margin:0 0 14px;">We received your Enterprise inquiry for <strong>${escapeHtml(input.company)}</strong>. Someone from our team will reply within one business day.</p>
-      ${renderCallout(
-        'Need to start right away?',
-        `Pinloom is 100% MIT open source — you can <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host it for free with one curl command or on your own Cloudflare account</a> while we finalize custom terms.`,
-      )}
+      ${p(escapeHtml(greeting))}
+      ${p(`We received your inquiry about Pinloom Enterprise for <strong>${escapeHtml(input.company)}</strong>. We'll reply within one business day.`)}
+      ${renderButton('Self-hosting guide', `${input.appUrl}/self-host`)}
     `,
   })
 
@@ -860,7 +870,7 @@ export function enterpriseConfirmationEmail(input: {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Client Review Round Digest & Test Email
+// 6. Client Review Digest & Integration Test
 // ---------------------------------------------------------------------------
 
 export function roundSummaryEmail(input: {
@@ -888,9 +898,9 @@ export function roundSummaryEmail(input: {
     const html = renderLayout({
       preheader: 'Your Pinloom email integration is connected.',
       eyebrow: 'Integration test',
-      heading: 'Your email integration is connected',
+      heading: 'Email integration connected',
       bodyHtml: `
-        <p style="margin:0 0 14px;">New client feedback for <strong>${escapeHtml(input.projectName)}</strong> will arrive at this address as one tidy recap per review round.</p>
+        ${p(`New feedback for <strong>${escapeHtml(input.projectName)}</strong> will arrive at this address as one recap per review round.`)}
         ${renderButton('Open Pinloom', `${input.appUrl}/app`)}
       `,
     })
@@ -900,14 +910,10 @@ export function roundSummaryEmail(input: {
   const count = input.notes.length
   const countLabel = `${count} ${count === 1 ? 'note' : 'notes'}`
   const subject = `New feedback for ${input.projectName}`
-  const lines = [
-    `New feedback for ${input.projectName}`,
-    `${countLabel} from your client${input.workspaceName ? ` (${input.workspaceName})` : ''}`,
-    '',
-  ]
+  const lines = [`New feedback for ${input.projectName}`, `${countLabel} from your client${input.workspaceName ? ` (${input.workspaceName})` : ''}`, '']
   for (const note of input.notes) {
     lines.push(`${note.ordinal}. [${note.type}] ${note.text}`)
-    lines.push(`   Selector: ${note.selector ?? 'n/a'}`)
+    if (note.selector) lines.push(`   Selector: ${note.selector}`)
     if (note.url) lines.push(`   Page: ${note.url}`)
   }
   lines.push('', `Open the inbox: ${input.appUrl}/app`)
@@ -916,14 +922,14 @@ export function roundSummaryEmail(input: {
   const items = input.notes
     .map((note) => {
       const selector = note.selector
-        ? `<div style="margin-top:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:${BRAND_MUTED};">${escapeHtml(note.selector)}</div>`
+        ? `<p style="margin:4px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:12px;color:${BRAND_MUTED};">${escapeHtml(note.selector)}</p>`
         : ''
       const page = note.url
-        ? `<div style="margin-top:3px;font-size:12px;color:${BRAND_MUTED};">${escapeHtml(note.url)}</div>`
+        ? `<p style="margin:3px 0 0;font-size:12px;color:${BRAND_MUTED};word-break:break-all;">${escapeHtml(note.url)}</p>`
         : ''
-      return `<li style="margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid ${BRAND_BORDER};">
-        <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${BRAND_PRIMARY};">#${note.ordinal} &middot; ${escapeHtml(note.type)}</div>
-        <div style="margin-top:4px;font-size:15px;line-height:1.5;white-space:pre-wrap;color:${BRAND_INK};">${escapeHtml(note.text)}</div>
+      return `<li style="margin:0 0 18px;">
+        <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${BRAND_PRIMARY};">#${note.ordinal} &middot; ${escapeHtml(note.type)}</p>
+        <p style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap;color:${BRAND_INK};">${escapeHtml(note.text)}</p>
         ${selector}${page}
       </li>`
     })
@@ -934,8 +940,8 @@ export function roundSummaryEmail(input: {
     eyebrow: 'Client feedback',
     heading: `New feedback for ${input.projectName}`,
     bodyHtml: `
-      <p style="margin:0 0 18px;font-size:14px;color:${BRAND_MUTED};">${escapeHtml(countLabel)} from your client${input.workspaceName ? ` in ${escapeHtml(input.workspaceName)}` : ''}.</p>
-      <ol style="margin:0 0 18px;padding:0;list-style:none;">${items}</ol>
+      ${p(`<span style="font-size:14px;color:${BRAND_MUTED};">${escapeHtml(countLabel)} from your client${input.workspaceName ? ` in ${escapeHtml(input.workspaceName)}` : ''}.</span>`)}
+      <ol style="margin:20px 0 0;padding:0;list-style:none;">${items}</ol>
       ${renderButton('Open the inbox', `${input.appUrl}/app`)}
     `,
   })

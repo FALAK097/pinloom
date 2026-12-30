@@ -1,290 +1,129 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  ArrowUpRight,
-  LifeBuoy,
-  LogOut,
-  ShieldCheck,
-} from 'lucide-react'
-import { useState } from 'react'
+import { Building2, CreditCard, History, KeyRound, Plug, UserRound, Users, type LucideIcon } from 'lucide-react'
+import { useEffect } from 'react'
 
-import { AgentAccess } from '../components/dashboard/AgentAccess'
 import { useDashboard } from '../components/dashboard/DashboardShell'
-import { formatDate, initials, subscriptionStatusLabel } from '../components/dashboard/format'
-import { ConfirmDialog, PageHeader, PlanTag, StatusPill, type PillTone } from '../components/dashboard/ui'
-import { errorMessage, logout, normalizePlan } from '../lib/dashboard-client'
-import { site } from '../lib/site'
+import { cx } from '../components/dashboard/format'
+import { ApiKeysPanel } from '../components/settings/ApiKeysPanel'
+import { AuditPanel } from '../components/settings/AuditPanel'
+import { BillingPanel, type BillingSearch, type CheckoutCode } from '../components/settings/BillingPanel'
+import { IntegrationsPanel } from '../components/settings/IntegrationsPanel'
+import { MembersPanel } from '../components/settings/MembersPanel'
+import { ProfilePanel } from '../components/settings/ProfilePanel'
+import { WorkspacePanel } from '../components/settings/WorkspacePanel'
+import { normalizePlan, type BillingInterval } from '../lib/dashboard-client'
+
+type SettingsTab = 'profile' | 'workspace' | 'billing' | 'members' | 'integrations' | 'api-keys' | 'audit'
+
+type SettingsSearch = {
+  tab?: SettingsTab
+  checkout?: CheckoutCode
+  plan?: 'pro'
+  interval?: BillingInterval
+  autostart?: string
+  welcome?: string
+}
+
+const TABS: Array<{ id: SettingsTab; label: string; description: string; icon: LucideIcon }> = [
+  { id: 'profile', label: 'Profile', description: 'Your personal details.', icon: UserRound },
+  { id: 'workspace', label: 'Workspace', description: 'Name, plan, and usage.', icon: Building2 },
+  { id: 'billing', label: 'Billing', description: 'Plan, payment, and usage.', icon: CreditCard },
+  { id: 'members', label: 'Members', description: 'People and invites in this workspace.', icon: Users },
+  { id: 'integrations', label: 'Integrations', description: 'Where new client notes are delivered.', icon: Plug },
+  { id: 'api-keys', label: 'API keys', description: 'Access for agents and scripts.', icon: KeyRound },
+  { id: 'audit', label: 'Audit', description: 'Recent workspace activity.', icon: History },
+]
+
+function validateSearch(search: Record<string, unknown>): SettingsSearch {
+  const rawTab = typeof search.tab === 'string' ? search.tab : ''
+  const tab = TABS.some((item) => item.id === rawTab) ? (rawTab as SettingsTab) : undefined
+  const code = search.checkout
+  const checkout: CheckoutCode | undefined =
+    code === 'success' || code === 'cancelled' || code === 'unavailable' || code === 'error' ? code : undefined
+  const interval = search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
+  return {
+    ...(tab ? { tab } : {}),
+    ...(checkout ? { checkout } : {}),
+    ...(search.plan === 'pro' ? { plan: 'pro' as const } : {}),
+    ...(interval ? { interval } : {}),
+    ...(typeof search.autostart === 'string' ? { autostart: search.autostart } : {}),
+    ...(typeof search.welcome === 'string' ? { welcome: search.welcome } : {}),
+  }
+}
 
 export const Route = createFileRoute('/app/settings')({
+  validateSearch,
   head: () => ({
     meta: [{ title: 'Settings | Pinloom' }],
   }),
   component: SettingsPage,
 })
 
-const PLAN_BLURB: Record<'none' | 'pro' | 'enterprise', string> = {
-  none: 'Inactive on Pinloom Cloud. Activate Pro ($10/mo or $70/yr, 7-day refund policy) or self-host for free under MIT.',
-  pro: 'Pro. Unlimited sites and notes, screenshots, every integration, team access, and AI agent access.',
-  enterprise: 'Enterprise. Dedicated support, custom agreements, and unlimited access across your organization.',
-}
-
 function SettingsPage() {
-  const { me, notify } = useDashboard()
+  const search = Route.useSearch()
   const navigate = useNavigate()
-  const [signOutOpen, setSignOutOpen] = useState(false)
-  const [signingOut, setSigningOut] = useState(false)
-  const [signOutError, setSignOutError] = useState<string | null>(null)
-
+  const { me } = useDashboard()
   const plan = normalizePlan(me.workspace.plan)
-  const planName = me.isSelfHosted ? 'Self-hosted (MIT)' : plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Inactive'
-  const authMethods = me.user.authMethods
-  const signInMethodLabel = authMethods?.google
-    ? authMethods.password
-      ? 'Email, password & Google'
-      : 'Google'
-    : 'Email and password'
-  const signOutHint = authMethods?.google
-    ? authMethods.password
-      ? 'Sign back in with Google or your email and password.'
-      : 'Sign back in with Google anytime.'
-    : 'You will need your email and password to sign back in.'
-  const subscription = me.workspace.subscription
-  const rawStatus = (subscription?.status ?? '').toLowerCase()
-  const statusHealthy = rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'on_trial'
-  const statusTone: PillTone = !subscription?.status ? 'neutral' : statusHealthy ? 'resolved' : 'coral'
-  const periodEnd = subscription?.currentPeriodEnd ? formatDate(subscription.currentPeriodEnd) : null
-  const periodLine =
-    subscription?.status && periodEnd
-      ? subscription.cancelAtPeriodEnd
-        ? `Cancels on ${periodEnd}. You keep access until then.`
-        : statusHealthy
-          ? `Renews on ${periodEnd}.`
-          : `Current period ends ${periodEnd}.`
-      : null
+  const active = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
+  const requestedTab: SettingsTab = search.tab ?? 'profile'
+  const activeTab: SettingsTab = active ? requestedTab : 'billing'
 
-  async function handleSignOut() {
-    if (signingOut) return
-    setSigningOut(true)
-    setSignOutError(null)
-    try {
-      await logout()
-      navigate({ to: '/login', replace: true })
-    } catch (error) {
-      const message = errorMessage(error, 'We could not sign you out. Try again.')
-      setSignOutError(message)
-      notify(message, 'error')
-      setSigningOut(false)
-    }
+  useEffect(() => {
+    if (active) return
+    if (requestedTab === 'billing') return
+    navigate({ to: '/app/settings', search: { tab: 'billing' }, replace: true })
+  }, [active, requestedTab, navigate])
+
+  const meta = TABS.find((item) => item.id === activeTab) ?? TABS[0]!
+  const billingSearch: BillingSearch = {
+    ...(search.checkout ? { checkout: search.checkout } : {}),
+    ...(search.plan ? { plan: search.plan } : {}),
+    ...(search.interval ? { interval: search.interval } : {}),
+    ...(search.autostart ? { autostart: search.autostart } : {}),
+    ...(search.welcome ? { welcome: search.welcome } : {}),
   }
 
   return (
-    <div className="d-page">
-      <PageHeader
-        title="Settings"
-        description="Your account, workspace, and plan at a glance."
-      />
-
-      <div className="d-settings-grid">
-        <div className="d-settings-col">
-          <section className="d-panel d-settings-card" aria-labelledby="settings-workspace">
-            <div className="d-settings-card-head">
-              <h2 id="settings-workspace">Workspace</h2>
-              <p>The shared space for your projects, notes, and plan.</p>
-            </div>
-            <dl className="d-info-list">
-              <div className="d-info-row">
-                <dt>Workspace name</dt>
-                <dd>{me.workspace.name}</dd>
-              </div>
-              <div className="d-info-row">
-                <dt>Plan</dt>
-                <dd>
-                  <PlanTag plan={plan} />
-                </dd>
-              </div>
-            </dl>
-            <p className="d-settings-note">
-              The workspace name is set when you sign up. Need it changed?{' '}
-              <a
-                className="d-textlink"
-                href={`mailto:${site.email}?subject=${encodeURIComponent('Pinloom workspace name change')}`}
-              >
-                Email us
-                <ArrowUpRight size={12} aria-hidden="true" />
-              </a>
-            </p>
-          </section>
-
-          <section className="d-panel d-settings-card" aria-labelledby="settings-account">
-            <div className="d-settings-card-head">
-              <h2 id="settings-account">Account</h2>
-              <p>The person signed in on this device.</p>
-            </div>
-
-            <div className="d-settings-identity">
-              <span className="d-avatar d-avatar-lg d-avatar-ink" aria-hidden="true">
-                {initials(me.user.name)}
-              </span>
-              <div>
-                <strong>{me.user.name}</strong>
-                <span>{me.user.email}</span>
-              </div>
-            </div>
-
-            <dl className="d-info-list">
-              <div className="d-info-row">
-                <dt>Name</dt>
-                <dd>{me.user.name}</dd>
-              </div>
-              <div className="d-info-row">
-                <dt>Email</dt>
-                <dd>{me.user.email}</dd>
-              </div>
-              <div className="d-info-row">
-                <dt>Sign-in method</dt>
-                <dd>{signInMethodLabel}</dd>
-              </div>
-            </dl>
-
-            <div className="d-settings-actions">
-              <button
-                type="button"
-                className="d-btn d-btn-secondary d-btn-sm"
-                onClick={() => {
-                  setSignOutError(null)
-                  setSignOutOpen(true)
-                }}
-              >
-                <LogOut size={15} aria-hidden="true" />
-                Sign out
-              </button>
-              <span className="d-hint">{signOutHint}</span>
-            </div>
-          </section>
-        </div>
-
-        <div className="d-settings-col">
-          <section className="d-panel d-settings-card d-settings-plan" aria-labelledby="settings-plan">
-            <div className="d-settings-card-head">
-              <p className="d-eyebrow">Plan</p>
-              <div className="d-settings-plan-title">
-                <h2 id="settings-plan">{planName}</h2>
-                <StatusPill tone={statusTone} dot>
-                  {me.isSelfHosted ? 'MIT Edition' : subscription?.status ? subscriptionStatusLabel(subscription.status) : 'Inactive'}
-                </StatusPill>
-              </div>
-            </div>
-            <p className="d-settings-plan-blurb">{PLAN_BLURB[plan]}</p>
-            {periodLine ? <p className="d-settings-plan-period">{periodLine}</p> : null}
-
-            <dl className="d-plan-facts">
-              <div>
-                <dt>Projects</dt>
-                <dd>
-                  {me.usage.projects}
-                  {me.limits.projects === null ? ' · Unlimited' : ` of ${me.limits.projects}`}
-                </dd>
-              </div>
-              <div>
-                <dt>Notes this month</dt>
-                <dd>
-                  {me.usage.notesThisMonth}
-                  {me.limits.notesPerMonth === null ? ' · Unlimited' : ` of ${me.limits.notesPerMonth}`}
-                </dd>
-              </div>
-              <div>
-                <dt>Integrations</dt>
-                <dd>
-                  {me.usage.integrations}
-                  {me.limits.integrations === null ? ' · Unlimited' : ` of ${me.limits.integrations}`}
-                </dd>
-              </div>
-            </dl>
-
-            <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm d-settings-plan-cta">
-              {plan === 'none' && !me.isSelfHosted ? 'Activate Pro' : 'Manage plan'}
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </section>
-
-          <section className="d-panel d-settings-card" aria-labelledby="settings-help">
-            <div className="d-settings-card-head">
-              <h2 id="settings-help">Help and legal</h2>
-              <p>Short reads, plain language.</p>
-            </div>
-            <ul className="d-link-stack">
-              <li>
-                <a href={`mailto:${site.email}`} className="d-help-link">
-                  <span className="d-help-icon" aria-hidden="true">
-                    <LifeBuoy size={16} />
-                  </span>
-                  <span className="d-help-text">
-                    <strong>Email support</strong>
-                    <em>{site.email}</em>
-                  </span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
-              </li>
-              <li>
-                <Link to="/privacy" className="d-help-link">
-                  <span className="d-help-icon" aria-hidden="true">
-                    <ShieldCheck size={16} />
-                  </span>
-                  <span className="d-help-text">
-                    <strong>Privacy policy</strong>
-                    <em>What we store and why</em>
-                  </span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
+    <div className="d-settings-page">
+      <div className="d-settings-layout">
+        <aside className="d-settings-side" aria-label="Settings navigation">
+          <h1 className="d-settings-title">Settings</h1>
+          <nav className="d-settings-nav" aria-label="Settings sections">
+            {TABS.map((tab) => {
+              const Icon = tab.icon
+              const isActive = tab.id === activeTab
+              const targetTab = active ? tab.id : 'billing'
+              return (
+                <Link
+                  key={tab.id}
+                  to="/app/settings"
+                  search={{ tab: targetTab }}
+                  className={cx('d-settings-nav-item', isActive && 'is-active')}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{tab.label}</span>
                 </Link>
-              </li>
-              <li>
-                <Link to="/refund-policy" className="d-help-link">
-                  <span className="d-help-icon" aria-hidden="true">
-                    <ShieldCheck size={16} />
-                  </span>
-                  <span className="d-help-text">
-                    <strong>7-day refund policy</strong>
-                    <em>Full refund within 7 days of payment</em>
-                  </span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              </li>
-              <li>
-                <Link to="/terms" className="d-help-link">
-                  <span className="d-help-icon" aria-hidden="true">
-                    <ShieldCheck size={16} />
-                  </span>
-                  <span className="d-help-text">
-                    <strong>Terms of service</strong>
-                    <em>The agreement for using Pinloom</em>
-                  </span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              </li>
-            </ul>
-          </section>
+              )
+            })}
+          </nav>
+        </aside>
+
+        <div className="d-settings-main">
+          <header className="d-settings-content-head">
+            <h2>{meta.label}</h2>
+            <p>{meta.description}</p>
+          </header>
+
+          {activeTab === 'profile' ? <ProfilePanel /> : null}
+          {activeTab === 'workspace' ? <WorkspacePanel /> : null}
+          {activeTab === 'billing' ? <BillingPanel search={billingSearch} /> : null}
+          {activeTab === 'members' ? <MembersPanel /> : null}
+          {activeTab === 'integrations' ? <IntegrationsPanel /> : null}
+          {activeTab === 'api-keys' ? <ApiKeysPanel plan={me.isSelfHosted ? 'pro' : plan} /> : null}
+          {activeTab === 'audit' ? <AuditPanel /> : null}
         </div>
       </div>
-
-      <AgentAccess plan={me.isSelfHosted ? 'pro' : plan} />
-
-      <ConfirmDialog
-        open={signOutOpen}
-        title="Sign out of Pinloom?"
-        description="You will need your email and password to sign back in on this device."
-        confirmLabel={signingOut ? 'Signing out...' : 'Sign out'}
-        cancelLabel="Stay signed in"
-        tone="primary"
-        loading={signingOut}
-        error={signOutError}
-        onConfirm={() => void handleSignOut()}
-        onClose={() => {
-          if (!signingOut) {
-            setSignOutOpen(false)
-            setSignOutError(null)
-          }
-        }}
-      />
     </div>
   )
 }

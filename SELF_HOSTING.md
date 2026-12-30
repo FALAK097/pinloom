@@ -21,7 +21,7 @@ Requires **macOS or Linux** with `curl` and `tar`. No Docker, no git clone, no C
 curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash
 ```
 
-Open **http://localhost:3000**, sign up, and create a workspace token in **Settings → Agent access**.
+Open **http://localhost:3000**, sign up, and create a workspace token in **Settings → API keys**.
 
 The installer:
 - downloads Pinloom into `~/.pinloom/app` and builds it (no `git clone`)
@@ -155,7 +155,7 @@ Every self-hosted instance exposes the same agent surface as Pinloom Cloud:
 - Discovery: `/agent-instructions.md`, `/openapi.json`, `/api/agent`, `/SKILL.md`, `/llms.txt`, `/llms-full.txt`, `/.well-known/mcp.json`
 - Installer itself: `https://pinloom.morrowoodstudio.dev/install.sh`
 
-Create a token in **Settings → Agent access** and use it everywhere.
+Create a token in **Settings → API keys** and use it everywhere.
 
 ---
 

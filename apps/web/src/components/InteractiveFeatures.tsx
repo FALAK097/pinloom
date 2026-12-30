@@ -2,9 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, Camera, Check, ClipboardCopy, Monitor, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 
-import { AsciiBadge } from './asciicn/ascii-badge'
 import { SectionBand } from './Container'
-import { DitherGlow } from './dithercn/dither-glow'
 
 const PIN_TARGETS = [
   {
@@ -116,7 +114,6 @@ export function InteractiveFeatures() {
   return (
     <SectionBand id="features" className="six-section" aria-labelledby="six-title">
       <div className="center-head">
-        <span className="section-pill">Features</span>
         <h2 id="six-title" className="section-title">
           Six ways Pinloom keeps client reviews moving.
         </h2>
@@ -128,14 +125,6 @@ export function InteractiveFeatures() {
       <div className="six-grid">
         {/* Card 1: Interactive Pin Selector */}
         <article className="six-card six-card-interactive">
-          <DitherGlow
-            className="effect-layer six-dither"
-            position="top-right"
-            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-            intensity={0.14}
-            radius={0.5}
-            speed={0.12}
-          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-mini-site" role="group" aria-label="Click an element to pin">
@@ -171,14 +160,6 @@ export function InteractiveFeatures() {
 
         {/* Card 2: Interactive Screenshot Capture */}
         <article className="six-card six-card-interactive">
-          <DitherGlow
-            className="effect-layer six-dither"
-            position="top-right"
-            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-            intensity={0.14}
-            radius={0.5}
-            speed={0.12}
-          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-shot-controls">
@@ -188,7 +169,7 @@ export function InteractiveFeatures() {
                     className={device === 'desktop' ? 'is-active' : ''}
                     onClick={() => setDevice('desktop')}
                   >
-                    <Monitor size={12} />
+                    <Monitor size={14} />
                     Desktop
                   </button>
                   <button
@@ -196,12 +177,12 @@ export function InteractiveFeatures() {
                     className={device === 'mobile' ? 'is-active' : ''}
                     onClick={() => setDevice('mobile')}
                   >
-                    <Smartphone size={12} />
+                    <Smartphone size={14} />
                     Mobile
                   </button>
                 </div>
                 <button type="button" className="if-snap-btn" onClick={triggerSnap}>
-                  <Camera size={12} />
+                  <Camera size={14} />
                   {snapCount > 0 ? `Snapped (${snapCount})` : 'Snap'}
                 </button>
               </div>
@@ -235,14 +216,6 @@ export function InteractiveFeatures() {
 
         {/* Card 3: Interactive Round Summary Switcher */}
         <article className="six-card six-card-interactive">
-          <DitherGlow
-            className="effect-layer six-dither"
-            position="top-right"
-            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-            intensity={0.14}
-            radius={0.5}
-            speed={0.12}
-          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-seg if-seg-center" role="tablist" aria-label="Notification channel">
@@ -290,14 +263,6 @@ export function InteractiveFeatures() {
 
         {/* Card 4: Interactive Thread & Resolve */}
         <article className="six-card six-card-interactive">
-          <DitherGlow
-            className="effect-layer six-dither"
-            position="top-right"
-            palette={resolved ? ['#FFFFFF', '#ECFDF3', '#12A150'] : ['#FFFFFF', '#FDEAE3', '#E54D2E']}
-            intensity={0.16}
-            radius={0.5}
-            speed={0.12}
-          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="micro-card thread-mini">
@@ -318,7 +283,7 @@ export function InteractiveFeatures() {
                     className={`if-resolve-btn ${resolved ? 'is-resolved' : ''}`}
                     onClick={() => setResolved((v) => !v)}
                   >
-                    <Check size={11} strokeWidth={2.8} />
+                    <Check size={14} />
                     {resolved ? 'Resolved' : 'Mark resolved'}
                   </button>
                 </div>
@@ -333,14 +298,6 @@ export function InteractiveFeatures() {
 
         {/* Card 5: Interactive Open Source / Self-host */}
         <article className="six-card six-card-interactive">
-          <DitherGlow
-            className="effect-layer six-dither"
-            position="top-right"
-            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-            intensity={0.14}
-            radius={0.5}
-            speed={0.12}
-          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-seg if-seg-center" role="tablist" aria-label="Hosting mode">
@@ -367,9 +324,7 @@ export function InteractiveFeatures() {
               {hostMode === 'cloud' ? (
                 <div className="micro-card if-oss-box">
                   <img src="/integrations/github.svg" alt="" width={22} height={22} />
-                  <AsciiBadge shape="square" size="sm" color="orange">
-                    PRO · 7-DAY REFUND
-                  </AsciiBadge>
+                  <span className="plan-badge-refund">Pro · 7-day refund</span>
                   <span className="if-oss-meta">$10/mo or $70/yr · Managed edge DB</span>
                 </div>
               ) : (
@@ -382,7 +337,7 @@ export function InteractiveFeatures() {
                     aria-label={copiedCmd ? 'Copied install command' : 'Copy install command'}
                     title={copiedCmd ? 'Copied' : 'Copy install command'}
                   >
-                    {copiedCmd ? <Check size={13} /> : <ClipboardCopy size={13} />}
+                    {copiedCmd ? <Check size={14} /> : <ClipboardCopy size={14} />}
                   </button>
                 </div>
               )}
@@ -402,14 +357,6 @@ export function InteractiveFeatures() {
 
         {/* Card 6: Interactive AI Agents Card linking to /agents */}
         <article id="ai-agents" className="six-card six-card-interactive six-card-ai">
-          <DitherGlow
-            className="effect-layer six-dither"
-            position="bottom-right"
-            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-            intensity={0.22}
-            radius={0.58}
-            speed={0.14}
-          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-agent-tabs" role="tablist" aria-label="AI coding agent">
