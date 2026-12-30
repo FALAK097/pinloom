@@ -10,7 +10,7 @@ pnpm dev            # Vite dev server + local workerd on http://localhost:3000
 pnpm typecheck      # tsc --noEmit for apps/web
 pnpm build          # build widget + Worker bundle
 pnpm test           # vitest (apps/web/src/server/__tests__)
-pnpm deploy         # build + cf deploy --prebuilt (Cloud mode)
+pnpm deploy         # build + cf deploy --prebuilt (Cloud mode; push to main auto-deploys)
 node scripts/selfhost-start.mjs     # native self-host runtime (curl installer)
 ```
 

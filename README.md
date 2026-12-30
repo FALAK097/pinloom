@@ -77,6 +77,8 @@ pnpm typecheck
 pnpm deploy       # build + cf deploy --prebuilt
 ```
 
+Pushes to `main` automatically run `.github/workflows/ci.yml` (typecheck + build) and `.github/workflows/deploy.yml` (typecheck + tests + build + `cf deploy --prebuilt --force` to Cloudflare Workers). The deploy workflow uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
 Copy `apps/web/.dev.vars.example` to `apps/web/.dev.vars` for local secrets. Never commit `.dev.vars`. On Cloudflare, set the same keys as Worker secrets with `cf workers secrets update`.
 
 ### Cloudflare resources
