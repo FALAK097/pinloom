@@ -1,13 +1,20 @@
 import DodoPayments from 'dodopayments'
 
 import { dbFirst, dbRun, type WorkspaceRow } from './db.server'
+import {
+  paymentFailedEmail,
+  refundConfirmedEmail,
+  subscriptionActiveEmail,
+  subscriptionCancelledEmail,
+} from './email-templates.server'
+import { sendPlatformEmail } from './email.server'
 import { normalizePlanTier, type PlanTier } from './entitlements.server'
 import { env, getAppUrl } from './env.server'
 import { HttpError, errorResponse, jsonResponse, readRawBody } from './http.server'
 
 export { getAppUrl }
 
-type PaidTier = Exclude<PlanTier, 'FREE'>
+type PaidTier = 'PRO'
 type PaidPlan = 'pro'
 type BillingInterval = 'monthly' | 'annual'
 type ProductEnvKey =
@@ -38,7 +45,11 @@ function productIdFor(interval: BillingInterval): string {
 }
 
 export function billingIsConfigured(): boolean {
-  return Boolean(env.DODO_PAYMENTS_API_KEY?.trim() && env.DODO_PRO_MONTHLY_PRODUCT_ID?.trim() && env.DODO_PRO_ANNUAL_PRODUCT_ID?.trim())
+  return Boolean(
+    env.DODO_PAYMENTS_API_KEY?.trim() &&
+      env.DODO_PRO_MONTHLY_PRODUCT_ID?.trim() &&
+      env.DODO_PRO_ANNUAL_PRODUCT_ID?.trim(),
+  )
 }
 
 function billingEnvironment(): 'live_mode' | 'test_mode' {
@@ -79,6 +90,26 @@ export function planTierForProductId(productId: string | null | undefined): Paid
   return null
 }
 
+function intervalForProductId(productId: string | null | undefined, metadata?: JsonRecord | null): 'monthly' | 'annual' | null {
+  const metaInterval = asString(metadata?.interval, 20)?.toLowerCase()
+  if (metaInterval === 'monthly' || metaInterval === 'annual') return metaInterval
+  if (!productId) return null
+  const id = productId.trim()
+  const annualIds = [
+    env.DODO_PRO_ANNUAL_PRODUCT_ID,
+    env.DODO_STUDIO_ANNUAL_PRODUCT_ID,
+    env.DODO_AGENCY_ANNUAL_PRODUCT_ID,
+  ]
+  if (annualIds.some((value) => value && value.trim() === id)) return 'annual'
+  const monthlyIds = [
+    env.DODO_PRO_MONTHLY_PRODUCT_ID,
+    env.DODO_STUDIO_MONTHLY_PRODUCT_ID,
+    env.DODO_AGENCY_MONTHLY_PRODUCT_ID,
+  ]
+  if (monthlyIds.some((value) => value && value.trim() === id)) return 'monthly'
+  return null
+}
+
 export async function createWorkspaceCheckout(input: {
   plan: PaidPlan
   interval: BillingInterval
@@ -109,6 +140,16 @@ export async function createWorkspaceCheckout(input: {
     },
   })
   if (!session.checkout_url) throw new Error('Dodo did not return a checkout URL.')
+
+  // Save latest checkout session id in KV for immediate post-checkout sync.
+  if (env.CACHE && session.session_id) {
+    try {
+      await env.CACHE.put(`chk_sess:${input.workspaceId}`, session.session_id, { expirationTtl: 86_400 })
+    } catch {
+      // Non-fatal; webhook remains the source of truth.
+    }
+  }
+
   return { checkoutUrl: session.checkout_url, sessionId: session.session_id }
 }
 
@@ -150,6 +191,17 @@ function toEpochMs(value: unknown): number | null {
     if (Number.isFinite(parsed)) return parsed
   }
   return null
+}
+
+function formatRefundAmount(data: JsonRecord): string | null {
+  const rawAmount = typeof data.amount === 'number' && Number.isFinite(data.amount) ? data.amount : null
+  const currency = (asString(data.currency, 8) ?? 'USD').toUpperCase()
+  if (rawAmount === null || rawAmount <= 0) return null
+  try {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(rawAmount / 100)
+  } catch {
+    return `${(rawAmount / 100).toFixed(2)} ${currency}`
+  }
 }
 
 const STATUS_BY_EVENT_TYPE: Record<string, string> = {
@@ -197,34 +249,67 @@ function tierFromMetadata(metadata: JsonRecord | null): PaidTier | null {
   return null
 }
 
-async function applySubscriptionEvent(eventType: string, data: JsonRecord): Promise<boolean> {
+async function loadWorkspaceOwner(workspaceId: string): Promise<{ id: string; name: string; email: string } | null> {
+  return dbFirst<{ id: string; name: string; email: string }>(
+    `SELECT u.id, u.name, u.email
+     FROM workspace_members m
+     JOIN users u ON u.id = m.user_id
+     WHERE m.workspace_id = ?
+     ORDER BY CASE UPPER(m.role) WHEN 'OWNER' THEN 0 WHEN 'ADMIN' THEN 1 ELSE 2 END, m.created_at ASC
+     LIMIT 1`,
+    workspaceId,
+  )
+}
+
+async function findWorkspaceForEvent(data: JsonRecord): Promise<WorkspaceRow | null> {
+  const metadata = asRecord(data.metadata)
+  const subscriptionId = asString(data.subscription_id, 120) ?? asString(data.id, 120)
+  const customerRecord = asRecord(data.customer)
+  const customerId = asString(data.customer_id, 120) ?? asString(customerRecord?.customer_id, 120)
+  const metadataWorkspaceId = asString(metadata?.workspaceId, 100) ?? asString(metadata?.workspace_id, 100)
+
+  if (metadataWorkspaceId) {
+    const byId = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', metadataWorkspaceId)
+    if (byId) return byId
+  }
+  if (subscriptionId) {
+    const bySub = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE dodo_subscription_id = ?', subscriptionId)
+    if (bySub) return bySub
+  }
+  if (customerId) {
+    const byCust = await dbFirst<WorkspaceRow>(
+      'SELECT * FROM workspaces WHERE dodo_customer_id = ? ORDER BY created_at DESC LIMIT 1',
+      customerId,
+    )
+    if (byCust) return byCust
+  }
+  return null
+}
+
+async function applySubscriptionEvent(
+  eventType: string,
+  data: JsonRecord,
+  options?: { webhookId?: string; skipEmail?: boolean },
+): Promise<boolean> {
   const metadata = asRecord(data.metadata)
   const subscriptionId = asString(data.subscription_id, 120) ?? asString(data.id, 120)
   const productId = asString(data.product_id, 120)
   const customerRecord = asRecord(data.customer)
   const customerId = asString(data.customer_id, 120) ?? asString(customerRecord?.customer_id, 120)
 
-  const metadataWorkspaceId = asString(metadata?.workspaceId, 100) ?? asString(metadata?.workspace_id, 100)
-
-  let workspace: WorkspaceRow | null = null
-  if (metadataWorkspaceId) {
-    workspace = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', metadataWorkspaceId)
-  }
-  if (!workspace && subscriptionId) {
-    workspace = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE dodo_subscription_id = ?', subscriptionId)
-  }
-  if (!workspace && customerId) {
-    workspace = await dbFirst<WorkspaceRow>(
-      'SELECT * FROM workspaces WHERE dodo_customer_id = ? ORDER BY created_at DESC LIMIT 1',
-      customerId,
-    )
-  }
+  const workspace = await findWorkspaceForEvent(data)
   if (!workspace) {
     console.warn('dodo_webhook_workspace_not_found', { type: eventType })
     return false
   }
 
-  const existingTier: PaidTier | null = normalizePlanTier(workspace.plan) === 'PRO' ? 'PRO' : null
+  const normalizedExisting = normalizePlanTier(workspace.plan)
+  if (normalizedExisting === 'ENTERPRISE') {
+    // Enterprise plans are managed out-of-band; do not clobber them via standard Pro webhook logic.
+    return true
+  }
+
+  const existingTier: PaidTier | null = normalizedExisting === 'PRO' ? 'PRO' : null
   const tier = planTierForProductId(productId) ?? tierFromMetadata(metadata) ?? existingTier
   if (!tier) {
     console.warn('dodo_webhook_plan_unmapped', { type: eventType })
@@ -256,7 +341,8 @@ async function applySubscriptionEvent(eventType: string, data: JsonRecord): Prom
   }
 
   const pastDueEndsAt = mappedStatus === 'PAST_DUE' || mappedStatus === 'ON_HOLD' ? parsedPastDueEnds : null
-  const nextPlan: PlanTier = keepsTier ? tier : 'FREE'
+  const nextPlan: PlanTier = keepsTier ? tier : 'NONE'
+  const isPaymentEvent = eventType === 'subscription.active' || eventType === 'subscription.renewed'
 
   if (subscriptionId) {
     const other = await dbFirst<{ id: string }>(
@@ -266,7 +352,7 @@ async function applySubscriptionEvent(eventType: string, data: JsonRecord): Prom
     )
     if (other) {
       await dbRun(
-        "UPDATE workspaces SET dodo_subscription_id = NULL, plan = 'FREE', subscription_status = 'EXPIRED', cancel_at_period_end = 0 WHERE id = ?",
+        "UPDATE workspaces SET dodo_subscription_id = NULL, plan = 'NONE', subscription_status = 'EXPIRED', cancel_at_period_end = 0 WHERE id = ?",
         other.id,
       )
     }
@@ -282,6 +368,8 @@ async function applySubscriptionEvent(eventType: string, data: JsonRecord): Prom
        current_period_end = ?,
        cancel_at_period_end = ?,
        past_due_ends_at = ?,
+       first_paid_at = CASE WHEN ? THEN COALESCE(first_paid_at, ?) ELSE first_paid_at END,
+       last_payment_at = CASE WHEN ? THEN ? ELSE last_payment_at END,
        last_event_at = ?
      WHERE id = ?`,
     nextPlan,
@@ -292,6 +380,10 @@ async function applySubscriptionEvent(eventType: string, data: JsonRecord): Prom
     effectivePeriodEnd,
     cancelAtPeriodEnd ? 1 : 0,
     pastDueEndsAt,
+    isPaymentEvent ? 1 : 0,
+    now,
+    isPaymentEvent ? 1 : 0,
+    now,
     now,
     workspace.id,
   )
@@ -302,23 +394,238 @@ async function applySubscriptionEvent(eventType: string, data: JsonRecord): Prom
     plan: nextPlan,
     status: mappedStatus,
   })
+
+  if (!options?.skipEmail) {
+    await sendBillingEventEmail(eventType, workspace, {
+      webhookId: options?.webhookId,
+      interval: intervalForProductId(productId ?? workspace.dodo_product_id, metadata),
+      periodEnd: effectivePeriodEnd,
+      pastDueEndsAt,
+    })
+  }
+
   return true
 }
 
-async function processDodoEvent(eventType: string, data: unknown): Promise<boolean> {
+async function sendBillingEventEmail(
+  eventType: string,
+  workspace: WorkspaceRow,
+  meta: {
+    webhookId?: string
+    interval?: 'monthly' | 'annual' | null
+    periodEnd?: number | null
+    pastDueEndsAt?: number | null
+    amountFormatted?: string | null
+  },
+): Promise<void> {
+  try {
+    const owner = await loadWorkspaceOwner(workspace.id)
+    if (!owner) return
+    const appUrl = getAppUrl()
+    const keySuffix = meta.webhookId || `${Date.now()}`
+
+    if (eventType === 'subscription.active' || eventType === 'subscription.renewed') {
+      const content = subscriptionActiveEmail({
+        name: owner.name,
+        workspaceName: workspace.name,
+        interval: meta.interval,
+        periodEnd: meta.periodEnd,
+        isRenewal: eventType === 'subscription.renewed',
+        appUrl,
+      })
+      await sendPlatformEmail(env, {
+        to: owner.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: eventType === 'subscription.renewed' ? 'subscription_renewed' : 'subscription_active',
+        userId: owner.id,
+        workspaceId: workspace.id,
+        idempotencyKey: `dodo:${eventType}:${keySuffix}`,
+      })
+      return
+    }
+
+    if (eventType === 'subscription.past_due' || eventType === 'subscription.on_hold' || eventType === 'payment.failed') {
+      const content = paymentFailedEmail({
+        name: owner.name,
+        workspaceName: workspace.name,
+        graceEndsAt: meta.pastDueEndsAt,
+        appUrl,
+      })
+      await sendPlatformEmail(env, {
+        to: owner.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: 'payment_failed',
+        userId: owner.id,
+        workspaceId: workspace.id,
+        idempotencyKey: `dodo:${eventType}:${keySuffix}`,
+      })
+      return
+    }
+
+    if (eventType === 'subscription.cancelled' || eventType === 'subscription.canceled') {
+      const content = subscriptionCancelledEmail({
+        name: owner.name,
+        workspaceName: workspace.name,
+        periodEnd: meta.periodEnd,
+        appUrl,
+      })
+      await sendPlatformEmail(env, {
+        to: owner.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: 'subscription_cancelled',
+        userId: owner.id,
+        workspaceId: workspace.id,
+        idempotencyKey: `dodo:${eventType}:${keySuffix}`,
+      })
+      return
+    }
+
+    if (eventType === 'refund.succeeded') {
+      const content = refundConfirmedEmail({
+        name: owner.name,
+        workspaceName: workspace.name,
+        amountFormatted: meta.amountFormatted,
+        appUrl,
+      })
+      await sendPlatformEmail(env, {
+        to: owner.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: 'refund_confirmed',
+        userId: owner.id,
+        workspaceId: workspace.id,
+        idempotencyKey: `dodo:refund.succeeded:${keySuffix}`,
+      })
+    }
+  } catch (error) {
+    console.warn('billing_email_send_failed', {
+      eventType,
+      name: error instanceof Error ? error.name : 'unknown',
+    })
+  }
+}
+
+export async function processDodoEvent(
+  eventType: string,
+  data: unknown,
+  webhookId?: string,
+): Promise<boolean> {
   const record = asRecord(data)
+  if (!record) return false
 
   if (eventType.startsWith('subscription.')) {
-    if (!record) return false
-    return applySubscriptionEvent(eventType, record)
+    return applySubscriptionEvent(eventType, record, { webhookId })
   }
 
   if (eventType === 'payment.succeeded') {
-    // Subscription state is owned by subscription.* events. Nothing else to reconcile here.
-    return Boolean(record && asString(record.subscription_id, 120))
+    const workspace = await findWorkspaceForEvent(record)
+    if (!workspace) return Boolean(asString(record.subscription_id, 120))
+    const customerRecord = asRecord(record.customer)
+    const customerId = asString(record.customer_id, 120) ?? asString(customerRecord?.customer_id, 120)
+    const now = Date.now()
+    await dbRun(
+      `UPDATE workspaces SET
+         dodo_customer_id = COALESCE(?, dodo_customer_id),
+         first_paid_at = COALESCE(first_paid_at, ?),
+         last_payment_at = ?,
+         last_event_at = ?
+       WHERE id = ?`,
+      customerId,
+      now,
+      now,
+      now,
+      workspace.id,
+    )
+    return true
+  }
+
+  if (eventType === 'payment.failed') {
+    const workspace = await findWorkspaceForEvent(record)
+    if (!workspace) return false
+    await sendBillingEventEmail(eventType, workspace, { webhookId })
+    return true
+  }
+
+  if (eventType === 'refund.succeeded') {
+    const workspace = await findWorkspaceForEvent(record)
+    if (!workspace) return false
+    const amountFormatted = formatRefundAmount(record)
+    const isFullRefund = record.is_partial === false
+    if (isFullRefund) {
+      await dbRun(
+        `UPDATE workspaces SET
+           plan = 'NONE',
+           subscription_status = 'REFUNDED',
+           cancel_at_period_end = 0,
+           last_event_at = ?
+         WHERE id = ?`,
+        Date.now(),
+        workspace.id,
+      )
+    }
+    await sendBillingEventEmail('refund.succeeded', workspace, { webhookId, amountFormatted })
+    return true
   }
 
   return false
+}
+
+export async function syncWorkspaceSubscription(workspaceId: string): Promise<{ synced: boolean; plan: string; status: string | null }> {
+  const workspace = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', workspaceId)
+  if (!workspace) throw new HttpError(404, 'not_found', 'Workspace not found.')
+
+  if (!env.DODO_PAYMENTS_API_KEY?.trim()) {
+    return { synced: false, plan: workspace.plan, status: workspace.subscription_status }
+  }
+
+  const client = createDodoClient()
+  let subscriptionId = workspace.dodo_subscription_id?.trim() || null
+
+  if (!subscriptionId && env.CACHE) {
+    try {
+      const sessionId = await env.CACHE.get(`chk_sess:${workspaceId}`)
+      if (sessionId) {
+        const sessionStatus = await client.checkoutSessions.retrieve(sessionId)
+        const record = sessionStatus as unknown as JsonRecord
+        const foundSubId = asString(record.subscription_id, 120)
+        if (foundSubId) subscriptionId = foundSubId
+        const customerId = asString(record.customer_id, 120)
+        if (customerId) {
+          await dbRun('UPDATE workspaces SET dodo_customer_id = COALESCE(dodo_customer_id, ?) WHERE id = ?', customerId, workspaceId)
+        }
+      }
+    } catch {
+      // Fall through silently if session lookup fails or expired.
+    }
+  }
+
+  if (!subscriptionId) {
+    return { synced: false, plan: workspace.plan, status: workspace.subscription_status }
+  }
+
+  try {
+    const sub = await client.subscriptions.retrieve(subscriptionId)
+    const record = sub as unknown as JsonRecord
+    const statusStr = (asString(record.status, 40) ?? '').toLowerCase()
+    const eventType = statusStr === 'active' ? 'subscription.active' : `subscription.${statusStr || 'updated'}`
+    await applySubscriptionEvent(eventType, { ...record, subscription_id: subscriptionId }, { skipEmail: true })
+    const updated = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', workspaceId)
+    return {
+      synced: true,
+      plan: updated?.plan ?? workspace.plan,
+      status: updated?.subscription_status ?? workspace.subscription_status,
+    }
+  } catch (error) {
+    console.warn('dodo_sync_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    return { synced: false, plan: workspace.plan, status: workspace.subscription_status }
+  }
 }
 
 export async function handleDodoWebhook(request: Request): Promise<Response> {
@@ -384,7 +691,7 @@ export async function handleDodoWebhook(request: Request): Promise<Response> {
 
     let handled = false
     try {
-      handled = await processDodoEvent(eventType, data)
+      handled = await processDodoEvent(eventType, data, webhookId)
     } catch (error) {
       console.error('dodo_webhook_processing_failed', {
         type: eventType,

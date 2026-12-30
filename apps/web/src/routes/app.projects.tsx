@@ -56,10 +56,9 @@ function ProjectsPage() {
   }, [reloadKey])
 
   const plan = normalizePlan(me.workspace.plan)
-  const limit = me.limits.projects
+  const isInactive = !me.isSelfHosted && plan === 'none'
   const projectCount = Math.max(projects.length, me.usage.projects)
-  const atLimit = limit !== null && projectCount >= limit
-  const planName = plan === 'pro' ? 'Pro' : 'Free'
+  const planName = me.isSelfHosted ? 'Self-hosted' : plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Inactive'
 
   function handleSaved(project: ProjectSummary) {
     setCreateOpen(false)
@@ -74,14 +73,14 @@ function ProjectsPage() {
         description="The sites you review with clients. Each one gets a script tag and its own review links."
         actions={
           <>
-            <span className="d-usage-chip" title="Plan usage">
+            <span className="d-usage-chip" title="Plan status">
               <strong>{planName}</strong>
               <span>
-                {limit === null ? `${projectCount} ${projectCount === 1 ? 'site' : 'sites'}` : `${projectCount} of ${limit} ${limit === 1 ? 'site' : 'sites'}`}
+                {isInactive ? 'Subscription required' : `${projectCount} ${projectCount === 1 ? 'site' : 'sites'}`}
               </span>
-              {atLimit && plan === 'free' ? (
+              {isInactive ? (
                 <Link to="/app/billing" className="d-usage-upgrade">
-                  Upgrade
+                  Activate
                 </Link>
               ) : null}
             </span>

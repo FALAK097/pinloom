@@ -68,13 +68,23 @@ export function StatusPill({
   )
 }
 
-const PLAN_LABEL: Record<PlanId, string> = { free: 'Free', pro: 'Pro' }
+const PLAN_LABEL: Record<PlanId, string> = { none: 'Inactive', pro: 'Pro', enterprise: 'Enterprise' }
 
-export function PlanTag({ plan, className }: { plan: PlanId; className?: string }) {
+export function PlanTag({
+  plan,
+  selfHosted = false,
+  className,
+}: {
+  plan: PlanId
+  selfHosted?: boolean
+  className?: string
+}) {
+  const label = selfHosted ? 'Self-hosted' : PLAN_LABEL[plan]
+  const toneClass = selfHosted ? 'd-plan-pro' : `d-plan-${plan}`
   return (
-    <span className={cx('d-plan-tag', `d-plan-${plan}`, className)}>
+    <span className={cx('d-plan-tag', toneClass, className)}>
       <span className="d-plan-dot" aria-hidden="true" />
-      {PLAN_LABEL[plan]}
+      {label}
     </span>
   )
 }

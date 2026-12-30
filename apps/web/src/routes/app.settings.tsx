@@ -22,9 +22,10 @@ export const Route = createFileRoute('/app/settings')({
   component: SettingsPage,
 })
 
-const PLAN_BLURB: Record<'free' | 'pro', string> = {
-  free: 'Free forever. One site, 20 notes a month, and one integration.',
+const PLAN_BLURB: Record<'none' | 'pro' | 'enterprise', string> = {
+  none: 'Inactive on Pinloom Cloud. Activate Pro ($10/mo or $70/yr, 7-day refund policy) or self-host for free under MIT.',
   pro: 'Pro. Unlimited sites and notes, screenshots, every integration, team access, and AI agent access.',
+  enterprise: 'Enterprise. Dedicated support, custom agreements, and unlimited access across your organization.',
 }
 
 function SettingsPage() {
@@ -35,7 +36,7 @@ function SettingsPage() {
   const [signOutError, setSignOutError] = useState<string | null>(null)
 
   const plan = normalizePlan(me.workspace.plan)
-  const planName = plan === 'pro' ? 'Pro' : 'Free'
+  const planName = me.isSelfHosted ? 'Self-hosted (MIT)' : plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Inactive'
   const authMethods = me.user.authMethods
   const signInMethodLabel = authMethods?.google
     ? authMethods.password
@@ -169,7 +170,7 @@ function SettingsPage() {
               <div className="d-settings-plan-title">
                 <h2 id="settings-plan">{planName}</h2>
                 <StatusPill tone={statusTone} dot>
-                  {subscription?.status ? subscriptionStatusLabel(subscription.status) : 'Free forever'}
+                  {me.isSelfHosted ? 'MIT Edition' : subscription?.status ? subscriptionStatusLabel(subscription.status) : 'Inactive'}
                 </StatusPill>
               </div>
             </div>
@@ -201,7 +202,7 @@ function SettingsPage() {
             </dl>
 
             <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm d-settings-plan-cta">
-              {plan === 'free' ? 'Compare plans' : 'Manage plan'}
+              {plan === 'none' && !me.isSelfHosted ? 'Activate Pro' : 'Manage plan'}
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </section>
@@ -237,6 +238,18 @@ function SettingsPage() {
                 </a>
               </li>
               <li>
+                <a href="/refund-policy" className="d-help-link">
+                  <span className="d-help-icon" aria-hidden="true">
+                    <ShieldCheck size={16} />
+                  </span>
+                  <span className="d-help-text">
+                    <strong>7-day refund policy</strong>
+                    <em>Full refund within 7 days of payment</em>
+                  </span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
                 <a href="/terms" className="d-help-link">
                   <span className="d-help-icon" aria-hidden="true">
                     <ShieldCheck size={16} />
@@ -253,7 +266,7 @@ function SettingsPage() {
         </div>
       </div>
 
-      <AgentAccess plan={plan} />
+      <AgentAccess plan={me.isSelfHosted ? 'pro' : plan} />
 
       <ConfirmDialog
         open={signOutOpen}

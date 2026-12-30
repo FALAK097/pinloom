@@ -42,6 +42,7 @@ const USE_CASE_SLUGS = [
 const PUBLIC_ROUTES = [
   { path: '/', canonical: `${CANONICAL_ORIGIN}/`, requiredSchemas: ['Organization', 'WebSite', 'SoftwareApplication', 'HowTo', 'FAQPage'] },
   { path: '/agents', canonical: `${CANONICAL_ORIGIN}/agents`, requiredSchemas: ['TechArticle', 'HowTo', 'FAQPage', 'BreadcrumbList'] },
+  { path: '/self-host', canonical: `${CANONICAL_ORIGIN}/self-host`, requiredSchemas: ['TechArticle', 'HowTo', 'FAQPage', 'BreadcrumbList'] },
   { path: '/compare', canonical: `${CANONICAL_ORIGIN}/compare`, requiredSchemas: ['CollectionPage', 'ItemList', 'FAQPage', 'BreadcrumbList'] },
   { path: '/use-cases', canonical: `${CANONICAL_ORIGIN}/use-cases`, requiredSchemas: ['CollectionPage', 'ItemList', 'BreadcrumbList'] },
   ...COMPARE_SLUGS.map((slug) => ({
@@ -54,6 +55,7 @@ const PUBLIC_ROUTES = [
     canonical: `${CANONICAL_ORIGIN}/use-cases/${slug}`,
     requiredSchemas: ['WebPage', 'HowTo', 'FAQPage', 'BreadcrumbList'],
   })),
+  { path: '/refund-policy', canonical: `${CANONICAL_ORIGIN}/refund-policy`, requiredSchemas: ['WebPage', 'FAQPage', 'BreadcrumbList'] },
   { path: '/privacy', canonical: `${CANONICAL_ORIGIN}/privacy`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
   { path: '/terms', canonical: `${CANONICAL_ORIGIN}/terms`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
 ]
@@ -61,6 +63,7 @@ const PUBLIC_ROUTES = [
 const NOINDEX_ROUTES = [
   '/login',
   '/signup',
+  '/forgot-password',
   '/app',
   '/review-unavailable',
   '/demo-site.html',
@@ -168,6 +171,13 @@ async function runChecks() {
       'llms.txt',
       'llms-full.txt',
       'SKILL.md',
+      'og.png',
+      'favicon.ico',
+      'favicon.svg',
+      'favicon-32x32.png',
+      'apple-touch-icon.png',
+      'icon-192.png',
+      'icon-512.png',
     ]) {
       assert(existsSync(resolve(ASSETS_DIR, rel)), `Missing built asset: ${rel}`)
     }
@@ -244,6 +254,25 @@ async function runChecks() {
     for (const required of route.requiredSchemas) {
       assert(schema.types.includes(required), `${route.path}: missing JSON-LD @type "${required}" (found: ${schema.types.join(', ')})`)
     }
+
+    if (route.path === '/') {
+      for (const requiredHref of [
+        'https://waitlyze.com',
+        'https://cogni.morrowoodstudio.dev',
+        'https://morrowoodstudio.dev',
+      ]) {
+        const anchorRe = new RegExp(`<a\\b[^>]*href=["']${requiredHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["'][^>]*>`, 'gi')
+        const matches = [...html.matchAll(anchorRe)].map((m) => m[0])
+        assert(matches.length >= 1, `/: missing dofollow anchor to ${requiredHref}`)
+        for (const tag of matches) {
+          assert(!/\bnofollow\b|\bugc\b|\bsponsored\b|\bnoreferrer\b/i.test(tag), `/: link to ${requiredHref} must be dofollow without noreferrer: ${tag}`)
+        }
+      }
+      assert(html.includes('/self-host'), '/: missing link to /self-host')
+      assert(html.includes('/refund-policy'), '/: missing link to /refund-policy')
+    }
+
+    assert(!/Free forever plan|20 notes a month/i.test(html), `${route.path}: public HTML still references removed Cloud Free plan`)
 
     if (route.path === '/agents') {
       for (const tool of EXPECTED_MCP_TOOLS) {
@@ -324,6 +353,13 @@ async function runChecks() {
       failures.push(`${path}: invalid JSON (${err.message})`)
     }
   }
+
+  // 5. Verify OG image and favicon HTTP endpoints
+  const ogRes = await fetch(`${BASE}/og.png`)
+  assert(ogRes.status === 200, `/og.png: expected 200, got ${ogRes.status}`)
+  assert((ogRes.headers.get('content-type') || '').includes('image/png'), `/og.png: expected image/png, got ${ogRes.headers.get('content-type')}`)
+  const favRes = await fetch(`${BASE}/favicon.ico`)
+  assert(favRes.status === 200, `/favicon.ico: expected 200, got ${favRes.status}`)
 
   if (failures.length > 0) {
     console.error(`\nFAILED (${failures.length} issues):`)

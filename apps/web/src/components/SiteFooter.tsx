@@ -42,7 +42,7 @@ export function SiteFooter() {
               <a
                 href={site.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener"
                 className="footer-icon-btn"
                 aria-label="Pinloom on GitHub"
                 title="GitHub"
@@ -85,6 +85,9 @@ export function SiteFooter() {
                 <Link to="/use-cases">Use cases</Link>
               </li>
               <li>
+                <Link to="/self-host">Self-hosting</Link>
+              </li>
+              <li>
                 <Link to="/" hash="pricing">
                   Pricing
                 </Link>
@@ -118,7 +121,7 @@ export function SiteFooter() {
                 <a
                   href="https://waitlyze.com"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className="footer-all-link"
                 >
                   Waitlyze
@@ -129,12 +132,26 @@ export function SiteFooter() {
                 <a
                   href="https://cogni.morrowoodstudio.dev"
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener"
                   className="footer-all-link"
                 >
                   Cogni
                   <ArrowUpRight size={13} aria-hidden="true" />
                 </a>
+              </li>
+              <li>
+                <a
+                  href="https://morrowoodstudio.dev"
+                  target="_blank"
+                  rel="noopener"
+                  className="footer-all-link"
+                >
+                  Morrowood Studio
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <Link to="/refund-policy">Refund policy</Link>
               </li>
               <li>
                 <Link to="/privacy">Privacy</Link>
@@ -209,7 +226,7 @@ export function SiteFooter() {
           <span>© 2026 Pinloom · Open source under the MIT License</span>
           <span className="footer-built">
             Built by{' '}
-            <a href={site.studio} target="_blank" rel="noreferrer">
+            <a href={site.studio} target="_blank" rel="noopener">
               {site.studioName}
             </a>
           </span>

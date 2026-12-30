@@ -24,6 +24,13 @@ function NavLinkItem({
       </Link>
     )
   }
+  if (href.startsWith('/')) {
+    return (
+      <Link to={href} className={className} onClick={onClick}>
+        {children}
+      </Link>
+    )
+  }
   return (
     <a href={href} className={className} onClick={onClick}>
       {children}
@@ -82,8 +89,8 @@ export function SiteHeader() {
             <Link to="/login" className="btn btn-secondary btn-sm nav-signin">
               Sign in
             </Link>
-            <Link to="/signup" className="btn btn-primary btn-sm nav-cta">
-              Start free
+            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-sm nav-cta">
+              Get started
             </Link>
             <button
               type="button"
@@ -113,8 +120,8 @@ export function SiteHeader() {
                 <Link to="/login" className="btn btn-secondary" onClick={() => setMenuOpen(false)}>
                   Sign in
                 </Link>
-                <Link to="/signup" className="btn btn-primary" onClick={() => setMenuOpen(false)}>
-                  Start free
+                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary" onClick={() => setMenuOpen(false)}>
+                  Get started
                 </Link>
               </div>
             </Container>

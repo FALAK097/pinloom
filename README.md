@@ -9,8 +9,10 @@
 <p align="center">
   <a href="https://pinloom.morrowoodstudio.dev">Website</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/agents">AI Agents</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/self-host">Self-Host (MIT)</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/compare">Compare</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/use-cases">Use Cases</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/refund-policy">7-Day Refunds</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/llms.txt">llms.txt</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/SKILL.md">SKILL.md</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/.well-known/mcp.json">mcp.json</a> ·
@@ -28,7 +30,9 @@ Runs in production at **https://pinloom.morrowoodstudio.dev** on Cloudflare Work
 - **Studio inbox with a closed loop.** Reply, resolve and let the client see status on the same review link. Copy a whole note or round as structured markdown for your agent.
 - **Delivery where you work.** Direct email, Slack and Google Chat webhooks on every paid plan. Pro adds Composio app connections (Gmail, Slack, Linear, GitHub, Notion, Jira) with one-click OAuth. Connected Gmail is also used as the email sender when no Resend key is configured.
 - **Tiny widget.** Vanilla TypeScript, open Shadow DOM, zero runtime dependencies, 15.2 KB gzipped. It stays hidden on normal site visits and only activates with a valid review token.
-- **Real billing.** Dodo Payments handles checkout, subscriptions, tax, local currency, the customer portal and webhooks. Free and Pro limits are enforced server side.
+- **Auth & Verification**: Email + Password with mandatory **6-digit Email OTP verification**, passwordless Email OTP login, **Google OAuth (PKCE S256)**, and real OTP-verified **Forgot Password** reset flow.
+- **Branded Platform Emails**: Powered natively by **Cloudflare Email Service** (`send_email` binding configured via `cf` CLI, with Resend fallback for self-hosters) — covers OTP verification, sign-in OTP, password reset/changed, welcome email, team invite/accepted/removed, 3-step hourly onboarding sequence (Day 1, Day 3, Day 7 with RFC 8058 one-click unsubscribe), Dodo billing/refund emails, Enterprise inquiry + auto-reply, and round feedback digests.
+- **Real billing & 7-day refund policy**: Dodo Payments handles checkout, subscriptions, tax, local currency, customer portal, immediate sync, and webhooks. Pinloom Cloud has no free tier; every Cloud payment carries a **7-day full refund policy** from payment date. Self-hosted deployments (`SELF_HOSTED="true"`) unlock every Pro feature for $0.
 
 ## Stack
 
@@ -95,12 +99,16 @@ cf d1 migrations apply <D1_DATABASE_ID> --dir ./migrations
 | Variable | Purpose |
 |---|---|
 | `APP_URL` | Canonical origin, `https://pinloom.morrowoodstudio.dev` |
+| `SELF_HOSTED` | Set `"true"` on self-hosted MIT deployments to unlock every Pro feature for $0 |
+| `EMAIL_FROM` / `EMAIL_FROM_NAME` | Verified Cloudflare Email Service (or Resend) sender address & name |
+| `UNSUBSCRIBE_SECRET` | Optional HMAC signing secret for onboarding unsubscribe links |
 | `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` or `live_mode` |
-| `DODO_PAYMENTS_API_KEY` | Server-side Dodo API key |
-| `DODO_PAYMENTS_WEBHOOK_KEY` | Standard Webhooks signing secret |
+| `DODO_PAYMENTS_API_KEY` | Server-side Dodo API key (Cloud only) |
+| `DODO_PAYMENTS_WEBHOOK_KEY` | Standard Webhooks signing secret (Cloud only) |
 | `DODO_PRO_MONTHLY_PRODUCT_ID`, `DODO_PRO_ANNUAL_PRODUCT_ID` | Pro $10/mo and $70/yr products. Legacy Studio and Agency product IDs are still mapped to Pro. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth PKCE S256 credentials |
 | `COMPOSIO_API_KEY` | Composio user or project key |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Optional direct email sender. Without Resend, a connected Gmail account is used as fallback |
+| `RESEND_API_KEY` | Optional email fallback for self-hosters without Cloudflare Email Service |
 
 ## How a review works
 
@@ -142,14 +150,17 @@ Machine-readable discovery files live under `apps/web/public/`:
 - [`SKILL.md`](apps/web/public/SKILL.md) (setup snippets for Claude Code, Cursor, Codex & safe workflow rules)
 - [`.well-known/mcp.json`](apps/web/public/.well-known/mcp.json) (SEP-2127 MCP Server Card)
 
-## Plans
+## Plans & Self-Hosting
 
-| Plan | Price | What is included |
+| Edition | Price | What is included |
 |---|---|---|
-| Free | $0 | 1 project, 20 notes per month, 1 integration, unlimited client reviewers, Pinloom badge |
-| Pro | $10/mo or $70/yr | Unlimited projects and notes, screenshot capture, email + Slack + Google Chat + Composio apps, team members, AI agent access, fix packets, badge removal |
+| **Cloud Pro** | $10/mo or $70/yr | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, AI agent access (MCP), fix packets, badge removal, **7-day full refund policy** |
+| **Cloud Enterprise** | Custom | Dedicated Cloudflare deployment, custom SLA, DPA, invoicing, and security review support |
+| **Self-Hosted (MIT)** | $0 forever | Full source with `SELF_HOSTED="true"` unlocking every Pro feature on your own Cloudflare account |
 
-Dodo Payments is the merchant of record. Limits and plan entitlements are enforced on the server from webhook-maintained subscription state.
+See [SELF_HOSTING.md](SELF_HOSTING.md) or run `pnpm run self-host` for guided one-command setup.
+
+Dodo Payments is the merchant of record for Pinloom Cloud. Every Cloud payment is covered by our [7-day refund policy](https://pinloom.morrowoodstudio.dev/refund-policy).
 
 ## Testing
 

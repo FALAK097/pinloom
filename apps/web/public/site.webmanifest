@@ -1,7 +1,7 @@
 {
   "name": "Pinloom",
   "short_name": "Pinloom",
-  "description": "Client feedback, pinned to the exact spot.",
+  "description": "Open-source visual website feedback for web studios and AI agents.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
@@ -11,6 +11,22 @@
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/apple-touch-icon.png",

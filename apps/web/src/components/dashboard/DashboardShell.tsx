@@ -256,7 +256,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
               <strong>{workspaceName}</strong>
             )}
           </span>
-          <PlanTag plan={plan} />
+          <PlanTag plan={plan} selfHosted={me.isSelfHosted} />
         </div>
 
         <nav className="d-nav" aria-label="Studio sections">
@@ -336,7 +336,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
           <span>pinloom</span>
         </Link>
         <span className="d-topbar-spacer" />
-        <PlanTag plan={plan} />
+        <PlanTag plan={plan} selfHosted={me.isSelfHosted} />
       </header>
 
       <div className="d-content">

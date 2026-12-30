@@ -215,12 +215,60 @@ export function AuthShell({
             </div>
 
             <p className="auth-side-foot">
-              MIT open source <span aria-hidden="true">·</span> Unlimited client reviewers on every plan
+              MIT open source <span aria-hidden="true">·</span> 7-day refund policy <span aria-hidden="true">·</span> Self-host free
             </p>
           </div>
         </aside>
       </Container>
     </div>
+  )
+}
+
+export function OtpCodeInput({
+  id,
+  value,
+  onChange,
+  disabled = false,
+  invalid = false,
+  describedBy,
+  autoFocus = true,
+}: {
+  id: string
+  value: string
+  onChange: (value: string) => void
+  disabled?: boolean
+  invalid?: boolean
+  describedBy?: string
+  autoFocus?: boolean
+}) {
+  return (
+    <input
+      id={id}
+      className={cx('auth-input auth-otp-input', invalid && 'has-error')}
+      type="text"
+      inputMode="numeric"
+      autoComplete="one-time-code"
+      pattern="[0-9]*"
+      maxLength={6}
+      placeholder="000000"
+      value={value}
+      onChange={(event) => {
+        const digits = event.target.value.replace(/\D/g, '').slice(0, 6)
+        onChange(digits)
+      }}
+      onPaste={(event) => {
+        const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+        if (pasted) {
+          event.preventDefault()
+          onChange(pasted)
+        }
+      }}
+      disabled={disabled}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      autoFocus={autoFocus}
+      required
+    />
   )
 }
 

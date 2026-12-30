@@ -60,7 +60,7 @@ function avatarTone(name: string): (typeof AVATAR_TONES)[number] {
 function TeamPage() {
   const { me, notify } = useDashboard()
   const plan = normalizePlan(me.workspace.plan)
-  const isPro = plan === 'pro'
+  const isPro = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
   const emailId = useId()
   const roleId = useId()
 

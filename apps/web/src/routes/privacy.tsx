@@ -45,7 +45,7 @@ function PrivacyPage() {
             Legal · plain English
           </p>
           <h1>Privacy, without the fog.</h1>
-          <p className="legal-updated">Last updated: 29 December 2026</p>
+          <p className="legal-updated">Last updated: 30 December 2026</p>
 
           <div className="legal-body">
             <h2>The short version</h2>
@@ -79,8 +79,9 @@ function PrivacyPage() {
                 optional screenshot when that feature is enabled.
               </li>
               <li>
-                <strong>Account data:</strong> studio member names, emails, and hashed passwords
-                used for authentication.
+                <strong>Account data:</strong> studio member names, emails, hashed passwords,
+                Google OAuth profile identifiers (when using Continue with Google), hashed one-time
+                verification codes (OTPs), and email delivery logs used for security and onboarding.
               </li>
               <li>
                 <strong>Billing data:</strong> subscription and tax details are handled by Dodo
@@ -115,10 +116,10 @@ function PrivacyPage() {
 
             <h2>Subprocessors</h2>
             <ul>
-              <li>Cloudflare: hosting, database, object storage, and abuse protection.</li>
-              <li>Dodo Payments: checkout, subscriptions, tax, and invoicing.</li>
+              <li>Cloudflare: hosting, database (D1), object storage (R2), KV, abuse protection, and transactional/onboarding email sending (Cloudflare Email Service).</li>
+              <li>Dodo Payments: checkout, subscriptions, tax, invoicing, and 7-day refunds.</li>
               <li>Composio: OAuth app connections and delivery to connected apps.</li>
-              <li>Resend: transactional email, when enabled.</li>
+              <li>Resend: optional transactional email fallback for self-hosted deployments.</li>
             </ul>
             <p>
               The exact list may change as the hosted product grows. Material changes will be

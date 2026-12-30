@@ -1,8 +1,9 @@
 import type { WorkspaceRow } from './db.server'
 import { dbFirst } from './db.server'
+import { env, isSelfHosted, type AppEnv } from './env.server'
 import { HttpError } from './http.server'
 
-export type PlanTier = 'FREE' | 'PRO'
+export type PlanTier = 'NONE' | 'PRO' | 'ENTERPRISE'
 
 export type Usage = {
   projects: number
@@ -11,6 +12,7 @@ export type Usage = {
 }
 
 export type Limits = {
+  active: boolean
   projects: number | null
   notesPerMonth: number | null
   integrations: number | null
@@ -21,14 +23,17 @@ export type Limits = {
   badge: boolean
 }
 
-export const FREE_NOTES_PER_MONTH = 20
+export const REFUND_POLICY_DAYS = 7
 const DAY_MS = 86_400_000
 const PAST_DUE_GRACE_MS = 7 * DAY_MS
 
 export function normalizePlanTier(value: string | null | undefined): PlanTier {
   const upper = (value ?? '').toUpperCase()
+  if (upper === 'ENTERPRISE') return 'ENTERPRISE'
   // STUDIO and AGENCY are legacy plan names from earlier paid tiers. Both now mean Pro.
-  return upper === 'PRO' || upper === 'STUDIO' || upper === 'AGENCY' ? 'PRO' : 'FREE'
+  if (upper === 'PRO' || upper === 'STUDIO' || upper === 'AGENCY') return 'PRO'
+  // Legacy FREE rows normalize to NONE on Pinloom Cloud (self-hosted unlocks PRO automatically).
+  return 'NONE'
 }
 
 export type EntitlementWorkspace = Pick<
@@ -37,29 +42,48 @@ export type EntitlementWorkspace = Pick<
 >
 
 // Timestamps are epoch milliseconds everywhere.
-export function effectivePlan(workspace: EntitlementWorkspace, now: number = Date.now()): PlanTier {
+export function effectivePlan(
+  workspace: EntitlementWorkspace,
+  now: number = Date.now(),
+  api: Pick<AppEnv, 'SELF_HOSTED'> = env,
+): PlanTier {
+  if (isSelfHosted(api)) return 'PRO'
+
   const tier = normalizePlanTier(workspace.plan)
-  if (tier === 'FREE') return 'FREE'
+  if (tier === 'NONE') return 'NONE'
+
   const status = (workspace.subscription_status ?? '').toUpperCase()
   const periodEnd = typeof workspace.current_period_end === 'number' ? workspace.current_period_end : null
 
-  if (status === 'ACTIVE' && periodEnd !== null && periodEnd > now) return tier
+  if (tier === 'ENTERPRISE') {
+    if (status === 'EXPIRED' || status === 'FAILED' || status === 'REFUNDED') return 'NONE'
+    if (status === 'CANCELLED' && periodEnd !== null && periodEnd <= now) return 'NONE'
+    if (periodEnd !== null && periodEnd <= now && status !== 'ACTIVE') return 'NONE'
+    return 'ENTERPRISE'
+  }
+
+  if (status === 'ACTIVE' && periodEnd !== null && periodEnd > now) return 'PRO'
 
   if (status === 'PAST_DUE' || status === 'ON_HOLD') {
     const graceEnd = workspace.past_due_ends_at ?? (periodEnd !== null ? periodEnd + PAST_DUE_GRACE_MS : null)
-    if (graceEnd !== null && graceEnd > now) return tier
+    if (graceEnd !== null && graceEnd > now) return 'PRO'
   }
 
   if (status === 'CANCELLED' && Boolean(workspace.cancel_at_period_end) && periodEnd !== null && periodEnd > now) {
-    return tier
+    return 'PRO'
   }
 
-  return 'FREE'
+  return 'NONE'
+}
+
+export function isPlanActive(plan: PlanTier): boolean {
+  return plan === 'PRO' || plan === 'ENTERPRISE'
 }
 
 export function limitsForPlan(plan: PlanTier): Limits {
-  if (plan === 'PRO') {
+  if (plan === 'PRO' || plan === 'ENTERPRISE') {
     return {
+      active: true,
       projects: null,
       notesPerMonth: null,
       integrations: null,
@@ -71,9 +95,10 @@ export function limitsForPlan(plan: PlanTier): Limits {
     }
   }
   return {
-    projects: 1,
-    notesPerMonth: FREE_NOTES_PER_MONTH,
-    integrations: 1,
+    active: false,
+    projects: 0,
+    notesPerMonth: 0,
+    integrations: 0,
     composio: false,
     mcp: false,
     screenshots: false,
@@ -105,6 +130,9 @@ export async function getUsage(workspaceId: string, now: number = Date.now()): P
   }
 }
 
-export function planLimit(message: string): HttpError {
-  return new HttpError(402, 'plan_limit', message, { upgrade: true })
+export const SUBSCRIPTION_REQUIRED_MESSAGE =
+  'Activate Pinloom Pro ($10/mo or $70/yr, backed by a 7-day full refund policy) to unlock your workspace — or self-host for free under MIT.'
+
+export function planLimit(message: string = SUBSCRIPTION_REQUIRED_MESSAGE, code = 'subscription_required'): HttpError {
+  return new HttpError(402, code, message, { upgrade: true })
 }

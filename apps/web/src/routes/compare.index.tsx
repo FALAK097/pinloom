@@ -28,11 +28,11 @@ const COMPARE_INDEX_DESCRIPTION =
   'Compare Pinloom against Pastel, Marker.io, BugHerd, Markup.io, Ruttl, Userback, Usersnap, Feedbucket, Agentation, and Loom & Email on price, features, and MCP.'
 
 const highlights = [
-  'MIT open source & self-hostable',
-  'Free forever plan (no 7-day clock)',
+  'MIT open source · $0 self-hosted',
+  'Cloud Pro $10/mo ($70/yr)',
+  '7-day full refund policy',
   'No client logins required',
   'AI fix packets & remote MCP',
-  'Flat $10/mo ($70/yr) Pro plan',
 ] as const
 
 export const Route = createFileRoute('/compare/')({
@@ -186,7 +186,7 @@ function CompareIndexPage() {
               <thead>
                 <tr>
                   <th scope="col">Tool</th>
-                  <th scope="col">Free forever</th>
+                  <th scope="col">Free / Self-host</th>
                   <th scope="col">Paid starting price</th>
                   <th scope="col">Open source</th>
                   <th scope="col">AI / MCP handoff</th>
@@ -200,8 +200,8 @@ function CompareIndexPage() {
                       Pinloom
                     </span>
                   </th>
-                  <td>Yes (1 site, 20/mo)</td>
-                  <td>$10/mo ($70/yr)</td>
+                  <td>$0 self-hosted (MIT)</td>
+                  <td>$10/mo ($70/yr, 7-day refund)</td>
                   <td>Yes (MIT)</td>
                   <td>Fix packets + MCP</td>
                 </tr>
@@ -228,11 +228,15 @@ function CompareIndexPage() {
 
           <p className="compare-foot">
             Facts checked against public pricing pages on{' '}
-            {comparisons[0]?.checked ?? '29 December 2026'}. Select any tool above for the full
+            {comparisons[0]?.checked ?? '30 December 2026'}. Select any tool above for the full
             breakdown and source link.
           </p>
 
           <div className="showcase-stack-links" aria-label="Related guides">
+            <Link to="/self-host" className="showcase-stack-pill">
+              Self-host free (MIT)
+              <ArrowRight size={13} aria-hidden="true" />
+            </Link>
             <Link to="/use-cases" className="showcase-stack-pill">
               Stack &amp; team guides
               <ArrowRight size={13} aria-hidden="true" />

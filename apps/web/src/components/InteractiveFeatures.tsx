@@ -107,7 +107,7 @@ export function InteractiveFeatures() {
   }
 
   function handleCopySelfHost() {
-    const cmd = 'git clone https://github.com/FALAK097/pinloom && pnpm install'
+    const cmd = 'git clone https://github.com/FALAK097/pinloom && cd pinloom && pnpm run self-host'
     navigator.clipboard?.writeText(cmd).catch(() => {})
     setCopiedCmd(true)
     window.setTimeout(() => setCopiedCmd(false), 1800)
@@ -368,13 +368,13 @@ export function InteractiveFeatures() {
                 <div className="micro-card if-oss-box">
                   <img src="/integrations/github.svg" alt="" width={22} height={22} />
                   <AsciiBadge shape="square" size="sm" color="orange">
-                    MIT · CLOUDFLARE
+                    PRO · 7-DAY REFUND
                   </AsciiBadge>
-                  <span className="if-oss-meta">Free tier forever · Managed edge DB</span>
+                  <span className="if-oss-meta">$10/mo or $70/yr · Managed edge DB</span>
                 </div>
               ) : (
                 <div className="micro-card if-oss-cmd">
-                  <code>git clone FALAK097/pinloom</code>
+                  <code>pnpm run self-host</code>
                   <button type="button" className="if-copy-btn" onClick={handleCopySelfHost}>
                     {copiedCmd ? <Check size={12} /> : <ClipboardCopy size={12} />}
                     {copiedCmd ? 'Copied' : 'Copy'}
@@ -383,9 +383,15 @@ export function InteractiveFeatures() {
               )}
             </div>
           </div>
-          <div className="six-copy">
-            <h3>Open source &amp; self-hostable</h3>
-            <p>Use Pinloom Cloud or deploy the full MIT stack on your own Cloudflare account.</p>
+          <div className="six-copy six-copy-link">
+            <div>
+              <h3>Open source &amp; self-hostable</h3>
+              <p>Use Pinloom Cloud or deploy the full MIT stack free on your own Cloudflare account.</p>
+            </div>
+            <Link to="/self-host" className="six-agents-cta">
+              Self-hosting guide
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
           </div>
         </article>
 

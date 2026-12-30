@@ -1,19 +1,20 @@
-export type PlanId = 'free' | 'pro'
+export type PlanId = 'pro' | 'enterprise'
 export type BillingInterval = 'monthly' | 'annual'
 
 export type Plan = {
   id: PlanId
   name: string
   tagline: string
-  monthly: number
-  annualMonthly: number
-  annualTotal: number
+  monthly: number | null
+  annualMonthly: number | null
+  annualTotal: number | null
   cta: string
   featured?: boolean
-  checkout: boolean
   features: Array<string>
   note?: string
 }
+
+export const REFUND_POLICY_DAYS = 7
 
 export const PRO_PRICE = {
   monthly: 10,
@@ -23,43 +24,42 @@ export const PRO_PRICE = {
 
 export const plans: Array<Plan> = [
   {
-    id: 'free',
-    name: 'Free',
-    tagline: 'For one real client project.',
-    monthly: 0,
-    annualMonthly: 0,
-    annualTotal: 0,
-    cta: 'Start free',
-    checkout: false,
-    features: [
-      '1 active site',
-      '20 notes a month',
-      'Unlimited client reviewers',
-      '1 integration (email or webhook)',
-      'Page, element and browser context',
-      'Powered by Pinloom badge',
-    ],
-  },
-  {
     id: 'pro',
     name: 'Pro',
-    tagline: 'For studios that want the whole loop.',
+    tagline: 'Everything a web studio needs for client reviews.',
     monthly: PRO_PRICE.monthly,
     annualMonthly: PRO_PRICE.annualMonthly,
     annualTotal: PRO_PRICE.annualTotal,
     cta: 'Get Pro',
     featured: true,
-    checkout: true,
     features: [
-      'Everything in Free, plus:',
       'Unlimited sites and notes',
-      'Screenshots on every note',
-      'Email, Slack, Google Chat and Composio apps',
-      'Team members and shared inbox',
-      'Fix packets and AI agent access',
-      'Remove the Pinloom badge',
+      'Unlimited client reviewers (no login)',
+      'Automatic page screenshots on every note',
+      'Email, Slack, Google Chat & Composio apps',
+      'Unlimited team members & shared inbox',
+      'Markdown fix packets & remote MCP server',
+      'Remove the Powered by Pinloom badge',
     ],
-    note: 'Save $50 a year with annual billing.',
+    note: '7-day full refund policy from payment. Secure checkout by Dodo Payments.',
+  },
+  {
+    id: 'enterprise',
+    name: 'Enterprise',
+    tagline: 'For larger agencies, custom SLAs, and dedicated deployments.',
+    monthly: null,
+    annualMonthly: null,
+    annualTotal: null,
+    cta: 'Contact us',
+    features: [
+      'Everything in Pro, plus:',
+      'Dedicated Cloudflare deployment & data residency',
+      'Custom contracts, DPA, and invoicing',
+      'Priority engineering support & onboarding',
+      'Custom SSO and security review assistance',
+      'Volume pricing across multiple agency units',
+    ],
+    note: 'Need it free instead? Self-host Pinloom under the MIT License on your own Cloudflare account.',
   },
 ]
 

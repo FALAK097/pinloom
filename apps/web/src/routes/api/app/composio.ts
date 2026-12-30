@@ -13,7 +13,7 @@ import {
   type ComposioToolkitSlug,
   type WorkspaceConnection,
 } from '../../../server/composio.server'
-import { effectivePlan } from '../../../server/entitlements.server'
+import { effectivePlan, isPlanActive } from '../../../server/entitlements.server'
 import { env, getAppUrl } from '../../../server/env.server'
 import {
   jsonResponse,
@@ -62,8 +62,8 @@ export const Route = createFileRoute('/api/app/composio')({
             return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
           }
           const session = await requireSession(request)
-          if (effectivePlan(session.workspace) !== 'PRO') {
-            throw new HttpError(402, 'plan_limit', 'Composio app connections are available on the Pro plan.', {
+          if (!isPlanActive(effectivePlan(session.workspace))) {
+            throw new HttpError(402, 'subscription_required', 'Composio app connections require an active Pinloom Pro subscription ($10/mo or $70/yr) — or self-host for free under MIT.', {
               upgrade: true,
             })
           }
@@ -86,8 +86,8 @@ export const Route = createFileRoute('/api/app/composio')({
             return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
           }
           const session = await requireSession(request)
-          if (effectivePlan(session.workspace) !== 'PRO') {
-            throw new HttpError(402, 'plan_limit', 'Composio app settings are available on the Pro plan.', {
+          if (!isPlanActive(effectivePlan(session.workspace))) {
+            throw new HttpError(402, 'subscription_required', 'Composio app settings require an active Pinloom Pro subscription ($10/mo or $70/yr) — or self-host for free under MIT.', {
               upgrade: true,
             })
           }

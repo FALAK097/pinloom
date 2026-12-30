@@ -121,13 +121,12 @@ function UseCaseDetailPage() {
             </h1>
             <p className="uc-detail-lede">{useCase.lede}</p>
             <div className="uc-hero-ctas">
-              <Link to="/signup" className="btn btn-primary btn-lg">
-                Start free
+              <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+                Get started
                 <ArrowRight size={17} aria-hidden="true" />
               </Link>
-              <Link to="/" hash="demo" className="btn btn-secondary btn-lg">
-                <MousePointer2 size={17} aria-hidden="true" />
-                Try live demo
+              <Link to="/self-host" className="btn btn-secondary btn-lg">
+                Self-host free (MIT)
               </Link>
             </div>
           </div>
@@ -348,11 +347,12 @@ function UseCaseDetailPage() {
                 Ready to simplify {useCase.name} client reviews?
               </h2>
               <div className="final-cta-actions">
-                <Link to="/signup" className="btn btn-primary btn-lg">
-                  Start free
+                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+                  Get started
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link to="/" hash="demo" className="btn btn-secondary btn-lg">
+                  <MousePointer2 size={17} aria-hidden="true" />
                   Try live demo
                 </Link>
               </div>

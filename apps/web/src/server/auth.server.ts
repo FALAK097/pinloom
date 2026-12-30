@@ -15,10 +15,29 @@ import {
   verifyPassword,
 } from './crypto.server'
 import { dbAll, dbFirst, dbRun, isUniqueConstraintError, type UserRow, type WorkspaceRow } from './db.server'
-import { effectivePlan, getUsage, limitsForPlan, type Limits, type PlanTier, type Usage } from './entitlements.server'
-import { env, getAppUrl } from './env.server'
+import {
+  inviteAcceptedEmail,
+  loginOtpEmail,
+  otpVerificationEmail,
+  passwordChangedEmail,
+  passwordResetEmail,
+  welcomeEmail,
+} from './email-templates.server'
+import { emailTransportStatus, sendPlatformEmail } from './email.server'
+import {
+  REFUND_POLICY_DAYS,
+  effectivePlan,
+  getUsage,
+  isPlanActive,
+  limitsForPlan,
+  type Limits,
+  type PlanTier,
+  type Usage,
+} from './entitlements.server'
+import { env, getAppUrl, isSelfHosted } from './env.server'
 import {
   HttpError,
+  createRateLimiter,
   isRequestSecure,
   isSameOrigin,
   jsonResponse,
@@ -28,6 +47,13 @@ import {
   serializeCookie,
   toErrorResponse,
 } from './http.server'
+import { OTP_TTL_MINUTES, issueOtp, verifyOtp } from './otp.server'
+
+const DAY_MS = 86_400_000
+const allowSignup = createRateLimiter(15 * 60_000, 10)
+const allowOtpRequest = createRateLimiter(15 * 60_000, 10)
+const allowOtpVerify = createRateLimiter(10 * 60_000, 20)
+const allowReset = createRateLimiter(15 * 60_000, 10)
 
 export const SESSION_COOKIE = 'pinloom_session'
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
@@ -69,6 +95,24 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Enter your password.').max(200, 'Password must be 200 characters or fewer.'),
 })
 
+const verifyOtpSchema = z.object({
+  email: emailSchema,
+  code: z.string().trim().min(6, 'Enter the 6-digit code.').max(12, 'Enter the 6-digit code.'),
+  purpose: z.enum(['signup_verify', 'login_otp']).default('signup_verify'),
+  inviteToken: z.string().trim().max(200).optional(),
+})
+
+const emailOnlySchema = z.object({
+  email: emailSchema,
+  purpose: z.enum(['signup_verify', 'login_otp']).optional(),
+})
+
+const resetPasswordSchema = z.object({
+  email: emailSchema,
+  code: z.string().trim().min(6, 'Enter the 6-digit code.').max(12, 'Enter the 6-digit code.'),
+  password: passwordSchema,
+})
+
 export type AuthMethods = {
   password: boolean
   google: boolean
@@ -78,6 +122,7 @@ export type SessionUser = {
   id: string
   name: string
   email: string
+  emailVerified?: boolean
   authMethods?: AuthMethods
 }
 
@@ -96,6 +141,7 @@ export type WorkspaceSummary = {
 }
 
 export type MePayload = {
+  isSelfHosted: boolean
   user: SessionUser
   workspace: {
     id: string
@@ -105,6 +151,9 @@ export type MePayload = {
       status: string | null
       currentPeriodEnd: number | null
       cancelAtPeriodEnd: boolean
+      firstPaidAt: number | null
+      lastPaymentAt: number | null
+      refundEligibleUntil: number | null
     }
   }
   usage: Usage
@@ -134,6 +183,8 @@ type SessionJoinRow = {
   w_cancel_at_period_end: number
   w_past_due_ends_at: number | null
   w_last_event_at: number | null
+  w_first_paid_at: number | null
+  w_last_payment_at: number | null
   w_created_at: number
 }
 
@@ -153,6 +204,8 @@ export function workspaceFromJoin(row: SessionJoinRow): WorkspaceRow {
     cancel_at_period_end: row.w_cancel_at_period_end,
     past_due_ends_at: row.w_past_due_ends_at,
     last_event_at: row.w_last_event_at,
+    first_paid_at: row.w_first_paid_at ?? null,
+    last_payment_at: row.w_last_payment_at ?? null,
     created_at: row.w_created_at,
   }
 }
@@ -309,13 +362,29 @@ async function loadAuthMethods(userId: string): Promise<AuthMethods> {
 
 export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow, now: number = Date.now()): Promise<MePayload> {
   const plan = effectivePlan(workspace, now)
-  const [usage, workspaces, authMethods] = await Promise.all([
+  const selfHosted = isSelfHosted()
+  const [usage, workspaces, authMethods, userRow] = await Promise.all([
     getUsage(workspace.id, now),
     loadWorkspaceSummaries(user.id, now),
     loadAuthMethods(user.id),
+    dbFirst<{ email_verified_at: number | null }>('SELECT email_verified_at FROM users WHERE id = ?', user.id).catch(
+      () => null,
+    ),
   ])
+  const lastPaymentAt = workspace.last_payment_at ?? null
+  const refundEligibleUntil =
+    lastPaymentAt && lastPaymentAt + REFUND_POLICY_DAYS * DAY_MS > now
+      ? lastPaymentAt + REFUND_POLICY_DAYS * DAY_MS
+      : null
   return {
-    user: { id: user.id, name: user.name, email: user.email, authMethods },
+    isSelfHosted: selfHosted,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: Boolean(userRow?.email_verified_at ?? user.emailVerified),
+      authMethods,
+    },
     workspace: {
       id: workspace.id,
       name: workspace.name,
@@ -324,6 +393,9 @@ export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow,
         status: workspace.subscription_status ?? null,
         currentPeriodEnd: workspace.current_period_end ?? null,
         cancelAtPeriodEnd: Boolean(workspace.cancel_at_period_end),
+        firstPaidAt: workspace.first_paid_at ?? null,
+        lastPaymentAt,
+        refundEligibleUntil,
       },
     },
     usage,
@@ -359,6 +431,8 @@ export async function getSession(request: Request): Promise<SessionContext | nul
        w.cancel_at_period_end AS w_cancel_at_period_end,
        w.past_due_ends_at AS w_past_due_ends_at,
        w.last_event_at AS w_last_event_at,
+       w.first_paid_at AS w_first_paid_at,
+       w.last_payment_at AS w_last_payment_at,
        w.created_at AS w_created_at
      FROM sessions s
      JOIN users u ON u.id = s.user_id
@@ -414,141 +488,488 @@ async function loadUsableInviteForSignup(
   return { id: invite.id, role: invite.role, workspace }
 }
 
+async function ensureWorkspaceForUser(
+  user: SessionUser,
+  now: number,
+  inviteToken?: string | null,
+): Promise<{ workspace: WorkspaceRow; inviteApplied: boolean; created: boolean }> {
+  const existingMembership = await dbFirst<WorkspaceRow>(
+    `SELECT w.* FROM workspaces w
+     JOIN workspace_members m ON m.workspace_id = w.id
+     WHERE m.user_id = ?
+     ORDER BY m.created_at ASC
+     LIMIT 1`,
+    user.id,
+  )
+
+  if (inviteToken) {
+    const invite = await loadUsableInviteForSignup(inviteToken, user.email, now)
+    if (invite) {
+      const role = invite.role.toUpperCase() === 'ADMIN' ? 'ADMIN' : 'MEMBER'
+      await env.DB.batch([
+        env.DB.prepare(
+          'INSERT OR IGNORE INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)',
+        ).bind(invite.workspace.id, user.id, role, now),
+        env.DB.prepare('UPDATE workspace_invites SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL').bind(
+          now,
+          invite.id,
+        ),
+      ])
+      await notifyInviterAccepted(invite.id, invite.workspace.id, invite.workspace.name, user, role)
+      return { workspace: invite.workspace, inviteApplied: true, created: false }
+    }
+  }
+
+  if (existingMembership) {
+    return { workspace: existingMembership, inviteApplied: false, created: false }
+  }
+
+  const workspaceId = randomId('ws')
+  const workspaceName = studioNameFor(user.name)
+  const baseSlug = slugify(user.name)
+  const defaultPlan = isSelfHosted() ? 'PRO' : 'NONE'
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const slug = `${baseSlug}-${randomHex(3)}`
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          'INSERT INTO workspaces (id, name, slug, plan, cancel_at_period_end, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        ).bind(workspaceId, workspaceName, slug, defaultPlan, 0, now),
+        env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
+          workspaceId,
+          user.id,
+          'OWNER',
+          now,
+        ),
+      ])
+      return {
+        workspace: {
+          id: workspaceId,
+          name: workspaceName,
+          slug,
+          plan: defaultPlan,
+          brand_color: null,
+          logo_url: null,
+          dodo_customer_id: null,
+          dodo_subscription_id: null,
+          dodo_product_id: null,
+          subscription_status: null,
+          current_period_end: null,
+          cancel_at_period_end: 0,
+          past_due_ends_at: null,
+          last_event_at: null,
+          first_paid_at: null,
+          last_payment_at: null,
+          created_at: now,
+        },
+        inviteApplied: false,
+        created: true,
+      }
+    } catch (error) {
+      if (!isUniqueConstraintError(error)) throw error
+      const message = error instanceof Error ? error.message : String(error)
+      if (/workspaces\.slug/i.test(message) && attempt < 4) continue
+      throw error
+    }
+  }
+  throw new Error('Could not allocate a unique workspace slug.')
+}
+
+async function notifyInviterAccepted(
+  inviteId: string,
+  workspaceId: string,
+  workspaceName: string,
+  member: SessionUser,
+  role: string,
+): Promise<void> {
+  try {
+    const inviteRow = await dbFirst<{ invited_by: string | null }>(
+      'SELECT invited_by FROM workspace_invites WHERE id = ?',
+      inviteId,
+    )
+    const notifyTarget = inviteRow?.invited_by
+      ? await dbFirst<{ id: string; name: string; email: string }>(
+          'SELECT id, name, email FROM users WHERE id = ?',
+          inviteRow.invited_by,
+        )
+      : await dbFirst<{ id: string; name: string; email: string }>(
+          `SELECT u.id, u.name, u.email FROM workspace_members m
+           JOIN users u ON u.id = m.user_id
+           WHERE m.workspace_id = ? AND UPPER(m.role) = 'OWNER'
+           LIMIT 1`,
+          workspaceId,
+        )
+    if (!notifyTarget) return
+    const content = inviteAcceptedEmail({
+      inviterName: notifyTarget.name,
+      memberName: member.name,
+      memberEmail: member.email,
+      workspaceName,
+      role,
+      appUrl: getAppUrl(),
+    })
+    await sendPlatformEmail(env, {
+      to: notifyTarget.email,
+      subject: content.subject,
+      html: content.html,
+      text: content.text,
+      template: 'invite_accepted',
+      userId: notifyTarget.id,
+      workspaceId,
+      idempotencyKey: `invite_accepted:${inviteId}`,
+    })
+  } catch {
+    // Non-fatal notification failure.
+  }
+}
+
+async function sendWelcomeOnce(user: SessionUser, workspace: WorkspaceRow, now: number): Promise<void> {
+  try {
+    const plan = effectivePlan(workspace, now)
+    const content = welcomeEmail({
+      name: user.name,
+      workspaceName: workspace.name,
+      appUrl: getAppUrl(),
+      isSelfHosted: isSelfHosted(),
+      hasActivePlan: isPlanActive(plan),
+    })
+    await sendPlatformEmail(env, {
+      to: user.email,
+      subject: content.subject,
+      html: content.html,
+      text: content.text,
+      template: 'welcome',
+      userId: user.id,
+      workspaceId: workspace.id,
+      idempotencyKey: `welcome:${user.id}`,
+    })
+  } catch {
+    // Non-fatal email failure.
+  }
+}
+
 export async function handleSignup(request: Request): Promise<Response> {
   try {
     if (!isSameOrigin(request, getAppUrl())) {
       throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
     }
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowSignup(`signup:${ip}`)) {
+      throw new HttpError(429, 'rate_limited', 'Too many signup attempts. Try again in a few minutes.')
+    }
     const body = parseWith(signupSchema, await readJson(request, 8 * 1024))
-
-    const existing = await dbFirst<{ id: string }>('SELECT id FROM users WHERE email = ?', body.email)
-    if (existing) {
-      throw new HttpError(409, 'email_taken', 'An account with this email already exists. Try signing in.')
-    }
-
     const now = Date.now()
-    const userId = randomId('usr')
     const passwordHash = await hashPassword(body.password)
-    const inviteToken = body.inviteToken?.trim() || null
-    const user: SessionUser = { id: userId, name: body.name, email: body.email }
 
-    // A valid invite for this email joins the invited workspace instead of creating a new one.
-    if (inviteToken) {
-      const invite = await loadUsableInviteForSignup(inviteToken, body.email, now)
-      if (invite) {
-        for (let attempt = 0; attempt < 5; attempt += 1) {
-          const token = randomToken(32)
-          const tokenHash = await sha256Hex(token)
-          const expiresAt = now + SESSION_TTL_MS
-          const role = invite.role.toUpperCase() === 'ADMIN' ? 'ADMIN' : 'MEMBER'
-          try {
-            await env.DB.batch([
-              env.DB.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(
-                userId,
-                body.email,
-                body.name,
-                passwordHash,
-                now,
-              ),
-              env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
-                invite.workspace.id,
-                userId,
-                role,
-                now,
-              ),
-              env.DB.prepare('UPDATE workspace_invites SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL').bind(
-                now,
-                invite.id,
-              ),
-              env.DB.prepare(
-                'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
-              ).bind(tokenHash, userId, expiresAt, now, invite.workspace.id),
-            ])
-          } catch (error) {
-            if (!isUniqueConstraintError(error)) throw error
-            const message = error instanceof Error ? error.message : String(error)
-            if (/users\.email/i.test(message)) {
-              throw new HttpError(409, 'email_taken', 'An account with this email already exists. Try signing in.')
-            }
-            if (/sessions/i.test(message) && attempt < 4) continue
-            throw error
-          }
+    const existing = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
+    let userId: string
 
-          const payload = await buildMePayload(user, invite.workspace, now)
-          return withSessionCookie(jsonResponse({ ...payload, inviteApplied: true }, 201), request, token)
-        }
-        throw new Error('Could not create a session for the invite.')
+    if (existing) {
+      if (existing.email_verified_at !== null && existing.email_verified_at !== undefined) {
+        throw new HttpError(409, 'email_taken', 'An account with this email already exists. Try signing in.')
       }
+      // Update unverified draft account so a retry with the right password proceeds smoothly.
+      userId = existing.id
+      await dbRun('UPDATE users SET name = ?, password_hash = ? WHERE id = ?', body.name, passwordHash, userId)
+    } else {
+      userId = randomId('usr')
+      await dbRun(
+        'INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at) VALUES (?, ?, ?, ?, NULL, ?)',
+        userId,
+        body.email,
+        body.name,
+        passwordHash,
+        now,
+      )
     }
 
-    const workspaceId = randomId('ws')
-    const workspaceName = studioNameFor(body.name)
-    const baseSlug = slugify(body.name)
-
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      const slug = `${baseSlug}-${randomHex(3)}`
-      const token = randomToken(32)
-      const tokenHash = await sha256Hex(token)
-      const expiresAt = now + SESSION_TTL_MS
-      try {
-        await env.DB.batch([
-          env.DB.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(
-            userId,
-            body.email,
-            body.name,
-            passwordHash,
-            now,
-          ),
-          env.DB.prepare(
-            'INSERT INTO workspaces (id, name, slug, plan, cancel_at_period_end, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-          ).bind(workspaceId, workspaceName, slug, 'FREE', 0, now),
-          env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
-            workspaceId,
-            userId,
-            'OWNER',
-            now,
-          ),
-          env.DB.prepare(
-            'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
-          ).bind(tokenHash, userId, expiresAt, now, workspaceId),
-        ])
-      } catch (error) {
-        if (!isUniqueConstraintError(error)) throw error
-        const message = error instanceof Error ? error.message : String(error)
-        if (/users\.email/i.test(message)) {
-          throw new HttpError(409, 'email_taken', 'An account with this email already exists. Try signing in.')
-        }
-        if (/workspaces\.slug/i.test(message) && attempt < 4) continue
-        if (/sessions/i.test(message) && attempt < 4) continue
-        throw error
-      }
-
-      const workspace: WorkspaceRow = {
-        id: workspaceId,
-        name: workspaceName,
-        slug,
-        plan: 'FREE',
-        brand_color: null,
-        logo_url: null,
-        dodo_customer_id: null,
-        dodo_subscription_id: null,
-        dodo_product_id: null,
-        subscription_status: null,
-        current_period_end: null,
-        cancel_at_period_end: 0,
-        past_due_ends_at: null,
-        last_event_at: null,
-        created_at: now,
-      }
-      const payload = await buildMePayload(user, workspace, now)
-      const responseBody = inviteToken ? { ...payload, inviteApplied: false } : payload
-      return withSessionCookie(jsonResponse(responseBody, 201), request, token)
+    const otp = await issueOtp(env, {
+      email: body.email,
+      userId,
+      purpose: 'signup_verify',
+      now,
+      bypassCooldown: !existing,
+    })
+    if (!otp.ok) {
+      throw new HttpError(429, 'rate_limited', `Wait ${otp.retryAfterSeconds}s before requesting a new code.`)
     }
 
-    throw new Error('Could not allocate a unique workspace slug.')
+    const emailContent = otpVerificationEmail({
+      name: body.name,
+      code: otp.code,
+      expiresMinutes: OTP_TTL_MINUTES,
+    })
+    const sendResult = await sendPlatformEmail(env, {
+      to: body.email,
+      subject: emailContent.subject,
+      html: emailContent.html,
+      text: emailContent.text,
+      template: 'otp_verification',
+      userId,
+    })
+    if (!sendResult.ok) {
+      throw new HttpError(
+        503,
+        'email_unavailable',
+        'We could not send your verification code right now. Please try again in a moment.',
+      )
+    }
+
+    return jsonResponse(
+      {
+        status: 'verification_required',
+        email: body.email,
+        expiresInSeconds: OTP_TTL_MINUTES * 60,
+      },
+      201,
+    )
   } catch (error) {
     return toErrorResponse(error)
   }
+}
+
+export async function handleVerifyOtp(request: Request): Promise<Response> {
+  try {
+    if (!isSameOrigin(request, getAppUrl())) {
+      throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
+    }
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowOtpVerify(`verify:${ip}`)) {
+      throw new HttpError(429, 'rate_limited', 'Too many verification attempts. Wait a few minutes and try again.')
+    }
+    const body = parseWith(verifyOtpSchema, await readJson(request, 8 * 1024))
+    const now = Date.now()
+
+    const result = await verifyOtp(env, {
+      email: body.email,
+      code: body.code,
+      purpose: body.purpose,
+      now,
+    })
+    if (!result.ok) {
+      if (result.reason === 'expired') {
+        throw new HttpError(400, 'otp_expired', 'That code expired. Request a new 6-digit code.')
+      }
+      if (result.reason === 'locked') {
+        throw new HttpError(429, 'otp_locked', 'Too many incorrect codes. Request a new 6-digit code.')
+      }
+      const left = typeof result.attemptsRemaining === 'number' ? ` (${result.attemptsRemaining} attempts left)` : ''
+      throw new HttpError(400, 'invalid_otp', `That verification code is incorrect.${left}`)
+    }
+
+    const userRow = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
+    if (!userRow) {
+      throw new HttpError(404, 'user_not_found', 'Account not found. Please sign up first.')
+    }
+
+    if (userRow.email_verified_at === null || userRow.email_verified_at === undefined) {
+      await dbRun('UPDATE users SET email_verified_at = ? WHERE id = ?', now, userRow.id)
+    }
+
+    const user: SessionUser = { id: userRow.id, name: userRow.name, email: userRow.email, emailVerified: true }
+    const { workspace, inviteApplied } = await ensureWorkspaceForUser(user, now, body.inviteToken?.trim() || null)
+    const token = await createSessionForUser(user.id, workspace.id, now)
+
+    await sendWelcomeOnce(user, workspace, now)
+
+    const payload = await buildMePayload(user, workspace, now)
+    return withSessionCookie(jsonResponse({ ...payload, verified: true, inviteApplied }), request, token)
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
+
+export async function handleResendOtp(request: Request): Promise<Response> {
+  try {
+    if (!isSameOrigin(request, getAppUrl())) {
+      throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
+    }
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowOtpRequest(`resend:${ip}`)) {
+      throw new HttpError(429, 'rate_limited', 'Too many code requests. Please wait a few minutes.')
+    }
+    const body = parseWith(emailOnlySchema, await readJson(request, 8 * 1024))
+    const purpose = body.purpose ?? 'signup_verify'
+    const now = Date.now()
+
+    const user = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
+    if (user && (purpose !== 'signup_verify' || user.email_verified_at === null || user.email_verified_at === undefined)) {
+      const otp = await issueOtp(env, { email: user.email, userId: user.id, purpose, now })
+      if (!otp.ok) {
+        throw new HttpError(429, 'rate_limited', `Wait ${otp.retryAfterSeconds}s before requesting another code.`)
+      }
+      const content =
+        purpose === 'login_otp'
+          ? loginOtpEmail({ name: user.name, code: otp.code, expiresMinutes: OTP_TTL_MINUTES })
+          : otpVerificationEmail({ name: user.name, code: otp.code, expiresMinutes: OTP_TTL_MINUTES })
+      await sendPlatformEmail(env, {
+        to: user.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: purpose === 'login_otp' ? 'login_otp' : 'otp_verification',
+        userId: user.id,
+      })
+    }
+
+    return jsonResponse({ ok: true, cooldownSeconds: 45 })
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
+
+export async function handleRequestLoginOtp(request: Request): Promise<Response> {
+  try {
+    if (!isSameOrigin(request, getAppUrl())) {
+      throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
+    }
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowOtpRequest(`loginotp:${ip}`)) {
+      throw new HttpError(429, 'rate_limited', 'Too many sign-in code requests. Please wait a few minutes.')
+    }
+    const body = parseWith(emailOnlySchema, await readJson(request, 8 * 1024))
+    const now = Date.now()
+
+    const user = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
+    if (user) {
+      const otp = await issueOtp(env, { email: user.email, userId: user.id, purpose: 'login_otp', now })
+      if (otp.ok) {
+        const content = loginOtpEmail({ name: user.name, code: otp.code, expiresMinutes: OTP_TTL_MINUTES })
+        await sendPlatformEmail(env, {
+          to: user.email,
+          subject: content.subject,
+          html: content.html,
+          text: content.text,
+          template: 'login_otp',
+          userId: user.id,
+        })
+      }
+    }
+
+    // Generic response prevents email enumeration.
+    return jsonResponse({ ok: true, message: 'If an account exists for that email, we sent a 6-digit sign-in code.' })
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
+
+export async function handleForgotPassword(request: Request): Promise<Response> {
+  try {
+    if (!isSameOrigin(request, getAppUrl())) {
+      throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
+    }
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowReset(`forgot:${ip}`)) {
+      throw new HttpError(429, 'rate_limited', 'Too many password reset requests. Wait a few minutes and try again.')
+    }
+    const body = parseWith(emailOnlySchema, await readJson(request, 8 * 1024))
+    const now = Date.now()
+
+    const user = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
+    if (user) {
+      const otp = await issueOtp(env, { email: user.email, userId: user.id, purpose: 'password_reset', now })
+      if (otp.ok) {
+        const appUrl = getAppUrl()
+        const resetUrl = `${appUrl}/forgot-password?email=${encodeURIComponent(user.email)}&code=${encodeURIComponent(otp.code)}`
+        const content = passwordResetEmail({
+          name: user.name,
+          code: otp.code,
+          resetUrl,
+          expiresMinutes: OTP_TTL_MINUTES,
+        })
+        await sendPlatformEmail(env, {
+          to: user.email,
+          subject: content.subject,
+          html: content.html,
+          text: content.text,
+          template: 'password_reset',
+          userId: user.id,
+        })
+      }
+    }
+
+    return jsonResponse({
+      ok: true,
+      message: 'If an account matches that email, we sent a 6-digit password reset code.',
+    })
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
+
+export async function handleResetPassword(request: Request): Promise<Response> {
+  try {
+    if (!isSameOrigin(request, getAppUrl())) {
+      throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
+    }
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowReset(`reset:${ip}`)) {
+      throw new HttpError(429, 'rate_limited', 'Too many reset attempts. Wait a few minutes and try again.')
+    }
+    const body = parseWith(resetPasswordSchema, await readJson(request, 8 * 1024))
+    const now = Date.now()
+
+    const otpResult = await verifyOtp(env, {
+      email: body.email,
+      code: body.code,
+      purpose: 'password_reset',
+      now,
+    })
+    if (!otpResult.ok) {
+      if (otpResult.reason === 'expired') {
+        throw new HttpError(400, 'otp_expired', 'That reset code expired. Request a new code.')
+      }
+      if (otpResult.reason === 'locked') {
+        throw new HttpError(429, 'otp_locked', 'Too many incorrect attempts. Request a new code.')
+      }
+      throw new HttpError(400, 'invalid_otp', 'That reset code is incorrect.')
+    }
+
+    const userRow = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', body.email)
+    if (!userRow) {
+      throw new HttpError(404, 'user_not_found', 'Account not found.')
+    }
+
+    const newHash = await hashPassword(body.password)
+    await env.DB.batch([
+      env.DB.prepare('UPDATE users SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?').bind(
+        newHash,
+        now,
+        userRow.id,
+      ),
+      env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userRow.id),
+    ])
+
+    const user: SessionUser = { id: userRow.id, name: userRow.name, email: userRow.email, emailVerified: true }
+    const { workspace } = await ensureWorkspaceForUser(user, now)
+    const token = await createSessionForUser(user.id, workspace.id, now)
+
+    const changedEmail = passwordChangedEmail({ name: user.name, appUrl: getAppUrl() })
+    await sendPlatformEmail(env, {
+      to: user.email,
+      subject: changedEmail.subject,
+      html: changedEmail.html,
+      text: changedEmail.text,
+      template: 'password_changed',
+      userId: user.id,
+      workspaceId: workspace.id,
+    }).catch(() => {})
+
+    const payload = await buildMePayload(user, workspace, now)
+    return withSessionCookie(jsonResponse({ ...payload, ok: true }), request, token)
+  } catch (error) {
+    return toErrorResponse(error)
+  }
+}
+
+export async function handleAuthProviders(): Promise<Response> {
+  return jsonResponse({
+    google: Boolean(env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim()),
+    emailOtp: true,
+    emailDelivery: emailTransportStatus(env),
+    isSelfHosted: isSelfHosted(env),
+  })
 }
 
 export async function handleLogin(request: Request): Promise<Response> {
@@ -564,7 +985,7 @@ export async function handleLogin(request: Request): Promise<Response> {
       throw new HttpError(
         401,
         'google_only',
-        'This account uses Google sign-in. Click Continue with Google above.',
+        'This account uses Google sign-in. Click Continue with Google above, or sign in with a one-time email code.',
       )
     }
     if (!user || !passwordOk) {
@@ -572,27 +993,42 @@ export async function handleLogin(request: Request): Promise<Response> {
     }
 
     const now = Date.now()
-    const token = randomToken(32)
-    const tokenHash = await sha256Hex(token)
-    const expiresAt = now + SESSION_TTL_MS
-    await env.DB.batch([
-      env.DB.prepare(
-        'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
-      ).bind(tokenHash, user.id, expiresAt, now, null),
-      env.DB.prepare('DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?').bind(user.id, now),
-    ])
+    if (user.email_verified_at === null || user.email_verified_at === undefined) {
+      const otp = await issueOtp(env, {
+        email: user.email,
+        userId: user.id,
+        purpose: 'signup_verify',
+        now,
+        bypassCooldown: true,
+      })
+      if (otp.ok) {
+        const content = otpVerificationEmail({
+          name: user.name,
+          code: otp.code,
+          expiresMinutes: OTP_TTL_MINUTES,
+        })
+        await sendPlatformEmail(env, {
+          to: user.email,
+          subject: content.subject,
+          html: content.html,
+          text: content.text,
+          template: 'otp_verification',
+          userId: user.id,
+        })
+      }
+      throw new HttpError(
+        403,
+        'email_unverified',
+        'Verify your email address first. We sent a fresh 6-digit code to your inbox.',
+        { email: user.email },
+      )
+    }
 
-    const workspace = await dbFirst<WorkspaceRow>(
-      `SELECT w.* FROM workspaces w
-       JOIN workspace_members m ON m.workspace_id = w.id
-       WHERE m.user_id = ?
-       ORDER BY m.created_at ASC
-       LIMIT 1`,
-      user.id,
-    )
-    if (!workspace) throw new Error('Account has no workspace.')
+    const sessionUser: SessionUser = { id: user.id, name: user.name, email: user.email, emailVerified: true }
+    const { workspace } = await ensureWorkspaceForUser(sessionUser, now)
+    const token = await createSessionForUser(user.id, workspace.id, now)
 
-    const payload = await buildMePayload({ id: user.id, name: user.name, email: user.email }, workspace, now)
+    const payload = await buildMePayload(sessionUser, workspace, now)
     return withSessionCookie(jsonResponse(payload), request, token)
   } catch (error) {
     return toErrorResponse(error)
@@ -859,6 +1295,9 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
     const now = Date.now()
     let sessionToken = ''
     let inviteApplied = false
+    let isNewAccount = false
+    let targetWorkspace: WorkspaceRow | null = null
+    let linkedUser: SessionUser | null = null
 
     // 1. Existing Google link
     const existingOauth = await dbFirst<{ user_id: string }>(
@@ -866,116 +1305,81 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
       sub,
     )
     if (existingOauth) {
-      await dbRun(
-        "UPDATE oauth_accounts SET email = ?, avatar_url = ?, updated_at = ? WHERE provider = 'google' AND provider_account_id = ?",
-        email,
-        avatarUrl,
-        now,
-        sub,
-      )
-      sessionToken = await createSessionForUser(existingOauth.user_id, null, now)
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE oauth_accounts SET email = ?, avatar_url = ?, updated_at = ? WHERE provider = 'google' AND provider_account_id = ?",
+        ).bind(email, avatarUrl, now, sub),
+        env.DB.prepare('UPDATE users SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?').bind(
+          now,
+          existingOauth.user_id,
+        ),
+      ])
+      const existingRow = await dbFirst<UserRow>('SELECT * FROM users WHERE id = ?', existingOauth.user_id)
+      if (existingRow) {
+        linkedUser = { id: existingRow.id, name: existingRow.name, email: existingRow.email, emailVerified: true }
+        const ws = await ensureWorkspaceForUser(linkedUser, now)
+        targetWorkspace = ws.workspace
+      }
+      sessionToken = await createSessionForUser(existingOauth.user_id, targetWorkspace?.id ?? null, now)
     } else {
-      // 2. Existing user with matching verified email — link Google account
+      // 2. Existing user with matching verified email — link Google account securely
       const existingUser = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', email)
       if (existingUser) {
-        await dbRun(
-          "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
-          sub,
-          existingUser.id,
-          email,
-          avatarUrl,
-          now,
-          now,
-        )
-        sessionToken = await createSessionForUser(existingUser.id, null, now)
-      } else {
-        // 3. New user — apply matching invite if present, else create a new Free workspace
-        const userId = randomId('usr')
-        const invite = saved.invite ? await loadUsableInviteForSignup(saved.invite, email, now) : null
-        if (invite) {
-          const role = invite.role.toUpperCase() === 'ADMIN' ? 'ADMIN' : 'MEMBER'
-          const token = randomToken(32)
-          const tokenHash = await sha256Hex(token)
-          await env.DB.batch([
-            env.DB.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(
-              userId,
-              email,
-              displayName,
+        const wasUnverified = existingUser.email_verified_at === null || existingUser.email_verified_at === undefined
+        const stmts: D1PreparedStatement[] = [
+          env.DB.prepare(
+            "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
+          ).bind(sub, existingUser.id, email, avatarUrl, now, now),
+        ]
+        // Prevent pre-hijacking when linking Google onto an unverified password signup.
+        if (wasUnverified) {
+          stmts.push(
+            env.DB.prepare('UPDATE users SET email_verified_at = ?, password_hash = ? WHERE id = ?').bind(
+              now,
               OAUTH_ONLY_PASSWORD_SENTINEL,
-              now,
+              existingUser.id,
             ),
-            env.DB.prepare(
-              "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
-            ).bind(sub, userId, email, avatarUrl, now, now),
-            env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
-              invite.workspace.id,
-              userId,
-              role,
-              now,
-            ),
-            env.DB.prepare('UPDATE workspace_invites SET accepted_at = ? WHERE id = ? AND accepted_at IS NULL').bind(
-              now,
-              invite.id,
-            ),
-            env.DB.prepare(
-              'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
-            ).bind(tokenHash, userId, now + SESSION_TTL_MS, now, invite.workspace.id),
-          ])
-          sessionToken = token
-          inviteApplied = true
-        } else {
-          const workspaceId = randomId('ws')
-          const workspaceName = studioNameFor(displayName)
-          const baseSlug = slugify(displayName)
-          for (let attempt = 0; attempt < 5; attempt += 1) {
-            const slug = `${baseSlug}-${randomHex(3)}`
-            const token = randomToken(32)
-            const tokenHash = await sha256Hex(token)
-            try {
-              await env.DB.batch([
-                env.DB.prepare('INSERT INTO users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)').bind(
-                  userId,
-                  email,
-                  displayName,
-                  OAUTH_ONLY_PASSWORD_SENTINEL,
-                  now,
-                ),
-                env.DB.prepare(
-                  "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
-                ).bind(sub, userId, email, avatarUrl, now, now),
-                env.DB.prepare(
-                  'INSERT INTO workspaces (id, name, slug, plan, cancel_at_period_end, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-                ).bind(workspaceId, workspaceName, slug, 'FREE', 0, now),
-                env.DB.prepare('INSERT INTO workspace_members (workspace_id, user_id, role, created_at) VALUES (?, ?, ?, ?)').bind(
-                  workspaceId,
-                  userId,
-                  'OWNER',
-                  now,
-                ),
-                env.DB.prepare(
-                  'INSERT INTO sessions (token_hash, user_id, expires_at, created_at, active_workspace_id) VALUES (?, ?, ?, ?, ?)',
-                ).bind(tokenHash, userId, now + SESSION_TTL_MS, now, workspaceId),
-              ])
-              sessionToken = token
-              break
-            } catch (error) {
-              if (!isUniqueConstraintError(error)) throw error
-              const message = error instanceof Error ? error.message : String(error)
-              if (/workspaces\.slug/i.test(message) && attempt < 4) continue
-              if (/sessions/i.test(message) && attempt < 4) continue
-              throw error
-            }
-          }
-          if (!sessionToken) throw new Error('Could not allocate a unique workspace slug.')
+          )
         }
+        await env.DB.batch(stmts)
+        linkedUser = { id: existingUser.id, name: existingUser.name, email: existingUser.email, emailVerified: true }
+        const ws = await ensureWorkspaceForUser(linkedUser, now, saved.invite ?? null)
+        targetWorkspace = ws.workspace
+        inviteApplied = ws.inviteApplied
+        if (wasUnverified) isNewAccount = true
+        sessionToken = await createSessionForUser(existingUser.id, targetWorkspace.id, now)
+      } else {
+        // 3. New user — apply matching invite if present, else create a workspace (PRO if self-hosted, NONE on Cloud)
+        const userId = randomId('usr')
+        isNewAccount = true
+        linkedUser = { id: userId, name: displayName, email, emailVerified: true }
+        await env.DB.batch([
+          env.DB.prepare(
+            'INSERT INTO users (id, email, name, password_hash, email_verified_at, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+          ).bind(userId, email, displayName, OAUTH_ONLY_PASSWORD_SENTINEL, now, now),
+          env.DB.prepare(
+            "INSERT INTO oauth_accounts (provider, provider_account_id, user_id, email, avatar_url, created_at, updated_at) VALUES ('google', ?, ?, ?, ?, ?, ?)",
+          ).bind(sub, userId, email, avatarUrl, now, now),
+        ])
+        const ws = await ensureWorkspaceForUser(linkedUser, now, saved.invite ?? null)
+        targetWorkspace = ws.workspace
+        inviteApplied = ws.inviteApplied
+        sessionToken = await createSessionForUser(userId, targetWorkspace.id, now)
       }
     }
 
+    if (isNewAccount && linkedUser && targetWorkspace) {
+      await sendWelcomeOnce(linkedUser, targetWorkspace, now)
+    }
+
+    const activePlan = targetWorkspace ? effectivePlan(targetWorkspace, now) : 'NONE'
     let destination = `${base}/app`
     if (saved.invite && !inviteApplied) {
       destination = `${base}/invite/${encodeURIComponent(saved.invite)}`
-    } else if (saved.plan === 'pro') {
-      destination = `${base}/app/billing?plan=pro&interval=${saved.interval ?? 'monthly'}`
+    } else if (saved.plan === 'pro' && !isPlanActive(activePlan)) {
+      destination = `${base}/app/billing?plan=pro&interval=${saved.interval ?? 'monthly'}&autostart=1`
+    } else if (isNewAccount && !inviteApplied && !isSelfHosted() && !isPlanActive(activePlan)) {
+      destination = `${base}/app/billing?welcome=1`
     }
 
     const sessionCookieHeader = serializeCookie(SESSION_COOKIE, sessionToken, {

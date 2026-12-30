@@ -162,8 +162,8 @@ const CAPABILITIES = [
   },
   {
     icon: FileCode2,
-    title: 'Fix packets on every plan',
-    body: 'Copy a markdown fix packet on Free or Pro. Connect the live remote MCP server on Pro for direct agent actions.',
+    title: 'Fix packets & remote MCP',
+    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($10/mo, 7-day refund) or MIT self-hosted ($0).',
   },
   {
     icon: ShieldCheck,
@@ -334,9 +334,8 @@ function AgentsPage() {
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
               <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
               — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
-              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
-              and self-hostable on Cloudflare.
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
+              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
             </p>
           </aside>
         </SectionBand>
@@ -431,9 +430,8 @@ function AgentsPage() {
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
               <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
               — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
-              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
-              and self-hostable on Cloudflare.
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
+              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
             </p>
           </aside>
         </SectionBand>
@@ -670,9 +668,8 @@ function AgentsPage() {
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
               <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
               — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
-              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
-              and self-hostable on Cloudflare.
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
+              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
             </p>
           </aside>
         </SectionBand>
@@ -711,9 +708,8 @@ function AgentsPage() {
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
               <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
               — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Pro ($10/mo or
-              $70/yr), while structured Markdown fix packets are free on every plan. MIT open source
-              and self-hostable on Cloudflare.
+              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
+              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
             </p>
           </aside>
         </SectionBand>

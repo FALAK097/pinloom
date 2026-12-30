@@ -17,6 +17,7 @@ import {
 } from './db.server'
 import { sendTestIntegration } from './deliveries.server'
 import {
+  SUBSCRIPTION_REQUIRED_MESSAGE,
   effectivePlan,
   getUsage,
   limitsForPlan,
@@ -174,12 +175,11 @@ export async function createProject(request: Request): Promise<Response> {
     const siteOrigin = new URL(siteUrl).origin
 
     const usage = await getUsage(workspace.id, now)
+    if (!limits.active) {
+      throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
+    }
     if (limits.projects !== null && usage.projects >= limits.projects) {
-      const message =
-        limits.projects === 1
-          ? 'The Free plan includes 1 active project. Upgrade to Pro for unlimited projects, or delete a project first.'
-          : `Your plan includes ${limits.projects} active projects. Upgrade to Pro for unlimited projects, or delete one first.`
-      throw planLimit(message)
+      throw planLimit(`Your plan includes ${limits.projects} active projects.`)
     }
 
     const projectId = randomId('prj')
@@ -382,7 +382,10 @@ const createReviewLinkSchema = z.object({
 })
 
 export async function createReviewLink(request: Request, projectId: string): Promise<Response> {
-  return withApp(request, async ({ workspace, now }) => {
+  return withApp(request, async ({ workspace, limits, now }) => {
+    if (!limits.active) {
+      throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
+    }
     const project = await dbFirst<ProjectRow>(
       'SELECT * FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL',
       projectId,
@@ -766,12 +769,11 @@ export async function createIntegration(request: Request): Promise<Response> {
     const kind: IntegrationKind = body.kind
 
     const usage = await getUsage(workspace.id, now)
+    if (!limits.active) {
+      throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
+    }
     if (limits.integrations !== null && usage.integrations >= limits.integrations) {
-      const message =
-        limits.integrations === 1
-          ? 'The Free plan includes 1 integration. Upgrade to Pro for unlimited integrations, or remove an integration first.'
-          : `Your plan includes ${limits.integrations} integrations. Upgrade to Pro for unlimited integrations, or remove one first.`
-      throw planLimit(message)
+      throw planLimit(`Your plan includes ${limits.integrations} integrations.`)
     }
 
     let secret: string | null = null

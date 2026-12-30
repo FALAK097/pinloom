@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { requireSession, type SessionContext } from './auth.server'
 import { randomId, randomToken, sha256Hex } from './crypto.server'
 import { dbAll, dbFirst, dbRun, type WorkspaceRow } from './db.server'
-import { effectivePlan, planLimit, type PlanTier } from './entitlements.server'
+import { effectivePlan, isPlanActive, planLimit, type PlanTier } from './entitlements.server'
 import { getAppUrl } from './env.server'
 import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResponse } from './http.server'
 
@@ -15,7 +15,8 @@ export const API_TOKEN_NAME_MAX = 60
 const API_TOKEN_RE = /^plm_[A-Za-z0-9_-]{43}$/
 const BEARER_RE = /^Bearer\s+(\S+)$/i
 
-const MCP_UPGRADE_MESSAGE = 'Agent access and API tokens are available on the Pro plan. Upgrade to Pro to connect an AI agent.'
+const MCP_UPGRADE_MESSAGE =
+  'Agent access and API tokens require an active Pinloom Pro subscription ($10/mo or $70/yr, 7-day refund policy) — or self-host for free under MIT.'
 
 export type ApiTokenRow = {
   id: string
@@ -109,7 +110,7 @@ export async function authenticateMcpBearer(request: Request, now: number = Date
     created_at: row.created_at,
   }
   const plan = effectivePlan(workspace, now)
-  if (plan !== 'PRO') {
+  if (!isPlanActive(plan)) {
     return {
       ok: false,
       status: 403,
@@ -185,7 +186,7 @@ const createTokenSchema = z.object({
 
 export async function listApiTokens(request: Request): Promise<Response> {
   return withTokenApp(request, async ({ session, plan }) => {
-    if (plan !== 'PRO') throw planLimit(MCP_UPGRADE_MESSAGE)
+    if (!isPlanActive(plan)) throw planLimit(MCP_UPGRADE_MESSAGE)
     const rows = await dbAll<ApiTokenRow>(
       `SELECT id, workspace_id, name, token_hash, prefix, last_used_at, created_at
        FROM api_tokens
@@ -199,7 +200,7 @@ export async function listApiTokens(request: Request): Promise<Response> {
 
 export async function createApiToken(request: Request): Promise<Response> {
   return withTokenApp(request, async ({ session, plan, now }) => {
-    if (plan !== 'PRO') throw planLimit(MCP_UPGRADE_MESSAGE)
+    if (!isPlanActive(plan)) throw planLimit(MCP_UPGRADE_MESSAGE)
     const body = parseWith(createTokenSchema, await readJson(request, 8 * 1024))
 
     const countRow = await dbFirst<{ count: number }>(

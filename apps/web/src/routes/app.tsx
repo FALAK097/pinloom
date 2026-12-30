@@ -264,10 +264,7 @@ function InboxPage() {
   }
 
   const plan = normalizePlan(me.workspace.plan)
-  const noteLimit = me.limits.notesPerMonth ?? (plan === 'free' ? 20 : null)
-  const notesUsed = me.usage.notesThisMonth
-  const atLimit = noteLimit !== null && noteLimit > 0 && notesUsed >= noteLimit
-  const showNudge = plan === 'free' && noteLimit !== null && noteLimit > 0 && notesUsed >= Math.ceil(noteLimit * 0.8)
+  const isInactive = !me.isSelfHosted && plan === 'none'
   const hasProjects = projects.length > 0 || me.usage.projects > 0
   const isFiltered = status !== 'all' || Boolean(projectFilter)
   const filterProject = projects.find((project) => project.id === projectFilter) ?? null
@@ -292,21 +289,17 @@ function InboxPage() {
         }
       />
 
-      {showNudge ? (
+      {isInactive ? (
         <div className="d-upgrade-bar" role="status">
           <span className="d-upgrade-icon" aria-hidden="true">
             <Sparkles size={16} />
           </span>
           <div className="d-upgrade-text">
-            <strong>
-              {atLimit
-                ? `You have used all ${noteLimit} notes this month on Free.`
-                : `${notesUsed} of ${noteLimit} notes used this month on Free.`}
-            </strong>
-            <span>Pro adds unlimited notes, unlimited sites, screenshots, and team members.</span>
+            <strong>Activate Pinloom Pro to start collecting client feedback.</strong>
+            <span>$10/mo or $70/yr with a 7-day full refund policy — or self-host for free under MIT.</span>
           </div>
-          <Link to="/app/billing" className="d-btn d-btn-secondary d-btn-sm">
-            See plans
+          <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm">
+            Activate Pro
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>

@@ -4,13 +4,13 @@ export const site = {
   url: 'https://pinloom.morrowoodstudio.dev',
   title: 'Pinloom — Visual Website Feedback Tool for Studios & AI Agents',
   description:
-    'Open-source visual website feedback tool for web studios. Clients pin notes on live sites with no login; hand fixes to Slack, email, or AI agents via MCP.',
+    'Open-source visual website feedback tool for web studios. Cloud Pro ($10/mo, 7-day refund) or free MIT self-hosting. Zero client logins; MCP-ready.',
   shortDescription: 'Client feedback, pinned to the exact spot.',
-  ogImage: 'https://pinloom.morrowoodstudio.dev/og.png',
+  ogImage: 'https://pinloom.morrowoodstudio.dev/og.png?v=2',
   ogImageAlt:
-    'Pinloom visual website feedback tool showing a live pinned comment and structured AI fix packet',
+    'Pinloom open-source visual website feedback tool showing a pinned client note and MCP fix packet',
   locale: 'en_US',
-  lastmod: '2026-12-29',
+  lastmod: '2026-12-30',
   github: 'https://github.com/FALAK097/pinloom',
   studio: 'https://morrowoodstudio.dev',
   studioName: 'Morrowood Studio',
@@ -22,6 +22,6 @@ export const site = {
 export const navLinks = [
   { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Integrations', href: '/#integrations' },
+  { label: 'Self-host', href: '/self-host' },
   { label: 'Pricing', href: '/#pricing' },
 ] as const

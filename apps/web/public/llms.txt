@@ -2,48 +2,51 @@
 
 > Open-source client feedback for web studios, pinned to the exact element on a live site. Drop one 15.2 KB deferred script tag, share a private review link (no client accounts), receive notes in a calm inbox or email/Slack/Google Chat, and hand structured Markdown fix packets or remote MCP tool access to coding agents like Claude Code, Cursor, and Codex.
 
-Built by Morrowood Studio. MIT licensed and self-hostable on Cloudflare Workers, D1, R2, and KV.
+Built by Morrowood Studio. MIT licensed and free forever when self-hosted on Cloudflare Workers, D1, R2, KV, and Email Service.
 
 ## Core Pages
 
 - [Home](https://pinloom.morrowoodstudio.dev/): Product overview, interactive live demo, workflow breakdown, pricing, and FAQ.
 - [Pinloom for AI Agents](https://pinloom.morrowoodstudio.dev/agents): Remote MCP server setup for Claude Code, Cursor, and Codex, sample Markdown fix packet, and the 5 MCP tools.
+- [Self-Hosting Guide](https://pinloom.morrowoodstudio.dev/self-host): Step-by-step MIT guide and `pnpm run self-host` wizard to deploy Pinloom free on Cloudflare.
 - [Compare Pinloom](https://pinloom.morrowoodstudio.dev/compare): Directory of honest side-by-side comparisons against visual review tools, QA trackers, and manual video/email workflows.
 - [Use Cases](https://pinloom.morrowoodstudio.dev/use-cases): Guides and embed snippets for web agencies, freelancers, Webflow, Shopify, WordPress, and Next.js.
 
 ## Comparisons
 
-- [Pinloom vs Pastel](https://pinloom.morrowoodstudio.dev/compare/pastel): Live website reviews with MIT open-source control and fix packets at $10/mo vs Pastel Pro ($29/mo yearly).
+- [Pinloom vs Pastel](https://pinloom.morrowoodstudio.dev/compare/pastel): Live website reviews with MIT open-source control and fix packets at $10/mo ($0 self-hosted) vs Pastel Pro ($29/mo yearly).
 - [Pinloom vs Marker.io](https://pinloom.morrowoodstudio.dev/compare/marker-io): Lightweight studio review loop vs full QA issue-routing suite (Starter $39/mo yearly).
 - [Pinloom vs BugHerd](https://pinloom.morrowoodstudio.dev/compare/bugherd): Calm inbox and flat studio pricing vs kanban bug tracker (from $42/mo yearly).
-- [Pinloom vs Markup.io](https://pinloom.morrowoodstudio.dev/compare/markup-io): Open-source live site pins, exact selectors, and free-forever plan vs Markup.io (around $79/mo).
+- [Pinloom vs Markup.io](https://pinloom.morrowoodstudio.dev/compare/markup-io): Open-source live site pins, exact selectors, and $0 MIT self-hosting vs Markup.io (around $79/mo).
 - [Pinloom vs Ruttl](https://pinloom.morrowoodstudio.dev/compare/ruttl): 15.2 KB Shadow DOM script tag on the real DOM vs browser proxy/CSS overlay editors.
 - [Pinloom vs Agentation](https://pinloom.morrowoodstudio.dev/compare/agentation): Live client review links and studio inbox vs local developer annotation toolbar.
-- [Pinloom vs Feedbucket](https://pinloom.morrowoodstudio.dev/compare/feedbucket): Free-forever plan, MIT source, and fix packets vs Feedbucket (Pro $49/mo, 14-day trial).
-- [Pinloom vs Userback](https://pinloom.morrowoodstudio.dev/compare/userback): Focused live client reviews without 7-day free history caps or survey bloat (Team $39/mo yearly).
+- [Pinloom vs Feedbucket](https://pinloom.morrowoodstudio.dev/compare/feedbucket): $0 MIT self-hosting, Cloud Pro ($10/mo, 7-day refund), and fix packets vs Feedbucket (Pro $49/mo).
+- [Pinloom vs Userback](https://pinloom.morrowoodstudio.dev/compare/userback): Focused live client reviews without survey bloat (Cloud Pro $10/mo or $0 MIT self-host).
 - [Pinloom vs Usersnap](https://pinloom.morrowoodstudio.dev/compare/usersnap): Flat-rate studio feedback vs enterprise microsurveys and NPS suites (around $39/mo yearly).
 - [Pinloom vs Loom & Email](https://pinloom.morrowoodstudio.dev/compare/loom-and-email): Exact pinned notes with live status instead of 9-minute videos, cropped PNGs, and email threads.
 
 ## Use Cases
 
 - [Web Agencies](https://pinloom.morrowoodstudio.dev/use-cases/web-agencies): Multi-site client review rounds, shared team inbox, Composio OAuth integrations, and badge removal.
-- [Freelancers](https://pinloom.morrowoodstudio.dev/use-cases/freelancers): Free-forever client review link for solo builders, Markdown fix packets, and flat $10/mo Pro upgrades.
+- [Freelancers](https://pinloom.morrowoodstudio.dev/use-cases/freelancers): Flat $10/mo Cloud Pro (7-day refund) or $0 MIT self-hosted reviews for solo builders.
 - [Webflow](https://pinloom.morrowoodstudio.dev/use-cases/webflow): One-line footer script embed for live Webflow staging and production sites.
 - [Shopify](https://pinloom.morrowoodstudio.dev/use-cases/shopify): Lightweight `theme.liquid` script embed for reviewing Shopify storefronts and themes.
 - [WordPress](https://pinloom.morrowoodstudio.dev/use-cases/wordpress): Clean `functions.php` deferred enqueue snippet for WordPress client reviews.
 - [Next.js](https://pinloom.morrowoodstudio.dev/use-cases/nextjs): App Router `next/script` integration with zero runtime bloat or SSR interference.
 
-## Pricing
+## Pricing & Refund Policy
 
-- Free: $0 forever — 1 active site, 20 notes/month, 1 integration (email or webhook), unlimited client reviewers, Markdown fix packets, Powered by Pinloom badge.
-- Pro: $10/month or $70/year (save $50/year) — unlimited sites and notes, automatic page screenshots, Email/Slack/Google Chat plus Composio OAuth apps (Linear, GitHub, Jira, Notion, Gmail), team members and shared inbox, remote MCP server, badge removal.
-- Billing: Dodo Payments (merchant of record).
+- Pinloom Cloud has **no free plan**.
+- **Pro (Cloud)**: $10/month or $70/year (save $50/year) — unlimited sites, notes, automatic page screenshots, Email/Slack/Google Chat + Composio OAuth apps (Linear, GitHub, Jira, Notion, Gmail), unlimited team members & shared inbox, Markdown fix packets, remote MCP server, badge removal.
+- **Enterprise (Cloud)**: Custom pricing — dedicated Cloudflare deployment, data residency, SLAs, custom invoicing, and SSO/security assistance.
+- **7-Day Refund Policy**: Full refund within 7 calendar days of any Pinloom Cloud payment via Dodo Payments (Merchant of Record). See https://pinloom.morrowoodstudio.dev/refund-policy.
+- **Self-Hosted (MIT)**: $0 forever on your own Cloudflare account with `SELF_HOSTED="true"` unlocking every Pro feature. Guide: https://pinloom.morrowoodstudio.dev/self-host.
 
 ## Remote MCP Server
 
 - Endpoint: `POST https://pinloom.morrowoodstudio.dev/api/mcp`
 - Transport: Streamable HTTP (stateless JSON-RPC 2.0)
-- Authentication: `Authorization: Bearer plm_<token>` (workspace-scoped Pro token created in Settings)
+- Authentication: `Authorization: Bearer plm_<token>` (workspace-scoped token created in Settings)
 - Protocol versions: `2025-06-18`, `2025-03-26`, `2024-11-05`
 - Exact 5 tools:
   - `list_projects` (read-only): List active website projects with ids, site URLs, and open/total note counts.
@@ -60,7 +63,9 @@ Built by Morrowood Studio. MIT licensed and self-hostable on Cloudflare Workers,
 
 ## Legal & Source
 
+- [Refund Policy](https://pinloom.morrowoodstudio.dev/refund-policy): 7-day full refund guarantee from payment date.
 - [Privacy Policy](https://pinloom.morrowoodstudio.dev/privacy): Plain-English privacy guarantees and subprocessors.
-- [Terms of Service](https://pinloom.morrowoodstudio.dev/terms): Terms for Pinloom Cloud.
+- [Terms of Service](https://pinloom.morrowoodstudio.dev/terms): Terms for Pinloom Cloud and MIT open-source edition.
 - [GitHub Repository](https://github.com/FALAK097/pinloom): MIT-licensed source code and self-hosting docs.
 - [Morrowood Studio](https://morrowoodstudio.dev): Creator studio (`hello@morrowoodstudio.dev`, X `@FalakGala097`).
+- Related products: [Waitlyze](https://waitlyze.com) · [Cogni](https://cogni.morrowoodstudio.dev).

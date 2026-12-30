@@ -55,7 +55,7 @@ export const useCases: Array<UseCase> = [
       'Run faster client review rounds across every agency site with a 15.2 KB script, zero client logins, team inbox, and flat $10/mo Pro pricing.',
     lede: 'Manage launch rounds across dozens of client builds without paying per-seat pricing or grooming another kanban board. One tiny script gives every client a calm review link and drops structured pins straight into your studio inbox.',
     answerSummary:
-      'Pinloom gives web agencies visual feedback on live client sites through a 15.2 KB Shadow DOM widget with zero client logins. Start on the Free forever plan or upgrade to flat $10/mo ($70/yr) Pro for unlimited sites, team members, screenshots, and integrations. Pinloom is MIT open source and turns pins into fix packets or MCP tasks.',
+      'Pinloom gives web agencies visual feedback on live client sites through a 15.2 KB Shadow DOM widget with zero client logins. Use Pinloom Cloud Pro at flat $10/mo ($70/yr, 7-day full refund policy) or self-host free under MIT on Cloudflare for unlimited sites, team members, and screenshots. Pinloom is MIT open source and turns pins into fix packets or MCP tasks.',
     installTitle: 'Drop one script across your staging builds',
     installNote:
       'Create a project per client site inside Pinloom, copy its unique project key, and paste the deferred script into your shared layout or staging template. Normal visitors never see the widget.',
@@ -127,10 +127,10 @@ export const useCases: Array<UseCase> = [
     title: 'Simple client feedback for freelance web designers & devs',
     metaTitle: 'Simple Client Website Feedback for Freelancers · Pinloom',
     metaDescription:
-      'Replace scattered Loom videos and email threads with pinned feedback on live client sites. Free forever for 1 site, zero client logins, open source.',
+      'Replace scattered Loom videos and email threads with pinned feedback on live sites. $10/mo Cloud Pro (7-day refund) or $0 MIT self-host, zero logins.',
     lede: 'Stop scrubbing through 9-minute Loom recordings and chasing feedback across WhatsApp, email, and cropped screenshots. Give every client one clean review link and wrap up revisions in half the time.',
     answerSummary:
-      'Pinloom lets freelancers collect exact on-page feedback on client websites using a 15.2 KB Shadow DOM widget with zero client logins. The Free forever plan covers 1 active site, 20 notes monthly, and fix packets, while Pro is $10/mo ($70/yr) flat. Pinloom is MIT open source and supports remote MCP handoffs.',
+      'Pinloom lets freelancers collect exact on-page feedback on client websites using a 15.2 KB Shadow DOM widget with zero client logins. Cloud Pro is $10/mo ($70/yr, 7-day full refund policy) with unlimited sites and notes — or self-host our MIT codebase free forever on Cloudflare. Pinloom is MIT open source and supports remote MCP handoffs.',
     installTitle: 'Add one snippet before handoff',
     installNote:
       'Paste this deferred tag into any client build — static HTML, Webflow, Shopify, WordPress, or Next.js. The widget stays completely invisible to normal visitors until someone opens your review link.',
@@ -143,7 +143,7 @@ export const useCases: Array<UseCase> = [
     steps: [
       {
         name: 'Wire up your active client site',
-        text: 'Create a free Pinloom account, register your client’s staging or live URL, and drop the single deferred script into the page layout.',
+        text: 'Start on Pinloom Cloud Pro (or deploy free under MIT), register your client’s staging or live URL, and drop the single deferred script into the page layout.',
       },
       {
         name: 'Send one review link instead of asking for a Loom',
@@ -156,8 +156,8 @@ export const useCases: Array<UseCase> = [
     ],
     benefits: [
       {
-        title: 'Free forever for solo active builds',
-        body: 'Start without a 7-day history cap or expiring trial. Free forever gives you 1 active site, 20 notes per month, 1 notification integration, unlimited client reviewers, and markdown fix packets.',
+        title: 'Free forever when self-hosted (MIT)',
+        body: 'Deploy Pinloom on your own Cloudflare account for $0 with every Pro feature unlocked — unlimited sites, notes, screenshots, integrations, and MCP. Or use managed Cloud Pro ($10/mo, 7-day refund).',
       },
       {
         title: 'End “which button do you mean?” emails',
@@ -169,13 +169,13 @@ export const useCases: Array<UseCase> = [
       },
       {
         title: 'Ship faster with solo AI workflows',
-        body: 'Copy the structured markdown fix packet on Free, or upgrade to $10/mo Pro during busy months to unlock unlimited sites, screenshots, and live MCP access.',
+        body: 'Copy structured markdown fix packets and connect Claude Code, Cursor, or Codex over live MCP on Cloud Pro ($10/mo, 7-day refund) or $0 self-hosted MIT.',
       },
     ],
     faqs: [
       {
-        q: 'Is Pinloom really free forever for freelancers?',
-        a: 'Yes. The Free plan never expires and has no 7-day visibility clock. It includes 1 active site, 20 notes per month, 1 integration (Email, Slack, or Google Chat), unlimited client reviewers, and markdown fix packets.',
+        q: 'Can freelancers use Pinloom for free?',
+        a: 'Yes — Pinloom is MIT open source and free forever when self-hosted on Cloudflare with every Pro feature unlocked. Managed Pinloom Cloud Pro is $10/mo ($70/yr) with a 7-day full refund policy.',
       },
       {
         q: 'How does Pinloom replace Loom videos and email threads?',
@@ -202,10 +202,10 @@ export const useCases: Array<UseCase> = [
     title: 'How to collect client feedback on Webflow sites',
     metaTitle: 'Webflow Client Feedback Tool · Pin On-Page Notes | Pinloom',
     metaDescription:
-      'Add visual client feedback to Webflow staging and custom domains via Custom Code. 15.2 KB Shadow DOM script, zero client logins, Free forever or $10/mo Pro.',
+      'Add visual feedback to Webflow staging and custom domains via Custom Code. 15.2 KB script, zero client logins, $10/mo Cloud Pro or $0 MIT self-host.',
     lede: 'Collect pinned notes right on your published .webflow.io staging site or live custom domain — without giving clients Designer access or dealing with proxy overlays that break Webflow interactions.',
     answerSummary:
-      'Pinloom collects visual client feedback on Webflow sites with a 15.2 KB Shadow DOM widget pasted into Site Settings Custom Code. Reviewers leave pins on .webflow.io staging or custom domains with zero client logins. Start Free forever or Pro at $10/mo ($70/yr). Pinloom is MIT open source with fix packets and MCP.',
+      'Pinloom collects visual client feedback on Webflow sites with a 15.2 KB Shadow DOM widget pasted into Site Settings Custom Code. Reviewers leave pins on .webflow.io staging or custom domains with zero client logins. Cloud Pro is $10/mo ($70/yr, 7-day refund) or $0 MIT self-hosted. Pinloom is MIT open source with fix packets and MCP.',
     installTitle: 'Paste into Webflow Custom Code',
     installNote:
       'Open Webflow → Site settings → Custom code → Head code, paste the snippet below, save, and publish to staging. The widget renders inside a Shadow DOM so Webflow classes, fonts, and GSAP/Interactions stay untouched.',
@@ -280,7 +280,7 @@ export const useCases: Array<UseCase> = [
       'Collect pinned feedback on Shopify preview and live themes with one deferred script in layout/theme.liquid. Checkout-safe, zero slowdown, zero client logins.',
     lede: 'Let merchants review draft preview themes, product pages, collections, and cart drawers directly on the real storefront — without risking checkout scripts, installing heavy apps, or slowing down conversions.',
     answerSummary:
-      'Pinloom adds visual feedback to Shopify preview and live themes via a single 15.2 KB Shadow DOM script in layout/theme.liquid. Merchants pin notes across product, collection, and cart pages with zero client logins. Free forever covers 1 store, or Pro is $10/mo ($70/yr). MIT open source with fix packets and MCP.',
+      'Pinloom adds visual feedback to Shopify preview and live themes via a single 15.2 KB Shadow DOM script in layout/theme.liquid. Merchants pin notes across product, collection, and cart pages with zero client logins. Cloud Pro is $10/mo ($70/yr, 7-day refund) or $0 MIT self-hosted. MIT open source with fix packets and MCP.',
     installTitle: 'Add one Liquid-safe tag to layout/theme.liquid',
     installNote:
       'Paste this right before </body> in your draft or live theme’s layout/theme.liquid file. Guarding with request.design_mode keeps the Shopify Theme Editor clean, and Shopify checkout pages stay untouched.',
@@ -357,7 +357,7 @@ export const useCases: Array<UseCase> = [
       'Add visual client feedback to WordPress, Elementor, or Gutenberg with one wp_enqueue_script snippet. No bloated plugin, 15.2 KB widget, zero client logins.',
     lede: 'Skip database-heavy feedback plugins that add admin tables, cron jobs, and styling conflicts. Enqueue one 15.2 KB deferred script in your theme or child theme and review Elementor, Gutenberg, Divi, or custom builds cleanly.',
     answerSummary:
-      'Pinloom collects visual client feedback on WordPress sites without installing a heavy plugin, using a 15.2 KB Shadow DOM widget loaded via wp_enqueue_script. Clients leave pinned notes with zero client logins on Elementor, Gutenberg, or classic themes. Free forever covers 1 site, Pro is $10/mo ($70/yr), MIT open source with fix packets and MCP.',
+      'Pinloom collects visual client feedback on WordPress sites without installing a heavy plugin, using a 15.2 KB Shadow DOM widget loaded via wp_enqueue_script. Clients leave pinned notes with zero client logins on Elementor, Gutenberg, or classic themes. Cloud Pro is $10/mo ($70/yr, 7-day refund) or $0 MIT self-hosted on Cloudflare with fix packets and MCP.',
     installTitle: 'Enqueue cleanly inside functions.php',
     installNote:
       'Add this snippet inside your child theme’s existing functions.php (without adding a second <?php opening tag), or place it in a new wp-content/mu-plugins/pinloom.php file starting with <?php so theme updates never overwrite it. It skips wp-admin and loads deferred in the footer on front-end pages.',
@@ -442,7 +442,7 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
       'Drop Pinloom into Next.js app/layout.tsx with next/script. Hydration-safe Shadow DOM widget for Vercel previews plus MCP handoff to Claude Code & Cursor.',
     lede: 'Collect pinned client feedback on every Vercel preview deployment with zero hydration warnings, then pull structured notes with selectors and viewports straight into Claude Code, Cursor, or Codex over MCP.',
     answerSummary:
-      'Pinloom integrates into Next.js via next/script in app/layout.tsx with a hydration-safe 15.2 KB Shadow DOM widget and zero client logins. Review Vercel previews directly, then send fix packets or connect Claude Code, Cursor, and Codex over /api/mcp. Free forever or $10/mo ($70/yr) Pro, MIT open source.',
+      'Pinloom integrates into Next.js via next/script in app/layout.tsx with a hydration-safe 15.2 KB Shadow DOM widget and zero client logins. Review Vercel previews directly, then send fix packets or connect Claude Code, Cursor, and Codex over /api/mcp. Cloud Pro is $10/mo ($70/yr, 7-day refund) or $0 MIT self-hosted.',
     installTitle: 'Load safely with next/script in app/layout.tsx',
     installNote:
       'Use strategy="afterInteractive" so React hydration completes cleanly with zero mismatches. To keep production completely script-free, conditionally render the entire <Script> element (for example, checking process.env.NEXT_PUBLIC_VERCEL_ENV !== "production").',
@@ -479,7 +479,7 @@ export default function RootLayout({
       },
       {
         name: 'Fix directly in Claude Code, Cursor, or Codex',
-        text: 'Copy a markdown fix packet on Free, or connect /api/mcp on Pro so your agent calls list_notes, get_fix_packet, reply_to_note, and resolve_note right from your repo.',
+        text: 'Copy a markdown fix packet or connect /api/mcp on Cloud Pro (or $0 self-hosted MIT) so your agent calls list_notes, get_fix_packet, reply_to_note, and resolve_note right from your repo.',
       },
     ],
     benefits: [

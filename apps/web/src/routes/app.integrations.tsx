@@ -389,10 +389,8 @@ function IntegrationsPage() {
   }
 
   const plan = normalizePlan(me.workspace.plan)
-  const isPro = plan === 'pro'
-  const limit = me.limits.integrations
+  const isPro = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
   const connectedCount = integrations.length
-  const atLimit = limit !== null && connectedCount >= limit
   const extraIntegrations = integrations.filter((integration) => !normalizeKind(integration.kind))
   const composioBySlug = new Map(composioApps.map((app) => [app.slug, app]))
   const appCards = APP_ORDER.map((slug) => ({
@@ -401,18 +399,14 @@ function IntegrationsPage() {
   }))
 
   const usageChip = (
-    <span className="d-usage-chip" title="Plan usage">
-      <strong>{limit === null ? 'Unlimited' : `${connectedCount} of ${limit}`}</strong>
+    <span className="d-usage-chip" title="Plan status">
+      <strong>{isPro ? 'Unlimited' : 'Inactive'}</strong>
       <span>
-        {limit === null
-          ? 'integrations'
-          : connectedCount === 1 && limit === 1
-            ? 'integration connected'
-            : 'integrations connected'}
+        {connectedCount} {connectedCount === 1 ? 'integration connected' : 'integrations connected'}
       </span>
-      {atLimit && plan === 'free' ? (
+      {!isPro ? (
         <Link to="/app/billing" className="d-usage-upgrade">
-          Upgrade
+          Activate
         </Link>
       ) : null}
     </span>

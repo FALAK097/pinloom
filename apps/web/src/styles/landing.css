@@ -4420,3 +4420,352 @@
     max-width: 165px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Enterprise Plan Card, Modal & Self-Host Banner (v2)
+   -------------------------------------------------------------------------- */
+
+.plan-card-enterprise {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+}
+
+.plan-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.plan-badge-refund {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.plan-badge-custom {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink-soft);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pricing-selfhost-banner {
+  position: relative;
+  overflow: hidden;
+  max-width: 880px;
+  margin: 1.75rem auto 0;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+}
+
+.pricing-selfhost-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2rem);
+  align-items: center;
+}
+
+.pricing-selfhost-badge-row {
+  margin-bottom: 0.65rem;
+}
+
+.pricing-selfhost-copy h3 {
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  margin: 0 0 0.5rem;
+}
+
+.pricing-selfhost-copy p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+  margin: 0 0 1.15rem;
+}
+
+.pricing-selfhost-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.pricing-selfhost-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.selfhost-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.selfhost-arch-node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  font-size: 0.84rem;
+  color: var(--color-ink);
+}
+
+.selfhost-arch-node svg {
+  color: var(--color-primary);
+  margin-bottom: 2px;
+}
+
+.selfhost-arch-node span,
+.selfhost-arch-node strong {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.selfhost-arch-node small {
+  font-size: 0.72rem;
+  color: var(--color-ink-mute);
+}
+
+.selfhost-arch-node.is-accent {
+  background: var(--color-primary-soft);
+  border-color: rgb(229 77 46 / 0.28);
+}
+
+.selfhost-arch-node.is-accent strong {
+  font-size: 1.05rem;
+  color: var(--color-primary);
+}
+
+.selfhost-arch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.selfhost-cmd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 10px;
+  background: #141312;
+  color: #faf8f6;
+}
+
+.selfhost-cmd-bar code {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.selfhost-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.selfhost-step-row {
+  align-items: start;
+}
+
+.selfhost-step-badge-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+/* Enterprise Contact Modal */
+.ent-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(20 19 18 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.ent-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: clamp(1.35rem, 3vw, 2rem);
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  box-shadow: 0 24px 60px -20px rgb(20 19 18 / 0.28);
+}
+
+.ent-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.ent-modal-head h2 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  margin: 0.5rem 0 0.25rem;
+}
+
+.ent-modal-head p {
+  font-size: 0.92rem;
+  color: var(--color-ink-soft);
+  margin: 0;
+}
+
+.ent-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--color-line);
+  background: #ffffff;
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+
+.ent-close:hover {
+  background: var(--color-paper);
+}
+
+.ent-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.ent-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.ent-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ent-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-ink-2);
+}
+
+.ent-field input,
+.ent-field select,
+.ent-field textarea {
+  width: 100%;
+  padding: 0.62rem 0.78rem;
+  border-radius: 9px;
+  border: 1px solid var(--color-line);
+  background: #ffffff;
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+
+.ent-field input:focus,
+.ent-field select:focus,
+.ent-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(229 77 46 / 0.14);
+}
+
+.ent-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 9px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+.ent-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.ent-mailto {
+  font-size: 0.84rem;
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+}
+
+.ent-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  padding: 1.5rem 0.5rem 0.5rem;
+  color: var(--color-success, #12a150);
+}
+
+.ent-success h3 {
+  font-size: 1.25rem;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.ent-success p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+  max-width: 400px;
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 820px) {
+  .pricing-selfhost-inner {
+    grid-template-columns: 1fr;
+  }
+  .ent-grid {
+    grid-template-columns: 1fr;
+  }
+}

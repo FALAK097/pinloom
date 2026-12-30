@@ -12,9 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ReviewUnavailableRouteImport } from './routes/review-unavailable'
+import { Route as SelfHostRouteImport } from './routes/self-host'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
@@ -38,13 +41,21 @@ import { Route as ApiAppProjectsRouteImport } from './routes/api/app/projects'
 import { Route as ApiAppScreenshotsRouteImport } from './routes/api/app/screenshots'
 import { Route as ApiAppTeamRouteImport } from './routes/api/app/team'
 import { Route as ApiAppTokensRouteImport } from './routes/api/app/tokens'
+import { Route as ApiAuthForgotPasswordRouteImport } from './routes/api/auth/forgot-password'
 import { Route as ApiAuthGoogleRouteImport } from './routes/api/auth/google'
 import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
 import { Route as ApiAuthMeRouteImport } from './routes/api/auth/me'
+import { Route as ApiAuthProvidersRouteImport } from './routes/api/auth/providers'
+import { Route as ApiAuthResendOtpRouteImport } from './routes/api/auth/resend-otp'
+import { Route as ApiAuthResetPasswordRouteImport } from './routes/api/auth/reset-password'
 import { Route as ApiAuthSignupRouteImport } from './routes/api/auth/signup'
+import { Route as ApiAuthVerifyOtpRouteImport } from './routes/api/auth/verify-otp'
 import { Route as ApiAuthWorkspaceRouteImport } from './routes/api/auth/workspace'
 import { Route as ApiBillingPortalRouteImport } from './routes/api/billing/portal'
+import { Route as ApiBillingSyncRouteImport } from './routes/api/billing/sync'
+import { Route as ApiContactEnterpriseRouteImport } from './routes/api/contact/enterprise'
+import { Route as ApiEmailsUnsubscribeRouteImport } from './routes/api/emails/unsubscribe'
 import { Route as ApiInvitesTokenRouteImport } from './routes/api/invites.$token'
 import { Route as ApiV1ReviewRouteImport } from './routes/api/v1/review'
 import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
@@ -56,6 +67,7 @@ import { Route as ApiAppReviewLinksIdRouteImport } from './routes/api/app/review
 import { Route as ApiAppTeamInviteRouteImport } from './routes/api/app/team.invite'
 import { Route as ApiAppTokensIdRouteImport } from './routes/api/app/tokens.$id'
 import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/google.callback'
+import { Route as ApiAuthOtpRequestRouteImport } from './routes/api/auth/otp.request'
 import { Route as ApiIntegrationsComposioCallbackRouteImport } from './routes/api/integrations/composio.callback'
 import { Route as ApiInvitesTokenAcceptRouteImport } from './routes/api/invites.$token.accept'
 import { Route as ApiV1ReviewNotesRouteImport } from './routes/api/v1/review.notes'
@@ -81,6 +93,11 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -91,9 +108,19 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReviewUnavailableRoute = ReviewUnavailableRouteImport.update({
   id: '/review-unavailable',
   path: '/review-unavailable',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SelfHostRoute = SelfHostRouteImport.update({
+  id: '/self-host',
+  path: '/self-host',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -211,6 +238,11 @@ const ApiAppTokensRoute = ApiAppTokensRouteImport.update({
   path: '/api/app/tokens',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthForgotPasswordRoute = ApiAuthForgotPasswordRouteImport.update({
+  id: '/api/auth/forgot-password',
+  path: '/api/auth/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthGoogleRoute = ApiAuthGoogleRouteImport.update({
   id: '/api/auth/google',
   path: '/api/auth/google',
@@ -231,9 +263,29 @@ const ApiAuthMeRoute = ApiAuthMeRouteImport.update({
   path: '/api/auth/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthProvidersRoute = ApiAuthProvidersRouteImport.update({
+  id: '/api/auth/providers',
+  path: '/api/auth/providers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthResendOtpRoute = ApiAuthResendOtpRouteImport.update({
+  id: '/api/auth/resend-otp',
+  path: '/api/auth/resend-otp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthResetPasswordRoute = ApiAuthResetPasswordRouteImport.update({
+  id: '/api/auth/reset-password',
+  path: '/api/auth/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSignupRoute = ApiAuthSignupRouteImport.update({
   id: '/api/auth/signup',
   path: '/api/auth/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthVerifyOtpRoute = ApiAuthVerifyOtpRouteImport.update({
+  id: '/api/auth/verify-otp',
+  path: '/api/auth/verify-otp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthWorkspaceRoute = ApiAuthWorkspaceRouteImport.update({
@@ -244,6 +296,21 @@ const ApiAuthWorkspaceRoute = ApiAuthWorkspaceRouteImport.update({
 const ApiBillingPortalRoute = ApiBillingPortalRouteImport.update({
   id: '/api/billing/portal',
   path: '/api/billing/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBillingSyncRoute = ApiBillingSyncRouteImport.update({
+  id: '/api/billing/sync',
+  path: '/api/billing/sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiContactEnterpriseRoute = ApiContactEnterpriseRouteImport.update({
+  id: '/api/contact/enterprise',
+  path: '/api/contact/enterprise',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEmailsUnsubscribeRoute = ApiEmailsUnsubscribeRouteImport.update({
+  id: '/api/emails/unsubscribe',
+  path: '/api/emails/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiInvitesTokenRoute = ApiInvitesTokenRouteImport.update({
@@ -301,6 +368,11 @@ const ApiAuthGoogleCallbackRoute = ApiAuthGoogleCallbackRouteImport.update({
   path: '/callback',
   getParentRoute: () => ApiAuthGoogleRoute,
 } as any)
+const ApiAuthOtpRequestRoute = ApiAuthOtpRequestRouteImport.update({
+  id: '/api/auth/otp/request',
+  path: '/api/auth/otp/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiIntegrationsComposioCallbackRoute =
   ApiIntegrationsComposioCallbackRouteImport.update({
     id: '/api/integrations/composio/callback',
@@ -354,9 +426,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
+  '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -380,13 +455,21 @@ export interface FileRoutesByFullPath {
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
   '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/providers': typeof ApiAuthProvidersRoute
+  '/api/auth/resend-otp': typeof ApiAuthResendOtpRoute
+  '/api/auth/reset-password': typeof ApiAuthResetPasswordRoute
   '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/auth/verify-otp': typeof ApiAuthVerifyOtpRoute
   '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/billing/sync': typeof ApiBillingSyncRoute
+  '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
+  '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
@@ -398,6 +481,7 @@ export interface FileRoutesByFullPath {
   '/api/app/team/invite': typeof ApiAppTeamInviteRoute
   '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
   '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/otp/request': typeof ApiAuthOtpRequestRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
@@ -412,9 +496,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
+  '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -438,13 +525,21 @@ export interface FileRoutesByTo {
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
   '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/providers': typeof ApiAuthProvidersRoute
+  '/api/auth/resend-otp': typeof ApiAuthResendOtpRoute
+  '/api/auth/reset-password': typeof ApiAuthResetPasswordRoute
   '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/auth/verify-otp': typeof ApiAuthVerifyOtpRoute
   '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/billing/sync': typeof ApiBillingSyncRoute
+  '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
+  '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
@@ -456,6 +551,7 @@ export interface FileRoutesByTo {
   '/api/app/team/invite': typeof ApiAppTeamInviteRoute
   '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
   '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/otp/request': typeof ApiAuthOtpRequestRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
@@ -471,9 +567,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
+  '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -497,13 +596,21 @@ export interface FileRoutesById {
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
+  '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
   '/api/auth/google': typeof ApiAuthGoogleRouteWithChildren
   '/api/auth/login': typeof ApiAuthLoginRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
   '/api/auth/me': typeof ApiAuthMeRoute
+  '/api/auth/providers': typeof ApiAuthProvidersRoute
+  '/api/auth/resend-otp': typeof ApiAuthResendOtpRoute
+  '/api/auth/reset-password': typeof ApiAuthResetPasswordRoute
   '/api/auth/signup': typeof ApiAuthSignupRoute
+  '/api/auth/verify-otp': typeof ApiAuthVerifyOtpRoute
   '/api/auth/workspace': typeof ApiAuthWorkspaceRoute
   '/api/billing/portal': typeof ApiBillingPortalRoute
+  '/api/billing/sync': typeof ApiBillingSyncRoute
+  '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
+  '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
@@ -515,6 +622,7 @@ export interface FileRoutesById {
   '/api/app/team/invite': typeof ApiAppTeamInviteRoute
   '/api/app/tokens/$id': typeof ApiAppTokensIdRoute
   '/api/auth/google/callback': typeof ApiAuthGoogleCallbackRoute
+  '/api/auth/otp/request': typeof ApiAuthOtpRequestRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
@@ -531,9 +639,12 @@ export interface FileRouteTypes {
     | '/'
     | '/agents'
     | '/app'
+    | '/forgot-password'
     | '/login'
     | '/privacy'
+    | '/refund-policy'
     | '/review-unavailable'
+    | '/self-host'
     | '/signup'
     | '/terms'
     | '/api/checkout'
@@ -557,13 +668,21 @@ export interface FileRouteTypes {
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/auth/forgot-password'
     | '/api/auth/google'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
+    | '/api/auth/providers'
+    | '/api/auth/resend-otp'
+    | '/api/auth/reset-password'
     | '/api/auth/signup'
+    | '/api/auth/verify-otp'
     | '/api/auth/workspace'
     | '/api/billing/portal'
+    | '/api/billing/sync'
+    | '/api/contact/enterprise'
+    | '/api/emails/unsubscribe'
     | '/api/invites/$token'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
@@ -575,6 +694,7 @@ export interface FileRouteTypes {
     | '/api/app/team/invite'
     | '/api/app/tokens/$id'
     | '/api/auth/google/callback'
+    | '/api/auth/otp/request'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
@@ -589,9 +709,12 @@ export interface FileRouteTypes {
     | '/'
     | '/agents'
     | '/app'
+    | '/forgot-password'
     | '/login'
     | '/privacy'
+    | '/refund-policy'
     | '/review-unavailable'
+    | '/self-host'
     | '/signup'
     | '/terms'
     | '/api/checkout'
@@ -615,13 +738,21 @@ export interface FileRouteTypes {
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/auth/forgot-password'
     | '/api/auth/google'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
+    | '/api/auth/providers'
+    | '/api/auth/resend-otp'
+    | '/api/auth/reset-password'
     | '/api/auth/signup'
+    | '/api/auth/verify-otp'
     | '/api/auth/workspace'
     | '/api/billing/portal'
+    | '/api/billing/sync'
+    | '/api/contact/enterprise'
+    | '/api/emails/unsubscribe'
     | '/api/invites/$token'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
@@ -633,6 +764,7 @@ export interface FileRouteTypes {
     | '/api/app/team/invite'
     | '/api/app/tokens/$id'
     | '/api/auth/google/callback'
+    | '/api/auth/otp/request'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
@@ -647,9 +779,12 @@ export interface FileRouteTypes {
     | '/'
     | '/agents'
     | '/app'
+    | '/forgot-password'
     | '/login'
     | '/privacy'
+    | '/refund-policy'
     | '/review-unavailable'
+    | '/self-host'
     | '/signup'
     | '/terms'
     | '/api/checkout'
@@ -673,13 +808,21 @@ export interface FileRouteTypes {
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
+    | '/api/auth/forgot-password'
     | '/api/auth/google'
     | '/api/auth/login'
     | '/api/auth/logout'
     | '/api/auth/me'
+    | '/api/auth/providers'
+    | '/api/auth/resend-otp'
+    | '/api/auth/reset-password'
     | '/api/auth/signup'
+    | '/api/auth/verify-otp'
     | '/api/auth/workspace'
     | '/api/billing/portal'
+    | '/api/billing/sync'
+    | '/api/contact/enterprise'
+    | '/api/emails/unsubscribe'
     | '/api/invites/$token'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
@@ -691,6 +834,7 @@ export interface FileRouteTypes {
     | '/api/app/team/invite'
     | '/api/app/tokens/$id'
     | '/api/auth/google/callback'
+    | '/api/auth/otp/request'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
     | '/api/v1/review/notes'
@@ -706,9 +850,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgentsRoute: typeof AgentsRoute
   AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   ReviewUnavailableRoute: typeof ReviewUnavailableRoute
+  SelfHostRoute: typeof SelfHostRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
@@ -727,17 +874,26 @@ export interface RootRouteChildren {
   ApiAppScreenshotsRoute: typeof ApiAppScreenshotsRoute
   ApiAppTeamRoute: typeof ApiAppTeamRouteWithChildren
   ApiAppTokensRoute: typeof ApiAppTokensRouteWithChildren
+  ApiAuthForgotPasswordRoute: typeof ApiAuthForgotPasswordRoute
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRouteWithChildren
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
   ApiAuthMeRoute: typeof ApiAuthMeRoute
+  ApiAuthProvidersRoute: typeof ApiAuthProvidersRoute
+  ApiAuthResendOtpRoute: typeof ApiAuthResendOtpRoute
+  ApiAuthResetPasswordRoute: typeof ApiAuthResetPasswordRoute
   ApiAuthSignupRoute: typeof ApiAuthSignupRoute
+  ApiAuthVerifyOtpRoute: typeof ApiAuthVerifyOtpRoute
   ApiAuthWorkspaceRoute: typeof ApiAuthWorkspaceRoute
   ApiBillingPortalRoute: typeof ApiBillingPortalRoute
+  ApiBillingSyncRoute: typeof ApiBillingSyncRoute
+  ApiContactEnterpriseRoute: typeof ApiContactEnterpriseRoute
+  ApiEmailsUnsubscribeRoute: typeof ApiEmailsUnsubscribeRoute
   ApiInvitesTokenRoute: typeof ApiInvitesTokenRouteWithChildren
   ApiV1ReviewRoute: typeof ApiV1ReviewRouteWithChildren
   ApiWebhooksDodoRoute: typeof ApiWebhooksDodoRoute
   ApiAppReviewLinksIdRoute: typeof ApiAppReviewLinksIdRoute
+  ApiAuthOtpRequestRoute: typeof ApiAuthOtpRequestRoute
   ApiIntegrationsComposioCallbackRoute: typeof ApiIntegrationsComposioCallbackRoute
 }
 
@@ -764,6 +920,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -778,11 +941,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/review-unavailable': {
       id: '/review-unavailable'
       path: '/review-unavailable'
       fullPath: '/review-unavailable'
       preLoaderRoute: typeof ReviewUnavailableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/self-host': {
+      id: '/self-host'
+      path: '/self-host'
+      fullPath: '/self-host'
+      preLoaderRoute: typeof SelfHostRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -946,6 +1123,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/forgot-password': {
+      id: '/api/auth/forgot-password'
+      path: '/api/auth/forgot-password'
+      fullPath: '/api/auth/forgot-password'
+      preLoaderRoute: typeof ApiAuthForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/google': {
       id: '/api/auth/google'
       path: '/api/auth/google'
@@ -974,11 +1158,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/providers': {
+      id: '/api/auth/providers'
+      path: '/api/auth/providers'
+      fullPath: '/api/auth/providers'
+      preLoaderRoute: typeof ApiAuthProvidersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/resend-otp': {
+      id: '/api/auth/resend-otp'
+      path: '/api/auth/resend-otp'
+      fullPath: '/api/auth/resend-otp'
+      preLoaderRoute: typeof ApiAuthResendOtpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/reset-password': {
+      id: '/api/auth/reset-password'
+      path: '/api/auth/reset-password'
+      fullPath: '/api/auth/reset-password'
+      preLoaderRoute: typeof ApiAuthResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/signup': {
       id: '/api/auth/signup'
       path: '/api/auth/signup'
       fullPath: '/api/auth/signup'
       preLoaderRoute: typeof ApiAuthSignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/verify-otp': {
+      id: '/api/auth/verify-otp'
+      path: '/api/auth/verify-otp'
+      fullPath: '/api/auth/verify-otp'
+      preLoaderRoute: typeof ApiAuthVerifyOtpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/workspace': {
@@ -993,6 +1205,27 @@ declare module '@tanstack/react-router' {
       path: '/api/billing/portal'
       fullPath: '/api/billing/portal'
       preLoaderRoute: typeof ApiBillingPortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/billing/sync': {
+      id: '/api/billing/sync'
+      path: '/api/billing/sync'
+      fullPath: '/api/billing/sync'
+      preLoaderRoute: typeof ApiBillingSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/contact/enterprise': {
+      id: '/api/contact/enterprise'
+      path: '/api/contact/enterprise'
+      fullPath: '/api/contact/enterprise'
+      preLoaderRoute: typeof ApiContactEnterpriseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/emails/unsubscribe': {
+      id: '/api/emails/unsubscribe'
+      path: '/api/emails/unsubscribe'
+      fullPath: '/api/emails/unsubscribe'
+      preLoaderRoute: typeof ApiEmailsUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/invites/$token': {
@@ -1071,6 +1304,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/google/callback'
       preLoaderRoute: typeof ApiAuthGoogleCallbackRouteImport
       parentRoute: typeof ApiAuthGoogleRoute
+    }
+    '/api/auth/otp/request': {
+      id: '/api/auth/otp/request'
+      path: '/api/auth/otp/request'
+      fullPath: '/api/auth/otp/request'
+      preLoaderRoute: typeof ApiAuthOtpRequestRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/integrations/composio/callback': {
       id: '/api/integrations/composio/callback'
@@ -1307,9 +1547,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgentsRoute: AgentsRoute,
   AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   ReviewUnavailableRoute: ReviewUnavailableRoute,
+  SelfHostRoute: SelfHostRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
@@ -1328,17 +1571,26 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAppScreenshotsRoute: ApiAppScreenshotsRoute,
   ApiAppTeamRoute: ApiAppTeamRouteWithChildren,
   ApiAppTokensRoute: ApiAppTokensRouteWithChildren,
+  ApiAuthForgotPasswordRoute: ApiAuthForgotPasswordRoute,
   ApiAuthGoogleRoute: ApiAuthGoogleRouteWithChildren,
   ApiAuthLoginRoute: ApiAuthLoginRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
   ApiAuthMeRoute: ApiAuthMeRoute,
+  ApiAuthProvidersRoute: ApiAuthProvidersRoute,
+  ApiAuthResendOtpRoute: ApiAuthResendOtpRoute,
+  ApiAuthResetPasswordRoute: ApiAuthResetPasswordRoute,
   ApiAuthSignupRoute: ApiAuthSignupRoute,
+  ApiAuthVerifyOtpRoute: ApiAuthVerifyOtpRoute,
   ApiAuthWorkspaceRoute: ApiAuthWorkspaceRoute,
   ApiBillingPortalRoute: ApiBillingPortalRoute,
+  ApiBillingSyncRoute: ApiBillingSyncRoute,
+  ApiContactEnterpriseRoute: ApiContactEnterpriseRoute,
+  ApiEmailsUnsubscribeRoute: ApiEmailsUnsubscribeRoute,
   ApiInvitesTokenRoute: ApiInvitesTokenRouteWithChildren,
   ApiV1ReviewRoute: ApiV1ReviewRouteWithChildren,
   ApiWebhooksDodoRoute: ApiWebhooksDodoRoute,
   ApiAppReviewLinksIdRoute: ApiAppReviewLinksIdRoute,
+  ApiAuthOtpRequestRoute: ApiAuthOtpRequestRoute,
   ApiIntegrationsComposioCallbackRoute: ApiIntegrationsComposioCallbackRoute,
 }
 export const routeTree = rootRouteImport

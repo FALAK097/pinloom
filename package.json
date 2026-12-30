@@ -12,6 +12,8 @@
     "preview": "pnpm --filter @pinloom/web preview",
     "typecheck": "pnpm --filter @pinloom/web typecheck",
     "check": "pnpm typecheck && pnpm build",
+    "test": "pnpm --filter @pinloom/web test",
+    "self-host": "node scripts/self-host.mjs",
     "deploy": "pnpm --filter @pinloom/web deploy",
     "cf-typegen": "pnpm --filter @pinloom/web cf-typegen"
   }

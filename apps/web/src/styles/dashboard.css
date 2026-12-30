@@ -7445,3 +7445,138 @@ a.d-project-url:hover span {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* --------------------------------------------------------------------------
+   Auth OTP, Forgot Password, Plan States & Self-host Strip (v2)
+   -------------------------------------------------------------------------- */
+
+.d-plan-none {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.d-plan-enterprise {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.auth-otp-input {
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  padding-left: 0.6em;
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #f5f2ef;
+}
+
+.auth-mode-tab {
+  min-height: 34px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #504b46;
+  cursor: pointer;
+}
+
+.auth-mode-tab.is-active {
+  background: #ffffff;
+  color: #141312;
+  box-shadow: 0 1px 3px rgb(20 19 18 / 0.12);
+}
+
+.auth-notice-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+  color: #067647;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.auth-otp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.auth-link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e54d2e;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  text-decoration: none;
+}
+
+.auth-interval-toggle {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.auth-interval-toggle button {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #e5e2df;
+  background: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #504b46;
+  cursor: pointer;
+}
+
+.auth-interval-toggle button.is-active {
+  background: #e54d2e;
+  border-color: #e54d2e;
+  color: #ffffff;
+}
+
+.d-selfhost-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 1.1rem 1.35rem;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e2df;
+}
+
+.d-selfhost-strip strong {
+  display: block;
+  font-size: 0.96rem;
+  color: #141312;
+}
+
+.d-selfhost-strip p {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: #504b46;
+}

@@ -85,7 +85,7 @@ export function organizationSchema(): Record<string, unknown> {
     name: site.studioName,
     url: site.studio,
     email: site.email,
-    logo: `${site.url}/logo-mark.svg`,
+    logo: `${site.url}/icon-512.png`,
     sameAs: [site.github, 'https://x.com/FalakGala097'],
   }
 }
@@ -113,32 +113,23 @@ export function softwareApplicationSchema(): Record<string, unknown> {
     description: site.description,
     image: site.ogImage,
     screenshot: site.ogImage,
-    isAccessibleForFree: true,
+    isAccessibleForFree: false,
     license: 'https://opensource.org/license/mit',
     codeRepository: site.github,
     featureList: [
       'Zero-login client review links',
       '15.2 KB gzipped Shadow DOM script tag',
       'CSS selector and element HTML capture',
-      'Automatic page screenshots on Pro',
+      'Automatic page screenshots',
       'Slack, email, and Google Chat round summaries',
       'Composio integrations for Linear, GitHub, Jira, Notion, and Gmail',
-      'Structured Markdown fix packets on every plan',
+      'Structured Markdown fix packets',
       'Remote Streamable HTTP MCP server for AI coding agents',
       'Shared studio inbox and live client status links',
-      'MIT open source and self-hostable on Cloudflare',
+      'MIT open source and free to self-host on Cloudflare',
+      '7-day full refund policy on Pinloom Cloud payments',
     ],
     offers: [
-      {
-        '@type': 'Offer',
-        name: 'Free',
-        price: '0',
-        priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
-        url: `${site.url}/signup`,
-        description:
-          '1 active site, 20 notes per month, 1 integration, unlimited client reviewers, and Markdown fix packets.',
-      },
       {
         '@type': 'Offer',
         name: 'Pro Monthly',
@@ -153,7 +144,7 @@ export function softwareApplicationSchema(): Record<string, unknown> {
           unitText: 'MONTH',
         },
         description:
-          'Unlimited sites, notes, screenshots, team members, Composio integrations, and remote MCP server access.',
+          'Managed Pinloom Cloud Pro at $10/mo with unlimited sites, notes, screenshots, team members, Composio apps, badge removal, remote MCP access, and a 7-day refund policy.',
       },
       {
         '@type': 'Offer',
@@ -169,7 +160,7 @@ export function softwareApplicationSchema(): Record<string, unknown> {
           unitText: 'YEAR',
         },
         description:
-          'Annual Pro plan for studios at $70 per year with unlimited sites, notes, screenshots, team members, and remote MCP access.',
+          'Annual Pinloom Cloud Pro plan at $70/year (save $50) with unlimited sites, notes, screenshots, team members, remote MCP access, and a 7-day refund policy.',
       },
     ],
     author: { '@id': ORGANIZATION_ID },

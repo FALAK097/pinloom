@@ -23,8 +23,8 @@ const INDEX_DESCRIPTION =
 const highlights = [
   '15.2 KB Shadow DOM widget',
   'Zero client logins required',
-  'Free forever or $10/mo Pro',
-  'MIT open source & self-hostable',
+  '$10/mo Cloud · 7-day refund',
+  'MIT open source · $0 self-hosted',
 ] as const
 
 export const Route = createFileRoute('/use-cases/')({
@@ -204,12 +204,12 @@ function UseCasesIndexPage() {
                 Start collecting pinned client feedback in under two minutes.
               </h2>
               <div className="final-cta-actions">
-                <Link to="/signup" className="btn btn-primary btn-lg">
-                  Start free
+                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+                  Get started
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                <Link to="/" hash="demo" className="btn btn-secondary btn-lg">
-                  Try live demo
+                <Link to="/self-host" className="btn btn-secondary btn-lg">
+                  Self-host free (MIT)
                 </Link>
               </div>
             </div>

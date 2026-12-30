@@ -1,12 +1,16 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
+  ArrowRight,
   ArrowUpRight,
+  Building2,
   CalendarDays,
   Check,
   CheckCircle2,
   ExternalLink,
   Info,
   RefreshCw,
+  Server,
+  ShieldCheck,
   Sparkles,
   TriangleAlert,
 } from 'lucide-react'
@@ -15,27 +19,38 @@ import { useEffect, useRef, useState } from 'react'
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, formatDate, subscriptionStatusLabel } from '../components/dashboard/format'
 import { ActionButton, InlineNotice, PageHeader, Spinner, StatusPill, type PillTone } from '../components/dashboard/ui'
+import { EnterpriseContactModal } from '../components/EnterpriseContactModal'
 import {
   ApiError,
   createCheckout,
   createPortal,
   errorMessage,
   normalizePlan,
+  syncBilling,
   type BillingInterval,
-  type PaidPlanId,
-  type PlanId,
 } from '../lib/dashboard-client'
-import { formatPrice } from '../lib/pricing'
+import { PRO_PRICE, formatPrice } from '../lib/pricing'
 import { site } from '../lib/site'
 
 type CheckoutCode = 'success' | 'cancelled' | 'unavailable' | 'error'
-type BillingSearch = { checkout?: CheckoutCode }
+type BillingSearch = {
+  checkout?: CheckoutCode
+  plan?: 'pro'
+  interval?: BillingInterval
+  autostart?: string
+  welcome?: string
+}
 
 export const Route = createFileRoute('/app/billing')({
   validateSearch: (search: Record<string, unknown>): BillingSearch => {
     const code = search.checkout
     return {
-      checkout: code === 'success' || code === 'cancelled' || code === 'unavailable' || code === 'error' ? code : undefined,
+      checkout:
+        code === 'success' || code === 'cancelled' || code === 'unavailable' || code === 'error' ? code : undefined,
+      plan: search.plan === 'pro' ? 'pro' : undefined,
+      interval: search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined,
+      autostart: typeof search.autostart === 'string' ? search.autostart : undefined,
+      welcome: typeof search.welcome === 'string' ? search.welcome : undefined,
     }
   },
   head: () => ({
@@ -44,48 +59,23 @@ export const Route = createFileRoute('/app/billing')({
   component: BillingPage,
 })
 
-type PlanCard = {
-  id: PlanId
-  name: string
-  monthly: number
-  annualMonthly: number
-  annualTotal: number
-  blurb: string
-  featured?: boolean
-  features: string[]
-}
-
-const BILLING_PLANS: PlanCard[] = [
-  {
-    id: 'free',
-    name: 'Free',
-    monthly: 0,
-    annualMonthly: 0,
-    annualTotal: 0,
-    blurb: 'One site and a light feedback loop.',
-    features: ['1 site', '20 notes a month', '1 integration', 'Unlimited client reviewers'],
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    monthly: 10,
-    annualMonthly: 70 / 12,
-    annualTotal: 70,
-    blurb: 'Everything a studio needs for client reviews.',
-    featured: true,
-    features: [
-      'Everything in Free, plus:',
-      'Unlimited sites and notes',
-      'Screenshots on every note',
-      'Email, Slack, Google Chat and Composio',
-      'Team members and shared inbox',
-      'Fix packets and AI agent access',
-      'Remove the Pinloom badge',
-    ],
-  },
+const PRO_FEATURES = [
+  'Unlimited sites and notes',
+  'Unlimited client reviewers (no login)',
+  'Automatic page screenshots on every note',
+  'Email, Slack, Google Chat & Composio apps',
+  'Unlimited team members & shared inbox',
+  'Markdown fix packets & remote MCP server',
+  'Remove the Powered by Pinloom badge',
 ]
 
-const PLAN_ORDER: Record<PlanId, number> = { free: 0, pro: 1 }
+const ENTERPRISE_FEATURES = [
+  'Everything in Pro, plus:',
+  'Dedicated Cloudflare deployment & data residency',
+  'Custom contracts, DPA, and invoicing',
+  'Priority engineering support & onboarding',
+  'Custom SSO & security review assistance',
+]
 
 type BillingNotice = {
   tone: 'success' | 'info' | 'warning' | 'error'
@@ -95,81 +85,52 @@ type BillingNotice = {
   showRefresh?: boolean
 }
 
-function initialNotice(code: CheckoutCode | undefined): BillingNotice | null {
+function initialNotice(code: CheckoutCode | undefined, welcome?: string): BillingNotice | null {
   switch (code) {
     case 'success':
       return {
         tone: 'success',
         title: 'Payment received',
-        body: 'Thanks! Your plan will update shortly. If it still shows Free after a minute, refresh the plan status below.',
+        body: 'Syncing your subscription with Dodo Payments. Every payment is covered by our 7-day full refund policy.',
         showRefresh: true,
       }
     case 'cancelled':
       return {
         tone: 'info',
         title: 'Checkout cancelled',
-        body: 'No charge was made. Pick a plan whenever your studio is ready.',
+        body: 'No charge was made. Activate Pro whenever your studio is ready — or self-host for free under MIT.',
       }
     case 'unavailable':
       return {
         tone: 'warning',
-        title: 'Your studio is ready. Checkout is not open yet.',
-        body: 'Paid checkout is not switched on yet, so nothing was charged. Email us and we will set up your plan by hand.',
+        title: 'Checkout is not open yet',
+        body: 'Paid checkout is not configured on this server yet, so nothing was charged. Email us and we will set up your plan.',
         showMail: true,
       }
     case 'error':
       return {
         tone: 'error',
         title: 'We could not start checkout',
-        body: 'Your studio is ready. Try again from the plans below, or email us and we will sort it out.',
+        body: 'Try starting checkout from the Pro card below, or email us and we will sort it out right away.',
         showMail: true,
       }
     default:
+      if (welcome === '1') {
+        return {
+          tone: 'info',
+          title: 'Welcome to Pinloom — activate your workspace',
+          body: 'Pick Pro monthly ($10/mo) or annual ($70/yr) backed by a 7-day full refund policy. Prefer free? Self-host our MIT codebase on Cloudflare.',
+        }
+      }
       return null
   }
 }
 
-function setupMailto(plan?: PaidPlanId, interval?: BillingInterval): string {
-  const planName = plan === 'pro' ? 'Pro' : 'a paid'
+function setupMailto(interval?: BillingInterval): string {
   const cadence = interval === 'annual' ? 'annual' : 'monthly'
-  const subject = plan ? `Pinloom ${planName} plan (${cadence})` : 'Pinloom plan setup'
-  const body = plan
-    ? `Hi Pinloom team,\n\nI would like to set up the ${planName} plan on ${cadence} billing for my studio.\n\nWorkspace name:\n\nThanks!`
-    : 'Hi Pinloom team,\n\nI would like help setting up a paid plan for my studio.\n\nThanks!'
+  const subject = `Pinloom Pro plan (${cadence})`
+  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro (${cadence}) for my studio.\n\nThanks!`
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-}
-
-function UsageMeter({ label, used, limit }: { label: string; used: number; limit: number | null }) {
-  const unlimited = limit === null
-  const pct = unlimited ? 100 : Math.min(100, Math.round((used / Math.max(1, limit)) * 100))
-  const near = !unlimited && pct >= 80
-  const valueText = unlimited ? `${used} used` : `${used} of ${limit}`
-
-  return (
-    <div className="d-meter">
-      <div className="d-meter-head">
-        <span className="d-meter-label">{label}</span>
-        <span className={cx('d-meter-value', near && 'is-near')}>
-          {valueText}
-          <span className="d-meter-tag">{unlimited ? 'Unlimited' : `${pct}%`}</span>
-        </span>
-      </div>
-      <div
-        className={cx('d-meter-track', unlimited && 'is-unlimited')}
-        role={unlimited ? undefined : 'progressbar'}
-        aria-label={unlimited ? undefined : label}
-        aria-valuemin={unlimited ? undefined : 0}
-        aria-valuemax={unlimited ? undefined : limit}
-        aria-valuenow={unlimited ? undefined : used}
-        aria-valuetext={unlimited ? undefined : valueText}
-      >
-        <span
-          className={cx('d-meter-fill', near && 'is-near', unlimited && 'is-unlimited')}
-          style={{ width: unlimited ? '100%' : `${Math.max(used > 0 ? 4 : 0, pct)}%` }}
-        />
-      </div>
-    </div>
-  )
 }
 
 function BillingPage() {
@@ -178,51 +139,90 @@ function BillingPage() {
   const { me, refreshMe, notify } = useDashboard()
 
   const initialCode = useRef<CheckoutCode | undefined>(search.checkout).current
-  const [notice, setNotice] = useState<BillingNotice | null>(() => initialNotice(initialCode))
-  const [interval, setInterval] = useState<BillingInterval>('monthly')
-  const [busyKey, setBusyKey] = useState<string | null>(null)
+  const initialWelcome = useRef<string | undefined>(search.welcome).current
+  const [notice, setNotice] = useState<BillingNotice | null>(() => initialNotice(initialCode, initialWelcome))
+  const [interval, setInterval] = useState<BillingInterval>(search.interval ?? 'annual')
+  const [busy, setBusy] = useState(false)
   const [portalBusy, setPortalBusy] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
-  const [unavailable, setUnavailable] = useState<{ plan: PaidPlanId; interval: BillingInterval } | null>(null)
-
-  // Drop the checkout flag from the URL once it has been read into state.
-  useEffect(() => {
-    if (!search.checkout) return
-    navigate({ to: '/app/billing', search: {}, replace: true })
-  }, [search.checkout, navigate])
-
-  // After a successful checkout, give the webhook a beat and refresh the plan.
-  useEffect(() => {
-    if (initialCode !== 'success') return
-    const timer = window.setTimeout(() => {
-      void refreshMe()
-    }, 3500)
-    return () => window.clearTimeout(timer)
-  }, [initialCode, refreshMe])
+  const [unavailable, setUnavailable] = useState(false)
+  const [enterpriseOpen, setEnterpriseOpen] = useState(false)
 
   const plan = normalizePlan(me.workspace.plan)
-  const planInfo = BILLING_PLANS.find((card) => card.id === plan) ?? BILLING_PLANS[0]!
+  const isActive = plan === 'pro' || plan === 'enterprise'
+  const selfHosted = me.isSelfHosted
+
+  // Clear one-shot query flags cleanly.
+  useEffect(() => {
+    if (!search.checkout && !search.welcome && !search.autostart) return
+    navigate({ to: '/app/billing', search: {}, replace: true })
+  }, [search.checkout, search.welcome, search.autostart, navigate])
+
+  // Immediately sync with Dodo Payments on return from checkout.
+  useEffect(() => {
+    if (initialCode !== 'success' || selfHosted) return
+    let cancelled = false
+    const runSync = async () => {
+      try {
+        await syncBilling()
+      } catch {
+        // Webhook handles activation if direct sync encounters a transient issue.
+      }
+      if (cancelled) return
+      const fresh = await refreshMe()
+      if (!cancelled && fresh && (normalizePlan(fresh.workspace.plan) === 'pro' || normalizePlan(fresh.workspace.plan) === 'enterprise')) {
+        setNotice({
+          tone: 'success',
+          title: 'Pinloom Pro is active',
+          body: 'Your workspace is unlocked with unlimited sites, notes, screenshots, team members, and MCP.',
+        })
+      }
+    }
+    void runSync()
+    const retry = window.setTimeout(() => void runSync(), 3500)
+    return () => {
+      cancelled = true
+      window.clearTimeout(retry)
+    }
+  }, [initialCode, refreshMe, selfHosted])
+
   const subscription = me.workspace.subscription
   const hasSubscription = Boolean(subscription && (subscription.status || subscription.currentPeriodEnd))
   const rawStatus = (subscription?.status ?? '').toLowerCase()
   const statusHealthy = rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'on_trial'
-  const statusLabel = subscriptionStatusLabel(subscription?.status)
-  const statusTone: PillTone =
-    !subscription?.status ? 'neutral' : statusHealthy ? (subscription.cancelAtPeriodEnd ? 'butter' : 'resolved') : 'coral'
+  const statusLabel = selfHosted ? 'Self-hosted (MIT)' : subscription?.status ? subscriptionStatusLabel(subscription.status) : 'Not active'
+  const statusTone: PillTone = selfHosted
+    ? 'resolved'
+    : !isActive
+      ? 'butter'
+      : statusHealthy
+        ? subscription?.cancelAtPeriodEnd
+          ? 'butter'
+          : 'resolved'
+        : 'coral'
   const periodEnd = subscription?.currentPeriodEnd ? formatDate(subscription.currentPeriodEnd) : null
-  const periodLine =
-    subscription?.status && periodEnd
+  const refundEligibleUntil = subscription?.refundEligibleUntil ? formatDate(subscription.refundEligibleUntil) : null
+  const periodLine = selfHosted
+    ? 'Running with SELF_HOSTED=true. Every Pro feature is unlocked with no billing required.'
+    : subscription?.status && periodEnd
       ? subscription.cancelAtPeriodEnd
-        ? `Cancels on ${periodEnd}. You keep access until then.`
+        ? `Cancels on ${periodEnd}. You keep full access until then.`
         : statusHealthy
           ? `Renews on ${periodEnd}.`
           : `Current period ends ${periodEnd}.`
-      : null
+      : isActive
+        ? 'Manage renewals and invoices in the Dodo Payments customer portal.'
+        : 'Activate Pro for managed hosting, or self-host Pinloom for free on your own Cloudflare account.'
 
   async function handleRefresh() {
     if (refreshing) return
     setRefreshing(true)
+    try {
+      await syncBilling()
+    } catch {
+      // Fallback to me refresh.
+    }
     const fresh = await refreshMe()
     setRefreshing(false)
     if (!fresh) {
@@ -230,14 +230,14 @@ function BillingPage() {
       return
     }
     const freshPlan = normalizePlan(fresh.workspace.plan)
-    if (freshPlan !== 'free') {
+    if (freshPlan === 'pro' || freshPlan === 'enterprise') {
       setNotice({
         tone: 'success',
-        title: 'Pro plan is active',
-        body: 'Your plan and limits are up to date.',
+        title: `${freshPlan === 'enterprise' ? 'Enterprise' : 'Pro'} plan is active`,
+        body: 'Your workspace is unlocked and ready.',
       })
     } else {
-      notify('Still on Free. If you just paid, wait a moment and refresh again.')
+      notify('Still inactive. If you just paid, wait a moment and click refresh again.')
     }
   }
 
@@ -254,77 +254,33 @@ function BillingPage() {
     }
   }
 
-  async function startCheckout(target: PaidPlanId, selectedInterval: BillingInterval) {
-    if (busyKey) return
-    const key = `${target}-${selectedInterval}`
-    setBusyKey(key)
+  async function startCheckout(selectedInterval: BillingInterval) {
+    if (busy) return
+    setBusy(true)
     setCheckoutError(null)
-    setUnavailable(null)
+    setUnavailable(false)
     try {
-      const { checkoutUrl } = await createCheckout(target, selectedInterval)
+      const { checkoutUrl } = await createCheckout('pro', selectedInterval)
       window.location.assign(checkoutUrl)
     } catch (err) {
       if (err instanceof ApiError && (err.status === 503 || err.code === 'not_configured')) {
-        setUnavailable({ plan: target, interval: selectedInterval })
+        setUnavailable(true)
       } else {
         setCheckoutError(errorMessage(err, 'We could not start checkout. Try again in a moment.'))
       }
-      setBusyKey(null)
+      setBusy(false)
     }
-  }
-
-  function renderPlanAction(card: PlanCard) {
-    if (card.id === plan) {
-      return (
-        <button type="button" className="d-btn d-btn-secondary d-plan-btn" disabled>
-          Current plan
-        </button>
-      )
-    }
-    if (card.id === 'free') {
-      return (
-        <button type="button" className="d-btn d-btn-secondary d-plan-btn" disabled>
-          Free plan
-        </button>
-      )
-    }
-
-    const target: PaidPlanId = card.id
-    const busy = busyKey === `${target}-${interval}`
-    const isUpgrade = PLAN_ORDER[target] > PLAN_ORDER[plan]
-
-    if (isUpgrade) {
-      return (
-        <button
-          type="button"
-          className="d-btn d-btn-primary d-plan-btn"
-          onClick={() => void startCheckout(target, interval)}
-          disabled={Boolean(busyKey)}
-          aria-busy={busy || undefined}
-        >
-          {busy ? <Spinner size={15} /> : <Sparkles size={15} aria-hidden="true" />}
-          <span>{busy ? 'Opening checkout...' : `Get ${card.name}`}</span>
-        </button>
-      )
-    }
-
-    return (
-      <button
-        type="button"
-        className="d-btn d-btn-secondary d-plan-btn"
-        onClick={() => void handlePortal()}
-        disabled={portalBusy || !hasSubscription}
-      >
-        <span>Switch in billing portal</span>
-      </button>
-    )
   }
 
   return (
     <div className="d-page">
       <PageHeader
         title="Billing & plan"
-        description="Manage your plan, see this month's usage, and update payment details."
+        description={
+          selfHosted
+            ? 'This is a self-hosted MIT Pinloom deployment with all Pro features unlocked.'
+            : 'Manage your Pinloom Cloud subscription, 7-day refund coverage, and payment portal.'
+        }
       />
 
       {notice ? (
@@ -342,10 +298,10 @@ function BillingPage() {
                 disabled={refreshing}
               >
                 {refreshing ? <Spinner size={14} /> : <RefreshCw size={14} aria-hidden="true" />}
-                <span>{refreshing ? 'Checking...' : 'Refresh plan status'}</span>
+                <span>{refreshing ? 'Checking...' : 'Sync plan status'}</span>
               </button>
             ) : notice.showMail ? (
-              <a href={setupMailto()} className="d-btn d-btn-primary d-btn-sm">
+              <a href={setupMailto(interval)} className="d-btn d-btn-primary d-btn-sm">
                 Email {site.email}
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
@@ -358,33 +314,39 @@ function BillingPage() {
 
       <section className="d-plan-current" aria-labelledby="current-plan-title">
         <div className="d-plan-current-main">
-          <p className="d-eyebrow">Current plan</p>
+          <p className="d-eyebrow">Current workspace status</p>
           <div className="d-plan-current-title">
-            <h2 id="current-plan-title">{planInfo.name}</h2>
+            <h2 id="current-plan-title">
+              {selfHosted ? 'Self-hosted (MIT)' : plan === 'enterprise' ? 'Enterprise' : plan === 'pro' ? 'Pro' : 'Subscription required'}
+            </h2>
             <StatusPill tone={statusTone} dot>
-              {subscription?.status ? statusLabel : 'Free forever'}
+              {statusLabel}
             </StatusPill>
           </div>
           <p className="d-plan-current-line">
-            {plan === 'free'
-              ? '$0. No card on file.'
-              : `${formatPrice(planInfo.monthly)}/month, or ${formatPrice(planInfo.annualTotal)} a year.`}
+            {selfHosted
+              ? '$0 forever · hosted on your own infrastructure.'
+              : plan === 'enterprise'
+                ? 'Custom agreement with dedicated support and billing.'
+                : plan === 'pro'
+                  ? `${formatPrice(PRO_PRICE.monthly)}/month, or ${formatPrice(PRO_PRICE.annualTotal)} a year.`
+                  : 'Pinloom Cloud has no free tier. Activate Pro ($10/mo or $70/yr) or self-host for free.'}
           </p>
-          {periodLine ? (
+          <p className="d-plan-period">
+            <CalendarDays size={14} aria-hidden="true" />
+            {periodLine}
+          </p>
+          {refundEligibleUntil ? (
             <p className="d-plan-period">
-              <CalendarDays size={14} aria-hidden="true" />
-              {periodLine}
+              <ShieldCheck size={14} aria-hidden="true" />
+              Covered by our 7-day full refund policy through <strong>{refundEligibleUntil}</strong>.{' '}
+              <Link to="/refund-policy" className="d-textlink">
+                Refund policy
+              </Link>
             </p>
-          ) : (
-            <p className="d-plan-period">
-              <CalendarDays size={14} aria-hidden="true" />
-              {plan === 'free'
-                ? 'Upgrade whenever your studio needs more room.'
-                : 'Manage renewal and payment details in the billing portal.'}
-            </p>
-          )}
+          ) : null}
           <div className="d-plan-current-actions">
-            {hasSubscription ? (
+            {hasSubscription && !selfHosted ? (
               <ActionButton
                 variant="secondary"
                 size="sm"
@@ -395,135 +357,237 @@ function BillingPage() {
                 {portalBusy ? 'Opening portal...' : 'Manage billing'}
               </ActionButton>
             ) : null}
-            {plan === 'free' ? (
-              <a href="#plans" className="d-btn d-btn-primary d-btn-sm">
-                Compare plans
-              </a>
+            {!selfHosted && !isActive ? (
+              <button
+                type="button"
+                className="d-btn d-btn-primary d-btn-sm"
+                onClick={() => void startCheckout(interval)}
+                disabled={busy}
+              >
+                {busy ? <Spinner size={14} /> : <Sparkles size={14} aria-hidden="true" />}
+                <span>{busy ? 'Opening checkout...' : 'Activate Pro'}</span>
+              </button>
+            ) : null}
+            {!selfHosted ? (
+              <button
+                type="button"
+                className="d-btn d-btn-ghost d-btn-sm"
+                onClick={() => void handleRefresh()}
+                disabled={refreshing}
+              >
+                <RefreshCw size={13} aria-hidden="true" />
+                {refreshing ? 'Syncing...' : 'Sync status'}
+              </button>
             ) : null}
           </div>
         </div>
 
-        <div className="d-plan-usage" aria-label="Plan usage">
-          <UsageMeter label="Projects" used={me.usage.projects} limit={me.limits.projects} />
-          <UsageMeter label="Notes this month" used={me.usage.notesThisMonth} limit={me.limits.notesPerMonth} />
-          <UsageMeter label="Integrations" used={me.usage.integrations} limit={me.limits.integrations} />
+        <div className="d-plan-usage" aria-label="Workspace counts">
+          <div className="d-meter">
+            <div className="d-meter-head">
+              <span className="d-meter-label">Projects</span>
+              <span className="d-meter-value">{me.usage.projects} {isActive ? '· Unlimited' : '· Inactive'}</span>
+            </div>
+          </div>
+          <div className="d-meter">
+            <div className="d-meter-head">
+              <span className="d-meter-label">Notes this month</span>
+              <span className="d-meter-value">{me.usage.notesThisMonth} {isActive ? '· Unlimited' : '· Inactive'}</span>
+            </div>
+          </div>
+          <div className="d-meter">
+            <div className="d-meter-head">
+              <span className="d-meter-label">Integrations</span>
+              <span className="d-meter-value">{me.usage.integrations} {isActive ? '· Unlimited' : '· Inactive'}</span>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section id="plans" className="d-plans" aria-labelledby="plans-title">
-        <div className="d-plans-head">
-          <div>
-            <p className="d-eyebrow">Plans</p>
-            <h2 id="plans-title">Two plans. One simple loop.</h2>
-            <p>Unlimited client reviewers on every plan. Prices in USD, taxes handled at checkout.</p>
+      {selfHosted ? (
+        <section className="d-panel" style={{ padding: '1.75rem' }}>
+          <div className="d-plan-card-top">
+            <h3>
+              <Server size={18} style={{ display: 'inline', marginRight: 8, verticalAlign: '-3px' }} aria-hidden="true" />
+              All Pro features are enabled
+            </h3>
+            <StatusPill tone="resolved">MIT Open Source</StatusPill>
           </div>
-          <div className="d-billing-toggle" role="group" aria-label="Billing interval">
-            <button
-              type="button"
-              aria-pressed={interval === 'monthly'}
-              className={cx(interval === 'monthly' && 'is-active')}
-              onClick={() => setInterval('monthly')}
-            >
-              Monthly
-            </button>
-            <button
-              type="button"
-              aria-pressed={interval === 'annual'}
-              className={cx(interval === 'annual' && 'is-active')}
-              onClick={() => setInterval('annual')}
-            >
-              Annual
-              <span>save $50</span>
-            </button>
-          </div>
-        </div>
-
-        {unavailable ? (
-          <InlineNotice
-            tone="warning"
-            title="Checkout is not open yet"
-            onDismiss={() => setUnavailable(null)}
-            action={
-              <a href={setupMailto(unavailable.plan, unavailable.interval)} className="d-btn d-btn-primary d-btn-sm">
-                Email us to set it up
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            }
-          >
-            Your studio is ready and nothing was charged. Email <strong>{site.email}</strong> and we will set up{' '}
-            Pro on {unavailable.interval === 'annual' ? 'annual' : 'monthly'}{' '}
-            billing by hand.
-          </InlineNotice>
-        ) : null}
-
-        {checkoutError ? (
-          <InlineNotice tone="error" title="Checkout did not start" onDismiss={() => setCheckoutError(null)}>
-            {checkoutError}
-          </InlineNotice>
-        ) : null}
-
-        <div className="d-plan-grid">
-          {BILLING_PLANS.map((card) => {
-            const isCurrent = card.id === plan
-            const price = interval === 'annual' ? card.annualMonthly : card.monthly
-            const billingLine =
-              card.id === 'free'
-                ? 'No card needed.'
-                : interval === 'annual'
-                  ? `$${card.annualTotal} billed once a year. Save $${card.monthly * 12 - card.annualTotal}.`
-                  : 'Billed monthly. Cancel anytime.'
-
-            return (
-              <article
-                key={card.id}
-                className={cx('d-plan-card', card.featured && 'is-featured', isCurrent && 'is-current')}
+          <p className="d-plan-blurb" style={{ marginTop: 8 }}>
+            Your instance is running in self-hosted mode. You have unlimited projects, notes, automatic screenshots,
+            team members, Composio integrations, badge removal, and remote MCP access with no payment required.
+          </p>
+        </section>
+      ) : (
+        <section id="plans" className="d-plans" aria-labelledby="plans-title">
+          <div className="d-plans-head">
+            <div>
+              <p className="d-eyebrow">Plans</p>
+              <h2 id="plans-title">Pro or Enterprise — plus free MIT self-hosting.</h2>
+              <p>Prices in USD via Dodo Payments. Every payment carries a 7-day full refund policy.</p>
+            </div>
+            <div className="d-billing-toggle" role="group" aria-label="Billing interval">
+              <button
+                type="button"
+                aria-pressed={interval === 'monthly'}
+                className={cx(interval === 'monthly' && 'is-active')}
+                onClick={() => setInterval('monthly')}
               >
-                <div className="d-plan-card-top">
-                  <h3>{card.name}</h3>
-                  {isCurrent ? (
-                    <StatusPill tone="ink">Current plan</StatusPill>
-                  ) : card.featured ? (
-                    <StatusPill tone="coral">Best value</StatusPill>
-                  ) : null}
-                </div>
-                <p className="d-plan-blurb">{card.blurb}</p>
+                Monthly
+              </button>
+              <button
+                type="button"
+                aria-pressed={interval === 'annual'}
+                className={cx(interval === 'annual' && 'is-active')}
+                onClick={() => setInterval('annual')}
+              >
+                Annual
+                <span>save $50</span>
+              </button>
+            </div>
+          </div>
 
-                <div className="d-plan-price">
-                  <span className="d-plan-amount">{formatPrice(price)}</span>
-                  <span className="d-plan-per">
-                    {card.id === 'free' ? 'forever' : interval === 'annual' ? '/ mo, billed yearly' : '/ month'}
-                  </span>
-                </div>
-                <p className="d-plan-billed">{billingLine}</p>
+          {unavailable ? (
+            <InlineNotice
+              tone="warning"
+              title="Checkout is not open yet"
+              onDismiss={() => setUnavailable(false)}
+              action={
+                <a href={setupMailto(interval)} className="d-btn d-btn-primary d-btn-sm">
+                  Email us to set it up
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              }
+            >
+              Nothing was charged. Email <strong>{site.email}</strong> and we will activate Pro on{' '}
+              {interval === 'annual' ? 'annual' : 'monthly'} billing.
+            </InlineNotice>
+          ) : null}
 
-                <div className="d-plan-action">{renderPlanAction(card)}</div>
+          {checkoutError ? (
+            <InlineNotice tone="error" title="Checkout did not start" onDismiss={() => setCheckoutError(null)}>
+              {checkoutError}
+            </InlineNotice>
+          ) : null}
 
-                <ul className="d-plan-features">
-                  {card.features.map((feature) =>
-                    feature.endsWith(':') ? (
-                      <li key={feature} className="d-plan-inherit">
-                        {feature}
-                      </li>
-                    ) : (
-                      <li key={feature}>
-                        <Check size={14} strokeWidth={2.8} aria-hidden="true" />
-                        <span>{feature}</span>
-                      </li>
-                    ),
-                  )}
-                </ul>
-              </article>
-            )
-          })}
-        </div>
+          <div className="d-plan-grid">
+            <article className={cx('d-plan-card is-featured', plan === 'pro' && 'is-current')}>
+              <div className="d-plan-card-top">
+                <h3>Pro</h3>
+                {plan === 'pro' ? (
+                  <StatusPill tone="ink">Current plan</StatusPill>
+                ) : (
+                  <StatusPill tone="coral">7-day refund</StatusPill>
+                )}
+              </div>
+              <p className="d-plan-blurb">Everything a web studio needs for client reviews.</p>
 
-        <p className="d-plans-foot">
-          Need invoices, VAT details, or a plan change?{' '}
-          <a className="d-textlink" href={setupMailto()}>
-            Email {site.email}
-          </a>
-        </p>
-      </section>
+              <div className="d-plan-price">
+                <span className="d-plan-amount">
+                  {formatPrice(interval === 'annual' ? PRO_PRICE.annualMonthly : PRO_PRICE.monthly)}
+                </span>
+                <span className="d-plan-per">{interval === 'annual' ? '/ mo, billed yearly' : '/ month'}</span>
+              </div>
+              <p className="d-plan-billed">
+                {interval === 'annual'
+                  ? `$${PRO_PRICE.annualTotal} billed once a year. Save $50.`
+                  : 'Billed monthly. Cancel anytime.'}
+              </p>
+
+              <div className="d-plan-action">
+                {plan === 'pro' ? (
+                  <button type="button" className="d-btn d-btn-secondary d-plan-btn" disabled>
+                    Current plan
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="d-btn d-btn-primary d-plan-btn"
+                    onClick={() => void startCheckout(interval)}
+                    disabled={busy}
+                    aria-busy={busy || undefined}
+                  >
+                    {busy ? <Spinner size={15} /> : <Sparkles size={15} aria-hidden="true" />}
+                    <span>{busy ? 'Opening checkout...' : 'Get Pro'}</span>
+                  </button>
+                )}
+              </div>
+
+              <ul className="d-plan-features">
+                {PRO_FEATURES.map((feature) => (
+                  <li key={feature}>
+                    <Check size={14} strokeWidth={2.8} aria-hidden="true" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+
+            <article className={cx('d-plan-card', plan === 'enterprise' && 'is-current')}>
+              <div className="d-plan-card-top">
+                <h3>Enterprise</h3>
+                <StatusPill tone="neutral">Custom</StatusPill>
+              </div>
+              <p className="d-plan-blurb">Dedicated deployments, SLAs, custom billing, and security support.</p>
+
+              <div className="d-plan-price">
+                <span className="d-plan-amount">Custom</span>
+                <span className="d-plan-per">for your team</span>
+              </div>
+              <p className="d-plan-billed">Tailored contract, DPA, and invoicing.</p>
+
+              <div className="d-plan-action">
+                <button
+                  type="button"
+                  className="d-btn d-btn-secondary d-plan-btn"
+                  onClick={() => setEnterpriseOpen(true)}
+                >
+                  <Building2 size={15} aria-hidden="true" />
+                  <span>Contact us</span>
+                </button>
+              </div>
+
+              <ul className="d-plan-features">
+                {ENTERPRISE_FEATURES.map((feature) =>
+                  feature.endsWith(':') ? (
+                    <li key={feature} className="d-plan-inherit">
+                      {feature}
+                    </li>
+                  ) : (
+                    <li key={feature}>
+                      <Check size={14} strokeWidth={2.8} aria-hidden="true" />
+                      <span>{feature}</span>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </article>
+          </div>
+
+          <div className="d-selfhost-strip">
+            <div>
+              <strong>Want Pinloom for free? Self-host it under MIT.</strong>
+              <p>Deploy the full app, widget, and remote MCP server on your own Cloudflare account with all Pro features unlocked.</p>
+            </div>
+            <Link to="/self-host" className="d-btn d-btn-secondary d-btn-sm">
+              Self-hosting guide
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <p className="d-plans-foot">
+            <Link className="d-textlink" to="/refund-policy">
+              7-day full refund policy
+            </Link>{' '}
+            · Need invoices or VAT details?{' '}
+            <a className="d-textlink" href={setupMailto()}>
+              Email {site.email}
+            </a>
+          </p>
+        </section>
+      )}
+
+      <EnterpriseContactModal open={enterpriseOpen} onClose={() => setEnterpriseOpen(false)} />
     </div>
   )
 }

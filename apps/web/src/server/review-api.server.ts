@@ -4,7 +4,7 @@ import { EMAIL_RE } from './auth.server'
 import { randomId } from './crypto.server'
 import { dbAll, dbFirst, isUniqueConstraintError, type NoteMessageRow, type NoteRow, type WorkspaceRow } from './db.server'
 import { deliverRound } from './deliveries.server'
-import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
+import { SUBSCRIPTION_REQUIRED_MESSAGE, effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
 import { env } from './env.server'
 import {
   HttpError,
@@ -437,13 +437,16 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
     const now = Date.now()
     const plan = effectivePlan(review.workspace, now)
     const limits = limitsForPlan(plan)
+    if (!limits.active) {
+      return reviewError(402, 'subscription_required', SUBSCRIPTION_REQUIRED_MESSAGE)
+    }
     if (limits.notesPerMonth !== null) {
       const usage = await getUsage(review.workspace.id, now)
       if (usage.notesThisMonth + body.notes.length > limits.notesPerMonth) {
         return reviewError(
           402,
           'plan_limit',
-          `This studio's Free plan includes ${limits.notesPerMonth} notes per month. Your notes were not saved. Ask the studio to upgrade, or try again next month.`,
+          `This workspace has reached its monthly note limit of ${limits.notesPerMonth}.`,
         )
       }
     }

@@ -1,11 +1,12 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { ArrowRight, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Sparkles, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import {
   AuthDivider,
   AuthShell,
   GoogleAuthButton,
+  OtpCodeInput,
   PasswordInput,
   oauthErrorMessage,
 } from '../components/dashboard/AuthShell'
@@ -15,9 +16,12 @@ import {
   createCheckout,
   errorMessage,
   getMe,
+  resendOtp,
   signup,
+  verifyOtp,
   type BillingInterval,
 } from '../lib/dashboard-client'
+import { PRO_PRICE } from '../lib/pricing'
 import { buildHead } from '../lib/seo'
 
 type AuthSearch = {
@@ -30,9 +34,9 @@ type AuthSearch = {
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
   const requestedPlan = typeof search.plan === 'string' ? search.plan.toLowerCase() : ''
-  const plan = requestedPlan === 'pro' || requestedPlan === 'studio' || requestedPlan === 'agency' ? ('pro' as const) : undefined
-  const interval =
-    search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
+  const plan =
+    requestedPlan === 'pro' || requestedPlan === 'studio' || requestedPlan === 'agency' ? ('pro' as const) : undefined
+  const interval = search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
   const invite =
     typeof search.invite === 'string' && search.invite.trim() && search.invite.trim().length <= 200
       ? search.invite.trim()
@@ -54,16 +58,12 @@ export const Route = createFileRoute('/signup')({
     buildHead({
       title: 'Create an account | Pinloom',
       description:
-        'Create a free Pinloom account for one live site, 20 notes a month, unlimited client reviewers, one integration, and AI-ready fix packets.',
+        'Create your Pinloom account for Pro ($10/mo or $70/yr with a 7-day refund policy) — or self-host for free under MIT.',
       path: '/signup',
       robots: 'noindex, follow',
     }),
   component: SignupPage,
 })
-
-const PLAN_SUMMARY: Record<'pro', { name: string; monthly: number; annualMonthly: string; annualTotal: number }> = {
-  pro: { name: 'Pro', monthly: 10, annualMonthly: (70 / 12).toFixed(2), annualTotal: 70 },
-}
 
 function SignupPage() {
   const navigate = useNavigate()
@@ -71,6 +71,7 @@ function SignupPage() {
   const nameId = useId()
   const emailId = useId()
   const passwordId = useId()
+  const codeId = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
@@ -78,6 +79,11 @@ function SignupPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState(search.email ?? '')
   const [password, setPassword] = useState('')
+  const [interval, setInterval] = useState<BillingInterval>(search.interval ?? 'annual')
+  const [step, setStep] = useState<'form' | 'verify'>('form')
+  const [otpCode, setOtpCode] = useState('')
+  const [cooldown, setCooldown] = useState(0)
+  const [notice, setNotice] = useState<string | null>(null)
   const [nameError, setNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
@@ -95,9 +101,7 @@ function SignupPage() {
           navigate({ to: '/app', replace: true })
         }
       })
-      .catch(() => {
-        // Unauthenticated visitors stay on the sign-up form.
-      })
+      .catch(() => {})
     return () => {
       cancelled = true
     }
@@ -112,11 +116,14 @@ function SignupPage() {
     if (next) setFormError(next)
   }, [search.oauth_error])
 
-  const inviteToken = search.invite
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = window.setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [cooldown])
 
-  const selectedPlan = search.plan
-  const interval: BillingInterval = search.interval ?? 'monthly'
-  const planInfo = selectedPlan ? PLAN_SUMMARY[selectedPlan] : null
+  const inviteToken = search.invite
+  const isPaidFlow = !inviteToken
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -148,23 +155,51 @@ function SignupPage() {
     setSubmitting(true)
     try {
       await signup({ name: cleanName, email: email.trim(), password, ...(inviteToken ? { inviteToken } : {}) })
+      setStep('verify')
+      setNotice(`We sent a 6-digit verification code to ${email.trim()}.`)
+      setCooldown(45)
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setFormError('That email already has a Pinloom account. Sign in instead, or use another email.')
       } else {
         setFormError(errorMessage(error, 'We could not create your account. Try again.'))
       }
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  async function handleVerify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting) return
+    if (!/^\d{6}$/.test(otpCode)) {
+      setFormError('Enter the 6-digit verification code from your email.')
+      return
+    }
+    setFormError(null)
+    setSubmitting(true)
+
+    let verifiedResult: { inviteApplied?: boolean; isSelfHosted?: boolean }
+    try {
+      verifiedResult = await verifyOtp({
+        email: email.trim(),
+        code: otpCode,
+        purpose: 'signup_verify',
+        ...(inviteToken ? { inviteToken } : {}),
+      })
+    } catch (error) {
+      setFormError(errorMessage(error, 'That verification code is incorrect or expired.'))
       setSubmitting(false)
       return
     }
 
-    if (!selectedPlan || inviteToken) {
+    if (verifiedResult.inviteApplied || verifiedResult.isSelfHosted || inviteToken) {
       navigate({ to: '/app', replace: true })
       return
     }
 
     try {
-      const { checkoutUrl } = await createCheckout(selectedPlan, interval)
+      const { checkoutUrl } = await createCheckout('pro', interval)
       window.location.assign(checkoutUrl)
     } catch (error) {
       const unavailable = error instanceof ApiError && (error.status === 503 || error.code === 'not_configured')
@@ -176,37 +211,141 @@ function SignupPage() {
     }
   }
 
+  async function handleResend() {
+    if (cooldown > 0) return
+    setFormError(null)
+    try {
+      await resendOtp({ email: email.trim(), purpose: 'signup_verify' })
+      setNotice(`We sent a new 6-digit verification code to ${email.trim()}.`)
+      setCooldown(45)
+    } catch (error) {
+      setFormError(errorMessage(error, 'Please wait a moment before requesting a new code.'))
+    }
+  }
+
   const switchSearch = {
-    ...(selectedPlan ? { plan: selectedPlan } : {}),
-    ...(search.interval ? { interval: search.interval } : {}),
+    ...(search.plan ? { plan: search.plan } : {}),
+    ...(interval ? { interval } : {}),
     ...(inviteToken ? { invite: inviteToken } : {}),
     ...(search.email ? { email: search.email } : {}),
   }
 
+  if (step === 'verify') {
+    return (
+      <AuthShell
+        title="Verify your email"
+        subtitle={`Enter the 6-digit code we emailed to ${email.trim()} to activate your account.`}
+        footer={
+          <p>
+            Need to change your email?{' '}
+            <button
+              type="button"
+              className="auth-link-btn"
+              onClick={() => {
+                setStep('form')
+                setOtpCode('')
+                setFormError(null)
+                setNotice(null)
+              }}
+            >
+              Go back
+            </button>
+          </p>
+        }
+      >
+        <form className="auth-form" onSubmit={handleVerify} noValidate>
+          {notice ? (
+            <div className="auth-notice-ok" role="status">
+              <CheckCircle2 size={16} aria-hidden="true" />
+              <span>{notice}</span>
+            </div>
+          ) : null}
+          {formError ? (
+            <div className="auth-alert" role="alert">
+              <TriangleAlert size={16} aria-hidden="true" />
+              <span>{formError}</span>
+            </div>
+          ) : null}
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor={codeId}>
+              6-digit verification code
+            </label>
+            <OtpCodeInput
+              id={codeId}
+              value={otpCode}
+              onChange={(val) => {
+                setOtpCode(val)
+                if (formError) setFormError(null)
+              }}
+              disabled={submitting}
+            />
+            <p className="auth-hint">Code expires in 10 minutes. Check spam or promotions if you don’t see it.</p>
+          </div>
+
+          <button type="submit" className="d-btn d-btn-primary auth-submit" disabled={submitting}>
+            <span>
+              {submitting
+                ? 'Verifying...'
+                : inviteToken
+                  ? 'Verify & join workspace'
+                  : 'Verify & continue to checkout'}
+            </span>
+            {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
+          </button>
+
+          <div className="auth-otp-meta">
+            <button type="button" className="auth-link-btn" onClick={() => void handleResend()} disabled={cooldown > 0}>
+              {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
+            </button>
+          </div>
+        </form>
+      </AuthShell>
+    )
+  }
+
   return (
     <AuthShell
-      title={inviteToken ? 'Join your team' : 'Create an account'}
+      title={inviteToken ? 'Join your team' : 'Create your Pinloom account'}
       subtitle={
         inviteToken
-          ? 'Create your account with the invited email and you will land in your team workspace right after.'
-          : 'Start free with one site, or pick a paid plan and check out right after signup.'
+          ? 'Verify your invited email and you will land in your team workspace right after.'
+          : 'Pro Cloud includes unlimited sites, notes, screenshots, team members, and MCP. Or self-host free under MIT.'
       }
       notice={
-        planInfo && selectedPlan ? (
+        isPaidFlow ? (
           <div className="auth-plan">
             <span className="auth-plan-icon" aria-hidden="true">
               <Sparkles size={15} />
             </span>
             <div className="auth-plan-text">
               <strong>
-                {planInfo.name} plan selected
+                Pro plan selected
                 <span className="auth-plan-price">
                   {interval === 'annual'
-                    ? `$${planInfo.annualMonthly}/mo, billed $${planInfo.annualTotal} yearly`
-                    : `$${planInfo.monthly}/month`}
+                    ? `$${PRO_PRICE.annualMonthly.toFixed(2)}/mo · $${PRO_PRICE.annualTotal}/yr`
+                    : `$${PRO_PRICE.monthly}/month`}
                 </span>
               </strong>
-              <span>Checkout opens right after your account is created. Cancel anytime.</span>
+              <span>7-day full refund policy from payment. Checkout opens via Dodo Payments right after verification.</span>
+              <div className="auth-interval-toggle" role="group" aria-label="Billing interval">
+                <button
+                  type="button"
+                  aria-pressed={interval === 'monthly'}
+                  className={cx(interval === 'monthly' && 'is-active')}
+                  onClick={() => setInterval('monthly')}
+                >
+                  Monthly ($10)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={interval === 'annual'}
+                  className={cx(interval === 'annual' && 'is-active')}
+                  onClick={() => setInterval('annual')}
+                >
+                  Annual ($70 · save $50)
+                </button>
+              </div>
             </div>
           </div>
         ) : undefined
@@ -231,8 +370,8 @@ function SignupPage() {
         <GoogleAuthButton
           mode="signup"
           invite={inviteToken}
-          plan={selectedPlan}
-          interval={search.interval}
+          plan={isPaidFlow ? 'pro' : undefined}
+          interval={isPaidFlow ? interval : undefined}
           disabled={submitting}
         />
         <AuthDivider label="or sign up with email" />
@@ -326,7 +465,7 @@ function SignupPage() {
             </p>
           ) : (
             <p id={`${passwordId}-hint`} className="auth-hint">
-              Use 8 or more characters.
+              We’ll email a 6-digit code to verify your address.
             </p>
           )}
         </div>
@@ -337,21 +476,17 @@ function SignupPage() {
           disabled={submitting}
           aria-busy={submitting || undefined}
         >
-          <span>
-            {submitting
-              ? 'Creating account...'
-              : inviteToken
-                ? 'Create account and join'
-                : selectedPlan
-                  ? 'Create account and continue'
-                  : 'Create account'}
-          </span>
+          <span>{submitting ? 'Sending verification code...' : 'Continue with email'}</span>
           {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
         </button>
 
         <p className="auth-terms">
-          By creating an account you agree to the <Link to="/terms">terms</Link> and{' '}
-          <Link to="/privacy">privacy policy</Link>.
+          Want to self-host for free?{' '}
+          <Link to="/self-host" className="auth-link">
+            Read the MIT guide
+          </Link>
+          . By continuing you agree to the <Link to="/terms">terms</Link>,{' '}
+          <Link to="/refund-policy">7-day refund policy</Link>, and <Link to="/privacy">privacy policy</Link>.
         </p>
       </form>
     </AuthShell>

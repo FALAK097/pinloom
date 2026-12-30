@@ -1,10 +1,15 @@
 import { z } from 'zod'
 
 import { emailSchema, getSession, requireSession, type SessionContext } from './auth.server'
-import { sendComposioGmail } from './composio.server'
 import { randomId, randomToken } from './crypto.server'
 import { dbAll, dbFirst, dbRun, type WorkspaceRow } from './db.server'
-import { effectivePlan, limitsForPlan, planLimit, type Limits, type PlanTier } from './entitlements.server'
+import {
+  inviteAcceptedEmail,
+  memberRemovedEmail,
+  workspaceInviteEmail,
+} from './email-templates.server'
+import { sendPlatformEmail } from './email.server'
+import { effectivePlan, isPlanActive, limitsForPlan, planLimit, type Limits, type PlanTier } from './entitlements.server'
 import { env, getAppUrl } from './env.server'
 import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResponse } from './http.server'
 
@@ -87,60 +92,6 @@ function toTeamInvite(row: InviteRow, now: number, includeUrl: boolean) {
   }
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function shortDate(timestamp: number): string {
-  try {
-    return new Date(timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-  } catch {
-    return 'soon'
-  }
-}
-
-function inviteEmailCopy(input: {
-  to: string
-  workspaceName: string
-  inviterName: string
-  role: InviteRole
-  url: string
-  expiresAt: number
-}) {
-  const roleLabel = input.role === 'ADMIN' ? 'an admin' : 'a member'
-  const expires = shortDate(input.expiresAt)
-  const subject = `${input.inviterName} invited you to ${input.workspaceName} on Pinloom`
-  const text = [
-    'Hi,',
-    '',
-    `${input.inviterName} invited you to join ${input.workspaceName} on Pinloom as ${roleLabel}.`,
-    '',
-    'Accept the invite:',
-    input.url,
-    '',
-    `This invite expires on ${expires}. Use ${input.to} when you create your account or sign in.`,
-    '',
-    'If you were not expecting this invite, you can ignore this email.',
-  ].join('\n')
-  const html = `<!doctype html>
-<html><body style="margin:0;padding:24px;background:#F5F5F4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#141312;">
-  <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E5E2DF;border-radius:16px;padding:24px;">
-    <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#504B46;">Pinloom</p>
-    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.2;">Join ${escapeHtml(input.workspaceName)} on Pinloom</h1>
-    <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">${escapeHtml(input.inviterName)} invited you to join ${escapeHtml(input.workspaceName)} as ${roleLabel}. You will share the inbox, projects, and integrations with the rest of the team.</p>
-    <a href="${escapeHtml(input.url)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:#E54D2E;color:#FFFFFF;font-weight:600;text-decoration:none;border:1px solid #E54D2E;">Accept invite</a>
-    <p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#504B46;">This invite expires on ${escapeHtml(expires)}. Use ${escapeHtml(input.to)} when you create your account or sign in.</p>
-    <p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#504B46;">Or paste this link into your browser:<br /><span style="word-break:break-all;">${escapeHtml(input.url)}</span></p>
-  </div>
-</body></html>`
-  return { subject, text, html }
-}
-
 async function sendInviteEmail(input: {
   workspaceId: string
   to: string
@@ -150,27 +101,17 @@ async function sendInviteEmail(input: {
   url: string
   expiresAt: number
 }): Promise<boolean> {
-  const { subject, text, html } = inviteEmailCopy(input)
-  const apiKey = env.RESEND_API_KEY?.trim()
-  const from = env.EMAIL_FROM?.trim()
-  if (apiKey && from) {
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({ from, to: [input.to], subject, html, text }),
-        signal: AbortSignal.timeout(10_000),
-      })
-      if (response.ok) return true
-    } catch {
-      // Fall through to Composio Gmail when Resend is unavailable.
-    }
-  }
-  const composio = await sendComposioGmail(env, input.workspaceId, { to: input.to, subject, text })
-  return composio.ok
+  const { subject, text, html } = workspaceInviteEmail(input)
+  const result = await sendPlatformEmail(env, {
+    to: input.to,
+    subject,
+    html,
+    text,
+    template: 'workspace_invite',
+    workspaceId: input.workspaceId,
+    allowComposioFallback: true,
+  })
+  return result.ok
 }
 
 type TeamContext = {
@@ -261,8 +202,8 @@ const createInviteSchema = z.object({
 
 export async function createInvite(request: Request): Promise<Response> {
   return withTeam(request, async ({ session, workspace, plan, canManage, now }) => {
-    if (plan !== 'PRO') {
-      throw planLimit('Team members and a shared inbox are included in Pro. Upgrade to invite teammates.')
+    if (!isPlanActive(plan)) {
+      throw planLimit('Team members and a shared inbox are included in Pro ($10/mo or $70/yr). Activate Pro or self-host for free under MIT.')
     }
     requireManager({ canManage })
 
@@ -420,6 +361,26 @@ export async function removeMember(request: Request, memberId: string): Promise<
         workspace.id,
       ),
     ])
+
+    try {
+      const content = memberRemovedEmail({
+        memberName: target.name,
+        workspaceName: workspace.name,
+        appUrl: getAppUrl(),
+      })
+      await sendPlatformEmail(env, {
+        to: target.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: 'member_removed',
+        userId: target.user_id,
+        workspaceId: workspace.id,
+      })
+    } catch {
+      // Non-fatal notification failure.
+    }
+
     return jsonResponse({ ok: true })
   })
 }
@@ -515,6 +476,43 @@ export async function acceptInvite(request: Request, token: string): Promise<Res
         session.tokenHash,
       ),
     ])
+
+    try {
+      const notifyTarget = row.invited_by
+        ? await dbFirst<{ id: string; name: string; email: string }>(
+            'SELECT id, name, email FROM users WHERE id = ?',
+            row.invited_by,
+          )
+        : await dbFirst<{ id: string; name: string; email: string }>(
+            `SELECT u.id, u.name, u.email FROM workspace_members m
+             JOIN users u ON u.id = m.user_id
+             WHERE m.workspace_id = ? AND UPPER(m.role) = 'OWNER'
+             LIMIT 1`,
+            row.workspace_id,
+          )
+      if (notifyTarget) {
+        const content = inviteAcceptedEmail({
+          inviterName: notifyTarget.name,
+          memberName: session.user.name,
+          memberEmail: session.user.email,
+          workspaceName: row.workspace_name,
+          role,
+          appUrl: getAppUrl(),
+        })
+        await sendPlatformEmail(env, {
+          to: notifyTarget.email,
+          subject: content.subject,
+          html: content.html,
+          text: content.text,
+          template: 'invite_accepted',
+          userId: notifyTarget.id,
+          workspaceId: row.workspace_id,
+          idempotencyKey: `invite_accepted:${row.id}`,
+        })
+      }
+    } catch {
+      // Non-fatal notification failure.
+    }
 
     return jsonResponse({
       workspaceId: row.workspace_id,

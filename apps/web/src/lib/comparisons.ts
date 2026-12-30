@@ -45,7 +45,7 @@ export type Comparison = {
   checked: string
 }
 
-const checked = '29 December 2026'
+const checked = '30 December 2026'
 
 export const comparisonCategories: Array<{ id: 'all' | ComparisonCategory; label: string }> = [
   { id: 'all', label: 'All comparisons' },
@@ -101,7 +101,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'MCP server and CLI',
       },
       {
@@ -116,7 +116,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Free, then Pro $35/mo or $29/mo billed yearly',
       },
     ],
@@ -143,7 +143,7 @@ export const comparisons: Array<Comparison> = [
     faqs: [
       {
         q: 'Is Pinloom a cheaper alternative to Pastel?',
-        a: 'Yes. Pinloom offers a free-forever plan and flat Pro pricing at $10/mo ($70/yr) for unlimited sites, notes, screenshots, team members, and integrations. Pastel Pro starts at $29/mo billed yearly ($35/mo monthly) for two users and three canvases.',
+        a: 'Yes. Pinloom Cloud Pro is $10/mo ($70/yr, backed by a 7-day full refund policy) for unlimited sites, notes, screenshots, team members, and integrations — or $0 when self-hosted under MIT. Pastel Pro starts at $29/mo billed yearly ($35/mo monthly) for two users and three canvases.',
       },
       {
         q: 'Do clients need an account to review sites in Pinloom or Pastel?',
@@ -175,7 +175,7 @@ export const comparisons: Array<Comparison> = [
     metaDescription:
       'Compare Pinloom vs Marker.io: flat $10/mo ($70/yr) Pro vs $39/mo Starter, MIT open source, zero client logins, and AI fix packets with MCP access.',
     answerSummary:
-      'Choose Pinloom over Marker.io for a lightweight, MIT open-source review loop on live client sites without monitoring suites or built-in tracker overhead. Pinloom is free forever or $10/mo ($70/yr) flat, while Marker.io Starter costs $39/mo yearly ($59 monthly) per team. Pick Marker.io for native Jira or Linear routing, session replay, and website audits.',
+      'Choose Pinloom over Marker.io for a lightweight, MIT open-source review loop on live client sites without monitoring suites or built-in tracker overhead. Pinloom Cloud Pro is $10/mo ($70/yr) with a 7-day refund policy (or $0 self-hosted under MIT), while Marker.io Starter costs $39/mo yearly ($59 monthly) per team. Pick Marker.io for native Jira or Linear routing, session replay, and website audits.',
     title: 'Pinloom vs Marker.io',
     lede: 'Marker.io is a polished feedback and issue-routing platform for product teams and agencies. Pinloom is a smaller, open-source layer for web studios that want pins, a tidy inbox, and an agent-ready fix packet.',
     rows: [
@@ -211,7 +211,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'MCP server on every plan',
       },
       {
@@ -226,7 +226,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Starter $39/mo or $59/mo monthly, billed per team',
       },
     ],
@@ -245,7 +245,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         title: 'Simple studio pricing',
-        body: 'Start free. Pro is $10 a month, or $70 billed yearly, with unlimited sites, notes, screenshots and integrations. Client reviewers never need a paid seat.',
+        body: 'Cloud Pro is $10 a month (or $70 billed yearly) with a 7-day full refund policy, unlimited sites, notes, screenshots and integrations — or self-host for $0 under MIT. Client reviewers never need a paid seat.',
       },
     ],
     fairTake:
@@ -253,7 +253,7 @@ export const comparisons: Array<Comparison> = [
     faqs: [
       {
         q: 'How does Pinloom pricing compare to Marker.io?',
-        a: 'Pinloom has a free-forever plan and flat Pro pricing at $10/mo ($70/yr) with unlimited sites, notes, screenshots, and integrations. Marker.io starts at $39/mo billed yearly ($59/mo monthly) per team.',
+        a: 'Pinloom Cloud Pro is flat at $10/mo ($70/yr, 7-day refund policy) with unlimited sites, notes, screenshots, and integrations — or self-host free under MIT. Marker.io starts at $39/mo billed yearly ($59/mo monthly) per team.',
       },
       {
         q: 'Do clients need logins to submit feedback in Pinloom or Marker.io?',
@@ -285,7 +285,7 @@ export const comparisons: Array<Comparison> = [
     metaDescription:
       'Compare Pinloom vs BugHerd: flat $10/mo ($70/yr) Pro vs $42/mo yearly, MIT open source, zero client logins, and structured AI fix packets via MCP.',
     answerSummary:
-      'Choose Pinloom over BugHerd for a calm inbox and structured fix packets instead of grooming a kanban board. Pinloom costs $10/mo ($70/yr) flat after a free plan, with MIT source code and Cloudflare self-hosting. BugHerd starts at $42/mo yearly ($50 monthly) per team and suits agencies needing kanban tasks, video feedback, session replays, and console logs.',
+      'Choose Pinloom over BugHerd for a calm inbox and structured fix packets instead of grooming a kanban board. Pinloom Cloud Pro costs $10/mo ($70/yr) flat with a 7-day refund policy, or $0 self-hosted under MIT on Cloudflare. BugHerd starts at $42/mo yearly ($50 monthly) per team and suits agencies needing kanban tasks, video feedback, session replays, and console logs.',
     title: 'Pinloom vs BugHerd',
     lede: 'BugHerd is a full visual feedback and bug tracking board for websites, with screenshots, session replays, and team seats. Pinloom is a lighter, open-source review layer for studios that want a simple client link and a clean fix packet.',
     rows: [
@@ -321,7 +321,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'MCP server in beta',
       },
       {
@@ -336,7 +336,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'From $42/mo or $50/mo monthly, billed per team',
       },
     ],
@@ -363,7 +363,7 @@ export const comparisons: Array<Comparison> = [
     faqs: [
       {
         q: 'Is Pinloom more affordable than BugHerd for small studios?',
-        a: 'Yes. Pinloom starts free forever and Pro is $10/mo ($70/yr) flat for your studio, with client reviewers always free. BugHerd starts at $42/mo billed yearly ($50/mo monthly) per team.',
+        a: 'Yes. Pinloom Cloud Pro is $10/mo ($70/yr) flat with a 7-day refund policy (or $0 self-hosted under MIT), and client reviewers are always free. BugHerd starts at $42/mo billed yearly ($50/mo monthly) per team.',
       },
       {
         q: 'Do clients need an account to leave pinned notes?',
@@ -389,13 +389,13 @@ export const comparisons: Array<Comparison> = [
     slug: 'markup-io',
     name: 'Markup.io',
     category: 'visual',
-    summary: 'Open-source live site pins with a free-forever plan and built-in MCP handoff.',
+    summary: 'Open-source live site pins with $0 MIT self-hosting and built-in MCP handoff.',
     priceSummary: 'Markup.io Pro starts around $79/mo',
-    metaTitle: 'Pinloom vs Markup.io (2026): Free & Open-Source Option',
+    metaTitle: 'Pinloom vs Markup.io (2026): Open-Source Alternative',
     metaDescription:
-      'Compare Pinloom vs Markup.io: $10/mo ($70/yr) Pro vs ~$79/mo, MIT open source, free-forever tier, zero client logins, and AI fix packets over MCP.',
+      'Compare Pinloom vs Markup.io: $10/mo Cloud Pro (7-day refund) or $0 MIT self-host vs ~$79/mo, zero client logins, and AI fix packets over MCP.',
     answerSummary:
-      'Choose Pinloom over Markup.io for live client websites when you want CSS selectors, element HTML, and flat $10/mo ($70/yr) Pro pricing instead of Pro plans around $79/mo. Pinloom includes a free-forever plan (1 site, 20 notes/mo), MIT self-hosting on Cloudflare, and MCP handoff. Pick Markup.io for PDFs, images, and timestamped videos.',
+      'Choose Pinloom over Markup.io for live client websites when you want CSS selectors, element HTML, and flat $10/mo ($70/yr) Pro pricing instead of Pro plans around $79/mo. Pinloom Cloud Pro offers a 7-day full refund policy, and the MIT codebase self-hosts free on Cloudflare with MCP handoff included. Pick Markup.io for PDFs, images, and timestamped videos.',
     title: 'Pinloom vs Markup.io',
     lede: 'Markup.io is a widely used commenting tool covering websites, PDFs, images, and videos. Pinloom focuses strictly on live client websites — one deferred script tag, flat $10/mo Pro pricing, MIT source code, and agent-ready fix packets.',
     rows: [
@@ -405,8 +405,8 @@ export const comparisons: Array<Comparison> = [
         them: 'Multi-asset creative review across websites, PDFs, video',
       },
       {
-        label: 'Free plan',
-        pinloom: 'Free forever: 1 site, 20 notes/mo, 1 integration',
+        label: 'Free / self-hosted option',
+        pinloom: '$0 forever when self-hosted (MIT) on Cloudflare',
         them: 'Restricted free tier / trial limits',
       },
       {
@@ -421,7 +421,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'Limited native developer handoff',
       },
       {
@@ -441,7 +441,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Pro plans typically start around $79/mo',
       },
     ],
@@ -467,8 +467,8 @@ export const comparisons: Array<Comparison> = [
       'If your team needs video timestamp commenting and PDF markup alongside websites, Markup.io is worth evaluating. Choose Pinloom when your reviews live on websites and you want clean code handoffs at a fraction of the price.',
     faqs: [
       {
-        q: 'Is there a free-forever Markup.io alternative for live websites?',
-        a: 'Yes. Pinloom includes a free-forever plan covering 1 site, 20 notes/mo, 1 integration, and unlimited client reviewers. Markup.io limits its free tier, and its Pro plans typically start around $79/mo compared to Pinloom Pro at $10/mo ($70/yr).',
+        q: 'Is there a free self-hosted Markup.io alternative for live websites?',
+        a: 'Yes. Pinloom is MIT open source and free forever when self-hosted on Cloudflare with all Pro features unlocked. Managed Pinloom Cloud Pro is $10/mo ($70/yr, 7-day refund policy) vs Markup.io Pro starting around $79/mo.',
       },
       {
         q: 'Do clients need an account to pin notes on a website?',
@@ -476,7 +476,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Can I self-host Pinloom and connect AI coding agents?',
-        a: 'Yes. Unlike closed-source Markup.io, Pinloom is MIT licensed and runs on Cloudflare Workers, D1, R2, and KV. Every plan creates markdown fix packets, and Pro connects agents to 5 tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Unlike closed-source Markup.io, Pinloom is MIT licensed and runs on Cloudflare Workers, D1, R2, and KV. Cloud Pro and self-hosted MIT instances include markdown fix packets and 5 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -526,7 +526,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'Standard ticket exports',
       },
       {
@@ -541,7 +541,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr flat',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Paid tiers priced per user',
       },
     ],
@@ -568,7 +568,7 @@ export const comparisons: Array<Comparison> = [
     faqs: [
       {
         q: 'How does Pinloom pricing differ from Ruttl?',
-        a: 'Pinloom is free forever for 1 active site, then $10/mo ($70/yr) flat on Pro covering unlimited sites, notes, screenshots, and teammates. Ruttl prices its paid plans per user.',
+        a: 'Pinloom Cloud Pro is $10/mo ($70/yr) flat with a 7-day refund policy covering unlimited sites, notes, screenshots, and teammates — or $0 when self-hosted under MIT. Ruttl prices its paid plans per user.',
       },
       {
         q: 'Why use a Shadow DOM script instead of a web proxy?',
@@ -576,7 +576,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Is Pinloom open source and ready for AI agent workflows?',
-        a: 'Yes. Pinloom is MIT licensed and self-hostable on Cloudflare, whereas Ruttl is closed source with standard ticket exports. Pinloom builds markdown fix packets on every plan and offers 5 MCP tools on Pro at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Pinloom is MIT licensed and self-hostable on Cloudflare, whereas Ruttl is closed source with standard ticket exports. Pinloom builds markdown fix packets and offers 5 MCP tools on Cloud Pro and self-hosted MIT at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -600,7 +600,7 @@ export const comparisons: Array<Comparison> = [
     metaDescription:
       'Compare Pinloom vs Agentation: live client review links, studio inbox, $10/mo ($70/yr) Pro, MIT open source, zero client logins, and MCP handoff.',
     answerSummary:
-      'Choose Agentation when a developer only needs a local desktop toolbar for free internal use. Choose Pinloom when clients must leave feedback on live websites without accounts, delivered to a studio inbox via email, Slack, or Google Chat. Pinloom is MIT licensed, free forever for one site, or $10/mo ($70/yr) on Pro.',
+      'Choose Agentation when a developer only needs a local desktop toolbar for free internal use. Choose Pinloom when clients must leave feedback on live websites without accounts, delivered to a studio inbox via email, Slack, or Google Chat. Pinloom is MIT licensed, $0 when self-hosted on Cloudflare, or $10/mo ($70/yr, 7-day refund) on Cloud Pro.',
     title: 'Pinloom vs Agentation',
     lede: 'Agentation is a neat toolbar for developers annotating their own app and handing notes to an AI agent. Pinloom is for the other half: sending a client a link, collecting their notes on the live site, and delivering the result to your studio. They work well side by side.',
     rows: [
@@ -626,7 +626,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Agent-ready output',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'Markdown, MCP, webhooks, and schema',
       },
       {
@@ -641,7 +641,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Free for internal use',
       },
     ],
@@ -694,15 +694,15 @@ export const comparisons: Array<Comparison> = [
     slug: 'feedbucket',
     name: 'Feedbucket',
     category: 'visual',
-    summary: 'Free-forever plan, MIT open source, and clean agent fix packets out of the box.',
+    summary: '$0 MIT self-hosting, flat $10/mo Cloud Pro, and clean agent fix packets.',
     priceSummary: 'Feedbucket Pro starts at $49/mo',
-    metaTitle: 'Pinloom vs Feedbucket (2026): Free-Plan Site Alternative',
+    metaTitle: 'Pinloom vs Feedbucket (2026): Open-Source Alternative',
     metaDescription:
-      'Compare Pinloom vs Feedbucket: free-forever plan and $10/mo ($70/yr) Pro vs $49/mo, MIT open source, zero client logins, and AI fix packets/MCP.',
+      'Compare Pinloom vs Feedbucket: $10/mo ($70/yr) Cloud Pro or $0 MIT self-host vs $49/mo, zero client logins, 7-day refund, and MCP handoff.',
     answerSummary:
-      'Choose Pinloom over Feedbucket for a free-forever plan, MIT self-hosting, and flat $10/mo ($70/yr) Pro pricing built around markdown fix packets. Feedbucket offers only a 14-day trial before Pro at $49/mo and Business at $89/mo, and fits best when video feedback, annotated screenshots, and deep project management sync are your top priorities.',
+      'Choose Pinloom over Feedbucket for $0 MIT self-hosting and flat $10/mo ($70/yr) Cloud Pro pricing (7-day refund) built around markdown fix packets. Feedbucket offers only a 14-day trial before Pro at $49/mo and Business at $89/mo, and fits best when video feedback, annotated screenshots, and deep project management sync are your top priorities.',
     title: 'Pinloom vs Feedbucket',
-    lede: 'Feedbucket is a tidy website feedback tool with screenshot and video notes, a 14-day trial, and a long list of project management integrations. Pinloom is open source, has a free plan, and is built around one script tag and a fix packet for your agent.',
+    lede: 'Feedbucket is a tidy website feedback tool with screenshot and video notes, a 14-day trial, and a long list of project management integrations. Pinloom is MIT open source ($0 self-hosted, $10/mo Cloud Pro with 7-day refunds) built around one script tag and a fix packet for your agent.',
     rows: [
       {
         label: 'Best for',
@@ -710,8 +710,8 @@ export const comparisons: Array<Comparison> = [
         them: 'Agencies that want screenshot and video feedback with PM tool sync',
       },
       {
-        label: 'Free plan',
-        pinloom: 'Yes, free forever',
+        label: 'Free / self-hosted option',
+        pinloom: '$0 forever when self-hosted (MIT)',
         them: 'No, 14-day free trial',
       },
       {
@@ -731,7 +731,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'MCP connector on every plan',
       },
       {
@@ -746,14 +746,14 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Pro $49/mo, Business $89/mo',
       },
     ],
     reasons: [
       {
-        title: 'Start free',
-        body: 'Pinloom Free covers one active site, about 20 notes a month, one integration, and unlimited client reviewers. Feedbucket starts with a 14-day trial.',
+        title: 'Self-host free or Cloud Pro',
+        body: 'Deploy Pinloom on Cloudflare for $0 forever under MIT, or use managed Cloud Pro ($10/mo, 7-day full refund policy) with unlimited sites and reviewers.',
       },
       {
         title: 'Open source and self-hostable',
@@ -769,11 +769,11 @@ export const comparisons: Array<Comparison> = [
       },
     ],
     fairTake:
-      'If screenshot and video capture plus deep project management sync matter most, Feedbucket is worth a look. If you want a light, open review loop with a free plan and a clean agent handoff, start with Pinloom.',
+      'If screenshot and video capture plus deep project management sync matter most, Feedbucket is worth a look. If you want a light, open review loop with $0 self-hosting or $10/mo Cloud Pro and a clean agent handoff, choose Pinloom.',
     faqs: [
       {
-        q: 'Does Pinloom offer a free plan unlike Feedbucket?',
-        a: 'Yes. Pinloom Free covers 1 active site, about 20 notes/mo, 1 integration, and unlimited client reviewers forever, and Pro is $10/mo ($70/yr). Feedbucket has a 14-day free trial before Pro at $49/mo and Business at $89/mo.',
+        q: 'Can I use Pinloom for free unlike Feedbucket?',
+        a: 'Yes — by self-hosting Pinloom’s MIT codebase on your own Cloudflare account for $0 with all Pro features unlocked. Managed Pinloom Cloud Pro is $10/mo ($70/yr) with a 7-day refund policy, vs Feedbucket Pro at $49/mo.',
       },
       {
         q: 'Do clients need an account in Pinloom or Feedbucket?',
@@ -781,7 +781,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'How do open source and MCP support compare?',
-        a: 'Pinloom is MIT licensed and self-hostable on Cloudflare, whereas Feedbucket is closed source. Feedbucket includes an MCP connector on every plan; Pinloom includes fix packets on every plan and a 5-tool MCP server on Pro at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Pinloom is MIT licensed and self-hostable on Cloudflare, whereas Feedbucket is closed source. Feedbucket includes an MCP connector on every plan; Pinloom includes fix packets and a 5-tool MCP server on Cloud Pro and MIT self-hosted at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -799,13 +799,13 @@ export const comparisons: Array<Comparison> = [
     slug: 'userback',
     name: 'Userback',
     category: 'qa',
-    summary: 'Focused live client reviews without 7-day history caps or product survey bloat.',
+    summary: 'Focused live client reviews, $0 MIT self-host or $10/mo Cloud Pro.',
     priceSummary: 'Userback Team starts at $39/mo yearly',
     metaTitle: 'Pinloom vs Userback (2026): Client Review Alternative',
     metaDescription:
-      'Compare Pinloom vs Userback: no 7-day history cap, $10/mo ($70/yr) Pro vs $39/mo Team, MIT open source, zero client logins, and MCP fix packets.',
+      'Compare Pinloom vs Userback: $10/mo ($70/yr) Cloud Pro or $0 MIT self-host vs $39/mo Team, 7-day refund policy, zero logins, and MCP.',
     answerSummary:
-      'Choose Pinloom over Userback for client website reviews when you want a free-forever plan without a 7-day visibility cap, MIT open-source control, and $10/mo ($70/yr) flat Pro pricing. Userback Team starts at $39/mo yearly ($49 monthly) and fits product teams needing surveys, session replays, feature voting, and a feature portal.',
+      'Choose Pinloom over Userback for client website reviews when you want MIT open-source control ($0 self-hosted on Cloudflare) or flat $10/mo ($70/yr) Cloud Pro pricing with a 7-day refund policy. Userback Team starts at $39/mo yearly ($49 monthly) and fits product teams needing surveys, session replays, feature voting, and a feature portal.',
     title: 'Pinloom vs Userback',
     lede: 'Userback is a broad feedback platform for product teams, with widgets, surveys, session replays, feature requests, and a feature portal. Pinloom is narrower on purpose: a light review layer for web studios that collects client notes on live sites and hands them off ready to fix.',
     rows: [
@@ -820,8 +820,8 @@ export const comparisons: Array<Comparison> = [
         them: 'Yes, unlimited reporters',
       },
       {
-        label: 'Free plan',
-        pinloom: 'Free forever: 1 site, 20 notes a month, 1 integration',
+        label: 'Free / self-hosted option',
+        pinloom: '$0 forever when self-hosted (MIT)',
         them: 'Free Forever: 2 sites, 2 seats, feedback visible for 7 days',
       },
       {
@@ -841,7 +841,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'MCP connectors from Team',
       },
       {
@@ -856,7 +856,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Free, then Team $39/mo billed yearly ($49 monthly)',
       },
     ],
@@ -866,8 +866,8 @@ export const comparisons: Array<Comparison> = [
         body: 'Pinloom stays close to the website review loop: one script tag, one private link, one calm inbox, and a fix packet your agent can act on.',
       },
       {
-        title: 'A free plan without a 7-day clock',
-        body: 'Pinloom Free keeps one site and 20 notes a month forever, with unlimited client reviewers. Userback Free only keeps feedback visible for 7 days.',
+        title: 'Unlimited history on self-host & Cloud Pro',
+        body: 'Self-host Pinloom for $0 with unlimited history and sites under MIT, or use Cloud Pro ($10/mo, 7-day refund). Userback Free hides feedback after 7 days.',
       },
       {
         title: 'Open source and self-hostable',
@@ -882,12 +882,12 @@ export const comparisons: Array<Comparison> = [
       'If you need surveys, session replays, feature voting, and a full product feedback suite, Userback is a strong fit. Pick Pinloom when your reviews live on client websites and you want a lighter, open-source loop with a clean agent handoff.',
     faqs: [
       {
-        q: 'How is Pinloom’s free plan different from Userback Free?',
-        a: 'Pinloom Free keeps 1 site and 20 notes/mo forever with no 7-day clock, plus unlimited client reviewers. Userback Free supports 2 sites and 2 seats, but feedback stays visible for only 7 days.',
+        q: 'How does Pinloom’s free option compare to Userback Free?',
+        a: 'Pinloom Cloud has no free tier (Pro is $10/mo with a 7-day refund), while MIT self-hosting on Cloudflare is $0 forever with unlimited sites, notes, and history. Userback Free hides feedback after 7 days.',
       },
       {
         q: 'Is Pinloom cheaper than Userback for paid studio plans?',
-        a: 'Yes. Pinloom Pro is $10/mo ($70/yr) flat for unlimited sites, notes, screenshots, team members, and integrations. Userback paid plans start with Team at $39/mo billed yearly ($49 monthly).',
+        a: 'Yes. Pinloom Cloud Pro is $10/mo ($70/yr) flat with a 7-day refund policy for unlimited sites, notes, screenshots, team members, and integrations. Userback paid plans start with Team at $39/mo billed yearly ($49 monthly).',
       },
       {
         q: 'Is Pinloom open source with MCP support for AI agents?',
@@ -915,7 +915,7 @@ export const comparisons: Array<Comparison> = [
     metaDescription:
       'Compare Pinloom vs Usersnap: $10/mo ($70/yr) flat Pro vs ~$39/mo yearly, MIT open source, zero client logins, 15.2 KB script, and AI fix packets.',
     answerSummary:
-      'Choose Pinloom over Usersnap for client website reviews without campaign rules, NPS polls, or microsurvey builders. Pinloom loads via one 15.2 KB script tag, is MIT licensed for Cloudflare self-hosting, and costs $10/mo ($70/yr) flat after a free tier. Usersnap starts around $39/mo yearly and suits mid-market SaaS teams needing surveys and enterprise governance.',
+      'Choose Pinloom over Usersnap for client website reviews without campaign rules, NPS polls, or microsurvey builders. Pinloom loads via one 15.2 KB script tag, is MIT licensed for Cloudflare self-hosting, and costs $10/mo ($70/yr, 7-day refund) on Cloud Pro or $0 self-hosted. Usersnap starts around $39/mo yearly and suits mid-market SaaS teams needing surveys and enterprise governance.',
     title: 'Pinloom vs Usersnap',
     lede: 'Usersnap serves mid-market and enterprise product teams with microsurveys, NPS ratings, bug capture, and Jira workflows. Pinloom is built for independent web studios that just want clients to pin notes on live sites and get clean fix packets.',
     rows: [
@@ -941,7 +941,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'AI agent handoff',
-        pinloom: 'Fix packet on every plan, MCP server on Pro',
+        pinloom: 'Markdown fix packets & remote MCP server (Cloud Pro / self-hosted)',
         them: 'Webhook / issue tracker routing',
       },
       {
@@ -956,7 +956,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free, then Pro $10/mo or $70/yr flat',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Starts around $39/mo billed yearly',
       },
     ],
@@ -983,7 +983,7 @@ export const comparisons: Array<Comparison> = [
     faqs: [
       {
         q: 'Why is Pinloom simpler and cheaper than Usersnap for web studios?',
-        a: 'Pinloom focuses strictly on pinned website notes with no survey targeting or NPS setup. It starts free forever and Pro is $10/mo ($70/yr) flat, compared with Usersnap starting around $39/mo billed yearly.',
+        a: 'Pinloom focuses strictly on pinned website notes with no survey targeting or NPS setup. Cloud Pro is $10/mo ($70/yr) flat with a 7-day refund policy (or $0 self-hosted under MIT), compared with Usersnap starting around $39/mo billed yearly.',
       },
       {
         q: 'Do clients need an account to review a site on Pinloom?',
@@ -991,7 +991,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Can I self-host Pinloom or connect coding agents via MCP?',
-        a: 'Yes. Unlike closed-source Usersnap, Pinloom is MIT licensed and self-hostable on Cloudflare. Instead of only webhooks or tracker routing, Pinloom builds markdown fix packets on every plan and runs 5 MCP tools on Pro at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Unlike closed-source Usersnap, Pinloom is MIT licensed and self-hostable on Cloudflare. Instead of only webhooks or tracker routing, Pinloom builds markdown fix packets and runs 5 MCP tools on Cloud Pro and self-hosted MIT at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -1015,7 +1015,7 @@ export const comparisons: Array<Comparison> = [
     metaDescription:
       'Replace 9-minute Loom videos and email threads with pinned notes, flat $10/mo ($70/yr) Pro, MIT open source, zero client logins, and MCP packets.',
     answerSummary:
-      'Replace Loom videos, cropped screenshots, and email chains with Pinloom during website revision rounds. Every pin attaches the exact CSS selector, visible text, URL, and viewport without client logins, sending one summary per round. Keep Loom for kickoff walkthroughs, and use Pinloom free forever or $10/mo ($70/yr) flat for fix packets and MCP.',
+      'Replace Loom videos, cropped screenshots, and email chains with Pinloom during website revision rounds. Every pin attaches the exact CSS selector, visible text, URL, and viewport without client logins, sending one summary per round. Keep Loom for kickoff walkthroughs, and use Pinloom Cloud Pro ($10/mo, $70/yr, 7-day refund) or $0 MIT self-hosting for fix packets and MCP.',
     title: 'Pinloom vs Loom & Email',
     lede: 'Most client reviews still happen across a 9-minute Loom recording, three cropped screenshots, a Slack DM, and a “Re: Homepage v3” email thread. Pinloom replaces the hunt with exact pinned notes that stay tied to the live element.',
     rows: [
@@ -1046,7 +1046,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         label: 'Price',
-        pinloom: 'Free forever, then $10/mo or $70/yr flat',
+        pinloom: 'Pro $10/mo ($70/yr, 7-day refund), or $0 MIT self-hosted',
         them: 'Hours of studio rework per client project',
       },
     ],
@@ -1081,7 +1081,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'How does Pinloom help AI coding agents replace manual note transcription?',
-        a: 'Every open pin is structured data exported as one markdown fix packet on every plan, eliminating manual video transcription. On Pro ($10/mo or $70/yr, MIT open source), agents read and resolve notes directly via 5 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Every open pin is structured data exported as one markdown fix packet on Cloud Pro ($10/mo or $70/yr, 7-day refund) and MIT self-hosted ($0), eliminating manual video transcription. Agents agents read and resolve notes directly via 5 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {

@@ -78,6 +78,9 @@ export function StackShowcaseBand() {
         >
           Freelancers
         </Link>
+        <Link to="/self-host" className="showcase-stack-pill">
+          Self-hosting guide
+        </Link>
         <Link to="/use-cases" className="showcase-stack-pill">
           All guides →
         </Link>
@@ -313,8 +316,8 @@ export function HowItWorksSection() {
                 <span>Automatic screenshots on Pro</span>
               </li>
             </ul>
-            <Link to="/signup" className="btn btn-primary btn-sm">
-              Start free
+            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-sm">
+              Get started
             </Link>
           </div>
         </article>
@@ -421,8 +424,8 @@ export function WorkflowSplitsSection() {
             Email, Slack, and Google Chat webhooks are built in. Connect Linear, GitHub, Jira,
             Notion, and Gmail in one click through Composio.
           </p>
-          <Link to="/signup" className="btn btn-primary">
-            Start free
+          <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary">
+            Get started
           </Link>
         </div>
       </div>
@@ -434,8 +437,8 @@ export function WorkflowSplitsSection() {
             Fix, reply, and mark notes done in one calm inbox. Clients see live progress on the same
             link — no status emails needed.
           </p>
-          <Link to="/signup" className="btn btn-primary">
-            Start free
+          <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary">
+            Get started
           </Link>
         </div>
 
@@ -507,9 +510,9 @@ export function FaqSection() {
 }
 
 const finalPillars = [
-  'No credit card required. Start free on one live site.',
+  'Pro Cloud is $10/mo ($70/yr) with a 7-day full refund policy.',
   'No client accounts or training needed.',
-  'Open-source core with AI fix packets & MCP.',
+  'MIT open source — self-host free on your own Cloudflare account.',
 ] as const
 
 export function FinalCta() {
@@ -542,12 +545,12 @@ export function FinalCta() {
           </ul>
 
           <div className="final-cta-actions">
-            <Link to="/signup" className="btn btn-primary btn-lg">
-              Start free
+            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+              Get started
             </Link>
-            <a href="#demo" className="btn btn-secondary btn-lg">
-              Try live demo
-            </a>
+            <Link to="/self-host" className="btn btn-secondary btn-lg">
+              Self-host free (MIT)
+            </Link>
           </div>
         </div>
       </div>

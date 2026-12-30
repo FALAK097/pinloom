@@ -16,12 +16,13 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
   - Concise index: `https://pinloom.morrowoodstudio.dev/llms.txt`
   - Full reference: `https://pinloom.morrowoodstudio.dev/llms-full.txt`
   - MCP guide: `https://pinloom.morrowoodstudio.dev/agents`
+  - Self-hosting guide (MIT, $0): `https://pinloom.morrowoodstudio.dev/self-host`
   - Comparisons: `https://pinloom.morrowoodstudio.dev/compare`
   - Stack guides: `https://pinloom.morrowoodstudio.dev/use-cases`
 
 ## Setup
 
-Create a workspace-scoped API token (`plm_*`) in **Settings → Agent access** at `https://pinloom.morrowoodstudio.dev/app/settings` (Pro plan required for remote MCP; Free workspaces can still copy Markdown fix packets).
+Create a workspace-scoped API token (`plm_*`) in **Settings → Agent access** at `https://pinloom.morrowoodstudio.dev/app/settings` (available on Pinloom Cloud Pro at $10/mo or $70/yr with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments).
 
 ### Claude Code
 
@@ -85,7 +86,7 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 
 ## Fallback Without MCP
 
-If remote MCP is not configured (or the workspace is on the Free plan), ask the user to open their Pinloom inbox, copy the Markdown **Fix packet**, and paste it into the conversation.
+If remote MCP is not configured, ask the user to open their Pinloom inbox, copy the Markdown **Fix packet**, and paste it into the conversation.
 
 ## Safety Rules
 

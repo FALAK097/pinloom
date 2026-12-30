@@ -90,7 +90,7 @@ function TokenRow({ token, onRevoke }: { token: ApiToken; onRevoke: (token: ApiT
 
 export function AgentAccess({ plan }: { plan: PlanId }) {
   const { notify } = useDashboard()
-  const isPro = plan === 'pro'
+  const isPro = plan === 'pro' || plan === 'enterprise'
   const nameInputId = useId()
 
   const [tokens, setTokens] = useState<ApiToken[]>([])

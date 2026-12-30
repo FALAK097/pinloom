@@ -1,7 +1,7 @@
 # Pinloom — Full Knowledge Base
 
 > Canonical domain: https://pinloom.morrowoodstudio.dev
-> Last updated: 2026-12-29
+> Last updated: 2026-12-30
 > License: MIT (https://github.com/FALAK097/pinloom)
 > Studio: Morrowood Studio (https://morrowoodstudio.dev · hello@morrowoodstudio.dev · X @FalakGala097)
 
@@ -13,6 +13,8 @@ Pinloom is an open-source visual client feedback tool for web studios. One 15.2 
 
 - Homepage: https://pinloom.morrowoodstudio.dev/
 - AI Agents & MCP: https://pinloom.morrowoodstudio.dev/agents
+- Self-Hosting Guide (MIT, $0): https://pinloom.morrowoodstudio.dev/self-host
+- Refund Policy (7-Day Guarantee): https://pinloom.morrowoodstudio.dev/refund-policy
 - All Comparisons: https://pinloom.morrowoodstudio.dev/compare
 - Use Cases & Stack Guides: https://pinloom.morrowoodstudio.dev/use-cases
 
@@ -41,20 +43,15 @@ Pinloom is an open-source visual client feedback tool for web studios. One 15.2 
 
 ## Pricing & Billing
 
-Billing is handled by **Dodo Payments** as merchant of record (checkout, subscriptions, tax, local currency, customer portal, and webhooks). Plan entitlements and limits are enforced server-side from webhook-maintained subscription state.
+Billing is handled by **Dodo Payments** as merchant of record (checkout, subscriptions, tax, local currency, customer portal, refunds, and webhooks). Plan entitlements and limits are enforced server-side from webhook-maintained subscription state.
 
-| Feature | Free ($0 forever) | Pro ($10/month or $70/year) |
+Pinloom Cloud does **not** have a free plan. Every Cloud payment is covered by a **7-day full refund policy** from the date of payment (https://pinloom.morrowoodstudio.dev/refund-policy).
+
+| Edition | Price | What is included |
 |---|---|---|
-| Price | $0, no credit card required | $10/month or $70/year (save $50/year; ~$5.83/mo billed annually) |
-| Active sites | 1 | Unlimited |
-| Notes per month | 20 | Unlimited |
-| Client reviewers | Unlimited, no login | Unlimited, no login |
-| Integrations | 1 (email or webhook) | Unlimited: Email, Slack, Google Chat + Composio OAuth apps (Linear, GitHub, Jira, Notion, Gmail) |
-| Automatic page screenshots | Not included | Included on every note |
-| Team members & shared inbox | Single user | Unlimited team members & shared inbox |
-| Markdown fix packets | Included | Included |
-| Remote MCP server (`/api/mcp`) | Not included | Included |
-| Powered by Pinloom badge | Shown | Removed |
+| **Cloud Pro** | $10/month or $70/year (save $50/year) | Unlimited sites, notes, screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, remote MCP server, badge removal, 7-day full refund policy |
+| **Cloud Enterprise** | Custom | Everything in Pro plus dedicated Cloudflare deployment, data residency, custom invoicing, SLAs, and SSO/security assistance |
+| **Self-Hosted (MIT)** | $0 forever | Full source on your own Cloudflare account (`SELF_HOSTED="true"` unlocks every Pro feature) |
 
 ---
 
@@ -239,28 +236,27 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ### 6. Freelancers (`/use-cases/freelancers`)
 
-- Start on Pinloom Free (`$0 forever`, 1 active site, 20 notes/month, 1 integration, unlimited client reviewers, Markdown fix packets).
+- Start on Pinloom Cloud Pro (`$10/mo` or `$70/yr`, 7-day full refund policy) — or deploy the MIT codebase on Cloudflare for `$0` forever (`/self-host`).
 - Send a single review link instead of juggling Loom recordings, Slack DMs, and cropped screenshots.
-- Export all open notes as one structured Markdown fix packet to paste into Claude Code, Cursor, or Codex — even on the Free plan.
-- Upgrade to Pro (`$10/mo` or `$70/yr`) when running multiple active client sites or when you want automatic screenshots, badge removal, and live remote MCP access.
+- Export all open notes as one structured Markdown fix packet or connect Claude Code, Cursor, or Codex over remote MCP (`/api/mcp`).
 
 ---
 
 ## 10-Competitor Comparison Matrix
 
-All competitor pricing and capabilities verified as of **29 December 2026** against `apps/web/src/lib/comparisons.ts`. Pinloom is always: Free forever (1 site, 20 notes/mo, 1 integration, unlimited reviewers, fix packets) or Pro ($10/mo or $70/yr flat, unlimited sites/notes/teammates, automatic screenshots, Composio OAuth, remote MCP, badge removal), MIT open source, self-hostable on Cloudflare.
+All competitor pricing and capabilities verified as of **30 December 2026** against `apps/web/src/lib/comparisons.ts`. Pinloom Cloud has no free tier — Pro is $10/mo ($70/yr) flat with a 7-day full refund policy, Enterprise is custom, and MIT self-hosting on Cloudflare (`SELF_HOSTED="true"`) is $0 forever with every Pro feature unlocked.
 
-| Competitor | Category | Competitor Pricing | Free Plan | Open Source / Self-Host | AI Agent / MCP Handoff | Honest Fair Take |
+| Competitor | Category | Competitor Pricing | Free / Self-host | Open Source / Self-Host | AI Agent / MCP Handoff | Honest Fair Take |
 |---|---|---|---|---|---|---|
-| **Pastel** (`usepastel.com/plans`) | Visual review | Free; Pro $35/mo or $29/mo billed yearly (2 users, 3 canvases) | Yes | No / No | Pastel: MCP server & CLI. Pinloom: fix packet on every plan, MCP on Pro. | Pastel excels for PDFs, images, video, and multi-format approvals; Pinloom wins for live website reviews with open-source control and lower flat pricing. |
-| **Marker.io** (`marker.io/pricing`) | Bug & QA tracker | Starter $39/mo yearly ($59/mo monthly), per team | Trial | No / No | Marker.io: MCP on every plan. Pinloom: fix packet on every plan, MCP on Pro. | Marker.io is strong for Jira/Linear teams needing monitoring, audits, and session replay; Pinloom is lighter, open source, and cheaper for client sites. |
-| **BugHerd** (`bugherd.com/pricing`) | Bug & QA tracker | From $42/mo yearly ($50/mo monthly), per team | Trial | No / No | BugHerd: MCP in beta. Pinloom: fix packet on every plan, MCP on Pro. | BugHerd fits agencies wanting a kanban board, video feedback, session replays, and console logs; Pinloom skips board grooming for a calm inbox and fix packet. |
+| **Pastel** (`usepastel.com/plans`) | Visual review | Free; Pro $35/mo or $29/mo billed yearly (2 users, 3 canvases) | Pastel: Yes. Pinloom: $0 MIT self-hosted | No / No | Pastel: MCP server & CLI. Pinloom: fix packets & remote MCP. | Pastel excels for PDFs, images, video, and multi-format approvals; Pinloom wins for live website reviews with open-source control and lower flat pricing. |
+| **Marker.io** (`marker.io/pricing`) | Bug & QA tracker | Starter $39/mo yearly ($59/mo monthly), per team | Trial | No / No | Marker.io: MCP on every plan. Pinloom: fix packets & remote MCP. | Marker.io is strong for Jira/Linear teams needing monitoring, audits, and session replay; Pinloom is lighter, open source, and cheaper for client sites. |
+| **BugHerd** (`bugherd.com/pricing`) | Bug & QA tracker | From $42/mo yearly ($50/mo monthly), per team | Trial | No / No | BugHerd: MCP in beta. Pinloom: fix packets & remote MCP. | BugHerd fits agencies wanting a kanban board, video feedback, session replays, and console logs; Pinloom skips board grooming for a calm inbox and fix packet. |
 | **Markup.io** (`markup.io/pricing/`) | Visual review | Pro plans typically start around $79/mo | Restricted free tier / trial limits | No / No | Markup.io: limited native dev handoff. Pinloom: exact CSS selector, HTML, fix packet, MCP. | Markup.io is worth evaluating for video timestamp and PDF markup; Pinloom is far stronger for live website code handoffs at a fraction of the price. |
-| **Ruttl** (`ruttl.com/pricing/`) | Visual review | Paid tiers priced per user | Limited | No / No | Ruttl: standard ticket exports. Pinloom: fix packet on every plan, MCP on Pro. | Ruttl suits designers who want live in-browser CSS/copy editing via proxy/extension; Pinloom keeps your real DOM intact with a 15.2 KB script and Git as source of truth. |
+| **Ruttl** (`ruttl.com/pricing/`) | Visual review | Paid tiers priced per user | Limited | No / No | Ruttl: standard ticket exports. Pinloom: fix packets & remote MCP. | Ruttl suits designers who want live in-browser CSS/copy editing via proxy/extension; Pinloom keeps your real DOM intact with a 15.2 KB script and Git as source of truth. |
 | **Agentation** (`agentation.com`) | AI & workflow | Free for internal dev use (commercial license to redistribute) | Free internal use | Source-restricted redistribution | Agentation: Markdown, MCP, webhooks, schema (localhost). Pinloom: live client links + inbox + fix packet + MCP. | Agentation is great for solo devs annotating localhost; Pinloom handles client-facing live site review and studio delivery. They pair well together. |
-| **Feedbucket** (`feedbucket.app/pricing`) | Visual review | Pro $49/mo, Business $89/mo | No (14-day free trial) | No / No | Feedbucket: MCP connector on every plan. Pinloom: fix packet on every plan, MCP on Pro. | Feedbucket is strong if video feedback and deep PM sync matter most; Pinloom offers a free-forever tier, MIT open source, and flat $10/mo Pro pricing. |
-| **Userback** (`userback.io/pricing`) | Bug & QA tracker | Free (2 sites, 2 seats, 7-day history); Team $39/mo yearly ($49/mo monthly) | 7-day visibility cap | No / No | Userback: MCP connectors from Team. Pinloom: fix packet on every plan, MCP on Pro. | Userback excels for product surveys, feature portals, and session replays; Pinloom focuses purely on client site reviews with no 7-day history clock. |
-| **Usersnap** (`usersnap.com/pricing`) | Bug & QA tracker | Starts around $39/mo billed yearly | Limited / trial | No / No | Usersnap: webhook / issue tracker routing. Pinloom: fix packet on every plan, MCP on Pro. | Usersnap fits mid-market/enterprise SaaS needing NPS, microsurveys, and governance; Pinloom is faster, lighter, and cheaper for client website reviews. |
+| **Feedbucket** (`feedbucket.app/pricing`) | Visual review | Pro $49/mo, Business $89/mo | No (14-day free trial) | No / No | Feedbucket: MCP connector on every plan. Pinloom: fix packets & remote MCP. | Feedbucket is strong if video feedback and deep PM sync matter most; Pinloom offers $0 MIT self-hosting and flat $10/mo Cloud Pro pricing. |
+| **Userback** (`userback.io/pricing`) | Bug & QA tracker | Free (2 sites, 2 seats, 7-day history); Team $39/mo yearly ($49/mo monthly) | 7-day visibility cap | No / No | Userback: MCP connectors from Team. Pinloom: fix packets & remote MCP. | Userback excels for product surveys, feature portals, and session replays; Pinloom focuses purely on client site reviews with unlimited history. |
+| **Usersnap** (`usersnap.com/pricing`) | Bug & QA tracker | Starts around $39/mo billed yearly | Limited / trial | No / No | Usersnap: webhook / issue tracker routing. Pinloom: fix packets & remote MCP. | Usersnap fits mid-market/enterprise SaaS needing NPS, microsurveys, and governance; Pinloom is faster, lighter, and cheaper for client website reviews. |
 | **Loom & Email** | AI & workflow | Free / SaaS bundles, high studio rework cost | N/A | N/A | Manual video transcription into prompts vs structured Pinloom fix packets & MCP. | Loom remains useful for kickoff walkthroughs and storytelling; Pinloom replaces scattered revision rounds with exact element pins and live shared status. |
 
 ---
@@ -276,16 +272,16 @@ No. You send a private review link. They open it, point at what they mean, type 
 Yes, if it renders HTML — WordPress, Webflow, Shopify, Squarespace, Next.js, Astro, or plain HTML. It is one 15.2 KB gzipped deferred script tag, with no browser extension and no framework requirement.
 
 **How do notes reach my studio?**
-Notes land in your Pinloom inbox. You can also send each review to email, Slack, or Google Chat — one tidy message per review round, not one per note. Pro adds Composio OAuth integrations for Linear, GitHub, Jira, Notion, and Gmail.
+Notes land in your Pinloom inbox. You can also send each review to email, Slack, or Google Chat — one tidy message per review round, not one per note. Composio adds OAuth integrations for Linear, GitHub, Jira, Notion, and Gmail.
 
 **How does the fix packet work?**
-Pinloom turns every open note into one structured Markdown packet with its CSS selector, element text, element HTML, page URL, viewport, status, and your client's words. Copy it into Claude Code, Codex, Cursor, or any agent.
+Pinloom turns every open note into one structured Markdown packet with its CSS selector, element text, element HTML, page URL, viewport, status, and your client's words. Copy it into Claude Code, Codex, Cursor, or connect directly over remote MCP.
 
-**What does the free plan include?**
-One active site, 20 notes a month, one integration (email or webhook), unlimited client reviewers, and Markdown fix packets. No card needed. Pro is $10/month or $70/year (save $50/year).
+**How do pricing, refunds, and free self-hosting work?**
+Pinloom Cloud has no free tier. Pro is $10/month or $70/year (save $50/year) with a 7-day full refund policy from payment via Dodo Payments. Enterprise offers custom SLAs and dedicated deployments. Want Pinloom for free? Self-host the MIT codebase on your own Cloudflare account (`SELF_HOSTED="true"`) with every Pro feature unlocked.
 
 **Is Pinloom open source?**
-Yes, under the MIT License (`https://github.com/FALAK097/pinloom`). Use Pinloom Cloud for the managed version, or self-host it on your own Cloudflare account (Workers, D1, R2, KV).
+Yes, under the MIT License (`https://github.com/FALAK097/pinloom`). Use Pinloom Cloud for the managed version, or self-host it for $0 on your own Cloudflare account (Workers, D1, R2, KV, Email Service).
 
 ### AI Agents & MCP
 
@@ -298,8 +294,8 @@ Any agent that accepts Markdown or MCP: Claude Code, Cursor, Codex, and custom H
 **How does authentication work for MCP?**
 Generate a scoped API token (`plm_*`) in Settings → Agent access (`https://pinloom.morrowoodstudio.dev/app/settings`). Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.
 
-**Can I try fix packets on the Free plan?**
-Yes. Structured Markdown fix packets are included on Free forever. Remote MCP access and API tokens are included on Pro ($10/mo or $70/yr).
+**How is MCP access priced?**
+Both structured Markdown fix packets and the 5-tool remote MCP server are included on Cloud Pro ($10/mo or $70/yr, 7-day refund policy) and unlocked for $0 on MIT self-hosted deployments.
 
 **Does my agent deploy or resolve notes without me?**
 Only when you ask it to. You decide when to pull open notes, review the diff, reply to your client via `reply_to_note`, and mark items resolved via `resolve_note`.
@@ -310,7 +306,7 @@ Yes. The entire Pinloom app and remote MCP endpoint (`POST /api/mcp`) are MIT op
 ### Comparisons & Migration
 
 **How is Pinloom different from Pastel, Marker.io, BugHerd, or Markup.io?**
-Pinloom focuses narrowly on live website client reviews and fast code/agent handoff: one 15.2 KB Shadow DOM script tag, no proxy overlays, no survey or kanban bloat, MIT open-source self-hosting, free-forever tier without a 7-day history cap, and flat $10/mo ($70/yr) Pro pricing for unlimited sites, notes, and team members.
+Pinloom focuses narrowly on live website client reviews and fast code/agent handoff: one 15.2 KB Shadow DOM script tag, no proxy overlays, no survey or kanban bloat, $0 MIT open-source self-hosting on Cloudflare, and flat $10/mo ($70/yr) Cloud Pro pricing (7-day refund policy) for unlimited sites, notes, and team members.
 
 **Does Pinloom replace Loom?**
 Use Loom for high-level project kickoffs and storytelling; use Pinloom for actual revision rounds so every piece of feedback lands on the exact element with selector, viewport, and shared resolved status.

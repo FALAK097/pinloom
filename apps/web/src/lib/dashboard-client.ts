@@ -2,7 +2,7 @@
 // Every helper talks to the contract paths with cookie credentials and
 // throws an ApiError with a friendly message plus status and upgrade flags.
 
-export type PlanId = 'free' | 'pro'
+export type PlanId = 'none' | 'pro' | 'enterprise'
 export type PaidPlanId = 'pro'
 export type BillingInterval = 'monthly' | 'annual'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
@@ -15,16 +15,21 @@ export type Subscription = {
   status?: string | null
   currentPeriodEnd?: Timestamp
   cancelAtPeriodEnd?: boolean | null
+  firstPaidAt?: Timestamp
+  lastPaymentAt?: Timestamp
+  refundEligibleUntil?: Timestamp
 }
 
 export type AuthMethods = { password: boolean; google: boolean }
 
 export type Me = {
-  user: { id: string; name: string; email: string; authMethods?: AuthMethods }
+  isSelfHosted: boolean
+  user: { id: string; name: string; email: string; emailVerified?: boolean; authMethods?: AuthMethods }
   workspace: { id: string; name: string; plan: PlanId; subscription: Subscription | null }
   workspaces?: WorkspaceSummary[]
   usage: { projects: number; notesThisMonth: number; integrations: number }
   limits: {
+    active: boolean
     projects: number | null
     notesPerMonth: number | null
     integrations: number | null
@@ -219,8 +224,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
 export function normalizePlan(value: unknown): PlanId {
   const plan = typeof value === 'string' ? value.toLowerCase() : ''
+  if (plan === 'enterprise') return 'enterprise'
   if (plan === 'pro' || plan === 'studio' || plan === 'agency') return 'pro'
-  return 'free'
+  return 'none'
 }
 
 function asNumber(value: unknown, fallback = 0): number {
@@ -357,10 +363,12 @@ export async function getMe(): Promise<Me | null> {
       : undefined
 
     return {
+      isSelfHosted: raw.isSelfHosted === true,
       user: {
         id: asString(user.id),
         name: asString(user.name, 'Studio owner'),
         email: asString(user.email),
+        emailVerified: user.emailVerified === true,
         ...(authMethods ? { authMethods } : {}),
       },
       workspace: {
@@ -375,6 +383,7 @@ export async function getMe(): Promise<Me | null> {
         integrations: asNumber(usage.integrations),
       },
       limits: {
+        active: limits.active === true || normalizePlan(workspace.plan) === 'pro' || normalizePlan(workspace.plan) === 'enterprise',
         projects: asNullableNumber(limits.projects),
         notesPerMonth: asNullableNumber(limits.notesPerMonth),
         integrations: asNullableNumber(limits.integrations),
@@ -396,8 +405,68 @@ export async function login(input: { email: string; password: string }): Promise
   await apiRequest('/api/auth/login', { method: 'POST', body: input, skipAuthRedirect: true })
 }
 
-export async function signup(input: { name: string; email: string; password: string; inviteToken?: string }): Promise<void> {
-  await apiRequest('/api/auth/signup', { method: 'POST', body: input, skipAuthRedirect: true })
+export async function signup(input: {
+  name: string
+  email: string
+  password: string
+  inviteToken?: string
+}): Promise<{ status: string; email: string; expiresInSeconds: number }> {
+  return apiRequest('/api/auth/signup', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function verifyOtp(input: {
+  email: string
+  code: string
+  purpose: 'signup_verify' | 'login_otp'
+  inviteToken?: string
+}): Promise<{ verified: boolean; inviteApplied?: boolean; isSelfHosted?: boolean; workspace?: { plan?: string } }> {
+  return apiRequest('/api/auth/verify-otp', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function resendOtp(input: {
+  email: string
+  purpose?: 'signup_verify' | 'login_otp'
+}): Promise<{ ok: boolean; cooldownSeconds?: number }> {
+  return apiRequest('/api/auth/resend-otp', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function requestLoginOtp(email: string): Promise<{ ok: boolean; message?: string }> {
+  return apiRequest('/api/auth/otp/request', { method: 'POST', body: { email }, skipAuthRedirect: true })
+}
+
+export async function forgotPassword(email: string): Promise<{ ok: boolean; message?: string }> {
+  return apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email }, skipAuthRedirect: true })
+}
+
+export async function resetPassword(input: {
+  email: string
+  code: string
+  password: string
+}): Promise<{ ok: boolean }> {
+  return apiRequest('/api/auth/reset-password', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function syncBilling(): Promise<{ synced: boolean }> {
+  return apiRequest('/api/billing/sync', { method: 'POST' })
+}
+
+export async function submitEnterpriseContact(input: {
+  name: string
+  email: string
+  company: string
+  teamSize: '1-5' | '6-20' | '21-50' | '50+'
+  message: string
+}): Promise<{ ok: boolean }> {
+  return apiRequest('/api/contact/enterprise', { method: 'POST', body: input, skipAuthRedirect: true })
+}
+
+export async function getAuthProviders(): Promise<{
+  google: boolean
+  emailOtp: boolean
+  emailDelivery: 'cloudflare' | 'resend' | 'dev'
+  isSelfHosted: boolean
+}> {
+  return apiRequest('/api/auth/providers', { skipAuthRedirect: true })
 }
 
 export async function logout(): Promise<void> {
@@ -551,8 +620,8 @@ export async function createPortal(): Promise<{ portalUrl: string }> {
 // Small shared helpers
 // ---------------------------------------------------------------------------
 
-export function isPaidPlan(plan: PlanId): plan is PaidPlanId {
-  return plan === 'pro'
+export function isPaidPlan(plan: PlanId): boolean {
+  return plan === 'pro' || plan === 'enterprise'
 }
 
 export function isApiError(error: unknown): error is ApiError {

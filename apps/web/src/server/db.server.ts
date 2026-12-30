@@ -7,6 +7,8 @@ export type UserRow = {
   email: string
   name: string
   password_hash: string
+  email_verified_at?: number | null
+  marketing_unsubscribed_at?: number | null
   created_at: number
 }
 
@@ -25,6 +27,8 @@ export type WorkspaceRow = {
   cancel_at_period_end: number
   past_due_ends_at: number | null
   last_event_at: number | null
+  first_paid_at?: number | null
+  last_payment_at?: number | null
   created_at: number
 }
 

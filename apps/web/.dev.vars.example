@@ -2,8 +2,17 @@
 # Cloudflare Vite plugin/workerd reads these as bindings; `vite dev` injects them into cloudflare:workers env.
 
 APP_URL="http://localhost:3000"
+# Set to "true" to test self-hosted mode (unlocks all Pro features with no billing paywall).
+SELF_HOSTED="false"
 
-# Leave these empty to exercise the checkout-not-configured fallback.
+# Transactional & onboarding emails.
+# In local dev without remote EMAIL binding or RESEND_API_KEY, emails log cleanly to console and email_logs.
+EMAIL_FROM="pinloom@morrowoodstudio.dev"
+EMAIL_FROM_NAME="Pinloom"
+RESEND_API_KEY=""
+UNSUBSCRIBE_SECRET="local-dev-unsubscribe-secret-change-in-prod"
+
+# Leave empty to exercise the checkout-not-configured fallback.
 DODO_PAYMENTS_ENVIRONMENT="test_mode"
 DODO_PAYMENTS_API_KEY=""
 DODO_PAYMENTS_WEBHOOK_KEY=""
@@ -15,15 +24,12 @@ DODO_STUDIO_ANNUAL_PRODUCT_ID=""
 DODO_AGENCY_MONTHLY_PRODUCT_ID=""
 DODO_AGENCY_ANNUAL_PRODUCT_ID=""
 
-# Phase 1
-RESEND_API_KEY=""
-EMAIL_FROM=""
 REVIEW_TOKEN_SECRET=""
 INTEGRATION_ENCRYPTION_KEY=""
 TURNSTILE_SECRET_KEY=""
 TURNSTILE_SITE_KEY=""
 
-# Phase 3
+# Composio OAuth app integrations
 COMPOSIO_API_KEY=""
 
 # Google OAuth (optional; enables "Continue with Google" on /login and /signup)
