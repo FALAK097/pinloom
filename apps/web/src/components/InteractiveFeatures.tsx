@@ -375,9 +375,14 @@ export function InteractiveFeatures() {
               ) : (
                 <div className="micro-card if-oss-cmd">
                   <code>curl -fsSL pinloom.morrowoodstudio.dev/install.sh | bash</code>
-                  <button type="button" className="if-copy-btn" onClick={handleCopySelfHost}>
-                    {copiedCmd ? <Check size={12} /> : <ClipboardCopy size={12} />}
-                    {copiedCmd ? 'Copied' : 'Copy'}
+                  <button
+                    type="button"
+                    className="if-copy-btn"
+                    onClick={handleCopySelfHost}
+                    aria-label={copiedCmd ? 'Copied install command' : 'Copy install command'}
+                    title={copiedCmd ? 'Copied' : 'Copy install command'}
+                  >
+                    {copiedCmd ? <Check size={13} /> : <ClipboardCopy size={13} />}
                   </button>
                 </div>
               )}

@@ -225,9 +225,14 @@ export function PricingSection() {
 
             <div className="selfhost-cmd-bar">
               <code>$ {SELF_HOST_CMD}</code>
-              <button type="button" className="if-copy-btn" onClick={handleCopySelfHost}>
-                {copied ? <Check size={12} /> : <ClipboardCopy size={12} />}
-                {copied ? 'Copied' : 'Copy'}
+              <button
+                type="button"
+                className="if-copy-btn"
+                onClick={handleCopySelfHost}
+                aria-label={copied ? 'Copied install command' : 'Copy install command'}
+                title={copied ? 'Copied' : 'Copy install command'}
+              >
+                {copied ? <Check size={13} /> : <ClipboardCopy size={13} />}
               </button>
             </div>
           </div>

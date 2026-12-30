@@ -436,18 +436,6 @@ function AgentsPage() {
             </div>
           </div>
 
-          <aside className="aeo-summary-card" aria-label="Quick answer">
-            <span className="aeo-summary-label">Quick answer</span>
-            <p>
-              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
-              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
-              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
-              deliveries, and team — and the same token unlocks the full REST API at{' '}
-              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
-              free forever when self-hosted under MIT with one curl command or on Cloudflare.
-            </p>
-          </aside>
         </SectionBand>
 
         {/* Problem */}
@@ -533,18 +521,6 @@ function AgentsPage() {
             </div>
           </div>
 
-          <aside className="aeo-summary-card" aria-label="Quick answer">
-            <span className="aeo-summary-label">Quick answer</span>
-            <p>
-              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
-              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
-              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
-              deliveries, and team — and the same token unlocks the full REST API at{' '}
-              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
-              free forever when self-hosted under MIT with one curl command or on Cloudflare.
-            </p>
-          </aside>
         </SectionBand>
 
         {/* Interactive MCP Setup & Fix Packet Explorer */}
@@ -581,9 +557,14 @@ function AgentsPage() {
               </div>
 
               <div className="agents-code-box">
-                <button type="button" className="if-copy-btn agents-copy-pos" onClick={handleCopySetup}>
-                  {copiedSetup ? <Check size={12} /> : <ClipboardCopy size={12} />}
-                  {copiedSetup ? 'Copied' : 'Copy'}
+                <button
+                  type="button"
+                  className="if-copy-btn agents-copy-pos"
+                  onClick={handleCopySetup}
+                  aria-label={copiedSetup ? 'Copied' : 'Copy setup snippet'}
+                  title={copiedSetup ? 'Copied' : 'Copy setup snippet'}
+                >
+                  {copiedSetup ? <Check size={13} /> : <ClipboardCopy size={13} />}
                 </button>
                 <pre>
                   <code>{activeSnippet.code}</code>
@@ -792,18 +773,6 @@ function AgentsPage() {
             </div>
           </div>
 
-          <aside className="aeo-summary-card" aria-label="Quick answer">
-            <span className="aeo-summary-label">Quick answer</span>
-            <p>
-              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
-              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
-              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
-              deliveries, and team — and the same token unlocks the full REST API at{' '}
-              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
-              free forever when self-hosted under MIT with one curl command or on Cloudflare.
-            </p>
-          </aside>
         </SectionBand>
 
         {/* Final CTA */}
@@ -833,18 +802,6 @@ function AgentsPage() {
             </div>
           </div>
 
-          <aside className="aeo-summary-card" aria-label="Quick answer">
-            <span className="aeo-summary-label">Quick answer</span>
-            <p>
-              Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
-              <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
-              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
-              deliveries, and team — and the same token unlocks the full REST API at{' '}
-              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
-              free forever when self-hosted under MIT with one curl command or on Cloudflare.
-            </p>
-          </aside>
         </SectionBand>
       </LandingContainer>
 

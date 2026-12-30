@@ -165,17 +165,30 @@ function UseCaseDetailPage() {
             <div className="uc-code-box">
               <div className="uc-code-head">
                 <span>{useCase.name} snippet</span>
-                <button type="button" className="if-copy-btn" onClick={() => void handleCopy()}>
+                <button
+                  type="button"
+                  className="if-copy-btn"
+                  onClick={() => void handleCopy()}
+                  aria-label={
+                    copyState === 'copied'
+                      ? 'Copied'
+                      : copyState === 'failed'
+                        ? 'Copy failed — select manually'
+                        : 'Copy snippet'
+                  }
+                  title={
+                    copyState === 'copied'
+                      ? 'Copied'
+                      : copyState === 'failed'
+                        ? 'Copy failed — select manually'
+                        : 'Copy snippet'
+                  }
+                >
                   {copyState === 'copied' ? (
-                    <Check size={12} aria-hidden="true" />
+                    <Check size={13} aria-hidden="true" />
                   ) : (
-                    <ClipboardCopy size={12} aria-hidden="true" />
+                    <ClipboardCopy size={13} aria-hidden="true" />
                   )}
-                  {copyState === 'copied'
-                    ? 'Copied'
-                    : copyState === 'failed'
-                      ? 'Copy failed — select manually'
-                      : 'Copy'}
                 </button>
               </div>
               <pre>

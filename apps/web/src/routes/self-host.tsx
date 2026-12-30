@@ -178,9 +178,14 @@ function CopySnippet({ code, label }: { code: string; label: string }) {
     <div className="uc-code-box">
       <div className="uc-code-head">
         <span>{label}</span>
-        <button type="button" className="if-copy-btn" onClick={handleCopy}>
-          {copied ? <Check size={12} aria-hidden="true" /> : <ClipboardCopy size={12} aria-hidden="true" />}
-          {copied ? 'Copied' : 'Copy'}
+        <button
+          type="button"
+          className="if-copy-btn"
+          onClick={handleCopy}
+          aria-label={copied ? 'Copied' : `Copy ${label}`}
+          title={copied ? 'Copied' : `Copy ${label}`}
+        >
+          {copied ? <Check size={13} aria-hidden="true" /> : <ClipboardCopy size={13} aria-hidden="true" />}
         </button>
       </div>
       <pre>
