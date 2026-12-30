@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Check, ClipboardCopy, Eye, EyeOff } from 'lucide-react'
+import { ArrowLeft, Check, ClipboardCopy, Eye, EyeOff } from 'lucide-react'
 import { useState, type ReactNode, type RefObject } from 'react'
 
 import { Logo, LogoMark } from '../Brand'
@@ -87,34 +87,33 @@ export function AuthShell({
   notice,
 }: {
   title: string
-  subtitle: ReactNode
+  subtitle?: ReactNode
   children: ReactNode
   footer: ReactNode
   notice?: ReactNode
 }) {
   return (
     <div className="auth-page">
+      <Link to="/" className="auth-home-link">
+        <ArrowLeft size={15} aria-hidden="true" />
+        Back to Home
+      </Link>
       <Container className="auth-layout">
         <section className="auth-panel" aria-label="Account">
           <div className="auth-top">
             <Logo markClassName="h-8 w-8" />
-            <Link to="/" className="auth-top-link">
-              Back to home
-            </Link>
           </div>
 
           <div className="auth-card">
             {notice}
             <p className="auth-kicker">Pinloom</p>
             <h1 className="auth-title">{title}</h1>
-            <p className="auth-sub">{subtitle}</p>
+            {subtitle ? <p className="auth-sub">{subtitle}</p> : null}
             {children}
             <div className="auth-switch">{footer}</div>
           </div>
 
           <div className="auth-legal">
-            <Link to="/">Back to pinloom home</Link>
-            <span aria-hidden="true">·</span>
             <Link to="/privacy">Privacy</Link>
             <span aria-hidden="true">·</span>
             <Link to="/terms">Terms</Link>

@@ -311,7 +311,7 @@ function SignupPage() {
       subtitle={
         inviteToken
           ? 'Verify your invited email and you will land in your team workspace right after.'
-          : 'Pro Cloud includes unlimited sites, notes, screenshots, team members, and MCP. Or self-host free under MIT.'
+          : undefined
       }
       notice={
         isPaidFlow ? (
