@@ -61,7 +61,7 @@ export interface GradientBackend {
   unsupported(): boolean;
 }
 
-export const webglBackend: GradientBackend = {
+const webglBackend: GradientBackend = {
   acquire: (onLost = null) => acquireContext(onLost),
   name: "webgl2",
   // Only ever handed its own pooled contexts back.
@@ -70,7 +70,7 @@ export const webglBackend: GradientBackend = {
   unsupported: webglUnsupported,
 };
 
-export const webgpuBackend: GradientBackend = {
+const webgpuBackend: GradientBackend = {
   acquire: (onLost = null, pixels = 0) => acquireSurface(onLost, pixels),
   name: "webgpu",
   release: releaseSurface,

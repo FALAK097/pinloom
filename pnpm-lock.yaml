@@ -196,18 +196,12 @@ importers:
       '@composio/core':
         specifier: 0.36.0
         version: 0.36.0(ws@8.23.1)(zod@4.6.7)
-      '@fontsource-variable/bricolage-grotesque':
-        specifier: 6.0.2
-        version: 6.0.2
       '@fontsource-variable/figtree':
         specifier: ^6.0.0
         version: 6.0.0
       '@fontsource-variable/geist-mono':
         specifier: 6.0.1
         version: 6.0.1
-      '@fontsource-variable/instrument-sans':
-        specifier: 6.0.0
-        version: 6.0.0
       '@tailwindcss/vite':
         specifier: 4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@22.19.0)(esbuild@0.28.2)(jiti@2.7.0))
@@ -602,17 +596,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource-variable/bricolage-grotesque@6.0.2':
-    resolution: {integrity: sha512-anH/jB2zlIkEzkBE07wU9T3EwfdQudh3GYjXM2DByU2auQXc/zYytE9rl4rl8hiA/tp060EgmiDY1SodbKJQDg==}
-
   '@fontsource-variable/figtree@6.0.0':
     resolution: {integrity: sha512-fJjZUuNjKa3b/zyJzZC6+47M28sVtfJbaQjHziDSazPwhd+YpV9M967ygkPwVSvm6KHoZWBLG1aOruprrYh2Iw==}
 
   '@fontsource-variable/geist-mono@6.0.1':
     resolution: {integrity: sha512-Co7agl6kVwqt2vxr8w+FNJ00PeGAwctARJOR4zEVJfQwRxIl88ZZ65CmnUhDABkdnWKF3JLh1hLUYXQCiBc8JA==}
-
-  '@fontsource-variable/instrument-sans@6.0.0':
-    resolution: {integrity: sha512-UJWJYFz3JCywONO20dGkJZKIUUgQqQ0RmjMrI57pbz+YbujPUWU1bwyvLo+/mNy/e0Hi6H7qJwVdtkD0zrQn2A==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2167,13 +2155,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource-variable/bricolage-grotesque@6.0.2': {}
-
   '@fontsource-variable/figtree@6.0.0': {}
 
   '@fontsource-variable/geist-mono@6.0.1': {}
-
-  '@fontsource-variable/instrument-sans@6.0.0': {}
 
   '@img/colour@1.1.0': {}
 

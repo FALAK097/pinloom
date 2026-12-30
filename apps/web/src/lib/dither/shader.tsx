@@ -16,15 +16,15 @@ import { cssColor, DEFAULT_PALETTE } from "@/lib/dither/tokens";
 import type { DitherPalette, Rgba } from "@/lib/dither/tokens";
 import { cn } from "@/lib/utils";
 
-export type ShaderUniformValue =
+type ShaderUniformValue =
   | number
   | readonly [number, number]
   | readonly [number, number, number]
   | readonly [number, number, number, number];
 
-export type DitherUniforms = Readonly<Record<string, ShaderUniformValue>>;
+type DitherUniforms = Readonly<Record<string, ShaderUniformValue>>;
 
-export type DitherShaderState = "fallback" | "running" | "paused" | "static";
+type DitherShaderState = "fallback" | "running" | "paused" | "static";
 
 /**
  * GLSL helpers available to every field. Names starting with `u_` are
@@ -399,7 +399,7 @@ const createRenderer = (
  * scrolling doesn't flip visible shaders between canvas and fallback;
  * it waits instead, and gets the next context freed.
  */
-export const MAX_LIVE_CONTEXTS = 8;
+const MAX_LIVE_CONTEXTS = 8;
 
 interface ContextSlot {
   near: boolean;

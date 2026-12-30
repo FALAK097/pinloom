@@ -125,7 +125,7 @@ export function isRequestSecure(request: Request, appUrl: string): boolean {
   }
 }
 
-export function allowedOriginsFor(request: Request, appUrl: string): string[] {
+function allowedOriginsFor(request: Request, appUrl: string): string[] {
   const origins = new Set<string>()
   try {
     origins.add(new URL(request.url).origin)

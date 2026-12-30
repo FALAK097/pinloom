@@ -107,7 +107,7 @@ export function limitsForPlan(plan: PlanTier): Limits {
   }
 }
 
-export function startOfUtcMonth(now: number = Date.now()): number {
+function startOfUtcMonth(now: number = Date.now()): number {
   const date = new Date(now)
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)
 }

@@ -8,7 +8,6 @@ import {
   GoogleAuthButton,
   OtpCodeInput,
   PasswordInput,
-  oauthErrorMessage,
 } from '../components/dashboard/AuthShell'
 import { cx, validateEmail } from '../components/dashboard/format'
 import {
@@ -16,6 +15,7 @@ import {
   createCheckout,
   errorMessage,
   getMe,
+  oauthErrorMessage,
   resendOtp,
   signup,
   verifyOtp,
@@ -87,7 +87,7 @@ function SignupPage() {
   const [nameError, setNameError] = useState<string | null>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [formError, setFormError] = useState<string | null>(oauthErrorMessage(search.oauth_error))
+  const [formError, setFormError] = useState<string | null>(() => oauthErrorMessage(search.oauth_error))
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -189,8 +189,9 @@ function SignupPage() {
       })
     } catch (error) {
       setFormError(errorMessage(error, 'That verification code is incorrect or expired.'))
-      setSubmitting(false)
       return
+    } finally {
+      setSubmitting(false)
     }
 
     if (verifiedResult.inviteApplied || verifiedResult.isSelfHosted || inviteToken) {

@@ -13,9 +13,9 @@ import { authenticateMcpBearer, type TokenAuth } from './token-auth.server'
 // arguments are validated strictly and never include a workspace id.
 // ---------------------------------------------------------------------------
 
-export const MCP_PROTOCOL_VERSION = '2025-06-18'
-export const MCP_SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const
-export const MCP_SERVER_INFO = { name: 'pinloom', version: '1.0.0' } as const
+const MCP_PROTOCOL_VERSION = '2025-06-18'
+const MCP_SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const
+const MCP_SERVER_INFO = { name: 'pinloom', version: '1.0.0' } as const
 
 const MAX_BODY_BYTES = 128 * 1024
 const MAX_BATCH_SIZE = 20
@@ -24,7 +24,7 @@ const MAX_PACKET_CHARS = 48_000
 const MAX_LIST_HTML_CHARS = 2_000
 const ID_RE = /^[A-Za-z0-9_-]{1,100}$/
 
-export const MCP_CORS_HEADERS: Record<string, string> = {
+const MCP_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
   'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
@@ -45,9 +45,9 @@ type JsonRpcResponse = {
   error?: JsonRpcErrorObject
 }
 
-export type ToolTextContent = { type: 'text'; text: string }
+type ToolTextContent = { type: 'text'; text: string }
 
-export type CallToolResult = {
+type CallToolResult = {
   content: ToolTextContent[]
   structuredContent?: Record<string, unknown>
   isError?: boolean
@@ -166,7 +166,7 @@ function toolAnnotations(title: string, options: { readOnly: boolean; destructiv
   }
 }
 
-export const MCP_TOOLS: ToolDefinition[] = [
+const MCP_TOOLS: ToolDefinition[] = [
   {
     name: 'list_projects',
     title: 'List projects',
@@ -476,7 +476,7 @@ function oneLine(value: string): string {
   return value.replace(/\s+/g, ' ').trim()
 }
 
-export function buildFixPacketMarkdown(notes: McpPacketNote[], options: { generatedAt?: number; missingCount?: number } = {}): string {
+function buildFixPacketMarkdown(notes: McpPacketNote[], options: { generatedAt?: number; missingCount?: number } = {}): string {
   const lines: string[] = []
   const generatedAt = options.generatedAt ?? Date.now()
   const projects = [...new Set(notes.map((note) => note.projectName).filter(Boolean))]
@@ -774,7 +774,7 @@ const TOOL_HANDLERS: Record<string, ToolHandler> = {
   resolve_note: toolResolveNote,
 }
 
-export async function executeMcpTool(name: string, rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
+async function executeMcpTool(name: string, rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
   const handler = TOOL_HANDLERS[name]
   if (!handler) return toolError(`Unknown tool: ${name}`)
   try {
@@ -803,7 +803,7 @@ function isValidId(value: unknown): value is JsonRpcId {
   return value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
 }
 
-export async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<JsonRpcResponse | null> {
+async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<JsonRpcResponse | null> {
   if (!isPlainObject(message)) {
     return rpcError(null, -32600, 'Invalid Request: expected a JSON-RPC object.')
   }

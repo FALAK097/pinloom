@@ -1,22 +1,22 @@
 export type ComparisonCategory = 'visual' | 'qa' | 'workflow'
 
-export type ComparisonRow = {
+type ComparisonRow = {
   label: string
   pinloom: string
   them: string
 }
 
-export type ComparisonReason = {
+type ComparisonReason = {
   title: string
   body: string
 }
 
-export type ComparisonFaq = {
+type ComparisonFaq = {
   q: string
   a: string
 }
 
-export type ComparisonQuickFacts = {
+type ComparisonQuickFacts = {
   freeForever: string
   startingPaid: string
   openSource: string

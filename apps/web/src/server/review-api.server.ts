@@ -83,7 +83,7 @@ function declaredScreenshotType(request: Request): ScreenshotType | null {
   return (SCREENSHOT_TYPES as readonly string[]).includes(raw) ? (raw as ScreenshotType) : null
 }
 
-export type PublicMessage = {
+type PublicMessage = {
   id: string
   authorKind: 'client' | 'studio' | 'system'
   authorName: string | null
@@ -91,7 +91,7 @@ export type PublicMessage = {
   createdAt: number
 }
 
-export type PublicNote = {
+type PublicNote = {
   id: string
   ordinal: number
   type: string

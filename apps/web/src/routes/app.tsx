@@ -10,12 +10,12 @@ import {
   useDashboard,
 } from '../components/dashboard/DashboardShell'
 import { cx, normalizeNoteType } from '../components/dashboard/format'
+import { buildProjectFixPacket } from '../components/dashboard/fix-packet'
 import {
   NoteCard,
   NoteDetail,
   NoteDrawer,
   NoteListSkeleton,
-  buildProjectFixPacket,
 } from '../components/dashboard/notes'
 import { CopyButton, PageHeader, useMediaQuery } from '../components/dashboard/ui'
 import {

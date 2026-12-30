@@ -32,10 +32,10 @@ import { cn } from "@/lib/utils";
  */
 
 /** How an output line is coloured, and the mark before it. */
-export type TerminalTone = "plain" | "muted" | "ok" | "info" | "warn" | "error";
+type TerminalTone = "plain" | "muted" | "ok" | "info" | "warn" | "error";
 
 /** How a task ends: the mark that replaces its spinner. */
-export type TerminalResult = "ok" | "warn" | "error";
+type TerminalResult = "ok" | "warn" | "error";
 
 /** One step of a scripted session. */
 export type TerminalStep =
@@ -81,7 +81,7 @@ export type TerminalStep =
       duration: number;
     };
 
-export type TerminalWindowSize = "sm" | "md" | "lg";
+type TerminalWindowSize = "sm" | "md" | "lg";
 
 export interface TerminalWindowProps extends Omit<
   AsciiBoxProps,
@@ -189,7 +189,7 @@ const torusFrame = (columns: number, rows: number): string => {
 };
 
 /** Installs a component, builds, and prints a frame with the engine. */
-export const DEFAULT_TERMINAL_SCRIPT: readonly TerminalStep[] = [
+const DEFAULT_TERMINAL_SCRIPT: readonly TerminalStep[] = [
   {
     kind: "command",
     text: "npx shadcn@latest add https://asciicn.dev/r/ascii-donut.json",
@@ -741,8 +741,7 @@ export const TerminalWindow = ({
       </div>
       <div className="sr-only">
         {transcript(script, prompt).map((line, index) => (
-          // oxlint-disable-next-line react/no-array-index-key
-          <p key={index}>{line}</p>
+          <p key={`${index}:${line}`}>{line}</p>
         ))}
       </div>
     </AsciiBox>

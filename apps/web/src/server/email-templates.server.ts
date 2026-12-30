@@ -13,7 +13,7 @@ const BRAND_SURFACE = '#F5F2EF'
 const BRAND_BORDER = '#E5E2DF'
 const STUDIO_EMAIL = 'hello@morrowoodstudio.dev'
 
-export function escapeHtml(value: string): string {
+function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

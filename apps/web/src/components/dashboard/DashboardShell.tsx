@@ -165,6 +165,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!navOpen) return
+    const menuBtn = menuButtonRef.current
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const focusTimer = window.setTimeout(() => closeButtonRef.current?.focus(), 40)
@@ -176,7 +177,7 @@ export function DashboardChrome({ children }: { children: ReactNode }) {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', onKeyDown)
       window.clearTimeout(focusTimer)
-      menuButtonRef.current?.focus()
+      menuBtn?.focus()
     }
   }, [navOpen])
 

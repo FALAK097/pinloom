@@ -28,14 +28,14 @@ import { cn } from "@/lib/utils";
  * `dotted`, `hatched`: the style kit's textures, drifting slowly.
  * `solid`: flat colour, for bloom alone or to switch the texture off.
  */
-export const DITHER_TEXT_FILLS = [
+const DITHER_TEXT_FILLS = [
   "gradient",
   "noise",
   "dotted",
   "hatched",
   "solid",
 ] as const;
-export type DitherTextFillName = (typeof DITHER_TEXT_FILLS)[number];
+type DitherTextFillName = (typeof DITHER_TEXT_FILLS)[number];
 
 /** A side, or an angle in degrees as in CSS (0 points up, 90 right). */
 export type DitherTextDirection = "up" | "down" | "left" | "right" | number;
@@ -54,7 +54,7 @@ interface OtherFill {
 
 export type DitherTextFill = NoiseFill | OtherFill;
 
-export type DitherTextTag =
+type DitherTextTag =
   | "h1"
   | "h2"
   | "h3"

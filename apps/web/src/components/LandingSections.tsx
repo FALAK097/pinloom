@@ -14,14 +14,14 @@ import {
 } from 'lucide-react'
 
 import { HOME_FAQS } from '../lib/faqs'
-import { site } from '../lib/site'
+import { site, STUDIO_AVATAR_COLORS } from '../lib/site'
 import { AsciiBadge } from './asciicn/ascii-badge'
-import { LogoMark, STUDIO_AVATAR_COLORS } from './Brand'
+import { LogoMark } from './Brand'
 import { SectionBand } from './Container'
 import { DitherGlow } from './dithercn/dither-glow'
 import { RadialGlow } from './gradients/radial-glow'
 import { InteractiveFeatures } from './InteractiveFeatures'
-import { integrations } from './marketing/IntegrationRow'
+import { integrations } from '../lib/integrations'
 import { ShowcaseSiteMockups } from './ProductMockups'
 
 const studioFacts = [

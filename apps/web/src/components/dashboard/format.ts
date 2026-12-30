@@ -4,7 +4,7 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(' ')
 }
 
-export function toDate(value: Timestamp): Date | null {
+function toDate(value: Timestamp): Date | null {
   if (value === null || value === undefined || value === '') return null
   if (typeof value === 'number') {
     const ms = value < 1e12 ? value * 1000 : value
@@ -29,7 +29,6 @@ const DATE_TIME_FMT = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
 })
-const TIME_FMT = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' })
 
 export function formatDate(value: Timestamp, fallback = 'Not set'): string {
   const date = toDate(value)
@@ -47,24 +46,6 @@ export function formatShortDate(value: Timestamp, fallback = ''): string {
 export function formatDateTime(value: Timestamp, fallback = 'Unknown'): string {
   const date = toDate(value)
   return date ? DATE_TIME_FMT.format(date) : fallback
-}
-
-export function formatTime(value: Timestamp, fallback = ''): string {
-  const date = toDate(value)
-  return date ? TIME_FMT.format(date) : fallback
-}
-
-export function relativeDay(value: Timestamp): string {
-  const date = toDate(value)
-  if (!date) return ''
-  const now = new Date()
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  const startOfDate = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
-  const diffDays = Math.round((startOfToday - startOfDate) / 86_400_000)
-  if (diffDays === 0) return 'Today'
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays > 1 && diffDays < 7) return `${diffDays} days ago`
-  return formatShortDate(value)
 }
 
 export function initials(name: string | null | undefined): string {
@@ -170,7 +151,7 @@ export function projectTileColor(project: { id: string; brandColor?: string | nu
   return PROJECT_TILE_COLORS[hash % PROJECT_TILE_COLORS.length]!
 }
 
-export const INTEGRATION_LABELS: Record<IntegrationKind, string> = {
+const INTEGRATION_LABELS: Record<IntegrationKind, string> = {
   email: 'Email',
   slack: 'Slack',
   google_chat: 'Google Chat',
@@ -182,6 +163,33 @@ export function integrationLabel(kind: string): string {
     .split(/[_\s-]+/)
     .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : part))
     .join(' ')
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // fall through to the legacy path
+    }
+  }
+  if (typeof document === 'undefined') return false
+  try {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.top = '-1000px'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    const ok = document.execCommand('copy')
+    area.remove()
+    return ok
+  } catch {
+    return false
+  }
 }
 
 export function subscriptionStatusLabel(status: string | null | undefined): string {

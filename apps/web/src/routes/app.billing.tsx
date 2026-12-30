@@ -171,7 +171,8 @@ function BillingPage() {
       }
       if (cancelled) return
       const fresh = await refreshMe()
-      if (!cancelled && fresh && (normalizePlan(fresh.workspace.plan) === 'pro' || normalizePlan(fresh.workspace.plan) === 'enterprise')) {
+      if (cancelled) return
+      if (fresh && (normalizePlan(fresh.workspace.plan) === 'pro' || normalizePlan(fresh.workspace.plan) === 'enterprise')) {
         setNotice({
           tone: 'success',
           title: 'Pinloom Pro is active',
@@ -219,25 +220,28 @@ function BillingPage() {
     if (refreshing) return
     setRefreshing(true)
     try {
-      await syncBilling()
-    } catch {
-      // Fallback to me refresh.
-    }
-    const fresh = await refreshMe()
-    setRefreshing(false)
-    if (!fresh) {
-      notify('We could not refresh your plan. Try again in a moment.', 'error')
-      return
-    }
-    const freshPlan = normalizePlan(fresh.workspace.plan)
-    if (freshPlan === 'pro' || freshPlan === 'enterprise') {
-      setNotice({
-        tone: 'success',
-        title: `${freshPlan === 'enterprise' ? 'Enterprise' : 'Pro'} plan is active`,
-        body: 'Your workspace is unlocked and ready.',
-      })
-    } else {
-      notify('Still inactive. If you just paid, wait a moment and click refresh again.')
+      try {
+        await syncBilling()
+      } catch {
+        // Fallback to me refresh.
+      }
+      const fresh = await refreshMe()
+      if (!fresh) {
+        notify('We could not refresh your plan. Try again in a moment.', 'error')
+        return
+      }
+      const freshPlan = normalizePlan(fresh.workspace.plan)
+      if (freshPlan === 'pro' || freshPlan === 'enterprise') {
+        setNotice({
+          tone: 'success',
+          title: `${freshPlan === 'enterprise' ? 'Enterprise' : 'Pro'} plan is active`,
+          body: 'Your workspace is unlocked and ready.',
+        })
+      } else {
+        notify('Still inactive. If you just paid, wait a moment and click refresh again.')
+      }
+    } finally {
+      setRefreshing(false)
     }
   }
 
@@ -250,6 +254,7 @@ function BillingPage() {
       window.location.assign(portalUrl)
     } catch (err) {
       setCheckoutError(errorMessage(err, 'We could not open the billing portal. Try again.'))
+    } finally {
       setPortalBusy(false)
     }
   }
@@ -268,6 +273,7 @@ function BillingPage() {
       } else {
         setCheckoutError(errorMessage(err, 'We could not start checkout. Try again in a moment.'))
       }
+    } finally {
       setBusy(false)
     }
   }

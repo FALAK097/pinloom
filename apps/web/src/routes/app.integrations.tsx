@@ -740,7 +740,6 @@ function ConnectForm({
           disabled={busy}
           autoComplete="off"
           spellCheck={false}
-          autoFocus
           aria-invalid={error && !upgrade ? true : undefined}
           aria-describedby={error ? `${inputId}-error` : `${inputId}-hint`}
         />

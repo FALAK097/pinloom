@@ -15,7 +15,7 @@ import type {
 } from "@/lib/gradient-engine";
 
 /** Two to six colours. Any CSS colour works, including `var(--token)`. */
-export type GradientColors = [string, string, ...string[]];
+type GradientColors = [string, string, ...string[]];
 
 /** Props every gradients.sh component accepts. Each one maps onto a GradientParams field. */
 export interface GradientProps {
@@ -48,7 +48,7 @@ export interface GradientProps {
 }
 
 /** Separates gradient props from the element props a component passes through. */
-export function splitGradientProps<T extends GradientProps>(props: T) {
+function splitGradientProps<T extends GradientProps>(props: T) {
   const {
     background,
     blur,
@@ -84,7 +84,7 @@ export function splitGradientProps<T extends GradientProps>(props: T) {
 }
 
 /** Fills unset props from a component's defaults and clamps everything to range. */
-export function resolveGradientParams(
+function resolveGradientParams(
   defaults: GradientParams,
   props: GradientProps
 ): GradientParams {
@@ -111,7 +111,7 @@ export function resolveGradientParams(
   });
 }
 
-export interface GradientCanvasProps extends Omit<
+interface GradientCanvasProps extends Omit<
   ComponentProps<"canvas">,
   "children"
 > {
@@ -126,7 +126,7 @@ export interface GradientCanvasProps extends Omit<
  * the server render, the first client frame and browsers without WebGL all
  * show the gradient's colours instead of an empty box.
  */
-export function GradientCanvas({
+function GradientCanvas({
   params,
   maxDpr,
   reducedMotion,

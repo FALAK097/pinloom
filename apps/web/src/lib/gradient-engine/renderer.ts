@@ -46,7 +46,7 @@ interface ProgramInfo {
   uniforms: Record<UniformName, WebGLUniformLocation | null>;
 }
 
-export class ShaderError extends Error {
+class ShaderError extends Error {
   override name = "ShaderError";
 }
 

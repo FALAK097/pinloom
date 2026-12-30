@@ -12,8 +12,6 @@ import { normalizePlanTier, type PlanTier } from './entitlements.server'
 import { env, getAppUrl } from './env.server'
 import { HttpError, errorResponse, jsonResponse, readRawBody } from './http.server'
 
-export { getAppUrl }
-
 type PaidTier = 'PRO'
 type PaidPlan = 'pro'
 type BillingInterval = 'monthly' | 'annual'
@@ -44,19 +42,11 @@ function productIdFor(interval: BillingInterval): string {
   return productId.trim()
 }
 
-export function billingIsConfigured(): boolean {
-  return Boolean(
-    env.DODO_PAYMENTS_API_KEY?.trim() &&
-      env.DODO_PRO_MONTHLY_PRODUCT_ID?.trim() &&
-      env.DODO_PRO_ANNUAL_PRODUCT_ID?.trim(),
-  )
-}
-
 function billingEnvironment(): 'live_mode' | 'test_mode' {
   return env.DODO_PAYMENTS_ENVIRONMENT === 'live_mode' ? 'live_mode' : 'test_mode'
 }
 
-export function createDodoClient(): DodoPayments {
+function createDodoClient(): DodoPayments {
   const apiKey = env.DODO_PAYMENTS_API_KEY?.trim()
   if (!apiKey) throw new BillingNotConfiguredError('Dodo API key is missing.')
   const environment = billingEnvironment()
@@ -74,7 +64,7 @@ function createWebhookClient(): DodoPayments {
   return new DodoPayments({ bearerToken: apiKey, environment: billingEnvironment() })
 }
 
-export function planTierForProductId(productId: string | null | undefined): PaidTier | null {
+function planTierForProductId(productId: string | null | undefined): PaidTier | null {
   if (!productId) return null
   const id = productId.trim()
   if (!id) return null
@@ -193,12 +183,19 @@ function toEpochMs(value: unknown): number | null {
   return null
 }
 
+const currencyFormatters = new Map<string, Intl.NumberFormat>()
+
 function formatRefundAmount(data: JsonRecord): string | null {
   const rawAmount = typeof data.amount === 'number' && Number.isFinite(data.amount) ? data.amount : null
   const currency = (asString(data.currency, 8) ?? 'USD').toUpperCase()
   if (rawAmount === null || rawAmount <= 0) return null
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(rawAmount / 100)
+    let formatter = currencyFormatters.get(currency)
+    if (!formatter) {
+      formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency })
+      currencyFormatters.set(currency, formatter)
+    }
+    return formatter.format(rawAmount / 100)
   } catch {
     return `${(rawAmount / 100).toFixed(2)} ${currency}`
   }
@@ -512,7 +509,7 @@ async function sendBillingEventEmail(
   }
 }
 
-export async function processDodoEvent(
+async function processDodoEvent(
   eventType: string,
   data: unknown,
   webhookId?: string,

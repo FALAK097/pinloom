@@ -111,21 +111,6 @@ export type IntegrationRow = {
   updated_at: number
 }
 
-export type DeliveryRow = {
-  id: string
-  workspace_id: string
-  round_id: string | null
-  note_id: string | null
-  integration_id: string | null
-  channel: string
-  idempotency_key: string
-  status: string
-  error_code: string | null
-  provider_ref: string | null
-  created_at: number
-  updated_at: number
-}
-
 export async function dbFirst<T>(sql: string, ...params: DbValue[]): Promise<T | null> {
   const row = await env.DB.prepare(sql)
     .bind(...params)

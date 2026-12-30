@@ -1,4 +1,4 @@
-export type PlanId = 'pro' | 'enterprise'
+type PlanId = 'pro' | 'enterprise'
 export type BillingInterval = 'monthly' | 'annual'
 
 export type Plan = {

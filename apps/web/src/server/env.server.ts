@@ -1,11 +1,11 @@
 import { env as cloudflareEnv } from 'cloudflare:workers'
 
-export interface CloudflareEmailAddress {
+interface CloudflareEmailAddress {
   email: string
   name: string
 }
 
-export interface CloudflareEmailMessageBuilder {
+interface CloudflareEmailMessageBuilder {
   to?: string | CloudflareEmailAddress | (string | CloudflareEmailAddress)[]
   cc?: string | CloudflareEmailAddress | (string | CloudflareEmailAddress)[]
   bcc?: string | CloudflareEmailAddress | (string | CloudflareEmailAddress)[]
@@ -17,7 +17,7 @@ export interface CloudflareEmailMessageBuilder {
   headers?: Record<string, string>
 }
 
-export interface CloudflareSendEmail {
+interface CloudflareSendEmail {
   send(message: CloudflareEmailMessageBuilder): Promise<{ messageId?: string } | void>
 }
 
@@ -47,7 +47,7 @@ export interface AppEnv {
   GOOGLE_CLIENT_SECRET?: string
 }
 
-export const DEFAULT_APP_URL = 'https://pinloom.morrowoodstudio.dev'
+const DEFAULT_APP_URL = 'https://pinloom.morrowoodstudio.dev'
 export const DEFAULT_EMAIL_FROM = 'pinloom@morrowoodstudio.dev'
 export const DEFAULT_EMAIL_FROM_NAME = 'Pinloom'
 

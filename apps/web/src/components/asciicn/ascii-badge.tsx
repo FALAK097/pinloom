@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * or `inverse` for a solid label in reverse video, as a terminal marks a
  * selection.
  */
-export const ASCII_BADGE_SHAPES = [
+const ASCII_BADGE_SHAPES = [
   "square",
   "angle",
   "round",
@@ -20,10 +20,10 @@ export const ASCII_BADGE_SHAPES = [
   "inverse",
 ] as const;
 
-export type AsciiBadgeShape = (typeof ASCII_BADGE_SHAPES)[number];
+type AsciiBadgeShape = (typeof ASCII_BADGE_SHAPES)[number];
 
 /** Meaning of the badge, which sets its colour. */
-export const ASCII_BADGE_TONES = [
+const ASCII_BADGE_TONES = [
   "neutral",
   "ok",
   "info",
@@ -32,9 +32,9 @@ export const ASCII_BADGE_TONES = [
   "accent",
 ] as const;
 
-export type AsciiBadgeTone = (typeof ASCII_BADGE_TONES)[number];
+type AsciiBadgeTone = (typeof ASCII_BADGE_TONES)[number];
 
-export type AsciiBadgeSize = "sm" | "md" | "lg";
+type AsciiBadgeSize = "sm" | "md" | "lg";
 
 export interface AsciiBadgeProps extends Omit<ComponentProps<"span">, "color"> {
   /** The glyphs around the label. Default `"square"`. */

@@ -55,11 +55,11 @@ const allowOtpRequest = createRateLimiter(15 * 60_000, 10)
 const allowOtpVerify = createRateLimiter(10 * 60_000, 20)
 const allowReset = createRateLimiter(15 * 60_000, 10)
 
-export const SESSION_COOKIE = 'pinloom_session'
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
+const SESSION_COOKIE = 'pinloom_session'
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000
 const OAUTH_COOKIE = 'pinloom_oauth_state'
 const OAUTH_TTL_MS = 10 * 60 * 1000
-export const OAUTH_ONLY_PASSWORD_SENTINEL = 'oauth$google'
+const OAUTH_ONLY_PASSWORD_SENTINEL = 'oauth$google'
 const utf8Encoder = new TextEncoder()
 const utf8Decoder = new TextDecoder()
 
@@ -113,7 +113,7 @@ const resetPasswordSchema = z.object({
   password: passwordSchema,
 })
 
-export type AuthMethods = {
+type AuthMethods = {
   password: boolean
   google: boolean
 }
@@ -133,7 +133,7 @@ export type SessionContext = {
   tokenHash: string
 }
 
-export type WorkspaceSummary = {
+type WorkspaceSummary = {
   id: string
   name: string
   plan: PlanTier
@@ -188,7 +188,7 @@ type SessionJoinRow = {
   w_created_at: number
 }
 
-export function workspaceFromJoin(row: SessionJoinRow): WorkspaceRow {
+function workspaceFromJoin(row: SessionJoinRow): WorkspaceRow {
   return {
     id: row.w_id,
     name: row.w_name,

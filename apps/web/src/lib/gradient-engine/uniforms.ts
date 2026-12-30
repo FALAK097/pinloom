@@ -37,7 +37,7 @@ export interface FrameUniforms {
 }
 
 /** Integer hash of the seed to a stable offset in noise space. */
-export function seedOffset(seed: number): readonly [number, number] {
+function seedOffset(seed: number): readonly [number, number] {
   let h = Math.imul(seed ^ 0x9e_37_79_b9, 0x85_eb_ca_6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2_b2_ae_35);
   h ^= h >>> 16;

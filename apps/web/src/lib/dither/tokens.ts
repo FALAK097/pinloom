@@ -6,7 +6,7 @@ export type Rgba = readonly [number, number, number, number];
  * `--dither-ink`; the others are `--dither-color-<name>` from the
  * `dither-tokens` stylesheet, tuned separately for light and dark.
  */
-export const DITHER_COLOR_NAMES = [
+const DITHER_COLOR_NAMES = [
   "ink",
   "blue",
   "purple",
@@ -17,7 +17,7 @@ export const DITHER_COLOR_NAMES = [
   "grey",
 ] as const;
 
-export type DitherColorName = (typeof DITHER_COLOR_NAMES)[number];
+type DitherColorName = (typeof DITHER_COLOR_NAMES)[number];
 
 /**
  * Used when a named colour's variable is missing, as in a stylesheet from
@@ -35,7 +35,7 @@ const FALLBACKS = {
 } as const satisfies Record<DitherColorName, string>;
 
 /** The CSS variable behind each named colour. */
-export const DITHER_COLORS = {
+const DITHER_COLORS = {
   blue: "--dither-color-blue",
   green: "--dither-color-green",
   grey: "--dither-color-grey",
@@ -83,14 +83,3 @@ export const cssColor = (value: DitherColor): string => {
   }
   return value.startsWith("--") ? `var(${value})` : value;
 };
-
-/**
- * Motion tokens shared by every component: one ease-out curve and three
- * durations in milliseconds. `ease` matches the site's `--ease-out`.
- */
-export const MOTION = {
-  base: 240,
-  ease: "cubic-bezier(0.23, 1, 0.32, 1)",
-  fast: 150,
-  slow: 600,
-} as const;

@@ -19,6 +19,8 @@ export const site = {
   twitter: '@FalakGala097',
 } as const
 
+export const STUDIO_AVATAR_COLORS = ['#E54D2E', '#F59E0B', '#12A150', '#0EA5E9', '#141312']
+
 export const navLinks = [
   { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },

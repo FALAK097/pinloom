@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 const STEPS = 10;
 
-export type DividerOrientation = "horizontal" | "vertical";
+type DividerOrientation = "horizontal" | "vertical";
 
 export type DividerProps = Omit<ComponentProps<"div">, "children" | "color"> & {
   /** Default `"horizontal"`. */

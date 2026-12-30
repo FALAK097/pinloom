@@ -17,7 +17,7 @@ type OnboardingStep = {
   delayMs: number
 }
 
-export const ONBOARDING_STEPS: readonly OnboardingStep[] = [
+const ONBOARDING_STEPS: readonly OnboardingStep[] = [
   { template: 'onboarding_1', delayMs: 1 * DAY_MS },
   { template: 'onboarding_2', delayMs: 3 * DAY_MS },
   { template: 'onboarding_3', delayMs: 7 * DAY_MS },

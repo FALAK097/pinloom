@@ -17,7 +17,7 @@ import {
 import { createPortal } from 'react-dom'
 
 import type { PlanId } from '../../lib/dashboard-client'
-import { cx, initials } from './format'
+import { copyText, cx, initials } from './format'
 
 // ---------------------------------------------------------------------------
 // Spinner and small atoms
@@ -207,33 +207,6 @@ export function Field({
 // Clipboard
 // ---------------------------------------------------------------------------
 
-export async function copyText(text: string): Promise<boolean> {
-  if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return true
-    } catch {
-      // fall through to the legacy path
-    }
-  }
-  if (typeof document === 'undefined') return false
-  try {
-    const area = document.createElement('textarea')
-    area.value = text
-    area.setAttribute('readonly', '')
-    area.style.position = 'fixed'
-    area.style.top = '-1000px'
-    area.style.opacity = '0'
-    document.body.appendChild(area)
-    area.select()
-    const ok = document.execCommand('copy')
-    area.remove()
-    return ok
-  } catch {
-    return false
-  }
-}
-
 type CopyButtonProps = {
   value: string | (() => string)
   label?: string
@@ -359,7 +332,10 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   const descId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   useEffect(() => {
     if (!open) return
@@ -420,6 +396,7 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   return createPortal(
     <div
       className="d-overlay"
+      role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCloseRef.current()
       }}

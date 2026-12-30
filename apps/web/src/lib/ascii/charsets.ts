@@ -8,7 +8,7 @@
  * draws `- / | \` along strong Sobel gradients and a ramp everywhere else.
  */
 
-export type CharsetKind = "ramp" | "braille" | "quadrants" | "edge";
+type CharsetKind = "ramp" | "braille" | "quadrants" | "edge";
 
 export interface Charset {
   /** The id components and the Studio take, such as `"braille"`. */
@@ -29,7 +29,7 @@ export interface Charset {
 const split = (ramp: string): readonly string[] => [...ramp];
 
 /** Code point of the empty braille pattern; a mask is added to it. */
-export const BRAILLE_BASE = 0x28_00;
+const BRAILLE_BASE = 0x28_00;
 
 /**
  * The bit each braille dot sets, indexed `[row][column]` with row 0 at the
@@ -51,40 +51,7 @@ export const brailleChar = (mask: number): string =>
  * Quadrant glyphs indexed by mask: top-left 1, top-right 2, bottom-left 4,
  * bottom-right 8. Index 0 is a space and 15 a full block.
  */
-export const QUADRANT_GLYPHS = split(" ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█");
-
-/** The bit each quadrant sets, indexed `[row][column]`, row 0 at the top. */
-export const QUADRANT_BITS = [
-  [1, 2],
-  [4, 8],
-] as const;
-
-/** The quadrant glyph for a mask, 0 to 15. */
-export const quadrantChar = (mask: number): string =>
-  QUADRANT_GLYPHS[mask & 15] ?? " ";
-
-/**
- * Directional glyphs for the edge set, indexed by the edge's direction in
- * 45 degree steps: 0 horizontal, 1 rising, 2 vertical, 3 falling.
- */
-export const EDGE_GLYPHS = split("-/|\\");
-
-/**
- * The glyph for an edge whose tone gradient is (gx, gy), with y pointing
- * down as in an image. The edge runs across the gradient, so a gradient
- * pointing right draws `|` and one pointing down-right draws `/`.
- */
-export const edgeChar = (gx: number, gy: number): string => {
-  // Fold the gradient angle into [0, pi), then snap to the nearest 45 degrees.
-  let angle = Math.atan2(gy, gx);
-  if (angle < 0) {
-    angle += Math.PI;
-  }
-  const step = Math.round(angle / (Math.PI / 4)) % 4;
-  // Gradient 0 (right) is a vertical edge, pi/4 (down-right) rising,
-  // pi/2 (down) horizontal and 3pi/4 (down-left) falling.
-  return EDGE_GLYPHS[[2, 1, 0, 3][step] ?? 0] ?? "|";
-};
+const QUADRANT_GLYPHS = split(" ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█");
 
 /** Eighth blocks filling a cell from the bottom, empty to full: bar charts, sparklines. */
 export const EIGHTHS_UP = split(" ▁▂▃▄▅▆▇█");
@@ -93,7 +60,7 @@ export const EIGHTHS_UP = split(" ▁▂▃▄▅▆▇█");
 export const EIGHTHS_RIGHT = split(" ▏▎▍▌▋▊▉█");
 
 /** Shade glyphs, empty to full. */
-export const SHADES = split(" ░▒▓█");
+const SHADES = split(" ░▒▓█");
 
 /** Box-drawing sets for frames, tables and dividers. */
 export const BOX = {
@@ -206,56 +173,6 @@ export const CHARSETS = {
     label: "Classic",
   },
 } as const satisfies Record<string, Charset>;
-
-export type CharsetName = keyof typeof CHARSETS;
-
-/** Charset ids in display order, for pickers. */
-export const CHARSET_NAMES = [
-  "standard",
-  "dense",
-  "blocks",
-  "quadrants",
-  "braille",
-  "cp437",
-  "petscii",
-  "katakana",
-  "dots",
-  "edge",
-] as const satisfies readonly CharsetName[];
-
-const isCharsetName = (value: string): value is CharsetName =>
-  Object.hasOwn(CHARSETS, value);
-
-/**
- * The charset to draw with. `chars`, a custom ramp from empty to dense such
- * as `" .oO@"`, wins over `charset`. A ramp needs at least two glyphs; an
- * unknown id or a too-short ramp falls back to `standard`.
- */
-export const resolveCharset = (
-  charset: CharsetName | Charset = "standard",
-  chars?: string
-): Charset => {
-  if (chars !== undefined) {
-    const glyphs = split(chars);
-    if (glyphs.length >= 2) {
-      return {
-        glyphs,
-        grid: [1, 1],
-        id: "custom",
-        kind: "ramp",
-        label: "Custom",
-      };
-    }
-  }
-  if (typeof charset !== "string") {
-    return charset;
-  }
-  return isCharsetName(charset) ? CHARSETS[charset] : CHARSETS.standard;
-};
-
-/** A stable key for caching anything built from a charset (atlases, LUTs). */
-export const charsetKey = (charset: Charset): string =>
-  `${charset.kind}:${charset.glyphs.join("")}`;
 
 /**
  * The ramp glyph for a tone in [0, 1], rounded to the nearest level.

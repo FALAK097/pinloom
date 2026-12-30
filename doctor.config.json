@@ -1,0 +1,12 @@
+{
+  "ignore": {
+    "files": [
+      "public/**",
+      "apps/web/public/**",
+      ".cloudflare/**",
+      "apps/web/.cloudflare/**",
+      "src/routeTree.gen.ts",
+      "apps/web/src/routeTree.gen.ts"
+    ]
+  }
+}

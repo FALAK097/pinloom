@@ -153,65 +153,10 @@ export function trimSurfaces(keep: number): void {
   device?.trimSurfaces(keep);
 }
 
-/** Changes the swap-chain memory cap (0 restores the default). For tuning and tests. */
-export function setWebGPUMemoryCap(bytes: number): void {
-  if (device) {
-    device.setWebGPUMemoryCap(bytes);
-  } else {
-    pendingMemoryCap = bytes;
-  }
-}
-
 export function webgpuUnsupported(): boolean {
   return unavailable !== null || (device?.webgpuUnsupported() ?? false);
 }
 
 export function getBackendPreference(): BackendPreference {
   return preference;
-}
-
-/**
- * Chooses the backend for new leases: "auto" (WebGPU when the adapter and
- * probes pass), "webgpu" (skip the hardware check, keep the probes) or
- * "webgl2". Live gradients keep their lease until it is next granted;
- * reload for a clean switch.
- */
-export function setBackendPreference(
-  next: BackendPreference,
-  options: { persist?: boolean } = {}
-): void {
-  preference = next;
-  if (options.persist && typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(PREFERENCE_KEY, next);
-    } catch {
-      // Storage can be off; the preference still holds for this page.
-    }
-  }
-  device?.preferenceChanged(next);
-  notifyWebGPUChange();
-}
-
-/** Counts and state for tests and the engine lab. */
-export function webgpuStats(): WebGPUStats {
-  return (
-    device?.webgpuStats() ?? {
-      adapter: null,
-      leased: 0,
-      leasedBytes: 0,
-      losses: 0,
-      reason: unavailable,
-      state: unavailable === null ? "idle" : "failed",
-      surfaces: 0,
-      uniformBuffers: 0,
-    }
-  );
-}
-
-/**
- * Loses the device as a driver would ("unknown" reason, so the one re-init
- * runs), then destroys it. For the engine lab and tests.
- */
-export function loseWebGPUDevice(reason = "unknown"): boolean {
-  return device?.loseWebGPUDevice(reason) ?? false;
 }

@@ -21,6 +21,11 @@ import { site } from '../lib/site'
 import { getUseCase, type UseCase } from '../lib/use-cases'
 
 export const Route = createFileRoute('/use-cases/$slug')({
+  loader: ({ params }): UseCase => {
+    const useCase = getUseCase(params.slug)
+    if (!useCase) throw notFound()
+    return useCase
+  },
   head: ({ params }) => {
     const useCase = getUseCase(params.slug)
     if (!useCase) {
@@ -59,11 +64,6 @@ export const Route = createFileRoute('/use-cases/$slug')({
         ]),
       ]),
     })
-  },
-  loader: ({ params }): UseCase => {
-    const useCase = getUseCase(params.slug)
-    if (!useCase) throw notFound()
-    return useCase
   },
   component: UseCaseDetailPage,
 })

@@ -22,7 +22,7 @@ export function isComposioToolkit(value: unknown): value is ComposioToolkitSlug 
   return typeof value === 'string' && COMPOSIO_TOOLKITS.some((toolkit) => toolkit.slug === value)
 }
 
-export const COMPOSIO_ACTION_TOOLKITS = ['github', 'linear', 'notion', 'jira', 'slack'] as const
+const COMPOSIO_ACTION_TOOLKITS = ['github', 'linear', 'notion', 'jira', 'slack'] as const
 export type ComposioActionToolkit = (typeof COMPOSIO_ACTION_TOOLKITS)[number]
 
 export function isComposioActionToolkit(value: unknown): value is ComposioActionToolkit {
@@ -44,7 +44,7 @@ export type WorkspaceConnection = {
  * Tool slugs verified against Composio REST (GET /api/v3/tools/{slug}) on 2026-12-29.
  * Every slug below is a non-destructive create/send tool.
  */
-export const COMPOSIO_ROUND_ACTION_SLUGS: Record<ComposioActionToolkit, string> = {
+const COMPOSIO_ROUND_ACTION_SLUGS: Record<ComposioActionToolkit, string> = {
   github: 'GITHUB_CREATE_AN_ISSUE',
   linear: 'LINEAR_CREATE_LINEAR_ISSUE',
   notion: 'NOTION_INSERT_ROW_DATABASE',
@@ -97,10 +97,14 @@ function readConfigObject(input: unknown): Record<string, unknown> {
   return object
 }
 
+const ALLOWED_COMPOSIO_KEYS = new Map<ComposioActionToolkit, ReadonlySet<string>>(
+  Object.entries(CONFIG_KEYS).map(([k, v]) => [k as ComposioActionToolkit, new Set(v)]),
+)
+
 function assertAllowedKeys(object: Record<string, unknown>, toolkit: ComposioActionToolkit) {
-  const allowed = CONFIG_KEYS[toolkit]
+  const allowed = ALLOWED_COMPOSIO_KEYS.get(toolkit)
   for (const key of Object.keys(object)) {
-    if (!allowed.includes(key)) {
+    if (!allowed?.has(key)) {
       throw new ComposioConfigError('Unknown setting for this app.')
     }
   }
@@ -128,7 +132,7 @@ function optionalSetting(object: Record<string, unknown>, key: string): string {
  * Validates and normalizes per-app settings. Only whitelisted keys are stored.
  * Throws ComposioConfigError with a short user-facing message on bad input.
  */
-export function validateComposioConfig(toolkit: ComposioActionToolkit, input: unknown): ComposioStoredConfig {
+function validateComposioConfig(toolkit: ComposioActionToolkit, input: unknown): ComposioStoredConfig {
   const object = readConfigObject(input)
   assertAllowedKeys(object, toolkit)
 
@@ -229,7 +233,7 @@ function appUrl(env: RuntimeEnv) {
   return (env.APP_URL || 'https://pinloom.morrowoodstudio.dev').replace(/\/$/, '')
 }
 
-export function composioUserId(workspaceId: string) {
+function composioUserId(workspaceId: string) {
   return `org_${workspaceId}`
 }
 
@@ -257,7 +261,7 @@ export async function listWorkspaceConnections(env: RuntimeEnv, workspaceId: str
   }))
 }
 
-export async function saveWorkspaceConnection(
+async function saveWorkspaceConnection(
   env: RuntimeEnv,
   workspaceId: string,
   toolkit: string,
@@ -577,24 +581,4 @@ export async function runComposioRoundAction(
       ref: null,
     }
   }
-}
-
-export async function createComposioIssue(
-  env: RuntimeEnv,
-  workspaceId: string,
-  toolkit: 'linear' | 'github' | 'jira' | 'notion',
-  input: { title: string; body: string },
-) {
-  const row = await env.DB.prepare(
-    "SELECT config_json FROM composio_connections WHERE workspace_id = ? AND toolkit = ? AND status = 'ACTIVE'",
-  )
-    .bind(workspaceId, toolkit)
-    .first<{ config_json: string | null }>()
-  if (!row) return { ok: false as const, error: `${toolkit}_not_connected` }
-  const config = parseStoredConfig(toolkit, row.config_json)
-  if (!hasCompleteComposioConfig(toolkit, config)) return { ok: false as const, error: 'config_incomplete' }
-  const result = await runComposioRoundAction(env, workspaceId, toolkit, config, input)
-  return result.ok
-    ? { ok: true as const, ref: result.ref }
-    : { ok: false as const, error: result.error }
 }

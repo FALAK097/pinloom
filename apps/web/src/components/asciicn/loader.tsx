@@ -33,9 +33,9 @@ const SEAL = { WebkitTextStroke: "0.045em currentColor" } as const;
  * bright dot along three, `wave` rolls eighth blocks like an equaliser and
  * `comet` sends a Braille comet across six cells.
  */
-export type LoaderVariant = "spinner" | "dots" | "wave" | "comet";
+type LoaderVariant = "spinner" | "dots" | "wave" | "comet";
 
-export type LoaderSize = "sm" | "md" | "lg";
+type LoaderSize = "sm" | "md" | "lg";
 
 export interface LoaderProps extends Omit<
   ComponentProps<"span">,

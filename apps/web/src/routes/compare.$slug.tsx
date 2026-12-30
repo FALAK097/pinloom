@@ -17,6 +17,11 @@ import {
 import { site } from '../lib/site'
 
 export const Route = createFileRoute('/compare/$slug')({
+  loader: ({ params }): Comparison => {
+    const comparison = getComparison(params.slug)
+    if (!comparison) throw notFound()
+    return comparison!
+  },
   head: ({ params }) => {
     const comparison = getComparison(params.slug)
     if (!comparison) {
@@ -46,11 +51,6 @@ export const Route = createFileRoute('/compare/$slug')({
         ]),
       ]),
     })
-  },
-  loader: ({ params }): Comparison => {
-    const comparison = getComparison(params.slug)
-    if (!comparison) throw notFound()
-    return comparison!
   },
   component: ComparePage,
 })

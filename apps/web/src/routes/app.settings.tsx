@@ -226,7 +226,7 @@ function SettingsPage() {
                 </a>
               </li>
               <li>
-                <a href="/privacy" className="d-help-link">
+                <Link to="/privacy" className="d-help-link">
                   <span className="d-help-icon" aria-hidden="true">
                     <ShieldCheck size={16} />
                   </span>
@@ -235,10 +235,10 @@ function SettingsPage() {
                     <em>What we store and why</em>
                   </span>
                   <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/refund-policy" className="d-help-link">
+                <Link to="/refund-policy" className="d-help-link">
                   <span className="d-help-icon" aria-hidden="true">
                     <ShieldCheck size={16} />
                   </span>
@@ -247,10 +247,10 @@ function SettingsPage() {
                     <em>Full refund within 7 days of payment</em>
                   </span>
                   <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/terms" className="d-help-link">
+                <Link to="/terms" className="d-help-link">
                   <span className="d-help-icon" aria-hidden="true">
                     <ShieldCheck size={16} />
                   </span>
@@ -259,7 +259,7 @@ function SettingsPage() {
                     <em>The agreement for using Pinloom</em>
                   </span>
                   <ArrowUpRight size={15} aria-hidden="true" />
-                </a>
+                </Link>
               </li>
             </ul>
           </section>

@@ -18,13 +18,13 @@ export function randomId(prefix: string): string {
   return `${prefix}_${randomUUID()}`
 }
 
-export function randomBytes(length: number): Uint8Array<ArrayBuffer> {
+function randomBytes(length: number): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(new ArrayBuffer(length))
   webCrypto().getRandomValues(bytes)
   return bytes
 }
 
-export function bytesToHex(bytes: Uint8Array): string {
+function bytesToHex(bytes: Uint8Array): string {
   let out = ''
   for (const byte of bytes) out += byte.toString(16).padStart(2, '0')
   return out
@@ -34,7 +34,7 @@ export function randomHex(byteLength: number): string {
   return bytesToHex(randomBytes(byteLength))
 }
 
-export function bytesToBase64(bytes: Uint8Array): string {
+function bytesToBase64(bytes: Uint8Array): string {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
   return btoa(binary)
@@ -87,7 +87,7 @@ export function timingSafeEqualStrings(a: string, b: string): boolean {
   return timingSafeEqualBytes(encoder.encode(a), encoder.encode(b))
 }
 
-export function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
+function timingSafeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false
   let diff = 0
   for (let i = 0; i < a.length; i += 1) diff |= a[i] ^ b[i]

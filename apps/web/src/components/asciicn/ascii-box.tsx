@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
  */
 
 /** Frame glyph sets, from `BOX` in the engine. */
-export const ASCII_BOX_FRAMES = [
+const ASCII_BOX_FRAMES = [
   "light",
   "heavy",
   "double",
@@ -31,15 +31,15 @@ export const ASCII_BOX_FRAMES = [
 export type AsciiBoxFrame = (typeof ASCII_BOX_FRAMES)[number];
 
 /** Shade glyphs for the drop shadow, from light to dark. */
-export const ASCII_BOX_SHADOWS = {
+const ASCII_BOX_SHADOWS = {
   dark: "▓",
   light: "░",
   medium: "▒",
 } as const;
 
-export type AsciiBoxShadow = keyof typeof ASCII_BOX_SHADOWS;
+type AsciiBoxShadow = keyof typeof ASCII_BOX_SHADOWS;
 
-export type AsciiBoxLabelAlign = "start" | "center" | "end";
+type AsciiBoxLabelAlign = "start" | "center" | "end";
 
 /** Long enough for any side; the overflow is clipped. */
 const RUN = 320;

@@ -7,23 +7,6 @@ import { Container } from '../Container'
 import { MeshGradient } from '../gradients/mesh-gradient'
 import { cx } from './format'
 
-export function oauthErrorMessage(code?: string): string | null {
-  switch (code) {
-    case 'not_configured':
-      return 'Google sign-in is not configured on this server yet. Use your email and password below.'
-    case 'cancelled':
-      return 'Google sign-in was cancelled or access was denied. Try again or continue with email.'
-    case 'expired':
-      return 'That Google sign-in attempt expired. Please try again.'
-    case 'unverified_email':
-      return 'Your Google account email must be verified before signing in.'
-    case 'failed':
-      return 'We could not complete Google sign-in. Please try again.'
-    default:
-      return null
-  }
-}
-
 export function GoogleAuthButton({
   mode,
   invite,

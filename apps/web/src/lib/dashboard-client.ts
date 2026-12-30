@@ -7,11 +7,11 @@ export type PaidPlanId = 'pro'
 export type BillingInterval = 'monthly' | 'annual'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
 export type NoteType = 'change' | 'copy' | 'bug' | 'question'
-export type MessageAuthorKind = 'client' | 'studio' | 'system'
+type MessageAuthorKind = 'client' | 'studio' | 'system'
 export type IntegrationKind = 'email' | 'slack' | 'google_chat'
 export type Timestamp = string | number | null | undefined
 
-export type Subscription = {
+type Subscription = {
   status?: string | null
   currentPeriodEnd?: Timestamp
   cancelAtPeriodEnd?: boolean | null
@@ -20,7 +20,7 @@ export type Subscription = {
   refundEligibleUntil?: Timestamp
 }
 
-export type AuthMethods = { password: boolean; google: boolean }
+type AuthMethods = { password: boolean; google: boolean }
 
 export type Me = {
   isSelfHosted: boolean
@@ -174,7 +174,7 @@ type RequestOptions = {
   skipAuthRedirect?: boolean
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal, skipAuthRedirect = false } = options
 
   let response: Response
@@ -285,7 +285,7 @@ function normalizeNote(raw: Partial<Note> | null | undefined): Note {
   }
 }
 
-export function normalizeProject(raw: Partial<ProjectSummary> | null | undefined): ProjectSummary {
+function normalizeProject(raw: Partial<ProjectSummary> | null | undefined): ProjectSummary {
   return {
     id: asString(raw?.id),
     name: asString(raw?.name, 'Untitled project'),
@@ -300,7 +300,7 @@ export function normalizeProject(raw: Partial<ProjectSummary> | null | undefined
   }
 }
 
-export function normalizeReviewLink(raw: Partial<ReviewLink> | null | undefined): ReviewLink {
+function normalizeReviewLink(raw: Partial<ReviewLink> | null | undefined): ReviewLink {
   return {
     id: asString(raw?.id),
     label: typeof raw?.label === 'string' && raw.label ? raw.label : null,
@@ -460,15 +460,6 @@ export async function submitEnterpriseContact(input: {
   return apiRequest('/api/contact/enterprise', { method: 'POST', body: input, skipAuthRedirect: true })
 }
 
-export async function getAuthProviders(): Promise<{
-  google: boolean
-  emailOtp: boolean
-  emailDelivery: 'cloudflare' | 'resend' | 'dev'
-  isSelfHosted: boolean
-}> {
-  return apiRequest('/api/auth/providers', { skipAuthRedirect: true })
-}
-
 export async function logout(): Promise<void> {
   await apiRequest('/api/auth/logout', { method: 'POST', skipAuthRedirect: true })
 }
@@ -620,12 +611,21 @@ export async function createPortal(): Promise<{ portalUrl: string }> {
 // Small shared helpers
 // ---------------------------------------------------------------------------
 
-export function isPaidPlan(plan: PlanId): boolean {
-  return plan === 'pro' || plan === 'enterprise'
-}
-
-export function isApiError(error: unknown): error is ApiError {
-  return error instanceof ApiError
+export function oauthErrorMessage(code?: string): string | null {
+  switch (code) {
+    case 'not_configured':
+      return 'Google sign-in is not configured on this server yet. Use your email and password below.'
+    case 'cancelled':
+      return 'Google sign-in was cancelled or access was denied. Try again or continue with email.'
+    case 'expired':
+      return 'That Google sign-in attempt expired. Please try again.'
+    case 'unverified_email':
+      return 'Your Google account email must be verified before signing in.'
+    case 'failed':
+      return 'We could not complete Google sign-in. Please try again.'
+    default:
+      return null
+  }
 }
 
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Try again.'): string {
@@ -694,11 +694,11 @@ export async function deleteToken(id: string): Promise<void> {
 // Team + workspace invites (team workstream)
 // ---------------------------------------------------------------------------
 
-export type TeamRole = 'OWNER' | 'ADMIN' | 'MEMBER'
+type TeamRole = 'OWNER' | 'ADMIN' | 'MEMBER'
 export type InviteRole = 'ADMIN' | 'MEMBER'
-export type InviteStatus = 'pending' | 'expired' | 'accepted' | 'revoked'
+type InviteStatus = 'pending' | 'expired' | 'accepted' | 'revoked'
 
-export type WorkspaceSummary = {
+type WorkspaceSummary = {
   id: string
   name: string
   plan: PlanId
@@ -735,7 +735,7 @@ export type TeamData = {
   limits: { team?: boolean }
 }
 
-export type PublicInvite = {
+type PublicInvite = {
   workspaceName: string
   email: string
   role: InviteRole
@@ -752,7 +752,7 @@ export type InviteInfo = {
   signedInEmail: string | null
 }
 
-export function normalizeTeamRole(value: unknown): TeamRole {
+function normalizeTeamRole(value: unknown): TeamRole {
   const role = asString(value).toUpperCase()
   if (role === 'OWNER' || role === 'ADMIN') return role
   return 'MEMBER'
@@ -762,7 +762,7 @@ function normalizeInviteRole(value: unknown): InviteRole {
   return asString(value).toUpperCase() === 'ADMIN' ? 'ADMIN' : 'MEMBER'
 }
 
-export function normalizeWorkspaceSummary(raw: unknown, index = 0): WorkspaceSummary {
+function normalizeWorkspaceSummary(raw: unknown, index = 0): WorkspaceSummary {
   const value = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   return {
     id: asString(value.id, `workspace-${index}`),

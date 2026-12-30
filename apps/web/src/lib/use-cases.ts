@@ -1,16 +1,16 @@
 export type UseCaseCategory = 'teams' | 'platforms'
 
-export type UseCaseStep = {
+type UseCaseStep = {
   name: string
   text: string
 }
 
-export type UseCaseBenefit = {
+type UseCaseBenefit = {
   title: string
   body: string
 }
 
-export type UseCaseFaq = {
+type UseCaseFaq = {
   q: string
   a: string
 }

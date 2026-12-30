@@ -7,7 +7,7 @@ import type { DitherPalette, DitherShaderProps } from "@/lib/dither";
 export type GlowPoint = readonly [number, number];
 
 /** Where the glow sits: an edge, a corner, the centre, or any point. */
-export type GlowPosition =
+type GlowPosition =
   | "top"
   | "bottom"
   | "left"

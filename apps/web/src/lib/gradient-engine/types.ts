@@ -1,12 +1,7 @@
 export type GradientKind =
   | "mesh"
   | "grain"
-  | "aurora"
-  | "waves"
   | "radial-glow"
-  | "linear-flow"
-  | "horizon"
-  | "dither-field"
   | (string & {});
 export interface GradientParams {
   kind: GradientKind;

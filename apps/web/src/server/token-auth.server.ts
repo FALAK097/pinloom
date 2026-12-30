@@ -7,9 +7,9 @@ import { effectivePlan, isPlanActive, planLimit, type PlanTier } from './entitle
 import { getAppUrl } from './env.server'
 import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResponse } from './http.server'
 
-export const API_TOKEN_PREFIX = 'plm_'
-export const MAX_API_TOKENS_PER_WORKSPACE = 10
-export const API_TOKEN_NAME_MAX = 60
+const API_TOKEN_PREFIX = 'plm_'
+const MAX_API_TOKENS_PER_WORKSPACE = 10
+const API_TOKEN_NAME_MAX = 60
 
 // plm_ + 32 random bytes base64url (43 chars) = 47 chars.
 const API_TOKEN_RE = /^plm_[A-Za-z0-9_-]{43}$/
@@ -18,7 +18,7 @@ const BEARER_RE = /^Bearer\s+(\S+)$/i
 const MCP_UPGRADE_MESSAGE =
   'Agent access and API tokens require an active Pinloom Pro subscription ($10/mo or $70/yr, 7-day refund policy) — or self-host for free under MIT.'
 
-export type ApiTokenRow = {
+type ApiTokenRow = {
   id: string
   workspace_id: string
   name: string | null
@@ -28,7 +28,7 @@ export type ApiTokenRow = {
   created_at: number
 }
 
-export type ApiTokenSummary = {
+type ApiTokenSummary = {
   id: string
   name: string
   prefix: string
@@ -53,19 +53,19 @@ type TokenLookupRow = WorkspaceRow & {
   t_last_used_at: number | null
 }
 
-export function generateApiToken(): string {
+function generateApiToken(): string {
   return `${API_TOKEN_PREFIX}${randomToken(32)}`
 }
 
-export function apiTokenPrefix(rawToken: string): string {
+function apiTokenPrefix(rawToken: string): string {
   return rawToken.slice(0, 8)
 }
 
-export function hashApiToken(rawToken: string): Promise<string> {
+function hashApiToken(rawToken: string): Promise<string> {
   return sha256Hex(rawToken)
 }
 
-export function extractBearerToken(request: Request): string | null {
+function extractBearerToken(request: Request): string | null {
   const header = request.headers.get('authorization')
   if (!header) return null
   const match = BEARER_RE.exec(header.trim())

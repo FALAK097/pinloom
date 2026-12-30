@@ -29,13 +29,13 @@ const GLYPH_EM = 1.17;
  */
 const SEAL = { WebkitTextStroke: "0.045em currentColor" } as const;
 
-export type ProgressBarSize = "sm" | "md" | "lg";
+type ProgressBarSize = "sm" | "md" | "lg";
 
 /** The glyph drawn along the empty part of the track. */
-export type ProgressTrack = "shade" | "dots" | "line" | "none";
+type ProgressTrack = "shade" | "dots" | "line" | "none";
 
 /** One part of a stacked bar, such as one file type in a storage quota. */
-export interface ProgressPart {
+interface ProgressPart {
   /** Name in the legend and for screen readers. */
   label: string;
   /** Size of the part, in the same units as `max`. */
@@ -70,7 +70,7 @@ interface ProgressShared {
 }
 
 /** One value from 0 to `max`, or indeterminate when `value` is left out. */
-export interface SingleProgressProps extends ProgressShared {
+interface SingleProgressProps extends ProgressShared {
   /** Progress from 0 to `max`. Leave it out (or pass null) for an indeterminate bar. */
   value?: number | null;
   parts?: never;
@@ -78,7 +78,7 @@ export interface SingleProgressProps extends ProgressShared {
 }
 
 /** Several parts stacked left to right, with a legend under the bar. */
-export interface StackedProgressProps extends ProgressShared {
+interface StackedProgressProps extends ProgressShared {
   /** The parts, left to right. Their sum is the total against `max`. */
   parts: readonly ProgressPart[];
   /** Shown after each part's value in the legend, such as `" GB"`. */

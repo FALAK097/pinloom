@@ -8,7 +8,6 @@ import {
   GoogleAuthButton,
   OtpCodeInput,
   PasswordInput,
-  oauthErrorMessage,
 } from '../components/dashboard/AuthShell'
 import { cx, validateEmail } from '../components/dashboard/format'
 import {
@@ -16,6 +15,7 @@ import {
   errorMessage,
   getMe,
   login,
+  oauthErrorMessage,
   requestLoginOtp,
   resendOtp,
   verifyOtp,
@@ -79,7 +79,7 @@ function LoginPage() {
   const [otpStep, setOtpStep] = useState<null | 'signup_verify' | 'login_otp'>(null)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [formError, setFormError] = useState<string | null>(oauthErrorMessage(search.oauth_error))
+  const [formError, setFormError] = useState<string | null>(() => oauthErrorMessage(search.oauth_error))
   const [notice, setNotice] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
   const [submitting, setSubmitting] = useState(false)
@@ -166,6 +166,7 @@ function LoginPage() {
       } else {
         setFormError(errorMessage(error, 'We could not sign you in. Try again.'))
       }
+    } finally {
       setSubmitting(false)
     }
   }
@@ -214,6 +215,7 @@ function LoginPage() {
       finishSignIn()
     } catch (error) {
       setFormError(errorMessage(error, 'Invalid or expired code. Try again.'))
+    } finally {
       setSubmitting(false)
     }
   }

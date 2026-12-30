@@ -219,16 +219,18 @@ export async function getProject(request: Request, projectId: string): Promise<R
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new HttpError(404, 'not_found', 'Project not found.')
     const origin = requestOrigin(request)
-    const linkRows = await dbAll<ReviewLinkWithCountsRow>(
-      `SELECT rl.*,
-         (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id AND n.status = 'OPEN') AS open_notes,
-         (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id) AS total_notes
-       FROM review_links rl
-       WHERE rl.project_id = ?
-       ORDER BY rl.created_at DESC`,
-      projectId,
-    )
-    const usage = await getUsage(workspace.id, now)
+    const [linkRows, usage] = await Promise.all([
+      dbAll<ReviewLinkWithCountsRow>(
+        `SELECT rl.*,
+           (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id AND n.status = 'OPEN') AS open_notes,
+           (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id) AS total_notes
+         FROM review_links rl
+         WHERE rl.project_id = ?
+         ORDER BY rl.created_at DESC`,
+        projectId,
+      ),
+      getUsage(workspace.id, now),
+    ])
     return jsonResponse({
       project: toProjectSummary(row),
       reviewLinks: linkRows.map((link) => toReviewLink(link, origin)),
@@ -273,11 +275,15 @@ export async function updateProject(request: Request, projectId: string): Promis
     }
 
     if (body.allowedOrigins !== undefined) {
+      const seen = new Set<string>()
       const normalized: string[] = []
       for (const raw of body.allowedOrigins) {
         const origin = normalizeOrigin(raw)
         if (!origin) throw new HttpError(400, 'invalid_request', 'allowedOrigins must contain valid http(s) origins.')
-        if (!normalized.includes(origin)) normalized.push(origin)
+        if (!seen.has(origin)) {
+          seen.add(origin)
+          normalized.push(origin)
+        }
       }
       updates.push('allowed_origins = ?')
       params.push(JSON.stringify(normalized))

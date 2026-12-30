@@ -17,7 +17,7 @@ import {
 const utf8Encoder = new TextEncoder()
 const utf8Decoder = new TextDecoder()
 
-export type EmailProvider = 'cloudflare' | 'resend' | 'composio' | 'console'
+type EmailProvider = 'cloudflare' | 'resend' | 'composio' | 'console'
 
 export type EmailTransportMode = 'cloudflare' | 'resend' | 'dev'
 
@@ -52,7 +52,7 @@ function isLocalAppUrl(api: Pick<AppEnv, 'APP_URL'>): boolean {
   return url.startsWith('http://localhost') || url.startsWith('http://127.0.0.1')
 }
 
-export function getSenderConfig(api: Pick<AppEnv, 'EMAIL_FROM' | 'EMAIL_FROM_NAME'>) {
+function getSenderConfig(api: Pick<AppEnv, 'EMAIL_FROM' | 'EMAIL_FROM_NAME'>) {
   const email = api.EMAIL_FROM?.trim() || DEFAULT_EMAIL_FROM
   const name = api.EMAIL_FROM_NAME?.trim() || DEFAULT_EMAIL_FROM_NAME
   return { email, name }
@@ -293,7 +293,7 @@ function fromBase64Url(value: string): Uint8Array<ArrayBuffer> {
   return base64ToBytes(padded)
 }
 
-export async function createUnsubscribeToken(
+async function createUnsubscribeToken(
   userId: string,
   email: string,
   api: AppEnv = env,

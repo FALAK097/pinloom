@@ -16,9 +16,9 @@ import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResp
 const DAY_MS = 86_400_000
 const INVITE_TTL_MS = 7 * DAY_MS
 
-export type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER'
-export type InviteRole = 'ADMIN' | 'MEMBER'
-export type InviteStatus = 'pending' | 'expired' | 'accepted' | 'revoked'
+type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER'
+type InviteRole = 'ADMIN' | 'MEMBER'
+type InviteStatus = 'pending' | 'expired' | 'accepted' | 'revoked'
 
 type MemberJoinRow = {
   user_id: string
@@ -172,18 +172,20 @@ async function loadMember(workspaceId: string, userId: string): Promise<MemberJo
 
 export async function listTeam(request: Request): Promise<Response> {
   return withTeam(request, async ({ session, canManage, plan, limits, role, now }) => {
-    const memberRows = await dbAll<MemberJoinRow>(
-      `SELECT m.user_id, m.role, m.created_at, u.name, u.email
-       FROM workspace_members m
-       JOIN users u ON u.id = m.user_id
-       WHERE m.workspace_id = ?
-       ORDER BY CASE UPPER(m.role) WHEN 'OWNER' THEN 0 WHEN 'ADMIN' THEN 1 ELSE 2 END, m.created_at ASC`,
-      session.workspace.id,
-    )
-    const inviteRows = await dbAll<InviteRow>(
-      'SELECT * FROM workspace_invites WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 100',
-      session.workspace.id,
-    )
+    const [memberRows, inviteRows] = await Promise.all([
+      dbAll<MemberJoinRow>(
+        `SELECT m.user_id, m.role, m.created_at, u.name, u.email
+         FROM workspace_members m
+         JOIN users u ON u.id = m.user_id
+         WHERE m.workspace_id = ?
+         ORDER BY CASE UPPER(m.role) WHEN 'OWNER' THEN 0 WHEN 'ADMIN' THEN 1 ELSE 2 END, m.created_at ASC`,
+        session.workspace.id,
+      ),
+      dbAll<InviteRow>(
+        'SELECT * FROM workspace_invites WHERE workspace_id = ? ORDER BY created_at DESC LIMIT 100',
+        session.workspace.id,
+      ),
+    ])
     return jsonResponse({
       members: memberRows.map((row) => toTeamMember(row, session.user.id)),
       invites: inviteRows.map((row) => toTeamInvite(row, now, canManage)),

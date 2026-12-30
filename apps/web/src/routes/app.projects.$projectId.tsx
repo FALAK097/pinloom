@@ -15,11 +15,12 @@ import {
   TriangleAlert,
   User,
 } from 'lucide-react'
-import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useId, useMemo, useState, useSyncExternalStore, type FormEvent } from 'react'
 
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, formatShortDate, initials, prettyUrl, projectTileColor, reviewLinkState } from '../components/dashboard/format'
-import { NoteCard, NoteDrawer, NoteListSkeleton, buildProjectFixPacket } from '../components/dashboard/notes'
+import { buildProjectFixPacket } from '../components/dashboard/fix-packet'
+import { NoteCard, NoteDrawer, NoteListSkeleton } from '../components/dashboard/notes'
 import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
 import {
   ConfirmDialog,
@@ -51,16 +52,21 @@ export const Route = createFileRoute('/app/projects/$projectId')({
 
 const WIDGET_SCRIPT_BASE = 'https://pinloom.morrowoodstudio.dev/widget.js'
 
-function resolveLinkUrl(link: ReviewLink): string {
+const noopSubscribe = () => () => {}
+
+function useClientOrigin(): string {
+  return useSyncExternalStore(noopSubscribe, () => window.location.origin, () => '')
+}
+
+function resolveLinkUrl(link: ReviewLink, origin: string): string {
   const raw = link.url?.trim()
   if (raw) {
     if (/^https?:\/\//i.test(raw)) return raw
     if (raw.startsWith('/')) {
-      return typeof window !== 'undefined' ? `${window.location.origin}${raw}` : raw
+      return origin ? `${origin}${raw}` : raw
     }
   }
   if (link.token) {
-    const origin = typeof window !== 'undefined' ? window.location.origin : ''
     return `${origin}/r/${link.token}`
   }
   return ''
@@ -73,6 +79,7 @@ function ProjectDetailPage() {
   const labelId = useId()
   const clientId = useId()
 
+  const origin = useClientOrigin()
   const [detail, setDetail] = useState<ProjectDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -186,7 +193,7 @@ function ProjectDetailPage() {
         label: label.trim() || undefined,
         clientName: clientName.trim() || undefined,
       })
-      const ready: ReviewLink = { ...link, url: resolveLinkUrl(link) || link.url }
+      const ready: ReviewLink = { ...link, url: resolveLinkUrl(link, origin) || link.url }
       setDetail((current) =>
         current
           ? {
@@ -245,6 +252,7 @@ function ProjectDetailPage() {
       await navigate({ to: '/app/projects', replace: true })
     } catch (err) {
       setDeleteError(errorMessage(err, 'We could not delete the project. Try again.'))
+    } finally {
       setDeleting(false)
     }
   }
@@ -320,9 +328,9 @@ function ProjectDetailPage() {
   const tileColor = projectTileColor(project)
   const snippet = `<script src="${WIDGET_SCRIPT_BASE}" data-pinloom-key="${project.publicKey}" defer></script>`
   const newestLink = reviewLinks.find((link) => link.id === newestLinkId) ?? null
-  const newestUrl = newestLink ? resolveLinkUrl(newestLink) : ''
+  const newestUrl = newestLink ? resolveLinkUrl(newestLink, origin) : ''
   const latestActive = reviewLinks.find((link) => reviewLinkState(link) === 'active') ?? null
-  const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive) : ''
+  const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive, origin) : ''
   const openNotes = notes.filter((note) => note.status === 'OPEN')
   const fixPacket = openNotes.length > 0 ? buildProjectFixPacket(openNotes, project.name) : ''
 
@@ -694,8 +702,9 @@ function ReviewLinkRow({
   onCancelRevoke: () => void
   onConfirmRevoke: () => void
 }) {
+  const origin = useClientOrigin()
   const state = reviewLinkState(link)
-  const url = resolveLinkUrl(link)
+  const url = resolveLinkUrl(link, origin)
   const tone = state === 'active' ? 'mint' : state === 'expired' ? 'butter' : 'neutral'
 
   return (

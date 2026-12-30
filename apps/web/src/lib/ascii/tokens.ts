@@ -1,12 +1,11 @@
 /** A colour as red, green, blue and alpha, each in [0, 1]. */
-export type Rgba = readonly [number, number, number, number];
 
 /**
  * The named colours of the asciicn palette. `ink` is the theme's own
  * `--ascii-ink`; the others are `--ascii-color-<name>` from the
  * `ascii-tokens` stylesheet, tuned separately for light and dark.
  */
-export const ASCII_COLOR_NAMES = [
+const ASCII_COLOR_NAMES = [
   "ink",
   "blue",
   "purple",
@@ -17,7 +16,7 @@ export const ASCII_COLOR_NAMES = [
   "grey",
 ] as const;
 
-export type AsciiColorName = (typeof ASCII_COLOR_NAMES)[number];
+type AsciiColorName = (typeof ASCII_COLOR_NAMES)[number];
 
 /**
  * Used when a named colour's variable is missing, as in a stylesheet from
@@ -35,7 +34,7 @@ const FALLBACKS = {
 } as const satisfies Record<AsciiColorName, string>;
 
 /** The CSS variable behind each named colour. */
-export const ASCII_COLORS = {
+const ASCII_COLORS = {
   blue: "--ascii-color-blue",
   green: "--ascii-color-green",
   grey: "--ascii-color-grey",
@@ -45,6 +44,17 @@ export const ASCII_COLORS = {
   purple: "--ascii-color-purple",
   red: "--ascii-color-red",
 } as const satisfies Record<AsciiColorName, `--${string}`>;
+
+export const SERIES_COLORS = [
+  "ink",
+  "orange",
+  "green",
+  "pink",
+  "purple",
+  "blue",
+  "red",
+  "grey",
+] as const satisfies readonly [AsciiColorName, ...AsciiColorName[]];
 
 /**
  * A colour asciicn components accept: a palette name such as
@@ -57,13 +67,6 @@ export const ASCII_COLORS = {
 export type AsciiColor = AsciiColorName | (string & {});
 
 /** Colours from tone 0 (paper) to tone 1 (ink). At least two. */
-export type AsciiPalette = readonly [AsciiColor, AsciiColor, ...AsciiColor[]];
-
-/** Paper to ink, from the `ascii-tokens` CSS variables. */
-export const DEFAULT_PALETTE = [
-  "--ascii-paper",
-  "--ascii-ink",
-] as const satisfies AsciiPalette;
 
 const isColorName = (value: string): value is AsciiColorName =>
   Object.hasOwn(ASCII_COLORS, value);

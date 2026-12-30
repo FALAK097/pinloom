@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ComponentProps, ReactNode } from "react";
 
 import {
   bloomStyle,
@@ -10,7 +9,6 @@ import {
   useFrameLoop,
 } from "@/lib/dither";
 import type { Bloom, DitherColor, FillVariant, Rgba } from "@/lib/dither";
-import { cn } from "@/lib/utils";
 
 /*
  * The code is set in the page's own font, rasterised once onto a grid of
@@ -345,94 +343,3 @@ export const DitherNumeral = ({
     </div>
   );
 };
-
-export type NotFoundProps = Omit<
-  ComponentProps<"section">,
-  "title" | "color"
-> & {
-  /** The big code. Default `"404"`. */
-  code?: string;
-  /** The heading. Default `"Page not found"`. */
-  title?: ReactNode;
-  /** A sentence under the heading. */
-  description?: ReactNode;
-  /** A short mono line under the text, such as the path that was requested. */
-  detail?: ReactNode;
-  /** Buttons or links, such as a way home. */
-  actions?: ReactNode;
-  /** Heading level. Use `"h1"` on a page of its own. Default `"h1"`. */
-  titleAs?: "h1" | "h2";
-  /** A palette name or any CSS colour. Default `"ink"`. */
-  color?: DitherColor;
-  /** Texture of the digit faces. Default `"gradient"`. */
-  fill?: FillVariant;
-  /** A soft glow in the code's colour. Default `"off"`. */
-  bloom?: Bloom;
-  /** Size of one dither cell in CSS pixels. Default 4. */
-  cell?: number;
-  /** Depth of the extruded side in cells. 0 for flat digits. Default 4. */
-  depth?: number;
-  /** Print the digits in on mount and sweep light across them. Default `true`. */
-  animate?: boolean;
-};
-
-/**
- * A complete 404 block: big dithered block digits with an extruded side,
- * a heading, a sentence, an optional mono detail and your actions. Drop it
- * into `app/not-found.tsx`.
- */
-export const NotFound = ({
-  code = "404",
-  title = "Page not found",
-  description = "The link may be broken, or the page may have moved.",
-  detail,
-  actions,
-  titleAs: Heading = "h1",
-  color = "ink",
-  fill = "gradient",
-  bloom = "off",
-  cell = 4,
-  depth = 4,
-  animate = true,
-  className,
-  ...props
-}: NotFoundProps) => (
-  <section
-    data-slot="not-found"
-    className={cn(
-      "flex flex-col items-center px-6 py-14 text-center",
-      className
-    )}
-    {...props}
-  >
-    <div className="w-full max-w-2xl">
-      <DitherNumeral
-        code={code}
-        color={color}
-        fill={fill}
-        bloom={bloom}
-        cell={Math.max(2, Math.round(cell))}
-        extrude={Math.max(0, Math.round(depth))}
-        animate={animate}
-      />
-    </div>
-    <div className="mt-8 flex max-w-md flex-col gap-2">
-      <Heading className="text-2xl font-semibold tracking-tight text-balance">
-        {title}
-      </Heading>
-      {description === undefined ? null : (
-        <p className="text-muted-foreground text-pretty">{description}</p>
-      )}
-    </div>
-    {detail === undefined ? null : (
-      <p className="text-muted-foreground bg-muted/60 ring-border mt-4 max-w-full truncate rounded-md px-2.5 py-1 font-mono text-xs ring-1">
-        {detail}
-      </p>
-    )}
-    {actions === undefined ? null : (
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        {actions}
-      </div>
-    )}
-  </section>
-);

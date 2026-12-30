@@ -97,6 +97,7 @@ function ForgotPasswordPage() {
       navigate({ to: '/app', replace: true })
     } catch (error) {
       setFormError(errorMessage(error, 'Could not reset your password. Check the code and try again.'))
+    } finally {
       setSubmitting(false)
     }
   }

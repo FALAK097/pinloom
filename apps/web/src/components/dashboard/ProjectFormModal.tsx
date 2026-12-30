@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 
 import {
   ApiError,
@@ -20,29 +20,35 @@ type ProjectFormModalProps = {
   onSaved: (project: ProjectSummary) => void
 }
 
-export function ProjectFormModal({ open, mode, project, onClose, onSaved }: ProjectFormModalProps) {
+export function ProjectFormModal(props: ProjectFormModalProps) {
+  if (!props.open) return null
+  return (
+    <ProjectFormModalInner
+      key={`${props.mode}:${props.project?.id ?? 'new'}`}
+      mode={props.mode}
+      project={props.project}
+      onClose={props.onClose}
+      onSaved={props.onSaved}
+    />
+  )
+}
+
+function ProjectFormModalInner({
+  mode,
+  project,
+  onClose,
+  onSaved,
+}: Omit<ProjectFormModalProps, 'open'>) {
   const formId = useId()
   const nameId = useId()
   const urlId = useId()
-  const [name, setName] = useState('')
-  const [siteUrl, setSiteUrl] = useState('')
+  const [name, setName] = useState(() => (mode === 'edit' ? (project?.name ?? '') : ''))
+  const [siteUrl, setSiteUrl] = useState(() => (mode === 'edit' ? (project?.siteUrl ?? '') : ''))
   const [nameError, setNameError] = useState<string | null>(null)
   const [urlError, setUrlError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [upgrade, setUpgrade] = useState(false)
   const [saving, setSaving] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    setName(mode === 'edit' ? (project?.name ?? '') : '')
-    setSiteUrl(mode === 'edit' ? (project?.siteUrl ?? '') : '')
-    setNameError(null)
-    setUrlError(null)
-    setFormError(null)
-    setUpgrade(false)
-    setSaving(false)
-    // Only reset when the dialog opens or switches target.
-  }, [open, mode, project?.id])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -81,7 +87,7 @@ export function ProjectFormModal({ open, mode, project, onClose, onSaved }: Proj
 
   return (
     <Modal
-      open={open}
+      open
       onClose={() => {
         if (!saving) onClose()
       }}

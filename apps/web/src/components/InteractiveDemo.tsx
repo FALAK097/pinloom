@@ -20,7 +20,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { STUDIO_AVATAR_COLORS } from './Brand'
+import { STUDIO_AVATAR_COLORS } from '../lib/site'
 
 const TARGETS = {
   'hero-eyebrow': {

@@ -6,7 +6,7 @@ import { GradientBackground } from "@/components/gradients/gradient-surface";
 import type { GradientBackgroundProps } from "@/components/gradients/gradient-surface";
 
 /** A grainy, out-of-focus blend of saturated colour. */
-export const grainGradientDefaults: GradientParams = kindDefaults("grain");
+const grainGradientDefaults: GradientParams = kindDefaults("grain");
 
 export type GrainGradientProps = GradientBackgroundProps;
 

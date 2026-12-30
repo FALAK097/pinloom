@@ -1,10 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { BlocksAvatar } from '@winkfold/avatars/blocks'
 
-export const PINLOOM_MASCOT_AVATAR = 'blocks/bright-eyed' as const
-export const PINLOOM_MASCOT_COLORS = ['#E54D2E']
-
-export const STUDIO_AVATAR_COLORS = ['#E54D2E', '#F59E0B', '#12A150', '#0EA5E9', '#141312']
+const PINLOOM_MASCOT_AVATAR = 'blocks/bright-eyed' as const
+const PINLOOM_MASCOT_COLORS = ['#E54D2E']
 
 type LogoMarkProps = {
   className?: string

@@ -6,7 +6,7 @@ import { GradientBackground } from "@/components/gradients/gradient-surface";
 import type { GradientBackgroundProps } from "@/components/gradients/gradient-surface";
 
 /** Soft colour blobs drifting into each other, as a live background. */
-export const meshGradientDefaults: GradientParams = kindDefaults("mesh");
+const meshGradientDefaults: GradientParams = kindDefaults("mesh");
 
 export type MeshGradientProps = GradientBackgroundProps;
 

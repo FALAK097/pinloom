@@ -3,12 +3,11 @@ import {
   sha256Hex,
   timingSafeEqualStrings,
 } from './crypto.server'
-import { dbRun } from './db.server'
 import { env, type AppEnv } from './env.server'
 
 export type OtpPurpose = 'signup_verify' | 'login_otp' | 'password_reset'
 
-export const OTP_LENGTH = 6
+const OTP_LENGTH = 6
 export const OTP_TTL_MS = 10 * 60_000
 export const OTP_TTL_MINUTES = 10
 export const OTP_MAX_ATTEMPTS = 5
@@ -153,6 +152,3 @@ export async function verifyOtp(
 
   return { ok: true, userId: otpRow.user_id }
 }
-
-// Re-export helper so callers in tests don't depend on db.server directly if unneeded.
-export { dbRun }

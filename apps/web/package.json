@@ -12,10 +12,8 @@
   },
   "dependencies": {
     "@composio/core": "0.36.0",
-    "@fontsource-variable/bricolage-grotesque": "6.0.2",
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource-variable/geist-mono": "6.0.1",
-    "@fontsource-variable/instrument-sans": "6.0.0",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-router": "1.172.1",
     "@tanstack/react-start": "1.170.3",
