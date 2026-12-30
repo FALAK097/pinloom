@@ -119,7 +119,7 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
         return {
           tone: 'info',
           title: 'Welcome to Pinloom — activate your workspace',
-          body: 'Pick Pro monthly ($10/mo) or annual ($70/yr) backed by a 7-day full refund policy. Prefer free? Self-host our MIT codebase on Cloudflare.',
+          body: 'Pick Pro monthly ($10/mo) or annual ($70/yr) backed by a 7-day full refund policy. Prefer free? Self-host our MIT codebase with one curl command or on Cloudflare.',
         }
       }
       return null
@@ -214,7 +214,7 @@ function BillingPage() {
           : `Current period ends ${periodEnd}.`
       : isActive
         ? 'Manage renewals and invoices in the Dodo Payments customer portal.'
-        : 'Activate Pro for managed hosting, or self-host Pinloom for free on your own Cloudflare account.'
+        : 'Activate Pro for managed hosting, or self-host Pinloom for free with one curl command or on your own Cloudflare account.'
 
   async function handleRefresh() {
     if (refreshing) return
@@ -573,7 +573,7 @@ function BillingPage() {
           <div className="d-selfhost-strip">
             <div>
               <strong>Want Pinloom for free? Self-host it under MIT.</strong>
-              <p>Deploy the full app, widget, and remote MCP server on your own Cloudflare account with all Pro features unlocked.</p>
+              <p>Self-host the full app, widget, and remote MCP server with one curl command or on your own Cloudflare account with all Pro features unlocked.</p>
             </div>
             <Link to="/self-host" className="d-btn d-btn-secondary d-btn-sm">
               Self-hosting guide

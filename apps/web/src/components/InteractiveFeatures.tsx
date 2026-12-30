@@ -107,7 +107,7 @@ export function InteractiveFeatures() {
   }
 
   function handleCopySelfHost() {
-    const cmd = 'git clone https://github.com/FALAK097/pinloom && cd pinloom && pnpm run self-host'
+    const cmd = 'curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash'
     navigator.clipboard?.writeText(cmd).catch(() => {})
     setCopiedCmd(true)
     window.setTimeout(() => setCopiedCmd(false), 1800)
@@ -374,7 +374,7 @@ export function InteractiveFeatures() {
                 </div>
               ) : (
                 <div className="micro-card if-oss-cmd">
-                  <code>pnpm run self-host</code>
+                  <code>curl -fsSL pinloom.morrowoodstudio.dev/install.sh | bash</code>
                   <button type="button" className="if-copy-btn" onClick={handleCopySelfHost}>
                     {copiedCmd ? <Check size={12} /> : <ClipboardCopy size={12} />}
                     {copiedCmd ? 'Copied' : 'Copy'}
@@ -386,7 +386,7 @@ export function InteractiveFeatures() {
           <div className="six-copy six-copy-link">
             <div>
               <h3>Open source &amp; self-hostable</h3>
-              <p>Use Pinloom Cloud or deploy the full MIT stack free on your own Cloudflare account.</p>
+              <p>Use Pinloom Cloud or self-host the full MIT stack with one curl command — no Docker, every Pro feature unlocked.</p>
             </div>
             <Link to="/self-host" className="six-agents-cta">
               Self-hosting guide

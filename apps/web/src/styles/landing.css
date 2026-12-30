@@ -4769,3 +4769,215 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Ask AI — "Don't just take our word for it"
+   -------------------------------------------------------------------------- */
+
+.ask-ai-section {
+  background: #ffffff;
+  padding-block: clamp(4rem, 7vw, 6.5rem);
+}
+
+.ask-ai-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5.5rem);
+  align-items: start;
+}
+
+.ask-ai-eyebrow {
+  margin: 0 0 1rem;
+  color: #0e7a48;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ask-ai-title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.ask-ai-lede {
+  max-width: 40ch;
+  margin: 1.35rem 0 0;
+  color: var(--color-ink-soft);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ask-ai-panel { min-width: 0; }
+
+.ask-ai-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ask-ai-card {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 112px;
+  padding: 19px;
+  border: 1px solid #cccea9;
+  border-radius: 6px;
+  background: #f6f7e1;
+  color: var(--color-ink);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-align: left;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.ask-ai-card:hover {
+  background: #eef0b8;
+  border-color: #b8bb8c;
+  transform: translateY(-1px);
+}
+
+.ask-ai-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.ask-ai-card img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.ask-ai-card span {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+}
+
+.ask-ai-card svg {
+  grid-area: 2 / 2;
+  justify-self: end;
+  align-self: end;
+  color: var(--color-ink);
+  transition: transform 180ms ease;
+}
+
+.ask-ai-card:hover svg { transform: translate(2px, -2px); }
+
+.ask-ai-note,
+.ask-ai-caveat {
+  margin: 16px 0 0;
+  color: var(--color-ink-mute);
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+
+.ask-ai-copy-status {
+  display: block;
+  margin-top: 8px;
+  color: #0e7a48;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.ask-ai-copy-status:empty { display: none; }
+
+.ask-ai-details {
+  margin-top: 18px;
+  border-top: 1px solid var(--color-line-soft);
+}
+
+.ask-ai-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 56px;
+  padding: 8px 0;
+  color: #0e7a48;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ask-ai-details summary::-webkit-details-marker { display: none; }
+
+.ask-ai-details summary svg {
+  flex: none;
+  transition: transform 180ms ease;
+}
+
+.ask-ai-details[open] summary svg { transform: rotate(180deg); }
+
+.ask-ai-details summary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.ask-ai-details p {
+  margin: 0 0 12px;
+  color: var(--color-ink-soft);
+  font-size: 0.87rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ask-ai-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ask-ai-copy-btn:hover {
+  background: var(--color-paper);
+  border-color: var(--color-line-strong);
+}
+
+.ask-ai-caveat a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ask-ai-caveat a:hover { color: var(--color-primary); }
+
+@media (max-width: 900px) {
+  .ask-ai-grid { grid-template-columns: minmax(0, 1fr); }
+  .ask-ai-lede { max-width: 52ch; }
+}
+
+@media (max-width: 440px) {
+  .ask-ai-card {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 9px;
+    min-height: 98px;
+    padding: 14px;
+    font-size: 1rem;
+  }
+  .ask-ai-card img { width: 24px; height: 24px; }
+}

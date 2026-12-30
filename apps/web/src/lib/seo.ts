@@ -126,7 +126,7 @@ export function softwareApplicationSchema(): Record<string, unknown> {
       'Structured Markdown fix packets',
       'Remote Streamable HTTP MCP server for AI coding agents',
       'Shared studio inbox and live client status links',
-      'MIT open source and free to self-host on Cloudflare',
+      'MIT open source and free to self-host with one curl command or on Cloudflare',
       '7-day full refund policy on Pinloom Cloud payments',
     ],
     offers: [

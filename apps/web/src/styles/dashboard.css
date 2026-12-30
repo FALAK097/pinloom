@@ -5969,6 +5969,12 @@ a.d-project-url:hover span {
   color: var(--color-ink-mute);
 }
 
+.d-agent-tools p a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (max-width: 980px) {
   .d-agent-grid {
     grid-template-columns: minmax(0, 1fr);

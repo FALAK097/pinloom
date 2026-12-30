@@ -9,7 +9,7 @@ import { SectionBand } from './Container'
 import { DitherGlow } from './dithercn/dither-glow'
 import { EnterpriseContactModal } from './EnterpriseContactModal'
 
-const SELF_HOST_CMD = 'git clone https://github.com/FALAK097/pinloom && cd pinloom && pnpm run self-host'
+const SELF_HOST_CMD = 'curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash'
 
 export function PricingSection() {
   const [interval, setInterval] = useState<BillingInterval>('annual')
@@ -30,8 +30,8 @@ export function PricingSection() {
           Flat studio pricing. Free when you self-host.
         </h2>
         <p className="section-lede">
-          Managed Pinloom Cloud starts at $10/month with a 7-day full refund policy — or deploy the
-          full MIT source on your own Cloudflare account for $0.
+          Managed Pinloom Cloud starts at $10/month with a 7-day full refund policy — or self-host
+          the full MIT source with one curl command for $0.
         </p>
 
         <div className="pricing-switch" role="group" aria-label="Billing interval">
@@ -177,11 +177,11 @@ export function PricingSection() {
                 MIT · $0 SELF-HOSTED
               </AsciiBadge>
             </div>
-            <h3>Want Pinloom for free? Self-host it on Cloudflare.</h3>
+            <h3>Want Pinloom for free? Run one curl command.</h3>
             <p>
-              Pinloom is 100% open source under the MIT License. Run the full app, 15.2 KB widget,
-              and remote MCP server on your own Cloudflare account with every Pro feature unlocked
-              — free forever.
+              Pinloom is 100% open source under the MIT License. Install the full app, 15.2 KB
+              widget, full MCP server, and REST API natively on macOS or Linux — no Docker, no git
+              clone, no Cloudflare account, every Pro feature unlocked, data persisted in ~/.pinloom.
             </p>
             <div className="pricing-selfhost-actions">
               <Link to="/self-host" className="btn btn-primary btn-sm">
@@ -200,26 +200,26 @@ export function PricingSection() {
             </div>
           </div>
 
-          <div className="pricing-selfhost-visual" aria-label="Self-hosting architecture on Cloudflare">
+          <div className="pricing-selfhost-visual" aria-label="Self-hosting architecture with the curl installer">
             <div className="selfhost-arch-grid">
               <div className="selfhost-arch-node">
                 <Server size={14} aria-hidden="true" />
-                <span>Workers</span>
-                <small>App + MCP</small>
+                <span>Curl installer</span>
+                <small>App + MCP + API</small>
               </div>
               <div className="selfhost-arch-node">
                 <span className="selfhost-arch-dot" aria-hidden="true" />
-                <span>D1 + R2</span>
-                <small>DB + Shots</small>
+                <span>~/.pinloom/data</span>
+                <small>D1 + R2 + KV</small>
               </div>
               <div className="selfhost-arch-node">
                 <span className="selfhost-arch-dot" aria-hidden="true" />
-                <span>KV + Email</span>
-                <small>Auth + OTP</small>
+                <span>Email OTP</span>
+                <small>Resend or logs</small>
               </div>
               <div className="selfhost-arch-node is-accent">
                 <strong>$0/mo</strong>
-                <small>Free tier ready</small>
+                <small>All Pro unlocked</small>
               </div>
             </div>
 

@@ -11,6 +11,7 @@ import {
   DEFAULT_EMAIL_FROM_NAME,
   env,
   getAppUrl,
+  isSelfHosted,
   type AppEnv,
 } from './env.server'
 
@@ -246,8 +247,10 @@ export async function sendPlatformEmail(
     }
   }
 
-  // 4. Local dev simulation so local OTP/email tests work cleanly without external quota.
-  if (localDev) {
+  // 4. Console fallback for local dev and self-hosted instances with no email
+  // provider configured (for example the native install with no RESEND_API_KEY).
+  // OTP codes are included in the subject line so `pinloom logs` shows them.
+  if (localDev || (isSelfHosted(api) && emailTransportStatus(api) === 'dev')) {
     console.info('[pinloom-dev-email]', JSON.stringify({ to, template: input.template, subject }))
     await logEmailRow(api, {
       userId: input.userId,

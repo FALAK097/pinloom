@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { hasBearerAuth } from './agent-auth.server'
 import { emailSchema, getSession, requireSession, type SessionContext } from './auth.server'
 import { randomId, randomToken } from './crypto.server'
 import { dbAll, dbFirst, dbRun, type WorkspaceRow } from './db.server'
@@ -127,7 +128,12 @@ type TeamContext = {
 
 async function withTeam(request: Request, handler: (ctx: TeamContext) => Promise<Response> | Response): Promise<Response> {
   try {
-    if (request.method !== 'GET' && request.method !== 'HEAD' && !isSameOrigin(request, getAppUrl())) {
+    if (
+      request.method !== 'GET' &&
+      request.method !== 'HEAD' &&
+      !hasBearerAuth(request) &&
+      !isSameOrigin(request, getAppUrl())
+    ) {
       throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
     }
     const session = await requireSession(request)
@@ -433,7 +439,7 @@ export async function getPublicInvite(request: Request, token: string): Promise<
 
 export async function acceptInvite(request: Request, token: string): Promise<Response> {
   try {
-    if (!isSameOrigin(request, getAppUrl())) {
+    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl())) {
       throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
     }
     const session = await requireSession(request)

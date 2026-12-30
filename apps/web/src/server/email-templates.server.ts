@@ -297,7 +297,7 @@ export function welcomeEmail(input: {
     ? 'Your self-hosted MIT edition includes every Pro feature with no billing limits.'
     : input.hasActivePlan
       ? 'Your workspace is active and ready for unlimited sites, notes, screenshots, team members, and MCP.'
-      : 'Pinloom Cloud Pro is $10/month (or $70/year) with a 7-day full refund policy from payment. Prefer to self-host? Pinloom is MIT open source and free to run on your own Cloudflare account.'
+      : 'Pinloom Cloud Pro is $10/month (or $70/year) with a 7-day full refund policy from payment. Prefer to self-host? Pinloom is MIT open source and free to run with one curl command or on your own Cloudflare account.'
   const ctaLabel = input.hasActivePlan || input.isSelfHosted ? 'Open your workspace' : 'Activate Pro or explore billing'
   const ctaUrl = input.hasActivePlan || input.isSelfHosted ? `${input.appUrl}/app` : `${input.appUrl}/app/billing`
 
@@ -574,7 +574,7 @@ export function onboardingDay7Email(input: {
     '',
     input.isPro
       ? 'Remember: every Pinloom Cloud payment is covered by our 7-day full refund policy from payment.'
-      : `Pinloom Cloud Pro is $10/month ($70/year) with a 7-day full refund policy. Or self-host the entire MIT codebase for free on your own Cloudflare account: ${input.appUrl}/self-host`,
+      : `Pinloom Cloud Pro is $10/month ($70/year) with a 7-day full refund policy. Or self-host the entire MIT codebase for free with one curl command or on your own Cloudflare account: ${input.appUrl}/self-host`,
     '',
     `Refund policy: ${input.appUrl}/refund-policy`,
     `Unsubscribe from onboarding tips: ${input.unsubscribeUrl}`,
@@ -598,7 +598,7 @@ export function onboardingDay7Email(input: {
         input.isPro ? '7-day refund policy' : 'Managed Cloud or Free MIT Self-Host',
         input.isPro
           ? `Every payment is covered by our <a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">7-day full refund policy</a>. Need a hand or custom enterprise setup? Just reply to this email.`
-          : `Go live on Pinloom Cloud Pro ($10/mo or $70/yr) with a <a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">7-day full refund policy</a> — or <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host for free on Cloudflare (MIT)</a>.`,
+          : `Go live on Pinloom Cloud Pro ($10/mo or $70/yr) with a <a href="${escapeHtml(`${input.appUrl}/refund-policy`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">7-day full refund policy</a> — or <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host for free with one curl command or on Cloudflare (MIT)</a>.`,
       )}
       ${renderButton(input.isPro ? 'Open integrations' : 'View plans & self-hosting', input.isPro ? `${input.appUrl}/app/integrations` : `${input.appUrl}/app/billing`)}
     `,
@@ -725,7 +725,7 @@ export function subscriptionCancelledEmail(input: {
     accessLine,
     '',
     `Need a refund? Payments made within the last 7 days qualify for a full refund: ${input.appUrl}/refund-policy`,
-    `Want to keep running Pinloom for free? Self-host our MIT codebase on Cloudflare: ${input.appUrl}/self-host`,
+    `Want to keep running Pinloom for free? Self-host our MIT codebase with one curl command or on Cloudflare: ${input.appUrl}/self-host`,
     '',
     `Manage billing: ${input.appUrl}/app/billing`,
   ].join('\n')
@@ -837,7 +837,7 @@ export function enterpriseConfirmationEmail(input: {
     '',
     `Thanks for reaching out about Pinloom Enterprise for ${input.company}. We received your message and will reply within one business day.`,
     '',
-    `In the meantime, you can explore our MIT self-hosting guide (free forever on Cloudflare): ${input.appUrl}/self-host`,
+    `In the meantime, you can explore our MIT self-hosting guide (free forever with one curl command or on Cloudflare): ${input.appUrl}/self-host`,
     '',
     `— Morrowood Studio (${STUDIO_EMAIL})`,
   ].join('\n')
@@ -851,7 +851,7 @@ export function enterpriseConfirmationEmail(input: {
       <p style="margin:0 0 14px;">We received your Enterprise inquiry for <strong>${escapeHtml(input.company)}</strong>. Someone from our team will reply within one business day.</p>
       ${renderCallout(
         'Need to start right away?',
-        `Pinloom is 100% MIT open source — you can <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host it for free on your own Cloudflare account</a> while we finalize custom terms.`,
+        `Pinloom is 100% MIT open source — you can <a href="${escapeHtml(`${input.appUrl}/self-host`)}" style="color:${BRAND_PRIMARY};text-decoration:underline;">self-host it for free with one curl command or on your own Cloudflare account</a> while we finalize custom terms.`,
       )}
     `,
   })

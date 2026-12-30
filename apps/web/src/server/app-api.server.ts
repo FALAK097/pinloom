@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { hasBearerAuth } from './agent-auth.server'
 import { EMAIL_RE, requireSession, type SessionUser } from './auth.server'
 import { randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
@@ -44,7 +45,12 @@ type AppContext = {
 
 async function withApp(request: Request, handler: (ctx: AppContext) => Promise<Response> | Response): Promise<Response> {
   try {
-    if (request.method !== 'GET' && request.method !== 'HEAD' && !isSameOrigin(request, getAppUrl())) {
+    if (
+      request.method !== 'GET' &&
+      request.method !== 'HEAD' &&
+      !hasBearerAuth(request) &&
+      !isSameOrigin(request, getAppUrl())
+    ) {
       throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
     }
     const session = await requireSession(request)
@@ -586,6 +592,14 @@ async function loadNote(noteId: string, workspaceId: string) {
   if (!row) return null
   const messages = await loadMessagesByNoteIds([row.id])
   return toNote(row, messages.get(row.id) ?? [])
+}
+
+export async function getNoteById(request: Request, noteId: string): Promise<Response> {
+  return withApp(request, async ({ workspace }) => {
+    const note = await loadNote((noteId ?? '').trim(), workspace.id)
+    if (!note) throw new HttpError(404, 'not_found', 'Note not found.')
+    return jsonResponse({ note })
+  })
 }
 
 export async function listNotes(request: Request): Promise<Response> {

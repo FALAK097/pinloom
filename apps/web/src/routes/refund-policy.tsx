@@ -34,7 +34,7 @@ const REFUND_FAQS = [
   },
   {
     q: 'Can I keep using Pinloom for free if I cancel?',
-    a: 'Yes! Pinloom is MIT open source. You can export your workflow and self-host the complete Pinloom stack with all Pro features unlocked on your own Cloudflare account for $0.',
+    a: 'Yes! Pinloom is MIT open source. You can export your workflow and self-host the complete Pinloom stack with all Pro features unlocked via the curl installer or on your own Cloudflare account for $0.',
   },
 ]
 
@@ -122,7 +122,7 @@ function RefundPolicyPage() {
             <h2>Self-hosting for free</h2>
             <p>
               Prefer not to pay for managed hosting? Pinloom is MIT open source. You can deploy the
-              full app, widget, and MCP server on your own Cloudflare account with every Pro feature
+              full app, widget, and MCP server with one curl command or on your own Cloudflare account with every Pro feature
               unlocked.{' '}
               <Link to="/self-host" className="text-link">
                 Read the self-hosting guide <ArrowRight size={13} aria-hidden="true" />

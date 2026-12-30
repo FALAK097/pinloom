@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { AskAiSection } from '../components/AskAiSection'
 import { AsciiBadge } from '../components/asciicn/ascii-badge'
 import { LandingContainer, SectionBand } from '../components/Container'
 import { DitherGlow } from '../components/dithercn/dither-glow'
@@ -30,104 +31,139 @@ import {
 } from '../lib/seo'
 import { site } from '../lib/site'
 
-const SELF_HOST_TITLE = 'Self-Host Pinloom Free on Cloudflare (MIT Guide)'
+const SELF_HOST_TITLE = 'Self-Host Pinloom Free with One curl Command (MIT Guide)'
 const SELF_HOST_DESCRIPTION =
-  'Step-by-step guide to self-hosting Pinloom free under the MIT License on Cloudflare Workers, D1, R2, KV, and Email Service — all Pro features unlocked.'
+  'Run Pinloom free under the MIT License with one curl command — no Docker, no git clone, no Cloudflare account, every Pro feature, the full MCP server, and the REST API unlocked.'
+
+const CURL_INSTALL = `curl -fsSL ${site.url}/install.sh | bash`
 
 const SELF_HOST_STEPS = [
   {
-    name: 'Clone the repository & install dependencies',
-    text: 'Clone github.com/FALAK097/pinloom with git, install packages with pnpm, and authenticate the Cloudflare CLI (`cf auth login`).',
+    name: 'Run the one-line curl installer',
+    text: 'Installs Pinloom natively into ~/.pinloom — no Docker, no git clone, no Cloudflare account, and no sudo. It downloads Node.js 22.12+ into ~/.pinloom/node if your machine needs it, builds the app, applies migrations, and starts in the background on port 3000 with SELF_HOSTED=true.',
+    code: CURL_INSTALL,
+  },
+  {
+    name: 'Open the app and create your workspace',
+    text: 'Open http://localhost:3000 and sign up. SELF_HOSTED=true is the default, so every Pro feature is unlocked with no billing, license key, or seat limit. Without Resend configured, the 6-digit signup OTP is printed in the Pinloom log.',
+    code: `~/.pinloom/bin/pinloom logs`,
+  },
+  {
+    name: 'Manage it with the pinloom CLI',
+    text: 'The installer adds a CLI at ~/.pinloom/bin/pinloom (also symlinked to ~/.local/bin/pinloom). Start, stop, restart, check health, follow logs, print the URL, edit config, or upgrade — config lives in ~/.pinloom/pinloom.env and data persists in ~/.pinloom/data.',
+    code: `pinloom status
+pinloom logs
+pinloom restart
+pinloom env`,
+  },
+  {
+    name: 'Add real email delivery (optional)',
+    text: 'Set RESEND_API_KEY and EMAIL_FROM on a verified sending domain in ~/.pinloom/pinloom.env, then restart. Without these, OTP, login, password reset, invite, and digest codes are written to ~/.pinloom/pinloom.log for local use.',
+    code: `# edit ~/.pinloom/pinloom.env:
+# RESEND_API_KEY="re_your_key"
+# EMAIL_FROM="Pinloom <pinloom@yourdomain.com>"
+pinloom restart`,
+  },
+  {
+    name: 'Put it behind HTTPS on your domain',
+    text: 'Point Caddy, Nginx, Traefik, or your platform ingress at 127.0.0.1:3000, set APP_URL to the public https URL in ~/.pinloom/pinloom.env, and run pinloom restart. For Google sign-in, add https://<your-domain>/api/auth/google/callback as an authorized redirect URI.',
+    code: `# Caddyfile example
+feedback.yourdomain.com {
+  reverse_proxy 127.0.0.1:3000
+}
+# then set APP_URL=https://feedback.yourdomain.com and run:
+pinloom restart`,
+  },
+  {
+    name: 'Connect your AI agent (MCP + REST)',
+    text: 'Create a workspace token in Settings → Agent access. Point Claude Code, Cursor, Codex, or any MCP client at /api/mcp. The same bearer token authenticates every REST route under /api/app/*; discover everything at /agent-instructions.md, /openapi.json, and /api/agent.',
+    code: `claude mcp add --transport http pinloom \\
+  https://feedback.yourdomain.com/api/mcp \\
+  --header "Authorization: Bearer plm_your_token"`,
+  },
+  {
+    name: 'Upgrade in one command',
+    text: 'Re-run the curl installer or run pinloom upgrade. It rebuilds the latest source, keeps ~/.pinloom/data and ~/.pinloom/pinloom.env untouched, applies new migrations automatically, and restarts.',
+    code: `pinloom upgrade
+# or:
+${CURL_INSTALL}`,
+  },
+  {
+    name: 'Or deploy to your own Cloudflare account',
+    text: 'Prefer edge hosting? Clone the MIT repository, run the interactive wizard with the cf CLI, and deploy Workers, D1, R2, and KV with the same unlocked Pro features.',
     code: `git clone https://github.com/FALAK097/pinloom.git
 cd pinloom
 pnpm install
-cf auth login`,
-  },
-  {
-    name: 'Run the interactive one-command setup wizard',
-    text: 'Run `pnpm run self-host` to create D1, R2, and KV resources, write cloudflare.config.ts with SELF_HOSTED="true", apply all SQL migrations, configure optional Google OAuth / Email / Composio secrets, build, and deploy.',
-    code: `pnpm run self-host`,
-  },
-  {
-    name: 'Or configure Cloudflare resources manually',
-    text: 'Prefer manual control? Provision D1, R2, and KV via `cf` CLI, copy apps/web/cloudflare.selfhost.example.ts to apps/web/cloudflare.config.ts, and fill in your IDs and domain.',
-    code: `cf d1 create pinloom-db
-cf r2 buckets create pinloom-screenshots
-cf kv namespaces create pinloom-cache
-cp apps/web/cloudflare.selfhost.example.ts apps/web/cloudflare.config.ts`,
-  },
-  {
-    name: 'Apply D1 database migrations',
-    text: 'Apply migrations 0001 through 0006 to your new D1 database using your database ID from step 3.',
-    code: `cd apps/web
-cf d1 migrations apply <YOUR_D1_DATABASE_ID> --dir ./migrations`,
-  },
-  {
-    name: 'Enable Email OTP, Google OAuth & optional secrets',
-    text: 'Email OTP works automatically once you bind `EMAIL: bindings.sendEmail()` to a verified Cloudflare Email Service domain — or set `RESEND_API_KEY`. Add Google OAuth keys for one-click sign-in.',
-    code: `cf workers secrets update GOOGLE_CLIENT_ID --worker pinloom
-cf workers secrets update GOOGLE_CLIENT_SECRET --worker pinloom
-cf workers secrets update UNSUBSCRIBE_SECRET --worker pinloom
-# Optional if not using Cloudflare Email Service:
-cf workers secrets update RESEND_API_KEY --worker pinloom`,
-  },
-  {
-    name: 'Build and deploy to your Cloudflare account',
-    text: 'Build the 15.2 KB widget and TanStack Start Worker bundle, then deploy live with `cf deploy --prebuilt`.',
-    code: `cd ../..
-pnpm deploy`,
+cf auth login
+pnpm run self-host`,
   },
 ] as const
 
 const SELF_HOST_FAQS = [
   {
     q: 'Is self-hosted Pinloom really free forever?',
-    a: 'Yes. Pinloom is MIT licensed. Setting SELF_HOSTED="true" unlocks every Pro feature — unlimited sites, notes, automatic screenshots, team members, Composio apps, badge removal, and the remote MCP server — with no license key or billing required. Small studios generally fit within Cloudflare’s free tiers.',
+    a: 'Yes. Pinloom is MIT licensed. Setting SELF_HOSTED="true" unlocks every Pro feature — unlimited sites, notes, automatic screenshots, team members, Composio apps, badge removal, the 23-tool MCP server, and the full REST API — with no license key or billing required.',
   },
   {
-    q: 'What Cloudflare resources do I need?',
-    a: 'One Worker (with hourly cron for the 3 onboarding emails), one D1 SQLite database, one R2 bucket for screenshots, one KV namespace for OAuth/sync state, and either Cloudflare Email Service (`send_email` binding) or a Resend API key for OTP and notification emails.',
+    q: 'Do I need Docker or a Cloudflare account to self-host?',
+    a: 'No. The recommended way is one curl command on macOS or Linux. The installer downloads Pinloom and a local Node.js 22.12+ if needed, builds it into ~/.pinloom, applies migrations, and starts it in the background — no Docker, no git clone, no sudo, and no Cloudflare account. Cloudflare edge hosting remains an optional alternative.',
+  },
+  {
+    q: 'What does the installer create on my machine?',
+    a: 'Everything stays inside ~/.pinloom: app (built source), data (SQLite D1 database, R2 screenshots, KV state), node (portable Node.js if your system lacks 22.12+), tools (pnpm), pinloom.env (configuration), pinloom.log (logs and OTP codes), and bin/pinloom (CLI). A symlink is also created at ~/.local/bin/pinloom.',
+  },
+  {
+    q: 'How do signup OTP and email work without Resend?',
+    a: 'Email OTP verification is required. With no email provider configured, every email — including the 6-digit OTP code in the subject — is printed to ~/.pinloom/pinloom.log. Run pinloom logs to read it. Set RESEND_API_KEY and EMAIL_FROM in ~/.pinloom/pinloom.env and restart to send real email.',
+  },
+  {
+    q: 'How do I change the port or public URL?',
+    a: 'Edit ~/.pinloom/pinloom.env and set PORT and APP_URL, then run pinloom restart. You can also set PINLOOM_PORT and PINLOOM_APP_URL on the first install: curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | PINLOOM_PORT=8080 bash.',
   },
   {
     q: 'Do I need Dodo Payments to self-host?',
-    a: 'No. Dodo Payments is only used by managed Pinloom Cloud. When SELF_HOSTED="true", checkout prompts and paywalls are disabled automatically.',
+    a: 'No. Dodo Payments is only used by managed Pinloom Cloud. When SELF_HOSTED="true" (the installer default), checkout prompts and paywalls are disabled automatically.',
   },
   {
-    q: 'Can I migrate from Pinloom Cloud or upgrade later?',
-    a: 'Yes. Run `git pull`, `pnpm install`, apply any new SQL migration under `apps/web/migrations/`, and run `pnpm deploy` to upgrade your deployment in under a minute.',
+    q: 'Can I use MCP and the REST API on a self-hosted instance?',
+    a: 'Yes. Create a workspace token in Settings → Agent access and pass it as Authorization: Bearer plm_* to https://your-domain/api/mcp or any /api/app/* route. Discovery files (/agent-instructions.md, /openapi.json, /api/agent, /.well-known/mcp.json) are served from your own domain.',
+  },
+  {
+    q: 'How do I upgrade a self-hosted deployment?',
+    a: 'Run pinloom upgrade or re-run the curl installer. It rebuilds the latest source, preserves ~/.pinloom/data and ~/.pinloom/pinloom.env, applies new migrations automatically, and restarts. For Cloudflare, git pull, pnpm install, apply new migrations under apps/web/migrations, and run pnpm deploy.',
   },
 ]
 
 const STACK_CARDS = [
   {
     icon: Server,
-    title: 'Cloudflare Workers',
-    desc: 'Runs TanStack Start SSR, APIs, widget serving, and the stateless MCP server at the edge.',
+    title: 'One curl command',
+    desc: 'Installs natively into ~/.pinloom and starts the app, 23-tool MCP server, and REST API in one step. No Docker, no git clone, no sudo.',
   },
   {
     icon: Database,
-    title: 'Cloudflare D1',
-    desc: 'Zero-ops serverless SQLite for accounts, projects, pinned notes, OTPs, and email logs.',
+    title: 'Data in ~/.pinloom/data',
+    desc: 'Local D1 SQLite, R2 screenshot storage, and KV state persist safely across restarts and upgrades.',
   },
   {
     icon: HardDrive,
-    title: 'Cloudflare R2',
-    desc: 'Private object storage with zero egress fees for automatic client page screenshots.',
+    title: 'Automatic migrations',
+    desc: 'Every start applies pending SQL migrations before serving traffic, so upgrades stay a single command.',
   },
   {
     icon: Mail,
-    title: 'Cloudflare Email / Resend',
-    desc: 'Native `send_email` binding for OTP verification, resets, invites, and onboarding emails.',
+    title: 'Email OTP · Resend or logs',
+    desc: 'Optional Resend delivery for OTP, login, resets, invites, and digests. With no provider, codes are printed to the log.',
   },
   {
     icon: Globe,
-    title: 'Custom Domain',
-    desc: 'Serve the dashboard and 15.2 KB widget under your own studio domain with automatic TLS.',
+    title: 'Your domain & HTTPS',
+    desc: 'Set APP_URL and put any reverse proxy in front of 127.0.0.1:3000 for automatic TLS and cookie-safe auth callbacks.',
   },
   {
     icon: ShieldCheck,
-    title: 'MIT Licensed',
-    desc: 'Full data residency, auditable source, and zero telemetry phoning home to Morrowood Studio.',
+    title: 'MIT · Pro + Agent unlocked',
+    desc: 'Full source, auditable runtime, zero telemetry, every Pro feature unlocked, and full MCP + REST access for agents.',
   },
 ] as const
 
@@ -168,7 +204,7 @@ export const Route = createFileRoute('/self-host')({
           path: '/self-host',
         }),
         howToSchema({
-          name: 'How to self-host Pinloom on Cloudflare',
+          name: 'How to self-host Pinloom with one curl command',
           description: SELF_HOST_DESCRIPTION,
           steps: SELF_HOST_STEPS.map((s) => ({ name: s.name, text: s.text })),
         }),
@@ -201,17 +237,17 @@ function SelfHostPage() {
           <div className="center-head">
             <span className="section-pill">MIT Open Source · $0/mo</span>
             <h1 id="selfhost-title" className="uc-detail-title">
-              Self-host Pinloom for free on Cloudflare.
+              Self-host Pinloom with one curl command.
             </h1>
             <p className="uc-detail-lede">
-              Deploy the full studio dashboard, 15.2 KB Shadow DOM widget, email OTP auth, and
-              remote MCP server on your own Cloudflare account in five minutes — with every Pro
-              feature unlocked.
+              Run the full studio dashboard, 15.2 KB Shadow DOM widget, 23-tool MCP server, and
+              REST API natively on your own machine. No Docker, no git clone, no Cloudflare
+              account, every Pro feature unlocked.
             </p>
             <div className="uc-hero-ctas">
               <a href="#wizard" className="btn btn-primary btn-lg">
                 <Terminal size={17} aria-hidden="true" />
-                One-command setup
+                Quick start
               </a>
               <a href={site.github} target="_blank" rel="noopener" className="btn btn-secondary btn-lg">
                 View source on GitHub
@@ -223,13 +259,13 @@ function SelfHostPage() {
           <aside className="aeo-summary-card uc-quick-answer" aria-label="Quick answer">
             <span className="aeo-summary-label">Quick answer</span>
             <p>
-              Pinloom is MIT open source and self-hosts on <strong>Cloudflare Workers</strong>,{' '}
-              <strong>D1</strong>, <strong>R2</strong>, <strong>KV</strong>, and{' '}
-              <strong>Cloudflare Email Service</strong> (or Resend). Run{' '}
-              <code>pnpm run self-host</code> after cloning{' '}
-              <strong>github.com/FALAK097/pinloom</strong> to auto-configure{' '}
-              <code>SELF_HOSTED=&quot;true&quot;</code>, unlock every Pro feature for $0, apply
-              migrations, and deploy.
+              Run <code>curl -fsSL {site.url}/install.sh | bash</code>. No Docker, git clone, sudo,
+              or Cloudflare account is required on macOS or Linux. The installer sets up
+              <code>~/.pinloom</code>, starts the server on port 3000, and enables{' '}
+              <code>SELF_HOSTED=true</code> so every Pro feature plus the full MCP server and REST
+              API are unlocked. Data persists in <code>~/.pinloom/data</code>, migrations run
+              automatically, and OTP codes print to <code>pinloom logs</code> until Resend is
+              configured.
             </p>
           </aside>
         </SectionBand>
@@ -238,7 +274,7 @@ function SelfHostPage() {
           <div className="center-head">
             <span className="section-pill">Architecture</span>
             <h2 id="selfhost-stack-title" className="section-title">
-              Everything you need runs inside one Cloudflare account.
+              Everything runs natively in ~/.pinloom on your own machine.
             </h2>
           </div>
 
@@ -272,11 +308,11 @@ function SelfHostPage() {
           <div className="center-head">
             <span className="section-pill">Step-by-step</span>
             <h2 id="selfhost-steps-title" className="section-title">
-              Up and running in 5 minutes.
+              Up and running in 30 seconds.
             </h2>
             <p className="section-lede">
-              Use the interactive wizard in step 2, or follow steps 3–6 manually with the{' '}
-              <code>cf</code> CLI.
+              Step 1 gives you a working self-hosted studio. Steps 2–7 cover day-to-day management,
+              email, domain, agent, and upgrade setup — plus an optional Cloudflare deploy in step 8.
             </p>
           </div>
 
@@ -286,7 +322,7 @@ function SelfHostPage() {
                 <div className="uc-install-copy">
                   <div className="selfhost-step-badge-line">
                     <span className="hero-inbox-pin">Step {idx + 1}</span>
-                    {idx === 1 ? (
+                    {idx === 0 ? (
                       <AsciiBadge shape="square" size="sm" color="orange">
                         RECOMMENDED
                       </AsciiBadge>
@@ -300,6 +336,8 @@ function SelfHostPage() {
             ))}
           </div>
         </SectionBand>
+
+        <AskAiSection />
 
         <SectionBand className="faq-section" aria-labelledby="selfhost-faq-title">
           <div className="faq-grid">
@@ -356,7 +394,7 @@ function SelfHostPage() {
               </h2>
               <div className="final-cta-actions">
                 <a href={site.github} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
-                  Clone on GitHub
+                  Star on GitHub
                 </a>
                 <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-secondary btn-lg">
                   Use Pinloom Cloud ($10/mo)

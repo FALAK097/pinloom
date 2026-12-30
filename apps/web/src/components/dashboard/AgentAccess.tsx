@@ -16,27 +16,26 @@ import { useDashboard } from './DashboardShell'
 import { formatDate } from './format'
 import { ActionButton, ConfirmDialog, CopyButton, InlineNotice, Spinner, StatusPill } from './ui'
 
-const MCP_URL = `${site.url}/api/mcp`
 const TOKEN_PLACEHOLDER = 'plm_your_token'
 
-function claudeSnippet(token: string): string {
-  return `claude mcp add --transport http pinloom ${MCP_URL} --header "Authorization: Bearer ${token}"`
+function claudeSnippet(token: string, mcpUrl: string): string {
+  return `claude mcp add --transport http pinloom ${mcpUrl} --header "Authorization: Bearer ${token}"`
 }
 
-function codexSnippet(token: string): string {
+function codexSnippet(token: string, mcpUrl: string): string {
   return [
     '[mcp_servers.pinloom]',
-    `url = "${MCP_URL}"`,
+    `url = "${mcpUrl}"`,
     `http_headers = { Authorization = "Bearer ${token}" }`,
   ].join('\n')
 }
 
-function jsonSnippet(token: string): string {
+function jsonSnippet(token: string, mcpUrl: string): string {
   return [
     '{',
     '  "mcpServers": {',
     '    "pinloom": {',
-    `      "url": "${MCP_URL}",`,
+    `      "url": "${mcpUrl}",`,
     `      "headers": { "Authorization": "Bearer ${token}" }`,
     '    }',
     '  }',
@@ -92,6 +91,15 @@ export function AgentAccess({ plan }: { plan: PlanId }) {
   const { notify } = useDashboard()
   const isPro = plan === 'pro' || plan === 'enterprise'
   const nameInputId = useId()
+  const [origin, setOrigin] = useState<string>(site.url)
+  const mcpUrl = `${origin}/api/mcp`
+  const openapiUrl = `${origin}/openapi.json`
+  const agentGuideUrl = `${origin}/agent-instructions.md`
+
+  useEffect(() => {
+    // Self-hosted instances serve from their own origin; show the right endpoint in snippets.
+    setOrigin(window.location.origin)
+  }, [])
 
   const [tokens, setTokens] = useState<ApiToken[]>([])
   const [loading, setLoading] = useState(false)
@@ -190,8 +198,8 @@ export function AgentAccess({ plan }: { plan: PlanId }) {
           <p className="d-eyebrow">Agent access</p>
           <h2 id="settings-agent">Connect your AI agent</h2>
           <p>
-            Create a token, then connect Claude Code, Codex, Cursor, or any MCP client to read feedback, reply to
-            clients, and resolve notes.
+            Create a token, then connect Claude Code, Codex, Cursor, or any MCP client — or call the full REST
+            API — to manage projects, review links, feedback, deliveries, and team.
           </p>
         </div>
         <StatusPill tone={isPro ? 'mint' : 'neutral'} dot>
@@ -207,8 +215,8 @@ export function AgentAccess({ plan }: { plan: PlanId }) {
           <div className="d-agent-locked-text">
             <strong>Agent access is part of Pro</strong>
             <p>
-              Upgrade to Pro to create API tokens and connect your agent to Pinloom's remote MCP server. It can list
-              projects and notes, build fix packets, reply, and resolve notes in this workspace.
+              Upgrade to Pro to create API tokens and connect your agent to Pinloom's remote MCP server and REST
+              API. It can manage projects, review links, notes, fix packets, deliveries, and team in this workspace.
             </p>
           </div>
           <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm">
@@ -329,9 +337,22 @@ export function AgentAccess({ plan }: { plan: PlanId }) {
               <div className="d-agent-url-row">
                 <div className="d-agent-url-text">
                   <span>MCP server URL</span>
-                  <code>{MCP_URL}</code>
+                  <code>{mcpUrl}</code>
                 </div>
-                <CopyButton value={MCP_URL} label="Copy URL" copiedLabel="URL copied" variant="secondary" size="sm" />
+                <CopyButton value={mcpUrl} label="Copy URL" copiedLabel="URL copied" variant="secondary" size="sm" />
+              </div>
+              <div className="d-agent-url-row">
+                <div className="d-agent-url-text">
+                  <span>REST API base URL</span>
+                  <code>{origin}/api/app</code>
+                </div>
+                <CopyButton
+                  value={`${origin}/api/app`}
+                  label="Copy URL"
+                  copiedLabel="URL copied"
+                  variant="secondary"
+                  size="sm"
+                />
               </div>
               <div className="d-agent-url-row">
                 <div className="d-agent-url-text">
@@ -355,36 +376,65 @@ export function AgentAccess({ plan }: { plan: PlanId }) {
               ) : null}
 
               <div className="d-agent-snippets">
-                <SnippetCard label="Claude Code" hint="Run this in your terminal." value={claudeSnippet(snippetToken)} />
+                <SnippetCard
+                  label="Claude Code"
+                  hint="Run this in your terminal."
+                  value={claudeSnippet(snippetToken, mcpUrl)}
+                />
                 <SnippetCard
                   label="Codex"
                   hint="Add this to ~/.codex/config.toml, then restart Codex."
-                  value={codexSnippet(snippetToken)}
+                  value={codexSnippet(snippetToken, mcpUrl)}
                 />
                 <SnippetCard
                   label="Cursor and other MCP clients"
                   hint="Add this server to your MCP JSON config."
-                  value={jsonSnippet(snippetToken)}
+                  value={jsonSnippet(snippetToken, mcpUrl)}
+                />
+                <SnippetCard
+                  label="REST API smoke test"
+                  hint="The same token works on every /api/app route."
+                  value={`curl -sS ${origin}/api/app/projects \\\n  -H "Authorization: Bearer ${snippetToken}"`}
                 />
               </div>
 
               <div className="d-agent-tools">
-                <h4>What your agent can do</h4>
+                <h4>What your agent can do (23 MCP tools + REST API)</h4>
                 <ul>
                   <li>
-                    <code>list_projects</code> and <code>list_notes</code> to read client feedback
+                    <code>get_workspace</code>, <code>list_projects</code>, <code>get_project</code>, and{' '}
+                    <code>list_notes</code> to read workspace, sites, and feedback
                   </li>
                   <li>
-                    <code>get_fix_packet</code> to build a markdown fix brief for one or more notes
+                    <code>create_project</code>, <code>update_project</code>, and{' '}
+                    <code>create_review_link</code> / <code>revoke_review_link</code> to set up reviews
                   </li>
                   <li>
-                    <code>reply_to_note</code> to answer the client in the note conversation
+                    <code>get_fix_packet</code>, <code>get_note</code>, <code>reply_to_note</code>,{' '}
+                    <code>resolve_note</code>, and <code>reopen_note</code> to fix and resolve feedback
                   </li>
                   <li>
-                    <code>resolve_note</code> to mark a note resolved with an optional summary
+                    <code>list_integrations</code>, <code>create_integration</code>,{' '}
+                    <code>test_integration</code>, and <code>delete_integration</code> for delivery
+                  </li>
+                  <li>
+                    <code>list_team</code>, <code>invite_team_member</code>, and team management tools for access
+                  </li>
+                  <li>
+                    Plus 3 MCP resources, 3 prompts, and every REST route under <code>/api/app/*</code>
                   </li>
                 </ul>
-                <p>Every token is limited to this workspace. Agents cannot read or change other workspaces.</p>
+                <p>
+                  Discovery:{' '}
+                  <a href={openapiUrl} target="_blank" rel="noopener">
+                    OpenAPI spec
+                  </a>{' '}
+                  ·{' '}
+                  <a href={agentGuideUrl} target="_blank" rel="noopener">
+                    agent instructions
+                  </a>
+                  . Every token is limited to this workspace.
+                </p>
               </div>
             </div>
           </div>

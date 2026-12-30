@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { getSession } from '../../server/auth.server'
+import { hasBearerAuth } from '../../server/agent-auth.server'
+import { requireSession } from '../../server/auth.server'
 import {
   BillingNotConfiguredError,
   createWorkspaceCheckout,
@@ -32,7 +33,7 @@ const allowAttempt = createRateLimiter(60_000, 8)
 
 async function handleCheckout(request: Request): Promise<Response> {
   try {
-    if (!isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
+    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
       return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
     }
 
@@ -41,10 +42,7 @@ async function handleCheckout(request: Request): Promise<Response> {
       return errorResponse(429, 'rate_limited', 'Too many checkout attempts. Try again in a minute.')
     }
 
-    const session = await getSession(request)
-    if (!session) {
-      return errorResponse(401, 'unauthorized', 'Sign in to your Pinloom account to start checkout.')
-    }
+    const session = await requireSession(request)
 
     const body = parseWith(checkoutSchema, await readJson(request, 2_000))
 

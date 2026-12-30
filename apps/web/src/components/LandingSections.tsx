@@ -512,7 +512,7 @@ export function FaqSection() {
 const finalPillars = [
   'Pro Cloud is $10/mo ($70/yr) with a 7-day full refund policy.',
   'No client accounts or training needed.',
-  'MIT open source — self-host free on your own Cloudflare account.',
+  'MIT open source — self-host free with one curl command.',
 ] as const
 
 export function FinalCta() {

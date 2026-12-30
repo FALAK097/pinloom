@@ -20,6 +20,7 @@ import { Route as ReviewUnavailableRouteImport } from './routes/review-unavailab
 import { Route as SelfHostRouteImport } from './routes/self-host'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as AppBillingRouteImport } from './routes/app.billing'
@@ -131,6 +132,11 @@ const SignupRoute = SignupRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAgentRoute = ApiAgentRouteImport.update({
+  id: '/api/agent',
+  path: '/api/agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCheckoutRoute = ApiCheckoutRouteImport.update({
@@ -434,6 +440,7 @@ export interface FileRoutesByFullPath {
   '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/mcp': typeof ApiMcpRoute
   '/app/billing': typeof AppBillingRoute
@@ -504,6 +511,7 @@ export interface FileRoutesByTo {
   '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/mcp': typeof ApiMcpRoute
   '/app/billing': typeof AppBillingRoute
@@ -575,6 +583,7 @@ export interface FileRoutesById {
   '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
   '/api/mcp': typeof ApiMcpRoute
   '/app/billing': typeof AppBillingRoute
@@ -647,6 +656,7 @@ export interface FileRouteTypes {
     | '/self-host'
     | '/signup'
     | '/terms'
+    | '/api/agent'
     | '/api/checkout'
     | '/api/mcp'
     | '/app/billing'
@@ -717,6 +727,7 @@ export interface FileRouteTypes {
     | '/self-host'
     | '/signup'
     | '/terms'
+    | '/api/agent'
     | '/api/checkout'
     | '/api/mcp'
     | '/app/billing'
@@ -787,6 +798,7 @@ export interface FileRouteTypes {
     | '/self-host'
     | '/signup'
     | '/terms'
+    | '/api/agent'
     | '/api/checkout'
     | '/api/mcp'
     | '/app/billing'
@@ -858,6 +870,7 @@ export interface RootRouteChildren {
   SelfHostRoute: typeof SelfHostRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
+  ApiAgentRoute: typeof ApiAgentRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiMcpRoute: typeof ApiMcpRoute
   CompareSlugRoute: typeof CompareSlugRoute
@@ -974,6 +987,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/agent': {
+      id: '/api/agent'
+      path: '/api/agent'
+      fullPath: '/api/agent'
+      preLoaderRoute: typeof ApiAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/checkout': {
@@ -1555,6 +1575,7 @@ const rootRouteChildren: RootRouteChildren = {
   SelfHostRoute: SelfHostRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
+  ApiAgentRoute: ApiAgentRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiMcpRoute: ApiMcpRoute,
   CompareSlugRoute: CompareSlugRoute,

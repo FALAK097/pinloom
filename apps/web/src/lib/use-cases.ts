@@ -55,7 +55,7 @@ export const useCases: Array<UseCase> = [
       'Run faster client review rounds across every agency site with a 15.2 KB script, zero client logins, team inbox, and flat $10/mo Pro pricing.',
     lede: 'Manage launch rounds across dozens of client builds without paying per-seat pricing or grooming another kanban board. One tiny script gives every client a calm review link and drops structured pins straight into your studio inbox.',
     answerSummary:
-      'Pinloom gives web agencies visual feedback on live client sites through a 15.2 KB Shadow DOM widget with zero client logins. Use Pinloom Cloud Pro at flat $10/mo ($70/yr, 7-day full refund policy) or self-host free under MIT on Cloudflare for unlimited sites, team members, and screenshots. Pinloom is MIT open source and turns pins into fix packets or MCP tasks.',
+      'Pinloom gives web agencies visual feedback on live client sites through a 15.2 KB Shadow DOM widget with zero client logins. Use Pinloom Cloud Pro at flat $10/mo ($70/yr, 7-day full refund policy) or self-host free under MIT with one curl command or on Cloudflare for unlimited sites, team members, and screenshots. Pinloom is MIT open source and turns pins into fix packets or MCP tasks.',
     installTitle: 'Drop one script across your staging builds',
     installNote:
       'Create a project per client site inside Pinloom, copy its unique project key, and paste the deferred script into your shared layout or staging template. Normal visitors never see the widget.',
@@ -130,7 +130,7 @@ export const useCases: Array<UseCase> = [
       'Replace scattered Loom videos and email threads with pinned feedback on live sites. $10/mo Cloud Pro (7-day refund) or $0 MIT self-host, zero logins.',
     lede: 'Stop scrubbing through 9-minute Loom recordings and chasing feedback across WhatsApp, email, and cropped screenshots. Give every client one clean review link and wrap up revisions in half the time.',
     answerSummary:
-      'Pinloom lets freelancers collect exact on-page feedback on client websites using a 15.2 KB Shadow DOM widget with zero client logins. Cloud Pro is $10/mo ($70/yr, 7-day full refund policy) with unlimited sites and notes — or self-host our MIT codebase free forever on Cloudflare. Pinloom is MIT open source and supports remote MCP handoffs.',
+      'Pinloom lets freelancers collect exact on-page feedback on client websites using a 15.2 KB Shadow DOM widget with zero client logins. Cloud Pro is $10/mo ($70/yr, 7-day full refund policy) with unlimited sites and notes — or self-host our MIT codebase free forever with one curl command or on Cloudflare. Pinloom is MIT open source and supports remote MCP handoffs.',
     installTitle: 'Add one snippet before handoff',
     installNote:
       'Paste this deferred tag into any client build — static HTML, Webflow, Shopify, WordPress, or Next.js. The widget stays completely invisible to normal visitors until someone opens your review link.',
@@ -157,7 +157,7 @@ export const useCases: Array<UseCase> = [
     benefits: [
       {
         title: 'Free forever when self-hosted (MIT)',
-        body: 'Deploy Pinloom on your own Cloudflare account for $0 with every Pro feature unlocked — unlimited sites, notes, screenshots, integrations, and MCP. Or use managed Cloud Pro ($10/mo, 7-day refund).',
+        body: 'Deploy Pinloom with one curl command or on your own Cloudflare account for $0 with every Pro feature unlocked — unlimited sites, notes, screenshots, integrations, and MCP. Or use managed Cloud Pro ($10/mo, 7-day refund).',
       },
       {
         title: 'End “which button do you mean?” emails',
@@ -175,7 +175,7 @@ export const useCases: Array<UseCase> = [
     faqs: [
       {
         q: 'Can freelancers use Pinloom for free?',
-        a: 'Yes — Pinloom is MIT open source and free forever when self-hosted on Cloudflare with every Pro feature unlocked. Managed Pinloom Cloud Pro is $10/mo ($70/yr) with a 7-day full refund policy.',
+        a: 'Yes — Pinloom is MIT open source and free forever when self-hosted with one curl command or on Cloudflare with every Pro feature unlocked. Managed Pinloom Cloud Pro is $10/mo ($70/yr) with a 7-day full refund policy.',
       },
       {
         q: 'How does Pinloom replace Loom videos and email threads?',
@@ -357,7 +357,7 @@ export const useCases: Array<UseCase> = [
       'Add visual client feedback to WordPress, Elementor, or Gutenberg with one wp_enqueue_script snippet. No bloated plugin, 15.2 KB widget, zero client logins.',
     lede: 'Skip database-heavy feedback plugins that add admin tables, cron jobs, and styling conflicts. Enqueue one 15.2 KB deferred script in your theme or child theme and review Elementor, Gutenberg, Divi, or custom builds cleanly.',
     answerSummary:
-      'Pinloom collects visual client feedback on WordPress sites without installing a heavy plugin, using a 15.2 KB Shadow DOM widget loaded via wp_enqueue_script. Clients leave pinned notes with zero client logins on Elementor, Gutenberg, or classic themes. Cloud Pro is $10/mo ($70/yr, 7-day refund) or $0 MIT self-hosted on Cloudflare with fix packets and MCP.',
+      'Pinloom collects visual client feedback on WordPress sites without installing a heavy plugin, using a 15.2 KB Shadow DOM widget loaded via wp_enqueue_script. Clients leave pinned notes with zero client logins on Elementor, Gutenberg, or classic themes. Cloud Pro is $10/mo ($70/yr, 7-day refund) or $0 MIT self-hosted with one curl command or on Cloudflare with fix packets and MCP.',
     installTitle: 'Enqueue cleanly inside functions.php',
     installNote:
       'Add this snippet inside your child theme’s existing functions.php (without adding a second <?php opening tag), or place it in a new wp-content/mu-plugins/pinloom.php file starting with <?php so theme updates never overwrite it. It skips wp-admin and loads deferred in the footer on front-end pages.',
@@ -406,7 +406,7 @@ add_filter( 'script_loader_tag', function ( $tag, $handle ) {
       },
       {
         title: 'Safe with caching and self-hostable',
-        body: 'Normal visitors see nothing even when pages are aggressively cached. And because Pinloom is MIT open source, agencies can self-host the entire backend on Cloudflare.',
+        body: 'Normal visitors see nothing even when pages are aggressively cached. And because Pinloom is MIT open source, agencies can self-host the entire backend with one curl command or on Cloudflare.',
       },
     ],
     faqs: [
@@ -497,7 +497,7 @@ export default function RootLayout({
       },
       {
         title: 'Zero bundle bloat & MIT open source',
-        body: 'Pinloom loads outside your Next.js JS bundle as a 15.2 KB deferred script. Audit the full source or self-host on Cloudflare anytime.',
+        body: 'Pinloom loads outside your Next.js JS bundle as a 15.2 KB deferred script. Audit the full source or self-host with one curl command or on Cloudflare anytime.',
       },
     ],
     faqs: [

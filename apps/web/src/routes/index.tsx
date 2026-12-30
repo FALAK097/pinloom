@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { AskAiSection } from '../components/AskAiSection'
 import { LandingContainer } from '../components/Container'
 import { Hero } from '../components/Hero'
 import { InteractiveDemo } from '../components/InteractiveDemo'
@@ -79,6 +80,7 @@ function HomePage() {
         <SixWaysSection />
         <WorkflowSplitsSection />
         <PricingSection />
+        <AskAiSection />
         <FaqSection />
         <FinalCta />
       </LandingContainer>

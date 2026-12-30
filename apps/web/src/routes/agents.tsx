@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 
+import { AskAiSection } from '../components/AskAiSection'
 import { AsciiBadge } from '../components/asciicn/ascii-badge'
 import { LandingContainer, SectionBand } from '../components/Container'
 import { DitherGlow } from '../components/dithercn/dither-glow'
@@ -108,16 +109,64 @@ Find the element with \`document.querySelector("h1.hero-title")\`.`
 
 const MCP_TOOLS = [
   {
+    name: 'get_workspace',
+    access: 'Read-only',
+    params: 'No parameters',
+    desc: 'Workspace id, name, plan, self-hosted flag, usage counts, limits, and canonical API endpoints.',
+  },
+  {
     name: 'list_projects',
     access: 'Read-only',
     params: 'No parameters',
     desc: 'List every active client site in your studio workspace with ids, site URLs, and note counts.',
   },
   {
+    name: 'get_project',
+    access: 'Read-only',
+    params: 'projectId',
+    desc: 'Project detail, embed public key, allowed origins, and every review link with shareable URLs.',
+  },
+  {
+    name: 'create_project',
+    access: 'Write',
+    params: 'name, siteUrl',
+    desc: 'Create a client site and return the public embed key plus a ready-to-paste script tag.',
+  },
+  {
+    name: 'update_project',
+    access: 'Write · Idempotent',
+    params: 'projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor?',
+    desc: 'Change only the provided project settings while keeping origin allowlists in sync.',
+  },
+  {
+    name: 'delete_project',
+    access: 'Write · Destructive',
+    params: 'projectId',
+    desc: 'Permanently remove a project with its review links, notes, messages, and screenshots.',
+  },
+  {
+    name: 'create_review_link',
+    access: 'Write',
+    params: 'projectId, label?, clientName?, targetUrl?, expiresInDays?',
+    desc: 'Create a private /r/<token> link a client can open without an account.',
+  },
+  {
+    name: 'revoke_review_link',
+    access: 'Write · Idempotent',
+    params: 'reviewLinkId',
+    desc: 'Revoke a client review link so it can no longer be opened.',
+  },
+  {
     name: 'list_notes',
     access: 'Read-only',
     params: 'projectId?, status?, limit?',
     desc: 'Filter open, resolved, or all pinned notes by project and status (up to 50 notes per call).',
+  },
+  {
+    name: 'get_note',
+    access: 'Read-only',
+    params: 'noteId',
+    desc: 'One note with full element HTML, selector, viewport, context, screenshot URL, and conversation.',
   },
   {
     name: 'get_fix_packet',
@@ -136,6 +185,66 @@ const MCP_TOOLS = [
     access: 'Write · Idempotent',
     params: 'noteId, summary?',
     desc: 'Mark a pinned note resolved and optionally record a short summary once your diff ships.',
+  },
+  {
+    name: 'reopen_note',
+    access: 'Write · Idempotent',
+    params: 'noteId',
+    desc: 'Reopen a resolved note when a regression or follow-up needs another pass.',
+  },
+  {
+    name: 'list_integrations',
+    access: 'Read-only',
+    params: 'No parameters',
+    desc: 'List connected Email, Slack, and Google Chat delivery channels with ids and details.',
+  },
+  {
+    name: 'create_integration',
+    access: 'Write',
+    params: 'kind, email?, webhookUrl?',
+    desc: 'Connect Email, Slack, or Google Chat so every new review round lands where the team works.',
+  },
+  {
+    name: 'delete_integration',
+    access: 'Write · Destructive',
+    params: 'integrationId',
+    desc: 'Remove a delivery integration from the workspace.',
+  },
+  {
+    name: 'test_integration',
+    access: 'Write',
+    params: 'integrationId',
+    desc: 'Send a test message to verify that delivery works.',
+  },
+  {
+    name: 'list_team',
+    access: 'Read-only',
+    params: 'No parameters',
+    desc: 'List workspace members and pending or past invites with roles, status, and invite URLs.',
+  },
+  {
+    name: 'invite_team_member',
+    access: 'Write',
+    params: 'email, role?',
+    desc: 'Invite a teammate as MEMBER or ADMIN and return a shareable invite link.',
+  },
+  {
+    name: 'revoke_team_invite',
+    access: 'Write · Idempotent',
+    params: 'inviteId',
+    desc: 'Revoke a pending workspace invite before it is accepted.',
+  },
+  {
+    name: 'update_team_member_role',
+    access: 'Write · Idempotent',
+    params: 'memberId, role',
+    desc: 'Promote or demote a non-owner teammate between ADMIN and MEMBER.',
+  },
+  {
+    name: 'remove_team_member',
+    access: 'Write · Destructive',
+    params: 'memberId',
+    desc: 'Remove a non-owner member from the workspace immediately.',
   },
 ] as const
 
@@ -332,10 +441,11 @@ function AgentsPage() {
             <p>
               Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
-              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
-              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
+              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
+              deliveries, and team — and the same token unlocks the full REST API at{' '}
+              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
+              free forever when self-hosted under MIT with one curl command or on Cloudflare.
             </p>
           </aside>
         </SectionBand>
@@ -428,10 +538,11 @@ function AgentsPage() {
             <p>
               Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
-              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
-              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
+              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
+              deliveries, and team — and the same token unlocks the full REST API at{' '}
+              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
+              free forever when self-hosted under MIT with one curl command or on Cloudflare.
             </p>
           </aside>
         </SectionBand>
@@ -485,7 +596,7 @@ function AgentsPage() {
                 <span className="hero-inbox-pin">Step 2</span>
                 <h3>Inspect what your agent receives</h3>
               </div>
-              <p>Toggle between the structured markdown fix packet and the five live MCP tools.</p>
+              <p>Toggle between the structured markdown fix packet and the full live MCP tool catalog.</p>
 
               <div className="if-seg" role="tablist" aria-label="Agent payload view">
                 <button
@@ -504,7 +615,7 @@ function AgentsPage() {
                   className={explorerTab === 'tools' ? 'is-active' : ''}
                   onClick={() => setExplorerTab('tools')}
                 >
-                  MCP tools (5)
+                  MCP tools ({MCP_TOOLS.length})
                 </button>
               </div>
 
@@ -539,8 +650,8 @@ function AgentsPage() {
               MCP tool reference &amp; agent discovery
             </h2>
             <p className="section-lede">
-              All five workspace-scoped Streamable HTTP tools exposed by Pinloom, with exact
-              parameter names and read/write annotations.
+              All 23 workspace-scoped Streamable HTTP tools exposed by Pinloom, with exact parameter
+              names, read/write annotations, plus 3 resources, 3 prompts, and a full REST API.
             </p>
           </div>
 
@@ -571,10 +682,28 @@ function AgentsPage() {
                 <strong>Auth:</strong> Authorization: Bearer plm_*
               </p>
             </article>
+
+            <article className="agents-mcp-card">
+              <div className="uc-card-top">
+                <code>/api/app/*</code>
+                <span className="uc-badge">Full REST API</span>
+              </div>
+              <p>
+                The same bearer token authenticates every dashboard workflow: projects, review
+                links, notes and replies, integrations, Composio, team, tokens, and screenshots.
+              </p>
+              <p>
+                <strong>Spec:</strong> <a href="/openapi.json">/openapi.json</a> ·{' '}
+                <a href="/api/agent">/api/agent</a>
+              </p>
+            </article>
           </div>
 
           <div className="agents-mcp-discovery" aria-label="Agent discovery files and guides">
             <span>Discovery &amp; guides</span>
+            <a href="/agent-instructions.md">/agent-instructions.md</a>
+            <a href="/openapi.json">/openapi.json</a>
+            <a href="/api/agent">/api/agent</a>
             <a href="/SKILL.md">/SKILL.md</a>
             <a href="/.well-known/mcp.json">/.well-known/mcp.json</a>
             <a href="/llms.txt">/llms.txt</a>
@@ -623,6 +752,8 @@ function AgentsPage() {
           </div>
         </SectionBand>
 
+        <AskAiSection />
+
         {/* FAQ */}
         <SectionBand className="faq-section" aria-labelledby="agents-faq-title">
           <div className="faq-grid">
@@ -666,10 +797,11 @@ function AgentsPage() {
             <p>
               Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
-              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
-              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
+              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
+              deliveries, and team — and the same token unlocks the full REST API at{' '}
+              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
+              free forever when self-hosted under MIT with one curl command or on Cloudflare.
             </p>
           </aside>
         </SectionBand>
@@ -706,10 +838,11 @@ function AgentsPage() {
             <p>
               Pinloom exposes a stateless remote Streamable HTTP MCP server at{' '}
               <strong>{MCP_URL}</strong> authenticated with a workspace-scoped Bearer token (
-              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex call five tools
-              — <code>list_projects</code>, <code>list_notes</code>, <code>get_fix_packet</code>,{' '}
-              <code>reply_to_note</code>, and <code>resolve_note</code> — on Cloud Pro ($10/mo or
-              $70/yr, 7-day refund) or free forever when self-hosted under MIT on Cloudflare.
+              <code>plm_*</code>). Coding agents like Claude Code, Cursor, and Codex get 23 tools,
+              3 resources, and 3 prompts covering projects, review links, notes, fix packets,
+              deliveries, and team — and the same token unlocks the full REST API at{' '}
+              <code>/api/app/*</code>. Included on Cloud Pro ($10/mo or $70/yr, 7-day refund) or
+              free forever when self-hosted under MIT with one curl command or on Cloudflare.
             </p>
           </aside>
         </SectionBand>

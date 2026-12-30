@@ -13,6 +13,8 @@
   <a href="https://pinloom.morrowoodstudio.dev/compare">Compare</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/use-cases">Use Cases</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/refund-policy">7-Day Refunds</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/agent-instructions.md">agent-instructions.md</a> ·
+  <a href="https://pinloom.morrowoodstudio.dev/openapi.json">openapi.json</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/llms.txt">llms.txt</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/SKILL.md">SKILL.md</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/.well-known/mcp.json">mcp.json</a> ·
@@ -39,7 +41,7 @@ Runs in production at **https://pinloom.morrowoodstudio.dev** on Cloudflare Work
 | Layer | Choice |
 |---|---|
 | Web app | TanStack Start 1.170, TanStack Router, React 19, Vite 8, Tailwind CSS 4 |
-| Hosting | Cloudflare Workers with `@cloudflare/vite-plugin` and `cloudflare.config.ts` (`cf` CLI) |
+| Hosting | Cloudflare Workers with `@cloudflare/vite-plugin` and `cloudflare.config.ts` (`cf` CLI) — or self-host natively with one curl command |
 | Data | Cloudflare D1 (SQLite), R2 (private uploads), KV (OAuth state) |
 | Billing | Dodo Payments 2.68 (hosted checkout, webhooks, customer portal) |
 | Integrations | Direct email/Slack/Google Chat + Composio 0.36 (OAuth app connections, Gmail delivery fallback) |
@@ -51,15 +53,15 @@ No Next.js. No server-side proxy of client sites.
 ## Repository layout
 
 ```
+scripts/selfhost-start.mjs  native self-host runtime (env, auto-migrations, preview server)
 apps/web/
   migrations/              D1 schema (0001_init.sql)
-  public/                  widget.js, demo-site.html, icons, brand assets
+  public/                  widget.js, demo-site.html, install.sh, agent discovery files, OpenAPI, icons
   src/routes/              landing, compare pages, login, signup, app/*, api/*, r/$token, status/$token
-  src/components/          marketing, dashboard and shared UI
-  src/server/              auth, projects, notes, review API, deliveries, Dodo, Composio
+  src/components/          marketing, dashboard and shared UI (including AskAiSection)
+  src/server/              auth, agent tokens, projects, notes, review API, deliveries, Dodo, Composio, MCP
   src/styles/              landing, demo, dashboard, docs styles
   cloudflare.config.ts     Worker + D1/R2/KV bindings, custom domain, secrets
-  wrangler-free deploy     pnpm deploy (vite build then cf deploy --prebuilt)
 packages/widget/           embeddable widget source and build
 ```
 
@@ -126,39 +128,49 @@ cf d1 migrations apply <D1_DATABASE_ID> --dir ./migrations
 API routes live under:
 
 - `/api/auth/*`
-- `/api/app/projects*`, `/api/app/review-links/*`, `/api/app/notes*`, `/api/app/integrations*`, `/api/app/composio`
+- `/api/app/projects*`, `/api/app/notes*`, `/api/app/integrations*`, `/api/app/composio`, `/api/app/team*`, `/api/app/tokens*`, `/api/app/screenshots` — accept a session cookie or `Authorization: Bearer plm_*`
 - `/api/v1/review`, `/api/v1/review/notes` (public, token-scoped, CORS)
-- `/api/mcp` (stateless Streamable HTTP remote MCP server, Pro Bearer token `plm_*`)
+- `/api/mcp` (stateless Streamable HTTP remote MCP server, Bearer token `plm_*`)
+- `/api/agent` (machine-readable capability catalog), `/openapi.json` (OpenAPI 3.1)
 - `/api/checkout`, `/api/billing/portal`, `/api/webhooks/dodo`
 - `/api/integrations/composio/callback`
 
-## MCP server & AI agent discovery
+## Agent-first MCP server & REST API
 
-Pro workspaces expose a stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with a workspace-scoped `Authorization: Bearer plm_*` token created in Settings → Agent access.
+Every workspace exposes a full-product, stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with one workspace-scoped `Authorization: Bearer plm_*` token created in Settings → Agent access. The **same token** authenticates every authenticated REST route under `/api/app/*` and `GET /api/auth/me`, so agents can do everything the dashboard can do.
 
-Five workspace-scoped tools are registered:
+MCP capabilities: **23 tools**, **3 resources**, **3 prompts** — all workspace-scoped (tool schemas never accept a `workspaceId`):
 
-- `list_projects` (read-only) — list active projects with ids, URLs, open & total note counts
-- `list_notes` (read-only) — filter notes by `projectId`, `status` (`open` | `resolved` | `all`), and `limit` (1–50)
-- `get_fix_packet` (read-only) — build a structured Markdown fix packet by `noteIds` or `projectId` + `status`
-- `reply_to_note` (write) — post a studio reply (`noteId`, `body` up to 4000 chars)
-- `resolve_note` (write, idempotent) — mark a note resolved (`noteId`, optional `summary` up to 2000 chars)
+- Read: `get_workspace`, `list_projects`, `get_project`, `list_notes`, `get_note`, `get_fix_packet`, `list_integrations`, `list_team`
+- Write: `create_project`, `update_project`, `delete_project`, `create_review_link`, `revoke_review_link`, `reply_to_note`, `resolve_note`, `reopen_note`, `create_integration`, `delete_integration`, `test_integration`, `invite_team_member`, `revoke_team_invite`, `update_team_member_role`, `remove_team_member`
+- Resources: `pinloom://workspace/overview`, `pinloom://projects`, `pinloom://guide`
+- Prompts: `fix_open_notes`, `triage_inbox`, `draft_client_reply`
 
-Machine-readable discovery files live under `apps/web/public/`:
+Machine-readable discovery files live under `apps/web/public/` and are served from the site root (or your self-hosted domain):
 
+- [`agent-instructions.md`](apps/web/public/agent-instructions.md) — complete agent onboarding, auth, MCP, REST, curl-install guide
+- [`openapi.json`](apps/web/public/openapi.json) — OpenAPI 3.1 spec for the full REST API
 - [`llms.txt`](apps/web/public/llms.txt) and [`llms-full.txt`](apps/web/public/llms-full.txt)
 - [`SKILL.md`](apps/web/public/SKILL.md) (setup snippets for Claude Code, Cursor, Codex & safe workflow rules)
 - [`.well-known/mcp.json`](apps/web/public/.well-known/mcp.json) (SEP-2127 MCP Server Card)
+- `/api/agent` — runtime JSON catalog of MCP tools, resources, prompts, REST routes, auth, and self-hosting
+- `/install.sh` — one-line native self-host installer
 
 ## Plans & Self-Hosting
 
 | Edition | Price | What is included |
 |---|---|---|
-| **Cloud Pro** | $10/mo or $70/yr | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, AI agent access (MCP), fix packets, badge removal, **7-day full refund policy** |
+| **Cloud Pro** | $10/mo or $70/yr | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, full MCP + REST API access, fix packets, badge removal, **7-day full refund policy** |
 | **Cloud Enterprise** | Custom | Dedicated Cloudflare deployment, custom SLA, DPA, invoicing, and security review support |
-| **Self-Hosted (MIT)** | $0 forever | Full source with `SELF_HOSTED="true"` unlocking every Pro feature on your own Cloudflare account |
+| **Self-Hosted (MIT)** | $0 forever | Full source with `SELF_HOSTED="true"` unlocking every Pro feature — run with one curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) or deploy to your own Cloudflare account |
 
-See [SELF_HOSTING.md](SELF_HOSTING.md) or run `pnpm run self-host` for guided one-command setup.
+### Self-host with one curl command
+
+```bash
+curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash
+```
+
+Open `http://localhost:3000` — no Docker, no git clone, no Cloudflare account, no sudo. Everything installs natively into `~/.pinloom` (`app`, `data`, `pinloom.env`, `pinloom.log`, `bin/pinloom`), Node.js 22.12+ is downloaded locally if needed, migrations run automatically, and OTP codes print to the log (`pinloom logs`) until Resend is configured. Manage with `pinloom status|logs|restart|stop|start|upgrade`. See [SELF_HOSTING.md](SELF_HOSTING.md) for email, custom domain, upgrades, and the optional Cloudflare wizard.
 
 Dodo Payments is the merchant of record for Pinloom Cloud. Every Cloud payment is covered by our [7-day refund policy](https://pinloom.morrowoodstudio.dev/refund-policy).
 

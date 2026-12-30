@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { hasBearerAuth } from '../../../server/agent-auth.server'
 import { buildMePayload, requireSession } from '../../../server/auth.server'
 import { syncWorkspaceSubscription } from '../../../server/billing.server'
 import { dbFirst, type WorkspaceRow } from '../../../server/db.server'
@@ -8,7 +9,7 @@ import { errorResponse, isSameOrigin, jsonResponse, toErrorResponse } from '../.
 
 async function handleSync(request: Request): Promise<Response> {
   try {
-    if (!isSameOrigin(request, getAppUrl())) {
+    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl())) {
       return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
     }
     const session = await requireSession(request)

@@ -1,9 +1,9 @@
 {
   "serverInfo": {
     "name": "pinloom",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
-  "description": "Remote MCP server for Pinloom client website feedback. List projects and pinned client notes, generate structured Markdown fix packets, reply to client notes, and resolve items.",
+  "description": "Full-product remote MCP server for Pinloom client website feedback. Manage projects, review links, client notes, fix packets, deliveries, and team across 23 tools, 3 resources, and 3 prompts.",
   "protocolVersions": [
     "2025-06-18",
     "2025-03-26",
@@ -16,14 +16,62 @@
     "header": "Authorization",
     "prefix": "Bearer",
     "tokenFormat": "plm_*",
-    "manageUrl": "https://pinloom.morrowoodstudio.dev/app/settings"
+    "manageUrl": "https://pinloom.morrowoodstudio.dev/app/settings",
+    "note": "The same workspace-scoped token also authenticates the full REST API under /api/app/* and GET /api/auth/me."
   },
   "capabilities": {
     "tools": {
-      "listChanged": false
+      "listChanged": false,
+      "count": 23
+    },
+    "resources": {
+      "listChanged": false,
+      "count": 3
+    },
+    "prompts": {
+      "listChanged": false,
+      "count": 3
     }
   },
+  "tools": [
+    "get_workspace",
+    "list_projects",
+    "get_project",
+    "create_project",
+    "update_project",
+    "delete_project",
+    "create_review_link",
+    "revoke_review_link",
+    "list_notes",
+    "get_note",
+    "get_fix_packet",
+    "reply_to_note",
+    "resolve_note",
+    "reopen_note",
+    "list_integrations",
+    "create_integration",
+    "delete_integration",
+    "test_integration",
+    "list_team",
+    "invite_team_member",
+    "revoke_team_invite",
+    "update_team_member_role",
+    "remove_team_member"
+  ],
+  "resources": [
+    "pinloom://workspace/overview",
+    "pinloom://projects",
+    "pinloom://guide"
+  ],
+  "prompts": [
+    "fix_open_notes",
+    "triage_inbox",
+    "draft_client_reply"
+  ],
   "documentationUrl": "https://pinloom.morrowoodstudio.dev/agents",
+  "agentInstructionsUrl": "https://pinloom.morrowoodstudio.dev/agent-instructions.md",
+  "openapiUrl": "https://pinloom.morrowoodstudio.dev/openapi.json",
+  "apiCatalogUrl": "https://pinloom.morrowoodstudio.dev/api/agent",
   "skillUrl": "https://pinloom.morrowoodstudio.dev/SKILL.md",
   "llmsTxtUrl": "https://pinloom.morrowoodstudio.dev/llms.txt",
   "llmsFullTxtUrl": "https://pinloom.morrowoodstudio.dev/llms-full.txt",

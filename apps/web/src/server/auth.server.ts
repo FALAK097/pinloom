@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { authenticateAgentToken, hasBearerAuth } from './agent-auth.server'
 import {
   DUMMY_PASSWORD_HASH,
   base64ToBytes,
@@ -458,8 +459,22 @@ export async function getSession(request: Request): Promise<SessionContext | nul
 
 export async function requireSession(request: Request): Promise<SessionContext> {
   const session = await getSession(request)
-  if (!session) throw new HttpError(401, 'unauthorized', 'Sign in to continue.')
-  return session
+  if (session) return session
+  if (hasBearerAuth(request)) {
+    // Agent-first: a workspace-scoped `plm_*` bearer token can call every
+    // authenticated app API route as the workspace owner.
+    const result = await authenticateAgentToken(request)
+    if (!result.ok) {
+      throw new HttpError(result.status, result.code, result.message, result.upgrade ? { upgrade: true } : undefined)
+    }
+    return {
+      user: result.auth.user,
+      workspace: result.auth.workspace,
+      role: result.auth.role,
+      tokenHash: `agent-token:${result.auth.tokenId}`,
+    }
+  }
+  throw new HttpError(401, 'unauthorized', 'Sign in to continue.')
 }
 
 type SignupInviteRow = {
@@ -1062,10 +1077,17 @@ export async function handleMe(request: Request): Promise<Response> {
 
 export async function handleSwitchWorkspace(request: Request): Promise<Response> {
   try {
-    if (!isSameOrigin(request, getAppUrl())) {
+    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl())) {
       throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
     }
     const session = await requireSession(request)
+    if (session.tokenHash.startsWith('agent-token:')) {
+      throw new HttpError(
+        403,
+        'token_workspace_fixed',
+        'API tokens are bound to a single workspace. Use a token from another workspace to act there.',
+      )
+    }
     const body = parseWith(switchWorkspaceSchema, await readJson(request, 8 * 1024))
 
     const member = await dbFirst<{ role: string }>(

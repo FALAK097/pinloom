@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Route files such as integrations.$id.test.ts are URLs (/test), not test suites.
+    exclude: ['src/routes/**'],
   },
 })

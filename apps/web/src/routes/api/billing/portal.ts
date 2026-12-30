@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { hasBearerAuth } from '../../../server/agent-auth.server'
 import { requireSession } from '../../../server/auth.server'
 import { BillingNotConfiguredError, createCustomerPortalSession } from '../../../server/billing.server'
 import { dbFirst, type WorkspaceRow } from '../../../server/db.server'
@@ -16,7 +17,7 @@ const allowAttempt = createRateLimiter(60_000, 12)
 
 async function handlePortal(request: Request): Promise<Response> {
   try {
-    if (!isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
+    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
       return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
     }
     const ip = request.headers.get('cf-connecting-ip') || 'local'

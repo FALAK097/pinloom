@@ -1,5 +1,8 @@
 # Pinloom — Client feedback for web studios, pinned to the exact spot
 # AI & Agent Discovery:
+#   https://pinloom.morrowoodstudio.dev/agent-instructions.md
+#   https://pinloom.morrowoodstudio.dev/openapi.json
+#   https://pinloom.morrowoodstudio.dev/api/agent
 #   https://pinloom.morrowoodstudio.dev/llms.txt
 #   https://pinloom.morrowoodstudio.dev/llms-full.txt
 #   https://pinloom.morrowoodstudio.dev/SKILL.md

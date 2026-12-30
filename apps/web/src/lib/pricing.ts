@@ -59,7 +59,7 @@ export const plans: Array<Plan> = [
       'Custom SSO and security review assistance',
       'Volume pricing across multiple agency units',
     ],
-    note: 'Need it free instead? Self-host Pinloom under the MIT License on your own Cloudflare account.',
+    note: 'Need it free instead? Self-host Pinloom under the MIT License with one curl command or on your own Cloudflare account.',
   },
 ]
 

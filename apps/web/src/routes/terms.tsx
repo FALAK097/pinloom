@@ -80,7 +80,7 @@ function TermsPage() {
               </li>
               <li>
                 Pinloom Cloud does not offer a free tier. If you want to use Pinloom for free, you
-                are welcome to self-host the MIT-licensed codebase on your own Cloudflare account.
+                are welcome to self-host the MIT-licensed codebase with one curl command or on your own Cloudflare account.
               </li>
               <li>
                 Prices are in USD. Dodo Payments is the merchant of record and calculates taxes and
