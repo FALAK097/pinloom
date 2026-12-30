@@ -3226,6 +3226,10 @@
   box-shadow: 0 6px 18px -14px rgb(20 19 18 / 0.16);
 }
 
+.chaos-pill-light svg {
+  color: var(--color-ink-soft);
+}
+
 .chaos-pill-light strong {
   color: var(--color-ink);
 }

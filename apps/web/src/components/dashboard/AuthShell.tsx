@@ -94,9 +94,8 @@ export function AuthShell({
 }) {
   return (
     <div className="auth-page">
-      <Link to="/" className="auth-home-link">
-        <ArrowLeft size={15} aria-hidden="true" />
-        Back to Home
+      <Link to="/" className="auth-home-link" aria-label="Back to Home" title="Back to Home">
+        <ArrowLeft size={18} aria-hidden="true" />
       </Link>
       <Container className="auth-layout">
         <section className="auth-panel" aria-label="Account">
@@ -106,7 +105,6 @@ export function AuthShell({
 
           <div className="auth-card">
             {notice}
-            <p className="auth-kicker">Pinloom</p>
             <h1 className="auth-title">{title}</h1>
             {subtitle ? <p className="auth-sub">{subtitle}</p> : null}
             {children}
