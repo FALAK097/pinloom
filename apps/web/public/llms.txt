@@ -50,6 +50,13 @@ No Docker or git clone required. Installs natively into `~/.pinloom`; data persi
 - Comparisons: Pastel, Marker.io, BugHerd, Markup.io, Ruttl, Agentation, Feedbucket, Userback, Usersnap, Loom & Email — https://pinloom.morrowoodstudio.dev/compare
 - Use cases: Web Agencies, Freelancers, Webflow, Shopify, WordPress, Next.js — https://pinloom.morrowoodstudio.dev/use-cases
 
+## Community & Feedback
+
+- [Feedback Board](https://pinloom.userjot.com/feedback): Public feature requests, bug reports, and upvoting.
+- [Roadmap](https://pinloom.userjot.com/roadmap): Planned and completed features.
+- [Changelog](https://pinloom.userjot.com/updates): Product updates and releases (RSS: https://pinloom.userjot.com/updates/feed.xml).
+- [Help Center](https://pinloom.userjot.com/help): Guides for setup, review rounds, fix packets, agents, and billing.
+
 ## Legal & Source
 
 - [Refund Policy](https://pinloom.morrowoodstudio.dev/refund-policy): 7-day full refund guarantee from payment date.

@@ -1,7 +1,7 @@
 # Pinloom — Full Knowledge Base
 
 > Canonical domain: https://pinloom.morrowoodstudio.dev
-> Last updated: 2026-12-30
+> Last updated: 2026-12-31
 > License: MIT (https://github.com/FALAK097/pinloom)
 > Studio: Morrowood Studio (https://morrowoodstudio.dev · hello@morrowoodstudio.dev · X @FalakGala097)
 
@@ -17,6 +17,10 @@ Pinloom is an open-source visual client feedback tool for web studios. One 15.2 
 - Refund Policy (7-Day Guarantee): https://pinloom.morrowoodstudio.dev/refund-policy
 - All Comparisons: https://pinloom.morrowoodstudio.dev/compare
 - Use Cases & Stack Guides: https://pinloom.morrowoodstudio.dev/use-cases
+- Public Feedback Board: https://pinloom.userjot.com/feedback
+- Public Roadmap: https://pinloom.userjot.com/roadmap
+- Changelog: https://pinloom.userjot.com/updates
+- Help Center: https://pinloom.userjot.com/help
 
 ---
 
@@ -347,3 +351,10 @@ Use Loom for high-level project kickoffs and storytelling; use Pinloom for actua
 
 **Can I use Pinloom alongside Agentation?**
 Yes. Agentation helps developers annotate localhost apps during active coding; Pinloom handles live client review links, studio inbox delivery, and client-visible resolution status. Both output structured context for AI coding agents.
+
+### Community & Feedback
+
+- Feedback board (feature requests and bug reports): https://pinloom.userjot.com/feedback
+- Public roadmap: https://pinloom.userjot.com/roadmap
+- Changelog and release notes: https://pinloom.userjot.com/updates (RSS: https://pinloom.userjot.com/updates/feed.xml)
+- Help center: https://pinloom.userjot.com/help

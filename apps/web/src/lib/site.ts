@@ -10,8 +10,14 @@ export const site = {
   ogImageAlt:
     'Pinloom open-source visual website feedback tool showing a pinned client note and MCP fix packet',
   locale: 'en_US',
-  lastmod: '2026-12-30',
+  lastmod: '2026-12-31',
   github: 'https://github.com/FALAK097/pinloom',
+  community: {
+    feedback: 'https://pinloom.userjot.com/feedback',
+    roadmap: 'https://pinloom.userjot.com/roadmap',
+    changelog: 'https://pinloom.userjot.com/updates',
+    help: 'https://pinloom.userjot.com/help',
+  },
   studio: 'https://morrowoodstudio.dev',
   studioName: 'Morrowood Studio',
   email: 'hello@morrowoodstudio.dev',

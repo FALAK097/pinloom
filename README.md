@@ -12,6 +12,10 @@
   <a href="https://pinloom.morrowoodstudio.dev/self-host">Self-Host (MIT)</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/compare">Compare</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/use-cases">Use Cases</a> ·
+  <a href="https://pinloom.userjot.com/feedback">Feedback</a> ·
+  <a href="https://pinloom.userjot.com/roadmap">Roadmap</a> ·
+  <a href="https://pinloom.userjot.com/updates">Changelog</a> ·
+  <a href="https://pinloom.userjot.com/help">Help Center</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/refund-policy">7-Day Refunds</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/agent-instructions.md">agent-instructions.md</a> ·
   <a href="https://pinloom.morrowoodstudio.dev/openapi.json">openapi.json</a> ·

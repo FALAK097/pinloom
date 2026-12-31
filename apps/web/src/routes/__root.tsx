@@ -75,6 +75,12 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <script
+          type="module"
+          async
+          src="https://cdn.userjot.com/sdk/v3/uj.js"
+          data-project="cmybcwg5601uq0ksov8y54onr"
+        />
       </body>
     </html>
   )

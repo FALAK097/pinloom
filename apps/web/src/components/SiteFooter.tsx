@@ -104,6 +104,56 @@ export function SiteFooter() {
           </div>
 
           <div className="footer-col">
+            <h3>Community</h3>
+            <ul>
+              <li>
+                <a
+                  href={site.community.feedback}
+                  target="_blank"
+                  rel="noopener"
+                  className="footer-ext-link"
+                >
+                  Feedback
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.community.roadmap}
+                  target="_blank"
+                  rel="noopener"
+                  className="footer-ext-link"
+                >
+                  Roadmap
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.community.changelog}
+                  target="_blank"
+                  rel="noopener"
+                  className="footer-ext-link"
+                >
+                  Changelog
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+              <li>
+                <a
+                  href={site.community.help}
+                  target="_blank"
+                  rel="noopener"
+                  className="footer-ext-link"
+                >
+                  Help center
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
             <h3>Company</h3>
             <ul>
               <li>
