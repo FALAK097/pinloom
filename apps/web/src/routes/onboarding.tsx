@@ -75,7 +75,7 @@ function OnboardingPage() {
   const [booted, setBooted] = useState(false)
   const [bootError, setBootError] = useState<string | null>(null)
   const [siteUrl, setSiteUrl] = useState('')
-  const [busy, setBusy] = useState<'sample' | 'site' | null>(null)
+  const [busy, setBusy] = useState<'sample' | 'site' | 'skip' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -144,7 +144,7 @@ function OnboardingPage() {
 
   async function skipForNow() {
     if (busy) return
-    setBusy('sample')
+    setBusy('skip')
     setError(null)
     try {
       await saveOnboarding({ completed: true })
@@ -297,7 +297,7 @@ function OnboardingPage() {
 
           <div className="ob-skip">
             <button type="button" className="d-linkbtn" onClick={() => void skipForNow()} disabled={busy !== null}>
-              Skip for now — take me to the dashboard
+              {busy === 'skip' ? 'Opening your dashboard...' : 'Skip for now — take me to the dashboard'}
             </button>
             <span className="ob-skip-note">
               <Check size={14} aria-hidden="true" />

@@ -155,15 +155,95 @@ async function runTests() {
   assert(verifiedPayload.workspace.plan === 'NONE', `new Cloud workspace must be NONE, got ${verifiedPayload.workspace.plan}`)
   const workspaceId = verifiedPayload.workspace.id
 
-  console.log('4. Confirming unpaid Cloud workspace cannot create projects (402)...')
-  const blockedProj = await fetch(`${BASE}/api/app/projects`, {
+  console.log('4. Testing one-question onboarding completion (no quiz answers required)...')
+  const onboardingRes = await fetch(`${BASE}/api/onboarding`, {
+    method: 'PATCH',
+    headers: { ...originHeaders, Cookie: sessionCookie },
+    body: JSON.stringify({ completed: true }),
+  })
+  assert(onboardingRes.status === 200, `onboarding complete expected 200, got ${onboardingRes.status}: ${await onboardingRes.clone().text()}`)
+  const onboardingData = await onboardingRes.json()
+  assert(Boolean(onboardingData.onboarding?.completedAt), 'onboarding completion must stamp completedAt')
+
+  console.log('5. Testing claimable sample project + sample review ingest before payment...')
+  const sampleRes = await fetch(`${BASE}/api/app/sample`, {
     method: 'POST',
     headers: { ...originHeaders, Cookie: sessionCookie },
-    body: JSON.stringify({ name: 'Blocked Site', siteUrl: 'https://example.com' }),
   })
-  assert(blockedProj.status === 402, `unpaid workspace project create expected 402, got ${blockedProj.status}`)
+  assert(sampleRes.status === 201 || sampleRes.status === 200, `sample project expected 201/200, got ${sampleRes.status}: ${await sampleRes.clone().text()}`)
+  const sampleData = await sampleRes.json()
+  const sampleProject = sampleData.project
+  assert(sampleProject?.isSample === true, `sample project must be flagged isSample, got ${JSON.stringify(sampleProject)}`)
+  const sampleLink = sampleData.reviewLinks?.[0]
+  assert(Boolean(sampleLink?.url), 'sample project must include a ready review link')
+  const sampleToken = sampleLink.url.split('/r/')[1]
+  const sampleReviewRes = await fetch(`${BASE}/api/v1/review?token=${encodeURIComponent(sampleToken)}`)
+  assert(sampleReviewRes.status === 200, `sample review GET expected 200, got ${sampleReviewRes.status}`)
+  const sampleReview = await sampleReviewRes.json()
+  assert(sampleReview.notes?.length === 2, `sample project must seed 2 notes, got ${sampleReview.notes?.length}`)
+  const sampleNoteRes = await fetch(`${BASE}/api/v1/review/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: BASE },
+    body: JSON.stringify({
+      token: sampleToken,
+      roundKey: `sample-round-${suffix}`,
+      reviewer: { name: 'Maya Test' },
+      url: `${BASE}/demo-site.html`,
+      viewport: { width: 1440, height: 900 },
+      notes: [{ type: 'change', text: 'Please make the headline larger on mobile.', selector: 'h1', selectorQuality: 'semantic' }],
+    }),
+  })
+  assert(sampleNoteRes.status === 201, `sample note ingest expected 201, got ${sampleNoteRes.status}: ${await sampleNoteRes.clone().text()}`)
 
-  console.log('5. Sending signed Dodo subscription.active webhook -> unlocks PRO...')
+  console.log('6. Testing preview project, auto-created review link, pay-at-send gate and install check...')
+  const previewProjRes = await fetch(`${BASE}/api/app/projects`, {
+    method: 'POST',
+    headers: { ...originHeaders, Cookie: sessionCookie },
+    body: JSON.stringify({ name: 'Preview Site', siteUrl: 'https://example.com' }),
+  })
+  assert(previewProjRes.status === 201, `preview project create expected 201, got ${previewProjRes.status}: ${await previewProjRes.clone().text()}`)
+  const previewProject = (await previewProjRes.json()).project
+  const previewDetailRes = await fetch(`${BASE}/api/app/projects/${previewProject.id}`, {
+    headers: { Cookie: sessionCookie },
+  })
+  assert(previewDetailRes.status === 200, `preview project detail expected 200, got ${previewDetailRes.status}`)
+  const previewDetail = await previewDetailRes.json()
+  assert(previewDetail.reviewLinks?.length === 1, `new project must start with one ready review link, got ${previewDetail.reviewLinks?.length}`)
+  const previewToken = previewDetail.reviewLinks[0].url.split('/r/')[1]
+  const blockedNoteRes = await fetch(`${BASE}/api/v1/review/notes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: BASE },
+    body: JSON.stringify({
+      token: previewToken,
+      roundKey: `preview-round-${suffix}`,
+      reviewer: { name: 'Maya Test' },
+      url: 'https://example.com',
+      viewport: { width: 1440, height: 900 },
+      notes: [{ type: 'copy', text: 'This should require payment before accepting client notes.', selector: 'h1', selectorQuality: 'semantic' }],
+    }),
+  })
+  assert(blockedNoteRes.status === 402, `unpaid real review ingest expected 402, got ${blockedNoteRes.status}`)
+  const blockedSecondProject = await fetch(`${BASE}/api/app/projects`, {
+    method: 'POST',
+    headers: { ...originHeaders, Cookie: sessionCookie },
+    body: JSON.stringify({ name: 'Second Preview Site', siteUrl: 'https://example.org' }),
+  })
+  assert(blockedSecondProject.status === 402, `second unpaid project expected 402, got ${blockedSecondProject.status}`)
+  const blockedSecondLink = await fetch(`${BASE}/api/app/projects/${previewProject.id}/review-links`, {
+    method: 'POST',
+    headers: { ...originHeaders, Cookie: sessionCookie },
+    body: JSON.stringify({ label: 'Second link' }),
+  })
+  assert(blockedSecondLink.status === 402, `second unpaid review link expected 402, got ${blockedSecondLink.status}`)
+  const installRes = await fetch(`${BASE}/api/app/projects/${previewProject.id}/check-install`, {
+    method: 'POST',
+    headers: { ...originHeaders, Cookie: sessionCookie },
+  })
+  assert(installRes.status === 200, `install check expected 200, got ${installRes.status}: ${await installRes.clone().text()}`)
+  const installData = await installRes.json()
+  assert(typeof installData.check?.code === 'string', `install check must return a diagnostic code, got ${JSON.stringify(installData)}`)
+
+  console.log('7. Sending signed Dodo subscription.active webhook -> unlocks PRO...')
   const periodEndIso = new Date(Date.now() + 30 * 86_400_000).toISOString()
   const whRaw = JSON.stringify({
     type: 'subscription.active',
