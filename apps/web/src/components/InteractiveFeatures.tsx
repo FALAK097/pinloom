@@ -366,7 +366,7 @@ export function InteractiveFeatures() {
                 <div className="micro-card if-oss-box">
                   <img src="/integrations/github.svg" alt="" width={22} height={22} />
                   <span className="plan-badge-refund">Pro · 7-day refund</span>
-                  <span className="if-oss-meta">$10/mo or $70/yr · Managed edge DB</span>
+                  <span className="if-oss-meta">$29 one-time · Managed edge DB</span>
                 </div>
               ) : (
                 <div className="micro-card if-oss-cmd">

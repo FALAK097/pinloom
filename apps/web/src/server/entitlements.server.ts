@@ -62,6 +62,8 @@ export function effectivePlan(
     return 'ENTERPRISE'
   }
 
+  if (status === 'LIFETIME') return 'PRO'
+
   if (status === 'ACTIVE' && periodEnd !== null && periodEnd > now) return 'PRO'
 
   if (status === 'PAST_DUE' || status === 'ON_HOLD') {
@@ -131,7 +133,7 @@ export async function getUsage(workspaceId: string, now: number = Date.now()): P
 }
 
 export const SUBSCRIPTION_REQUIRED_MESSAGE =
-  'Activate Pinloom Pro ($10/mo or $70/yr, backed by a 7-day full refund policy) to unlock your workspace — or self-host for free under MIT.'
+  'Activate Pinloom Pro ($29 one-time, backed by a 7-day full refund policy) to unlock your workspace — or self-host for free under MIT.'
 
 export function planLimit(message: string = SUBSCRIPTION_REQUIRED_MESSAGE, code = 'subscription_required'): HttpError {
   return new HttpError(402, code, message, { upgrade: true })

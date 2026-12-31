@@ -11,7 +11,7 @@ import { IntegrationsPanel } from '../components/settings/IntegrationsPanel'
 import { MembersPanel } from '../components/settings/MembersPanel'
 import { ProfilePanel } from '../components/settings/ProfilePanel'
 import { WorkspacePanel } from '../components/settings/WorkspacePanel'
-import { normalizePlan, type BillingInterval } from '../lib/dashboard-client'
+import { normalizePlan } from '../lib/dashboard-client'
 
 type SettingsTab = 'profile' | 'workspace' | 'billing' | 'members' | 'integrations' | 'api-keys' | 'audit'
 
@@ -19,7 +19,7 @@ type SettingsSearch = {
   tab?: SettingsTab
   checkout?: CheckoutCode
   plan?: 'pro'
-  interval?: BillingInterval
+  interval?: 'lifetime' | 'monthly' | 'annual'
   autostart?: string
   welcome?: string
 }
@@ -40,7 +40,10 @@ function validateSearch(search: Record<string, unknown>): SettingsSearch {
   const code = search.checkout
   const checkout: CheckoutCode | undefined =
     code === 'success' || code === 'cancelled' || code === 'unavailable' || code === 'error' ? code : undefined
-  const interval = search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
+  const interval =
+    search.interval === 'lifetime' || search.interval === 'monthly' || search.interval === 'annual'
+      ? search.interval
+      : undefined
   return {
     ...(tab ? { tab } : {}),
     ...(checkout ? { checkout } : {}),

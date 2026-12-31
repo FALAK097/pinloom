@@ -23,7 +23,7 @@ Pinloom is an open-source (MIT) visual client feedback tool for web studios. Add
 
 ## Agent Onboarding (Self-Serve)
 
-- **Cloud Pro**: $10/month or $70/year (flat, unlimited sites, notes, screenshots, team members, MCP, REST API), 7-day full refund policy via Dodo Payments. No free Cloud tier. Sign up at https://pinloom.morrowoodstudio.dev/signup, verify the 6-digit email OTP, then create a token at `/app/settings`.
+- **Cloud Pro**: $29 one-time (flat, unlimited sites, notes, screenshots, team members, MCP, REST API), 7-day full refund policy via Dodo Payments. No free Cloud tier. Sign up at https://pinloom.morrowoodstudio.dev/signup, verify the 6-digit email OTP, then create a token at `/app/settings`.
 - **Self-hosted (MIT, $0 forever)**: One curl command, no git clone and no Cloudflare account required:
 
 ```bash
@@ -132,7 +132,7 @@ The same bearer token authenticates every route listed in the OpenAPI spec (`/op
 
 ## Facts (Verified)
 
-- Cloud pricing: Pro $10/month or $70/year; Enterprise custom; 7-day full refund policy from payment date (https://pinloom.morrowoodstudio.dev/refund-policy).
+- Cloud pricing: Pro $29 one-time; Enterprise custom; 7-day full refund policy from payment date (https://pinloom.morrowoodstudio.dev/refund-policy).
 - Self-hosting: MIT license, $0 forever with `SELF_HOSTED=true`, curl command above or Cloudflare Workers deploy.
 - Widget: 15.2 KB gzipped, deferred script tag, open Shadow DOM, zero runtime dependencies; hidden on normal visits.
 - Privacy: widget never reads input values, passwords, payment fields, cookies, local storage, or keystrokes. Screenshots exclude Pinloom's own widget elements.

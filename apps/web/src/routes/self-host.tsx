@@ -350,7 +350,7 @@ function SelfHostPage() {
               <p className="section-lede">
                 Prefer managed hosting with automatic updates, backups, and support?{' '}
                 <Link to="/" hash="pricing" className="text-link">
-                  See Pinloom Cloud Pro ($10/mo)
+                  See Pinloom Cloud Pro ($29 one-time)
                 </Link>
                 .
               </p>
@@ -398,7 +398,7 @@ function SelfHostPage() {
                   Star on GitHub
                 </a>
                 <Link to="/signup" className="btn btn-secondary btn-lg">
-                  Use Pinloom Cloud ($10/mo)
+                  Use Pinloom Cloud ($29 one-time)
                 </Link>
               </div>
             </div>

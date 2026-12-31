@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowRight, Check, ClipboardCopy, Server, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 
-import { formatPrice, plans, type BillingInterval } from '../lib/pricing'
+import { formatPrice, plans } from '../lib/pricing'
 import { site } from '../lib/site'
 import { SectionBand } from './Container'
 import { DitherGlow } from './dithercn/dither-glow'
@@ -11,7 +11,6 @@ import { EnterpriseContactModal } from './EnterpriseContactModal'
 const SELF_HOST_CMD = 'curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash'
 
 export function PricingSection() {
-  const [interval, setInterval] = useState<BillingInterval>('annual')
   const [enterpriseOpen, setEnterpriseOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -28,42 +27,17 @@ export function PricingSection() {
           Flat studio pricing. Free when you self-host.
         </h2>
         <p className="section-lede">
-          Managed Pinloom Cloud starts at $10/month with a 7-day full refund policy — or self-host
-          the full MIT source with one curl command for $0.
+          Managed Pinloom Cloud is $29 one-time with a 7-day full refund policy — or self-host the
+          full MIT source with one curl command for $0.
         </p>
-
-        <div className="pricing-switch" role="group" aria-label="Billing interval">
-          <button
-            type="button"
-            aria-pressed={interval === 'monthly'}
-            onClick={() => setInterval('monthly')}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            aria-pressed={interval === 'annual'}
-            onClick={() => setInterval('annual')}
-          >
-            Annual <small>save $50</small>
-          </button>
-        </div>
       </div>
 
       <div className="pricing-grid">
         {plans.map((plan) => {
           const isPro = plan.id === 'pro'
-          const price = isPro
-            ? interval === 'annual'
-              ? (plan.annualMonthly ?? 0)
-              : (plan.monthly ?? 0)
-            : null
+          const price = isPro ? plan.oneTime : null
           const billed = isPro
-            ? interval === 'annual'
-              ? `${formatPrice(plan.annualTotal ?? 0)} billed yearly · save ${formatPrice(
-                  (plan.monthly ?? 0) * 12 - (plan.annualTotal ?? 0),
-                )}`
-              : 'Billed monthly · cancel anytime'
+            ? 'Pay once · lifetime Cloud access · no renewals'
             : 'Tailored SLA, hosting & invoicing'
 
           return (
@@ -98,11 +72,7 @@ export function PricingSection() {
                 <div className="plan-price">
                   <span className="plan-amount">{price !== null ? formatPrice(price) : 'Custom'}</span>
                   <span className="plan-period">
-                    {isPro
-                      ? interval === 'annual'
-                        ? '/ mo, billed yearly'
-                        : '/ month'
-                      : 'for your organization'}
+                    {isPro ? 'one-time' : 'for your organization'}
                   </span>
                 </div>
                 <p className="plan-billed">{billed}</p>

@@ -7,6 +7,7 @@ export const env: Record<string, unknown> = {
   DODO_PAYMENTS_ENVIRONMENT: 'test_mode',
   DODO_PAYMENTS_API_KEY: 'dodo_test_12345',
   DODO_PAYMENTS_WEBHOOK_KEY: '',
+  DODO_PRO_LIFETIME_PRODUCT_ID: 'pdt_pro_lifetime',
   DODO_PRO_MONTHLY_PRODUCT_ID: 'pdt_pro_monthly',
   DODO_PRO_ANNUAL_PRODUCT_ID: 'pdt_pro_annual',
 }

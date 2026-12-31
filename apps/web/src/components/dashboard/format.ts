@@ -195,6 +195,8 @@ export async function copyText(text: string): Promise<boolean> {
 export function subscriptionStatusLabel(status: string | null | undefined): string {
   const s = (status ?? '').toLowerCase()
   if (!s) return 'No subscription'
+  if (s === 'lifetime') return 'Lifetime'
+  if (s === 'refunded') return 'Refunded'
   if (s === 'active') return 'Active'
   if (s === 'trialing' || s === 'on_trial') return 'Trial'
   if (s === 'on_hold' || s === 'past_due' || s === 'paused') return 'Payment issue'

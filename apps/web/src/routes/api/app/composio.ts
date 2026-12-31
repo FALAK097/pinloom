@@ -64,7 +64,7 @@ export const Route = createFileRoute('/api/app/composio')({
           }
           const session = await requireSession(request)
           if (!isPlanActive(effectivePlan(session.workspace))) {
-            throw new HttpError(402, 'subscription_required', 'Composio app connections require an active Pinloom Pro subscription ($10/mo or $70/yr) — or self-host for free under MIT.', {
+            throw new HttpError(402, 'subscription_required', 'Composio app connections require an active Pinloom Pro workspace ($29 one-time) — or self-host for free under MIT.', {
               upgrade: true,
             })
           }
@@ -88,7 +88,7 @@ export const Route = createFileRoute('/api/app/composio')({
           }
           const session = await requireSession(request)
           if (!isPlanActive(effectivePlan(session.workspace))) {
-            throw new HttpError(402, 'subscription_required', 'Composio app settings require an active Pinloom Pro subscription ($10/mo or $70/yr) — or self-host for free under MIT.', {
+            throw new HttpError(402, 'subscription_required', 'Composio app settings require an active Pinloom Pro workspace ($29 one-time) — or self-host for free under MIT.', {
               upgrade: true,
             })
           }

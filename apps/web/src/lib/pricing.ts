@@ -1,13 +1,11 @@
 type PlanId = 'pro' | 'enterprise'
-export type BillingInterval = 'monthly' | 'annual'
+export type BillingInterval = 'lifetime'
 
 export type Plan = {
   id: PlanId
   name: string
   tagline: string
-  monthly: number | null
-  annualMonthly: number | null
-  annualTotal: number | null
+  oneTime: number | null
   cta: string
   featured?: boolean
   features: Array<string>
@@ -17,9 +15,7 @@ export type Plan = {
 export const REFUND_POLICY_DAYS = 7
 
 export const PRO_PRICE = {
-  monthly: 10,
-  annualTotal: 70,
-  annualMonthly: 70 / 12,
+  oneTime: 29,
 } as const
 
 export const plans: Array<Plan> = [
@@ -27,9 +23,7 @@ export const plans: Array<Plan> = [
     id: 'pro',
     name: 'Pro',
     tagline: 'Everything a web studio needs for client reviews.',
-    monthly: PRO_PRICE.monthly,
-    annualMonthly: PRO_PRICE.annualMonthly,
-    annualTotal: PRO_PRICE.annualTotal,
+    oneTime: PRO_PRICE.oneTime,
     cta: 'Get Pro',
     featured: true,
     features: [
@@ -47,9 +41,7 @@ export const plans: Array<Plan> = [
     id: 'enterprise',
     name: 'Enterprise',
     tagline: 'Dedicated deployments, custom SLAs, and invoicing.',
-    monthly: null,
-    annualMonthly: null,
-    annualTotal: null,
+    oneTime: null,
     cta: 'Contact us',
     features: [
       'Everything in Pro, plus:',

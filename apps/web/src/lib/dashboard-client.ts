@@ -4,7 +4,7 @@
 
 export type PlanId = 'none' | 'pro' | 'enterprise'
 export type PaidPlanId = 'pro'
-export type BillingInterval = 'monthly' | 'annual'
+export type BillingInterval = 'lifetime'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
 export type NoteType = 'change' | 'copy' | 'bug' | 'question'
 type MessageAuthorKind = 'client' | 'studio' | 'system'
@@ -708,7 +708,10 @@ export async function testIntegration(id: string): Promise<{ ok: boolean; error?
 // Billing
 // ---------------------------------------------------------------------------
 
-export async function createCheckout(plan: PaidPlanId, interval: BillingInterval): Promise<{ checkoutUrl: string }> {
+export async function createCheckout(
+  plan: PaidPlanId = 'pro',
+  interval: BillingInterval = 'lifetime',
+): Promise<{ checkoutUrl: string }> {
   const data = await apiRequest<{ checkoutUrl?: string; url?: string }>('/api/checkout', {
     method: 'POST',
     body: { plan, interval },

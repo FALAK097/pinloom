@@ -24,7 +24,6 @@ import {
   normalizePlan,
   notifyCheckoutAbandoned,
   syncBilling,
-  type BillingInterval,
   type PlanId,
 } from '../../lib/dashboard-client'
 import { PRO_PRICE, formatPrice } from '../../lib/pricing'
@@ -39,7 +38,7 @@ export type CheckoutCode = 'success' | 'cancelled' | 'unavailable' | 'error'
 export type BillingSearch = {
   checkout?: CheckoutCode
   plan?: 'pro'
-  interval?: BillingInterval
+  interval?: 'lifetime' | 'monthly' | 'annual'
   autostart?: string
   welcome?: string
 }
@@ -73,7 +72,7 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
       return {
         tone: 'success',
         title: 'Payment received',
-        body: 'Syncing your subscription with Dodo Payments. Every payment includes a 7-day full refund.',
+        body: 'Syncing your Pinloom Pro access with Dodo Payments. Includes a 7-day full refund.',
         showRefresh: true,
       }
     case 'cancelled':
@@ -101,17 +100,16 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
         return {
           tone: 'info',
           title: 'Activate Pro to open your workspace',
-          body: 'Choose monthly or annual billing. Every payment includes a 7-day full refund.',
+          body: 'Pay $29 once for lifetime Pinloom Cloud access. Includes a 7-day full refund.',
         }
       }
       return null
   }
 }
 
-function setupMailto(interval?: BillingInterval): string {
-  const cadence = interval === 'annual' ? 'annual' : 'monthly'
-  const subject = `Pinloom Pro plan (${cadence})`
-  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro (${cadence}) for my studio.\n\nThanks!`
+function setupMailto(): string {
+  const subject = 'Pinloom Pro lifetime plan ($29)'
+  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro ($29 one-time) for my studio.\n\nThanks!`
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
@@ -129,7 +127,6 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
   const initialCode = useRef<CheckoutCode | undefined>(search.checkout).current
   const initialWelcome = useRef<string | undefined>(search.welcome).current
   const [notice, setNotice] = useState<BillingNotice | null>(() => initialNotice(initialCode, initialWelcome))
-  const [interval, setInterval] = useState<BillingInterval>(search.interval ?? 'annual')
   const [busy, setBusy] = useState(false)
   const [portalBusy, setPortalBusy] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -185,7 +182,8 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
   const subscription = me.workspace.subscription
   const hasSubscription = Boolean(subscription && (subscription.status || subscription.currentPeriodEnd))
   const rawStatus = (subscription?.status ?? '').toLowerCase()
-  const statusHealthy = rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'on_trial'
+  const isLifetime = rawStatus === 'lifetime'
+  const statusHealthy = isLifetime || rawStatus === 'active' || rawStatus === 'trialing' || rawStatus === 'on_trial'
   const statusLabel = selfHosted
     ? 'Self-hosted (MIT)'
     : subscription?.status
@@ -204,15 +202,17 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
   const refundEligibleUntil = subscription?.refundEligibleUntil ? formatDate(subscription.refundEligibleUntil) : null
   const periodLine = selfHosted
     ? 'Every Pro feature is unlocked on this instance with no billing required.'
-    : subscription?.status && periodEnd
-      ? subscription.cancelAtPeriodEnd
-        ? `Cancels on ${periodEnd}. You keep access until then.`
-        : statusHealthy
-          ? `Renews on ${periodEnd}.`
-          : `Current period ends ${periodEnd}.`
-      : isActive
-        ? 'Manage renewals and invoices in the Dodo Payments portal.'
-        : 'Activate Pro to unlock the workspace, or self-host Pinloom for free.'
+    : isLifetime
+      ? 'Paid once. No recurring charges or renewals.'
+      : subscription?.status && periodEnd
+        ? subscription.cancelAtPeriodEnd
+          ? `Cancels on ${periodEnd}. You keep access until then.`
+          : statusHealthy
+            ? `Renews on ${periodEnd}.`
+            : `Current period ends ${periodEnd}.`
+        : isActive
+          ? 'Manage receipts and invoices in the Dodo Payments portal.'
+          : 'Activate Pro for $29 one-time to unlock the workspace, or self-host Pinloom for free.'
 
   async function handleRefresh() {
     if (refreshing) return
@@ -257,13 +257,13 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
     }
   }
 
-  async function startCheckout(selectedInterval: BillingInterval) {
+  async function startCheckout() {
     if (busy) return
     setBusy(true)
     setCheckoutError(null)
     setUnavailable(false)
     try {
-      const { checkoutUrl } = await createCheckout('pro', selectedInterval)
+      const { checkoutUrl } = await createCheckout('pro', 'lifetime')
       window.location.assign(checkoutUrl)
     } catch (err) {
       if (err instanceof ApiError && (err.status === 503 || err.code === 'not_configured')) {
@@ -296,7 +296,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                 <span>{refreshing ? 'Checking...' : 'Sync plan status'}</span>
               </button>
             ) : notice.showMail ? (
-              <a href={setupMailto(interval)} className="d-btn d-btn-primary d-btn-sm">
+              <a href={setupMailto()} className="d-btn d-btn-primary d-btn-sm">
                 Email {site.email}
                 <ArrowUpRight size={14} aria-hidden="true" />
               </a>
@@ -320,8 +320,10 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
             : plan === 'enterprise'
               ? 'Custom agreement with dedicated support and billing.'
               : plan === 'pro'
-                ? `${formatPrice(PRO_PRICE.monthly)}/month, or ${formatPrice(PRO_PRICE.annualTotal)} a year.`
-                : 'No active subscription.'}
+                ? isLifetime
+                  ? `${formatPrice(PRO_PRICE.oneTime)} one-time — lifetime Cloud access.`
+                  : 'Active legacy Pro subscription.'
+                : `Not active — ${formatPrice(PRO_PRICE.oneTime)} one-time unlocks Pro forever.`}
         </p>
         <p className="d-settings-meta">
           <CalendarDays size={14} aria-hidden="true" />
@@ -352,7 +354,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
             <button
               type="button"
               className="d-btn d-btn-primary d-btn-sm"
-              onClick={() => void startCheckout(interval)}
+              onClick={() => void startCheckout()}
               disabled={busy}
             >
               {busy ? <Spinner size={14} /> : <Sparkles size={14} aria-hidden="true" />}
@@ -422,25 +424,6 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
               <h3 id="plans-title">Pro, Enterprise, or self-host free</h3>
               <p className="d-settings-hint">Prices in USD via Dodo Payments. 7-day full refund on every payment.</p>
             </div>
-            <div className="d-billing-toggle" role="group" aria-label="Billing interval">
-              <button
-                type="button"
-                aria-pressed={interval === 'monthly'}
-                className={interval === 'monthly' ? 'is-active' : undefined}
-                onClick={() => setInterval('monthly')}
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                aria-pressed={interval === 'annual'}
-                className={interval === 'annual' ? 'is-active' : undefined}
-                onClick={() => setInterval('annual')}
-              >
-                Annual
-                <span>save $50</span>
-              </button>
-            </div>
           </div>
 
           {unavailable ? (
@@ -449,14 +432,13 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
               title="Checkout is not open yet"
               onDismiss={() => setUnavailable(false)}
               action={
-                <a href={setupMailto(interval)} className="d-btn d-btn-primary d-btn-sm">
+                <a href={setupMailto()} className="d-btn d-btn-primary d-btn-sm">
                   Email us to set it up
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               }
             >
-              Nothing was charged. Email <strong>{site.email}</strong> to activate Pro on{' '}
-              {interval === 'annual' ? 'annual' : 'monthly'} billing.
+              Nothing was charged. Email <strong>{site.email}</strong> to activate Pro ($29 one-time).
             </InlineNotice>
           ) : null}
 
@@ -474,16 +456,10 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
               </div>
               <p className="d-settings-hint">Everything a web studio needs for client reviews.</p>
               <div className="d-plan-price">
-                <span className="d-plan-amount">
-                  {formatPrice(interval === 'annual' ? PRO_PRICE.annualMonthly : PRO_PRICE.monthly)}
-                </span>
-                <span className="d-plan-per">{interval === 'annual' ? '/ mo, billed yearly' : '/ month'}</span>
+                <span className="d-plan-amount">{formatPrice(PRO_PRICE.oneTime)}</span>
+                <span className="d-plan-per">one-time</span>
               </div>
-              <p className="d-plan-billed">
-                {interval === 'annual'
-                  ? `$${PRO_PRICE.annualTotal} billed once a year. Save $50.`
-                  : 'Billed monthly. Cancel anytime.'}
-              </p>
+              <p className="d-plan-billed">Pay once. Lifetime Cloud access, no renewals.</p>
               <div className="d-plan-action">
                 {plan === 'pro' ? (
                   <button type="button" className="d-btn d-btn-secondary d-plan-btn" disabled>
@@ -493,7 +469,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                   <button
                     type="button"
                     className="d-btn d-btn-primary d-plan-btn"
-                    onClick={() => void startCheckout(interval)}
+                    onClick={() => void startCheckout()}
                     disabled={busy}
                     aria-busy={busy || undefined}
                   >

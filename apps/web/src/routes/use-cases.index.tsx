@@ -23,7 +23,7 @@ const INDEX_DESCRIPTION =
 const highlights = [
   '15.2 KB Shadow DOM widget',
   'Zero client logins required',
-  '$10/mo Cloud · 7-day refund',
+  '$29 one-time Cloud · 7-day refund',
   'MIT open source · $0 self-hosted',
 ] as const
 

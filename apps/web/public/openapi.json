@@ -1123,10 +1123,6 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "plan",
-                  "interval"
-                ],
                 "properties": {
                   "plan": {
                     "type": "string",
@@ -1134,14 +1130,18 @@
                       "pro",
                       "studio",
                       "agency"
-                    ]
+                    ],
+                    "default": "pro"
                   },
                   "interval": {
                     "type": "string",
                     "enum": [
+                      "lifetime",
+                      "one_time",
                       "monthly",
                       "annual"
-                    ]
+                    ],
+                    "default": "lifetime"
                   }
                 }
               }
@@ -1202,7 +1202,7 @@
         "tags": [
           "Workspace"
         ],
-        "summary": "Sync subscription state with Dodo (Cloud only)",
+        "summary": "Sync billing state with Dodo (Cloud only)",
         "responses": {
           "200": {
             "description": "Refreshed workspace payload",
@@ -1477,7 +1477,7 @@
         }
       },
       "PlanRequired": {
-        "description": "Pro subscription or self-hosted mode required",
+        "description": "Pro ($29 one-time) or self-hosted mode required",
         "content": {
           "application/json": {
             "schema": {

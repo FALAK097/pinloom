@@ -16,8 +16,9 @@ import { HttpError, errorResponse, jsonResponse, readRawBody } from './http.serv
 
 type PaidTier = 'PRO'
 type PaidPlan = 'pro'
-type BillingInterval = 'monthly' | 'annual'
+type BillingInterval = 'lifetime' | 'monthly' | 'annual'
 type ProductEnvKey =
+  | 'DODO_PRO_LIFETIME_PRODUCT_ID'
   | 'DODO_PRO_MONTHLY_PRODUCT_ID'
   | 'DODO_PRO_ANNUAL_PRODUCT_ID'
   | 'DODO_STUDIO_MONTHLY_PRODUCT_ID'
@@ -71,6 +72,7 @@ function planTierForProductId(productId: string | null | undefined): PaidTier | 
   const id = productId.trim()
   if (!id) return null
   const paidProductIds = [
+    env.DODO_PRO_LIFETIME_PRODUCT_ID,
     env.DODO_PRO_MONTHLY_PRODUCT_ID,
     env.DODO_PRO_ANNUAL_PRODUCT_ID,
     env.DODO_STUDIO_MONTHLY_PRODUCT_ID,
@@ -82,11 +84,16 @@ function planTierForProductId(productId: string | null | undefined): PaidTier | 
   return null
 }
 
-function intervalForProductId(productId: string | null | undefined, metadata?: JsonRecord | null): 'monthly' | 'annual' | null {
+function intervalForProductId(
+  productId: string | null | undefined,
+  metadata?: JsonRecord | null,
+): 'lifetime' | 'monthly' | 'annual' | null {
   const metaInterval = asString(metadata?.interval, 20)?.toLowerCase()
+  if (metaInterval === 'lifetime' || metaInterval === 'one_time' || metaInterval === 'onetime') return 'lifetime'
   if (metaInterval === 'monthly' || metaInterval === 'annual') return metaInterval
   if (!productId) return null
   const id = productId.trim()
+  if (env.DODO_PRO_LIFETIME_PRODUCT_ID && env.DODO_PRO_LIFETIME_PRODUCT_ID.trim() === id) return 'lifetime'
   const annualIds = [
     env.DODO_PRO_ANNUAL_PRODUCT_ID,
     env.DODO_STUDIO_ANNUAL_PRODUCT_ID,
@@ -100,6 +107,33 @@ function intervalForProductId(productId: string | null | undefined, metadata?: J
   ]
   if (monthlyIds.some((value) => value && value.trim() === id)) return 'monthly'
   return null
+}
+
+function extractProductId(record: JsonRecord): string | null {
+  const direct = asString(record.product_id, 120)
+  if (direct) return direct
+  const cart = record.product_cart
+  if (Array.isArray(cart) && cart.length > 0) {
+    const first = asRecord(cart[0])
+    const cartProductId = asString(first?.product_id, 120)
+    if (cartProductId) return cartProductId
+  }
+  return null
+}
+
+function isLifetimePayment(record: JsonRecord, productId: string | null, metadata: JsonRecord | null): boolean {
+  const lifetimeId = env.DODO_PRO_LIFETIME_PRODUCT_ID?.trim()
+  if (productId && lifetimeId && productId.trim() === lifetimeId) return true
+  const metaInterval = asString(metadata?.interval, 20)?.toLowerCase()
+  if (metaInterval === 'lifetime' || metaInterval === 'one_time' || metaInterval === 'onetime') return true
+  const hasSubId = Boolean(asString(record.subscription_id, 120))
+  const subIds = Array.isArray(record.subscription_ids) ? record.subscription_ids : []
+  if (!hasSubId && subIds.length === 0) {
+    if (planTierForProductId(productId) === 'PRO' || tierFromMetadata(metadata) === 'PRO') {
+      return true
+    }
+  }
+  return false
 }
 
 export async function createWorkspaceCheckout(input: {
@@ -421,12 +455,88 @@ async function applySubscriptionEvent(
   return true
 }
 
+async function applyLifetimePayment(
+  record: JsonRecord,
+  options?: { webhookId?: string; skipEmail?: boolean },
+): Promise<boolean> {
+  const workspace = await findWorkspaceForEvent(record)
+  if (!workspace) {
+    console.warn('dodo_webhook_workspace_not_found', { type: 'payment.succeeded', mode: 'lifetime' })
+    return false
+  }
+  if (normalizePlanTier(workspace.plan) === 'ENTERPRISE') {
+    return true
+  }
+
+  const productId = extractProductId(record)
+  const metadata = asRecord(record.metadata)
+  const customerRecord = asRecord(record.customer)
+  const customerId = asString(record.customer_id, 120) ?? asString(customerRecord?.customer_id, 120)
+  const paymentId = asString(record.payment_id, 120) ?? asString(record.id, 120)
+
+  const tier = planTierForProductId(productId) ?? tierFromMetadata(metadata)
+  if (tier !== 'PRO') {
+    console.warn('dodo_webhook_plan_unmapped', { type: 'payment.succeeded', mode: 'lifetime' })
+    return false
+  }
+
+  const now = Date.now()
+  await dbRun(
+    `UPDATE workspaces SET
+       plan = 'PRO',
+       dodo_customer_id = COALESCE(?, dodo_customer_id),
+       dodo_product_id = COALESCE(?, dodo_product_id),
+       subscription_status = 'LIFETIME',
+       current_period_end = NULL,
+       cancel_at_period_end = 0,
+       past_due_ends_at = NULL,
+       first_paid_at = COALESCE(first_paid_at, ?),
+       last_payment_at = ?,
+       last_event_at = ?
+     WHERE id = ?`,
+    customerId,
+    productId,
+    now,
+    now,
+    now,
+    workspace.id,
+  )
+
+  console.info('dodo_webhook_lifetime_applied', {
+    workspaceId: workspace.id,
+    paymentId,
+    plan: 'PRO',
+    status: 'LIFETIME',
+  })
+
+  if (workspace.plan !== 'PRO' || workspace.subscription_status !== 'LIFETIME') {
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      action: 'billing.subscription_updated',
+      targetType: 'payment',
+      targetId: paymentId ?? workspace.id,
+      summary: 'Plan updated to PRO (LIFETIME)',
+      metadata: { eventType: 'payment.succeeded', plan: 'PRO', status: 'LIFETIME' },
+      createdAt: now,
+    })
+  }
+
+  if (!options?.skipEmail) {
+    await sendBillingEventEmail('payment.succeeded', workspace, {
+      webhookId: options?.webhookId,
+      interval: 'lifetime',
+    })
+  }
+
+  return true
+}
+
 async function sendBillingEventEmail(
   eventType: string,
   workspace: WorkspaceRow,
   meta: {
     webhookId?: string
-    interval?: 'monthly' | 'annual' | null
+    interval?: 'lifetime' | 'monthly' | 'annual' | null
     periodEnd?: number | null
     pastDueEndsAt?: number | null
     amountFormatted?: string | null
@@ -437,6 +547,28 @@ async function sendBillingEventEmail(
     if (!owner) return
     const appUrl = getAppUrl()
     const keySuffix = meta.webhookId || `${Date.now()}`
+
+    if (eventType === 'payment.succeeded') {
+      const content = subscriptionActiveEmail({
+        name: owner.name,
+        workspaceName: workspace.name,
+        interval: meta.interval ?? 'lifetime',
+        periodEnd: meta.periodEnd ?? null,
+        isRenewal: false,
+        appUrl,
+      })
+      await sendPlatformEmail(env, {
+        to: owner.email,
+        subject: content.subject,
+        html: content.html,
+        text: content.text,
+        template: 'subscription_active',
+        userId: owner.id,
+        workspaceId: workspace.id,
+        idempotencyKey: `dodo:${eventType}:${keySuffix}`,
+      })
+      return
+    }
 
     if (eventType === 'subscription.active' || eventType === 'subscription.renewed') {
       const content = subscriptionActiveEmail({
@@ -558,6 +690,11 @@ async function processDodoEvent(
   }
 
   if (eventType === 'payment.succeeded') {
+    const productId = extractProductId(record)
+    const metadata = asRecord(record.metadata)
+    if (isLifetimePayment(record, productId, metadata)) {
+      return applyLifetimePayment(record, { webhookId })
+    }
     const workspace = await findWorkspaceForEvent(record)
     if (!workspace) return Boolean(asString(record.subscription_id, 120))
     const customerRecord = asRecord(record.customer)
@@ -614,6 +751,10 @@ export async function syncWorkspaceSubscription(workspaceId: string): Promise<{ 
   const workspace = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', workspaceId)
   if (!workspace) throw new HttpError(404, 'not_found', 'Workspace not found.')
 
+  if (workspace.plan === 'PRO' && workspace.subscription_status === 'LIFETIME') {
+    return { synced: true, plan: 'PRO', status: 'LIFETIME' }
+  }
+
   if (!env.DODO_PAYMENTS_API_KEY?.trim()) {
     return { synced: false, plan: workspace.plan, status: workspace.subscription_status }
   }
@@ -627,12 +768,25 @@ export async function syncWorkspaceSubscription(workspaceId: string): Promise<{ 
       if (sessionId) {
         const sessionStatus = await client.checkoutSessions.retrieve(sessionId)
         const record = sessionStatus as unknown as JsonRecord
-        const foundSubId = asString(record.subscription_id, 120)
-        if (foundSubId) subscriptionId = foundSubId
         const customerId = asString(record.customer_id, 120)
         if (customerId) {
           await dbRun('UPDATE workspaces SET dodo_customer_id = COALESCE(dodo_customer_id, ?) WHERE id = ?', customerId, workspaceId)
         }
+        const paymentId = asString(record.payment_id, 120)
+        if (paymentId) {
+          const payment = await client.payments.retrieve(paymentId)
+          const paymentRecord = payment as unknown as JsonRecord
+          const paymentStatus = (asString(paymentRecord.status, 40) ?? '').toLowerCase()
+          if (
+            paymentStatus === 'succeeded' &&
+            isLifetimePayment(paymentRecord, extractProductId(paymentRecord), asRecord(paymentRecord.metadata))
+          ) {
+            await applyLifetimePayment(paymentRecord, { skipEmail: true })
+            return { synced: true, plan: 'PRO', status: 'LIFETIME' }
+          }
+        }
+        const foundSubId = asString(record.subscription_id, 120)
+        if (foundSubId) subscriptionId = foundSubId
       }
     } catch {
       // Fall through silently if session lookup fails or expired.

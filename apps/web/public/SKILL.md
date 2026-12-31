@@ -24,7 +24,7 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
 
 ## Setup
 
-Create a workspace-scoped API token (`plm_*`) in **Settings → API keys** at `https://pinloom.morrowoodstudio.dev/app/settings` (or `POST /api/app/tokens`). Available on Pinloom Cloud Pro at $10/mo or $70/yr with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments.
+Create a workspace-scoped API token (`plm_*`) in **Settings → API keys** at `https://pinloom.morrowoodstudio.dev/app/settings` (or `POST /api/app/tokens`). Available on Pinloom Cloud Pro at $29 one-time with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments.
 
 ### Claude Code
 
