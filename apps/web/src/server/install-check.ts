@@ -32,6 +32,92 @@ export type InstallCheckResult = {
   nextSteps: string[]
 }
 
+const BLOCKED_HOST_SUFFIXES = [
+  'localhost',
+  'local',
+  'internal',
+  'home.arpa',
+  'lan',
+  'corp',
+  'intranet',
+  'private',
+  'nip.io',
+  'sslip.io',
+  'xip.io',
+  'localtest.me',
+  'lvh.me',
+]
+
+export function isPublicIpv4(ip: string): boolean {
+  const parts = ip.split('.').map((part) => Number(part))
+  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false
+  const [a, b] = parts as [number, number, number, number]
+  if (a === 0 || a === 10 || a === 127) return false
+  if (a === 100 && b >= 64 && b <= 127) return false
+  if (a === 169 && b === 254) return false
+  if (a === 172 && b >= 16 && b <= 31) return false
+  if (a === 192 && b === 168) return false
+  if (a === 192 && b === 0) return false
+  if (a === 198 && (b === 18 || b === 19)) return false
+  if (a === 198 && b === 51) return false
+  if (a === 203 && b === 0) return false
+  if (a >= 224) return false
+  return true
+}
+
+export function isPublicIpv6(raw: string): boolean {
+  const ip = raw.toLowerCase().replace(/^\[|\]$/g, '')
+  if (!ip.includes(':')) return false
+  if (ip === '::' || ip === '::1') return false
+  if (ip.startsWith('::ffff:')) {
+    const tail = ip.slice('::ffff:'.length)
+    const dotted = /^\d+\.\d+\.\d+\.\d+$/.test(tail)
+    if (dotted) return isPublicIpv4(tail)
+    const hex = tail.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/)
+    if (!hex) return false
+    const hi = parseInt(hex[1]!, 16)
+    const lo = parseInt(hex[2]!, 16)
+    return isPublicIpv4(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`)
+  }
+  if (/^(fe[89ab]|fc|fd|ff)/i.test(ip)) return false
+  if (ip.startsWith('2001:db8') || ip.startsWith('2001:10') || ip.startsWith('2001:0:')) return false
+  // Only global unicast (2000::/3) is safe to fetch.
+  return /^[23][0-9a-f]{0,3}:/.test(ip)
+}
+
+export function isIpLiteralHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '')
+  return /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(':')
+}
+
+export function isPublicDnsAddress(address: string): boolean {
+  const value = address.trim()
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(value)) return isPublicIpv4(value)
+  if (value.includes(':')) return isPublicIpv6(value)
+  return false
+}
+
+export function isPublicCheckUrl(raw: string): boolean {
+  let url: URL
+  try {
+    url = new URL(raw)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+  if (url.username || url.password) return false
+  if (url.port && url.port !== '80' && url.port !== '443') return false
+  const host = url.hostname.toLowerCase().replace(/\.$/, '')
+  if (!host) return false
+  if (host.startsWith('[') || host.includes(':')) {
+    return isPublicIpv6(host)
+  }
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return isPublicIpv4(host)
+  if (!host.includes('.')) return false
+  if (BLOCKED_HOST_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`))) return false
+  return true
+}
+
 export function detectPlatform(html: string, headers?: Headers | null): InstallPlatform {
   const lower = html.toLowerCase()
   const serverHeader = (headers?.get('server') ?? '').toLowerCase()
@@ -63,11 +149,11 @@ export function analyzeInstallHtml(
   const scriptPattern = /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/widget\.js(?:\?[^"']*)?["'][^>]*>/i
   const scriptMatch = html.match(scriptPattern)
   const hasScript = Boolean(scriptMatch)
-  const keyMatch = html.match(/\bdata-pinloom-key\s*=\s*["']([^"']+)["']/i)
+  const keyMatch = scriptMatch?.[0].match(/\bdata-pinloom-key\s*=\s*["']([^"']+)["']/i)
   const hasKey = Boolean(keyMatch)
   const keyMatches = Boolean(keyMatch && keyMatch[1] === options.publicKey)
   const csp = options.headers?.get('content-security-policy')?.toLowerCase() ?? ''
-  const scriptSrc = /script-src([^;]*)/.exec(csp)?.[1] ?? ''
+  const scriptSrc = /script-src([^;]*)/.exec(csp)?.[1] ?? /default-src([^;]*)/.exec(csp)?.[1] ?? ''
   const cspWarning = Boolean(csp && scriptSrc && !/(https:|\*|pinloom)/.test(scriptSrc))
   return { platform, hasScript, hasKey, keyMatches, cspWarning }
 }

@@ -4,7 +4,7 @@ import { EMAIL_RE } from './auth.server'
 import { randomId } from './crypto.server'
 import { dbAll, dbFirst, isUniqueConstraintError, type NoteMessageRow, type NoteRow, type WorkspaceRow } from './db.server'
 import { deliverRound } from './deliveries.server'
-import { SUBSCRIPTION_REQUIRED_MESSAGE, effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
+import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
 import { env } from './env.server'
 import {
   HttpError,
@@ -250,6 +250,9 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
   }
   const plan = effectivePlan(workspace, now)
   const limits = limitsForPlan(plan)
+  // Real client links stay inactive until the workspace is paid; the sample
+  // project is the one deliberate preview exception.
+  if (!limits.active && !row.project_is_sample) return null
   const brandColor = validColor(row.project_brand_color) ?? validColor(row.w_brand_color) ?? FALLBACK_BRAND_COLOR
   // The Free plan always keeps the badge. Paid plans follow the project setting.
   const badgeVisible = Boolean(row.project_badge_visible) || limits.badge
@@ -443,7 +446,7 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
     const limits = limitsForPlan(plan)
     if (!limits.active) {
       if (!review.isSample) {
-        return reviewError(402, 'subscription_required', SUBSCRIPTION_REQUIRED_MESSAGE)
+        return reviewError(404, 'invalid_review', 'This review link is not available.')
       }
       const sampleCount = await dbFirst<{ count: number }>(
         'SELECT COUNT(*) AS count FROM notes WHERE project_id = ?',
@@ -558,16 +561,39 @@ export async function handleReviewRedirect(request: Request, token: string): Pro
       site_url: string
       revoked_at: number | null
       expires_at: number | null
+      is_sample: number
+      w_plan: string
+      w_subscription_status: string | null
+      w_current_period_end: number | null
+      w_cancel_at_period_end: number
+      w_past_due_ends_at: number | null
     }>(
-      `SELECT rl.target_url, rl.revoked_at, rl.expires_at, p.site_url
+      `SELECT rl.target_url, rl.revoked_at, rl.expires_at, p.site_url, p.is_sample,
+              w.plan AS w_plan, w.subscription_status AS w_subscription_status,
+              w.current_period_end AS w_current_period_end,
+              w.cancel_at_period_end AS w_cancel_at_period_end,
+              w.past_due_ends_at AS w_past_due_ends_at
        FROM review_links rl
        JOIN projects p ON p.id = rl.project_id
+       JOIN workspaces w ON w.id = p.workspace_id
        WHERE rl.token = ? AND p.archived_at IS NULL
        LIMIT 1`,
       token,
     )
     if (!row || row.revoked_at !== null) return redirectTo(unavailableUrl)
-    if (row.expires_at !== null && row.expires_at <= Date.now()) return redirectTo(unavailableUrl)
+    const now = Date.now()
+    if (row.expires_at !== null && row.expires_at <= now) return redirectTo(unavailableUrl)
+    const plan = effectivePlan(
+      {
+        plan: row.w_plan,
+        subscription_status: row.w_subscription_status,
+        current_period_end: row.w_current_period_end,
+        cancel_at_period_end: row.w_cancel_at_period_end,
+        past_due_ends_at: row.w_past_due_ends_at,
+      },
+      now,
+    )
+    if (!limitsForPlan(plan).active && !row.is_sample) return redirectTo(unavailableUrl)
 
     const target = row.target_url || row.site_url
     let targetUrl: URL

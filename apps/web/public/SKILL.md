@@ -109,7 +109,7 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 
 ## REST API
 
-The same `plm_*` bearer token authenticates every route in `/openapi.json` under `/api/app/*` and `GET /api/auth/me` — projects, review links, notes and messages, integrations, Composio, team, tokens, and screenshots. Example:
+The same `plm_*` bearer token authenticates every route in `/openapi.json` under `/api/app/*` and `GET /api/auth/me` — projects, review links, notes and messages, integrations, Composio, team, tokens, screenshots, the sample project (`POST /api/app/sample`), and the install health check (`POST /api/app/projects/{id}/check-install`). New projects automatically include a ready review link. Example:
 
 ```bash
 curl -sS https://pinloom.morrowoodstudio.dev/api/app/projects \

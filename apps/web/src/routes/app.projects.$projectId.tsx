@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Link2,
+  LockKeyhole,
   MessageSquare,
   Pencil,
   Plus,
@@ -375,8 +376,10 @@ function ProjectDetailPage() {
   const { project, reviewLinks } = detail
   const tileColor = projectTileColor(project)
   const snippet = `<script src="${WIDGET_SCRIPT_BASE}" data-pinloom-key="${project.publicKey}" defer></script>`
-  const latestActive = reviewLinks.find((link) => reviewLinkState(link) === 'active') ?? null
+  const activeLinks = reviewLinks.filter((link) => reviewLinkState(link) === 'active')
+  const latestActive = activeLinks[0] ?? null
   const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive, origin) : ''
+  const previewLocked = !isActive && !project.isSample
   const openNotes = notes.filter((note) => note.status === 'OPEN')
   const fixPacket = openNotes.length > 0 ? buildProjectFixPacket(openNotes, project.name) : ''
   const recipe = recipeForPlatform(recipePlatform)
@@ -610,13 +613,12 @@ function ProjectDetailPage() {
 
                   {showRecipes ? (
                     <div className="d-recipes">
-                      <div className="d-recipe-tabs" role="tablist" aria-label="Site platform">
+                      <div className="d-recipe-tabs" role="group" aria-label="Site platform">
                         {PLATFORM_RECIPES.map((item) => (
                           <button
                             key={item.id}
                             type="button"
-                            role="tab"
-                            aria-selected={item.id === recipe.id}
+                            aria-pressed={item.id === recipe.id}
                             className={cx('d-recipe-tab', item.id === recipe.id && 'is-active')}
                             onClick={() => setRecipePlatform(item.id)}
                           >
@@ -660,6 +662,7 @@ function ProjectDetailPage() {
                       highlighted={link.id === newestLinkId}
                       confirming={revokeConfirmId === link.id}
                       busy={revokingId === link.id}
+                      locked={previewLocked}
                       actionsDisabled={Boolean(revokingId) && revokingId !== link.id}
                       onAskRevoke={() => setRevokeConfirmId(link.id)}
                       onCancelRevoke={() => setRevokeConfirmId(null)}
@@ -671,12 +674,16 @@ function ProjectDetailPage() {
                 <p className="d-link-empty">No review links yet. Create one below, then send it in step 3.</p>
               )}
 
-              {isActive && reviewLinks.length > 0 ? (
-                <details className="d-add-link">
-                  <summary>Add another review link</summary>
-                  {linkForm}
-                </details>
-              ) : !isActive && reviewLinks.length === 0 ? (
+              {isActive ? (
+                reviewLinks.length === 0 ? (
+                  linkForm
+                ) : (
+                  <details className="d-add-link">
+                    <summary>Add another review link</summary>
+                    {linkForm}
+                  </details>
+                )
+              ) : activeLinks.length === 0 ? (
                 linkForm
               ) : null}
 
@@ -727,23 +734,25 @@ function ProjectDetailPage() {
                   <Send size={14} aria-hidden="true" />
                   Send to client
                 </button>
-                {latestActiveUrl ? (
-                  <CopyButton
-                    value={latestActiveUrl}
-                    label="Copy link"
-                    copiedLabel="Copied"
-                    variant="secondary"
-                    size="sm"
-                  />
+                {previewLocked ? (
+                  <span className="d-hint">Preview mode — unlock to copy or send this link.</span>
+                ) : latestActiveUrl ? (
+                  <>
+                    <CopyButton
+                      value={latestActiveUrl}
+                      label="Copy link"
+                      copiedLabel="Copied"
+                      variant="secondary"
+                      size="sm"
+                    />
+                    <a href={latestActiveUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
+                      <ExternalLink size={14} aria-hidden="true" />
+                      Open as client
+                    </a>
+                  </>
                 ) : (
                   <span className="d-hint">Create a review link in step 2 first.</span>
                 )}
-                {latestActiveUrl ? (
-                  <a href={latestActiveUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
-                    <ExternalLink size={14} aria-hidden="true" />
-                    Open as client
-                  </a>
-                ) : null}
                 <Link to="/app/settings" search={{ tab: 'integrations' }} className="d-textlink">
                   Send new notes to Slack or email
                   <ArrowRight size={14} aria-hidden="true" />
@@ -821,6 +830,10 @@ function ProjectDetailPage() {
         project={project}
         onClose={() => setEditOpen(false)}
         onSaved={(updated) => {
+          if (updated.siteUrl !== project.siteUrl) {
+            setCheckResult(null)
+            setCheckError(null)
+          }
           setDetail((current) =>
             current
               ? {
@@ -884,6 +897,7 @@ function ReviewLinkRow({
   highlighted,
   confirming,
   busy,
+  locked,
   actionsDisabled,
   onAskRevoke,
   onCancelRevoke,
@@ -893,6 +907,7 @@ function ReviewLinkRow({
   highlighted: boolean
   confirming: boolean
   busy: boolean
+  locked: boolean
   actionsDisabled: boolean
   onAskRevoke: () => void
   onCancelRevoke: () => void
@@ -964,6 +979,11 @@ function ReviewLinkRow({
           </div>
         ) : state === 'revoked' ? (
           <span className="d-link-revoked">Clients can no longer open it</span>
+        ) : locked ? (
+          <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-secondary d-btn-sm">
+            <LockKeyhole size={14} aria-hidden="true" />
+            Unlock to share
+          </Link>
         ) : (
           <>
             <CopyButton

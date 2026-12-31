@@ -23,7 +23,7 @@ Pinloom is an open-source (MIT) visual client feedback tool for web studios. Add
 
 ## Agent Onboarding (Self-Serve)
 
-- **Cloud Pro**: $19 one-time (flat, unlimited sites, notes, screenshots, team members, MCP, REST API), 7-day full refund policy via Dodo Payments. No free Cloud tier. Sign up at https://pinloom.morrowoodstudio.dev/signup, verify the 6-digit email OTP, then create a token at `/app/settings`.
+- **Cloud Pro**: $19 one-time (flat, unlimited sites, notes, screenshots, team members, MCP, REST API), 7-day full refund policy via Dodo Payments. No free Cloud tier, but new Cloud workspaces get preview mode (one project with a ready review link, claimable sample project, install health check) before paying; client note ingest on real links activates with Pro. Sign up at https://pinloom.morrowoodstudio.dev/signup, verify the 6-digit email OTP, then create a token at `/app/settings`.
 - **Self-hosted (MIT, $0 forever)**: One curl command, no git clone and no Cloudflare account required:
 
 ```bash
@@ -115,7 +115,7 @@ The same bearer token authenticates every route listed in the OpenAPI spec (`/op
 
 - Workspace: `GET /api/auth/me`, `PATCH /api/app/profile`, `PATCH /api/app/workspace`
 - Audit: `GET /api/app/audit?limit=`
-- Projects: `GET|POST /api/app/projects`, `GET|PATCH|DELETE /api/app/projects/{id}`
+- Projects: `GET|POST /api/app/projects` (new projects include a ready review link), `GET|PATCH|DELETE /api/app/projects/{id}`, `POST /api/app/projects/{id}/check-install` (widget health check), `POST /api/app/sample` (claim the sample project)
 - Review links: `POST /api/app/projects/{id}/review-links`, `DELETE /api/app/review-links/{id}`
 - Notes: `GET /api/app/notes?projectId=&status=&limit=`, `GET|PATCH /api/app/notes/{id}`, `POST /api/app/notes/{id}/messages`
 - Integrations: `GET|POST /api/app/integrations`, `DELETE /api/app/integrations/{id}`, `POST /api/app/integrations/{id}/test`, `GET|POST|PATCH /api/app/composio`

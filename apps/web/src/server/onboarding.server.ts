@@ -83,7 +83,7 @@ export async function processOnboardingEmails(
            w.current_period_end AS w_current_period_end,
            w.cancel_at_period_end AS w_cancel_at_period_end,
            w.past_due_ends_at AS w_past_due_ends_at,
-           COALESCE((SELECT COUNT(*) FROM projects p WHERE p.workspace_id = w.id AND p.archived_at IS NULL), 0) AS project_count
+           COALESCE((SELECT COUNT(*) FROM projects p WHERE p.workspace_id = w.id AND p.archived_at IS NULL AND p.is_sample = 0), 0) AS project_count
          FROM users u
          LEFT JOIN workspace_members m ON m.user_id = u.id
          LEFT JOIN workspaces w ON w.id = m.workspace_id

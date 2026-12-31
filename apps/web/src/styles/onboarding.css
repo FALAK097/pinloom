@@ -574,8 +574,11 @@ button.ob-choice {
 }
 
 .ob-choice:disabled {
-  opacity: 0.68;
   cursor: wait;
+}
+
+.ob-choice:disabled .ob-choice-arrow {
+  opacity: 0.5;
 }
 
 .ob-choice-primary {
@@ -631,10 +634,10 @@ button.ob-choice {
   height: 20px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--accent-solid);
-  color: #ffffff;
+  background: var(--accent-deep);
+  color: var(--ink-on-inverse);
   font-size: var(--text-mono);
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0;
 }
 

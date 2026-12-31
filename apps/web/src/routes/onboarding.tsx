@@ -12,6 +12,7 @@ import {
 import { useEffect, useId, useState, type FormEvent } from 'react'
 
 import { Logo } from '../components/Brand'
+import { normalizeSiteUrl, validateSiteUrl } from '../components/dashboard/format'
 import { Spinner } from '../components/dashboard/ui'
 import {
   ApiError,
@@ -63,11 +64,7 @@ function siteNameFromUrl(raw: string): string {
   }
 }
 
-function cleanSiteUrl(raw: string): string {
-  const trimmed = raw.trim()
-  if (!trimmed) return ''
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-}
+
 
 function OnboardingPage() {
   const navigate = useNavigate()
@@ -109,8 +106,8 @@ function OnboardingPage() {
     setBusy('sample')
     setError(null)
     try {
-      await saveOnboarding({ completed: true })
       const { project } = await claimSampleProject()
+      await saveOnboarding({ completed: true })
       navigate({ to: '/app/projects/$projectId', params: { projectId: project.id }, replace: true })
     } catch (err) {
       setError(errorMessage(err, 'We could not open the sample project. Try again.'))
@@ -121,16 +118,17 @@ function OnboardingPage() {
   async function handleSiteSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy) return
-    const cleaned = cleanSiteUrl(siteUrl)
-    if (!cleaned) {
-      setError('Paste your site URL to continue, or try the sample project first.')
+    const validation = validateSiteUrl(siteUrl)
+    if (validation) {
+      setError(validation)
       return
     }
+    const cleaned = normalizeSiteUrl(siteUrl)
     setBusy('site')
     setError(null)
     try {
-      await saveOnboarding({ completed: true })
       const project = await createProject({ name: siteNameFromUrl(cleaned), siteUrl: cleaned })
+      await saveOnboarding({ completed: true })
       navigate({ to: '/app/projects/$projectId', params: { projectId: project.id }, replace: true })
     } catch (err) {
       if (err instanceof ApiError && err.upgrade) {

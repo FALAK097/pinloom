@@ -1441,6 +1441,139 @@
           }
         }
       }
+    },
+    "/api/app/sample": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Create or claim the sample project",
+        "description": "Idempotently creates the workspace sample project with two seeded notes and a ready review link. Available before payment; the sample review link accepts notes on Cloud preview workspaces.",
+        "responses": {
+          "200": {
+            "description": "Existing sample project",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "#/components/schemas/Project"
+                    },
+                    "reviewLinks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewLink"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Sample project created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "#/components/schemas/Project"
+                    },
+                    "reviewLinks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewLink"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/app/projects/{id}/check-install": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Check widget installation",
+        "description": "Fetches the public project site and returns a diagnostic checklist: platform, script presence, key match, CSP warning and actionable next steps. Rate limited.",
+        "responses": {
+          "200": {
+            "description": "Install check result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "check": {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "platform": {
+                          "type": "string"
+                        },
+                        "checkedUrl": {
+                          "type": "string"
+                        },
+                        "httpStatus": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "hasScript": {
+                          "type": "boolean"
+                        },
+                        "hasKey": {
+                          "type": "boolean"
+                        },
+                        "keyMatches": {
+                          "type": "boolean"
+                        },
+                        "cspWarning": {
+                          "type": "boolean"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "nextSteps": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many install checks"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1449,7 +1582,7 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "plm_*",
-        "description": "Workspace-scoped agent token created in Settings → API keys (`/app/settings`) or `POST /api/app/tokens`. Send as `Authorization: Bearer plm_...` to the REST API and the MCP server (`POST /api/mcp`). The same token can also be used on `/api/auth/me`."
+        "description": "Workspace-scoped agent token created in Settings \u2192 API keys (`/app/settings`) or `POST /api/app/tokens`. Send as `Authorization: Bearer plm_...` to the REST API and the MCP server (`POST /api/mcp`). The same token can also be used on `/api/auth/me`."
       }
     },
     "parameters": {
@@ -1571,6 +1704,9 @@
           },
           "reviewLinksCount": {
             "type": "integer"
+          },
+          "isSample": {
+            "type": "boolean"
           }
         }
       },

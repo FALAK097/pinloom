@@ -28,8 +28,22 @@ import {
   type PlanTier,
 } from './entitlements.server'
 import { env, getAppUrl } from './env.server'
-import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResponse } from './http.server'
-import { buildInstallCheckResult, type InstallCheckResult } from './install-check'
+import {
+  HttpError,
+  createRateLimiter,
+  isSameOrigin,
+  jsonResponse,
+  parseWith,
+  readJson,
+  toErrorResponse,
+} from './http.server'
+import {
+  buildInstallCheckResult,
+  isIpLiteralHost,
+  isPublicCheckUrl,
+  isPublicDnsAddress,
+  type InstallCheckResult,
+} from './install-check'
 
 const DAY_MS = 86_400_000
 const COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
@@ -199,20 +213,32 @@ export async function createProject(request: Request): Promise<Response> {
     }
 
     const projectId = randomId('prj')
+    const linkId = randomId('rl')
+    const linkToken = randomToken(24)
     let publicKey = randomPublicKey()
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
-        await dbRun(
-          `INSERT INTO projects (id, workspace_id, name, site_url, allowed_origins, public_key, badge_visible, brand_color, created_at, archived_at)
-           VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?, NULL)`,
-          projectId,
-          workspace.id,
-          body.name,
-          siteUrl,
-          JSON.stringify([siteOrigin]),
-          publicKey,
-          now,
-        )
+        // Project + ready-to-preview review link are created atomically. Every
+        // project starts with a link so there is no separate setup step before
+        // a studio can see what the client sees.
+        await env.DB.batch([
+          env.DB.prepare(
+            `INSERT INTO projects (id, workspace_id, name, site_url, allowed_origins, public_key, badge_visible, brand_color, created_at, archived_at)
+             VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?, NULL)`,
+          ).bind(
+            projectId,
+            workspace.id,
+            body.name,
+            siteUrl,
+            JSON.stringify([siteOrigin]),
+            publicKey,
+            now,
+          ),
+          env.DB.prepare(
+            `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
+             VALUES (?, ?, ?, 'Round 1', NULL, NULL, NULL, NULL, ?)`,
+          ).bind(linkId, projectId, linkToken, now),
+        ])
         break
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
@@ -223,17 +249,6 @@ export async function createProject(request: Request): Promise<Response> {
         throw error
       }
     }
-
-    // Every project starts with a ready-to-preview review link so there is no
-    // separate link-creation step before a studio can see what the client sees.
-    await dbRun(
-      `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
-       VALUES (?, ?, ?, 'Round 1', NULL, NULL, NULL, NULL, ?)`,
-      randomId('rl'),
-      projectId,
-      randomToken(24),
-      now,
-    )
 
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new Error('Project was not created.')
@@ -247,127 +262,129 @@ export async function createProject(request: Request): Promise<Response> {
       metadata: { siteUrl },
       createdAt: now,
     })
-    return jsonResponse({ project: toProjectSummary(row) }, 201)
+    const link = await loadReviewLink(linkId)
+    return jsonResponse(
+      { project: toProjectSummary(row), reviewLink: link ? toReviewLink(link, requestOrigin(request)) : null },
+      201,
+    )
   })
 }
 
-async function sampleSeedNotes(
-  projectId: string,
-  linkId: string,
-  siteUrl: string,
-  now: number,
-): Promise<void> {
-  const roundId = randomId('rnd')
-  await dbRun(
-    `INSERT INTO rounds (id, project_id, review_link_id, client_key, reviewer_name, reviewer_email, created_at)
-     VALUES (?, ?, ?, ?, 'Maya Chen', NULL, ?)`,
-    roundId,
+async function sampleProjectPayload(projectId: string, workspaceId: string, origin: string, status = 200): Promise<Response> {
+  const row = await dbFirst<ProjectWithCountsRow>(
+    `${PROJECT_SUMMARY_SELECT} WHERE p.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL`,
     projectId,
-    linkId,
-    `sample-${projectId}`,
-    now - 2 * 3_600_000,
+    workspaceId,
   )
-  const seededNotes = [
-    {
-      ordinal: 1,
-      type: 'change',
-      text: 'Could the headline lead with residential work? It is the clearest thing you do.',
-      selector: 'h1',
-      selectorQuality: 'semantic',
-      targetText: 'Gardens that feel like somewhere.',
-      targetHtml: '<h1>Gardens that feel like <em>somewhere.</em></h1>',
-      createdAt: now - 2 * 3_600_000,
-    },
-    {
-      ordinal: 2,
-      type: 'copy',
-      text: 'The intro line could name Alibaug and Bandra here — that is what clients always ask about.',
-      selector: 'p.m-lede',
-      selectorQuality: 'semantic',
-      targetText:
-        'Thoughtful landscapes for city homes and weekend places. We design, plant, and tend the whole thing, from the first sketch to the tenth monsoon.',
-      targetHtml: '<p class="m-lede">Thoughtful landscapes for city homes and weekend places.</p>',
-      createdAt: now - 90 * 60_000,
-    },
-  ] as const
-  for (const note of seededNotes) {
-    await dbRun(
-      `INSERT INTO notes (id, project_id, round_id, review_link_id, ordinal, type, text, status, url, selector, selector_quality, target_text, target_html, target_rect, viewport, user_agent, context_json, screenshot_key, created_at, resolved_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, NULL, ?, NULL, ?, NULL, ?, NULL)`,
-      randomId('note'),
-      projectId,
-      roundId,
-      linkId,
-      note.ordinal,
-      note.type,
-      note.text,
-      siteUrl,
-      note.selector,
-      note.selectorQuality,
-      note.targetText,
-      note.targetHtml,
-      JSON.stringify({ width: 1440, height: 900 }),
-      JSON.stringify({ sample: true }),
-      note.createdAt,
-    )
-  }
+  if (!row) throw new Error('Sample project was not created.')
+  const linkRows = await dbAll<ReviewLinkWithCountsRow>(
+    `SELECT rl.*,
+       (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id AND n.status = 'OPEN') AS open_notes,
+       (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id) AS total_notes
+     FROM review_links rl
+     WHERE rl.project_id = ?
+     ORDER BY rl.created_at DESC`,
+    projectId,
+  )
+  return jsonResponse(
+    { project: toProjectSummary(row), reviewLinks: linkRows.map((link) => toReviewLink(link, origin)) },
+    status,
+  )
 }
 
 /**
- * Idempotently creates the claimable sample project ("Kova Studio") with two
- * seeded client notes and a working review link. Available before payment so a
- * studio can experience the full pin → inbox → fix packet loop.
+ * Idempotently creates the claimable sample project ("Marlow & Moss") with two
+ * seeded client notes and a working review link in a single D1 batch.
+ * Available before payment so a studio can try the full pin → inbox loop.
  */
 export async function createSampleProject(request: Request): Promise<Response> {
   return withApp(request, async ({ workspace, user, now }) => {
     const origin = requestOrigin(request)
-    const existing = await dbFirst<ProjectWithCountsRow>(
-      `${PROJECT_SUMMARY_SELECT}
-       WHERE p.workspace_id = ? AND p.archived_at IS NULL AND p.is_sample = 1
-       ORDER BY p.created_at ASC LIMIT 1`,
+    const existing = await dbFirst<{ id: string }>(
+      'SELECT id FROM projects WHERE workspace_id = ? AND archived_at IS NULL AND is_sample = 1 ORDER BY created_at ASC LIMIT 1',
       workspace.id,
     )
-    if (existing) {
-      const linkRows = await dbAll<ReviewLinkWithCountsRow>(
-        `SELECT rl.*,
-           (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id AND n.status = 'OPEN') AS open_notes,
-           (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id) AS total_notes
-         FROM review_links rl
-         WHERE rl.project_id = ?
-         ORDER BY rl.created_at DESC`,
-        existing.id,
-      )
-      return jsonResponse({
-        project: toProjectSummary(existing),
-        reviewLinks: linkRows.map((link) => toReviewLink(link, origin)),
-      })
-    }
+    if (existing) return sampleProjectPayload(existing.id, workspace.id, origin, 200)
 
     const projectId = randomId('prj')
-    const publicKey = randomPublicKey()
-    const siteUrl = `${origin}/demo-site.html`
     const linkId = randomId('rl')
+    const roundId = randomId('rnd')
+    const publicKey = randomPublicKey()
     const token = randomToken(24)
-    await dbRun(
-      `INSERT INTO projects (id, workspace_id, name, site_url, allowed_origins, public_key, badge_visible, brand_color, is_sample, created_at, archived_at)
-       VALUES (?, ?, 'Kova Studio (sample)', ?, ?, ?, 1, NULL, 1, ?, NULL)`,
-      projectId,
-      workspace.id,
-      siteUrl,
-      JSON.stringify([new URL(siteUrl).origin]),
-      publicKey,
-      now,
-    )
-    await dbRun(
-      `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
-       VALUES (?, ?, ?, 'Sample review', 'Maya Chen', ?, NULL, NULL, ?)`,
-      linkId,
-      projectId,
-      token,
-      siteUrl,
-      now,
-    )
-    await sampleSeedNotes(projectId, linkId, siteUrl, now)
+    const siteUrl = `${origin}/demo-site.html`
+    const seededNotes = [
+      {
+        ordinal: 1,
+        type: 'change',
+        text: 'Could the headline lead with residential work? It is the clearest thing you do.',
+        selector: 'h1',
+        selectorQuality: 'semantic',
+        targetText: 'Gardens that feel like somewhere.',
+        targetHtml: '<h1>Gardens that feel like <em>somewhere.</em></h1>',
+        createdAt: now - 2 * 3_600_000,
+      },
+      {
+        ordinal: 2,
+        type: 'copy',
+        text: 'The intro line could name Alibaug and Bandra here — that is what clients always ask about.',
+        selector: 'p.m-lede',
+        selectorQuality: 'semantic',
+        targetText:
+          'Thoughtful landscapes for city homes and weekend places. We design, plant, and tend the whole thing, from the first sketch to the tenth monsoon.',
+        targetHtml: '<p class="m-lede">Thoughtful landscapes for city homes and weekend places.</p>',
+        createdAt: now - 90 * 60_000,
+      },
+    ] as const
+
+    const statements = [
+      env.DB.prepare(
+        `INSERT INTO projects (id, workspace_id, name, site_url, allowed_origins, public_key, badge_visible, brand_color, is_sample, created_at, archived_at)
+         VALUES (?, ?, 'Marlow & Moss (sample)', ?, ?, ?, 1, NULL, 1, ?, NULL)`,
+      ).bind(projectId, workspace.id, siteUrl, JSON.stringify([new URL(siteUrl).origin]), publicKey, now),
+      env.DB.prepare(
+        `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
+         VALUES (?, ?, ?, 'Sample review', 'Maya Chen', NULL, NULL, NULL, ?)`,
+      ).bind(linkId, projectId, token, now),
+      env.DB.prepare(
+        `INSERT INTO rounds (id, project_id, review_link_id, client_key, reviewer_name, reviewer_email, created_at)
+         VALUES (?, ?, ?, ?, 'Maya Chen', NULL, ?)`,
+      ).bind(roundId, projectId, linkId, `sample-${projectId}`, now - 2 * 3_600_000),
+      ...seededNotes.map((note) =>
+        env.DB.prepare(
+          `INSERT INTO notes (id, project_id, round_id, review_link_id, ordinal, type, text, status, url, selector, selector_quality, target_text, target_html, target_rect, viewport, user_agent, context_json, screenshot_key, created_at, resolved_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?, ?, ?, ?, NULL, ?, NULL, ?, NULL, ?, NULL)`,
+        ).bind(
+          randomId('note'),
+          projectId,
+          roundId,
+          linkId,
+          note.ordinal,
+          note.type,
+          note.text,
+          siteUrl,
+          note.selector,
+          note.selectorQuality,
+          note.targetText,
+          note.targetHtml,
+          JSON.stringify({ width: 1440, height: 900 }),
+          JSON.stringify({ sample: true }),
+          note.createdAt,
+        ),
+      ),
+    ]
+
+    try {
+      await env.DB.batch(statements)
+    } catch (error) {
+      // A concurrent request may have created the workspace's sample first.
+      const raced = await dbFirst<{ id: string }>(
+        'SELECT id FROM projects WHERE workspace_id = ? AND archived_at IS NULL AND is_sample = 1 ORDER BY created_at ASC LIMIT 1',
+        workspace.id,
+      )
+      if (raced) return sampleProjectPayload(raced.id, workspace.id, origin, 200)
+      throw error
+    }
+
     await recordAuditEvent({
       workspaceId: workspace.id,
       actor: { id: user.id, name: user.name, email: user.email },
@@ -378,21 +395,7 @@ export async function createSampleProject(request: Request): Promise<Response> {
       metadata: { siteUrl, sample: true },
       createdAt: now,
     })
-    const row = await loadProjectSummary(projectId, workspace.id)
-    if (!row) throw new Error('Sample project was not created.')
-    const linkRows = await dbAll<ReviewLinkWithCountsRow>(
-      `SELECT rl.*,
-         (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id AND n.status = 'OPEN') AS open_notes,
-         (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id) AS total_notes
-       FROM review_links rl
-       WHERE rl.project_id = ?
-       ORDER BY rl.created_at DESC`,
-      projectId,
-    )
-    return jsonResponse(
-      { project: toProjectSummary(row), reviewLinks: linkRows.map((link) => toReviewLink(link, origin)) },
-      201,
-    )
+    return sampleProjectPayload(projectId, workspace.id, origin, 201)
   })
 }
 
@@ -596,7 +599,7 @@ export async function createReviewLink(request: Request, projectId: string): Pro
         `SELECT COUNT(*) AS count
          FROM review_links rl
          JOIN projects p ON p.id = rl.project_id
-         WHERE p.workspace_id = ? AND rl.revoked_at IS NULL`,
+         WHERE p.workspace_id = ? AND rl.revoked_at IS NULL AND p.is_sample = 0`,
         workspace.id,
       )
       if (Number(linkCount?.count ?? 0) >= 1) {
@@ -723,27 +726,44 @@ export async function revokeReviewLink(request: Request, linkId: string): Promis
 
 const MAX_INSTALL_CHECK_BYTES = 1_500_000
 const INSTALL_CHECK_TIMEOUT_MS = 8_000
+const allowInstallCheck = createRateLimiter(60_000, 10)
 
-function isPrivateHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '')
-  if (host === 'localhost' || host === '0.0.0.0' || host === '::1' || host.endsWith('.local')) return true
-  if (/^127\./.test(host) || /^10\./.test(host) || /^169\.254\./.test(host) || /^192\.168\./.test(host)) return true
-  if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(host)) return true
-  return false
+async function queryDoh(hostname: string, type: 'A' | 'AAAA'): Promise<string[]> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 3_500)
+  try {
+    const response = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=${type}`,
+      {
+        headers: { accept: 'application/dns-json' },
+        signal: controller.signal,
+      },
+    )
+    if (!response.ok) return []
+    const data = (await response.json()) as { Answer?: Array<{ type?: number; data?: string }> }
+    const wanted = type === 'A' ? 1 : 28
+    return (data.Answer ?? [])
+      .filter((entry) => entry.type === wanted && typeof entry.data === 'string')
+      .map((entry) => entry.data as string)
+  } catch {
+    return []
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
-function validatePublicCheckUrl(raw: string): URL | null {
-  try {
-    const url = new URL(raw)
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
-    if (!url.hostname) return null
-    const appUrl = new URL(getAppUrl())
-    const allowLocal = appUrl.hostname === 'localhost' || appUrl.hostname === '127.0.0.1'
-    if (!allowLocal && isPrivateHost(url.hostname)) return null
-    return url
-  } catch {
-    return null
-  }
+async function hostResolvesToPublicAddress(hostname: string): Promise<boolean> {
+  if (isIpLiteralHost(hostname)) return true
+  const [ipv4, ipv6] = await Promise.all([queryDoh(hostname, 'A'), queryDoh(hostname, 'AAAA')])
+  const answers = [...ipv4, ...ipv6]
+  if (answers.length === 0) return false
+  return answers.every((address) => isPublicDnsAddress(address))
+}
+
+async function isSafeCheckTarget(url: URL): Promise<boolean> {
+  if (!isPublicCheckUrl(url.toString())) return false
+  if (isIpLiteralHost(url.hostname)) return true
+  return hostResolvesToPublicAddress(url.hostname)
 }
 
 async function readLimitedResponseText(response: Response, maxBytes: number): Promise<string> {
@@ -752,22 +772,18 @@ async function readLimitedResponseText(response: Response, maxBytes: number): Pr
   const decoder = new TextDecoder()
   let total = 0
   let text = ''
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      total += value.byteLength
-      if (total > maxBytes) {
-        await reader.cancel().catch(() => {})
-        break
-      }
-      text += decoder.decode(value, { stream: true })
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {})
+      break
     }
-    text += decoder.decode()
-    return text
-  } catch {
-    return text
+    text += decoder.decode(value, { stream: true })
   }
+  text += decoder.decode()
+  return text
 }
 
 async function fetchInstallCheck(url: URL): Promise<{
@@ -781,6 +797,9 @@ async function fetchInstallCheck(url: URL): Promise<{
   try {
     let current = url
     for (let hop = 0; hop <= 3; hop += 1) {
+      if (!(await isSafeCheckTarget(current))) {
+        return { httpStatus: null, html: '', headers: null, error: 'unreachable' }
+      }
       const response = await fetch(current.toString(), {
         method: 'GET',
         redirect: 'manual',
@@ -789,9 +808,13 @@ async function fetchInstallCheck(url: URL): Promise<{
       })
       if (response.status >= 300 && response.status < 400) {
         const location = response.headers.get('location')
-        if (!location || hop === 3) return { httpStatus: response.status, html: '', headers: response.headers, error: 'redirect_loop' }
+        if (!location || hop === 3) {
+          return { httpStatus: response.status, html: '', headers: response.headers, error: 'redirect_loop' }
+        }
         const next = new URL(location, current)
-        if (!validatePublicCheckUrl(next.toString())) return { httpStatus: response.status, html: '', headers: response.headers, error: 'redirect_loop' }
+        if (!(await isSafeCheckTarget(next))) {
+          return { httpStatus: response.status, html: '', headers: response.headers, error: 'redirect_loop' }
+        }
         current = next
         continue
       }
@@ -808,13 +831,22 @@ async function fetchInstallCheck(url: URL): Promise<{
 
 export async function checkProjectInstall(request: Request, projectId: string): Promise<Response> {
   return withApp(request, async ({ workspace }) => {
+    if (!allowInstallCheck(workspace.id)) {
+      throw new HttpError(429, 'rate_limited', 'Too many install checks. Try again in a minute.')
+    }
     const project = await dbFirst<ProjectRow>(
       'SELECT * FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL',
       projectId,
       workspace.id,
     )
     if (!project) throw new HttpError(404, 'not_found', 'Project not found.')
-    const target = validatePublicCheckUrl(project.site_url)
+    let target: URL | null = null
+    try {
+      const candidate = new URL(project.site_url)
+      if (isPublicCheckUrl(candidate.toString())) target = candidate
+    } catch {
+      target = null
+    }
     if (!target) {
       const failed: InstallCheckResult = buildInstallCheckResult({
         checkedUrl: project.site_url,

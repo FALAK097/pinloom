@@ -41,6 +41,7 @@ No Docker or git clone required. Installs natively into `~/.pinloom`; data persi
 
 - Pinloom Cloud has **no free plan**.
 - **Pro (Cloud)**: $19 one-time — unlimited sites, notes, automatic page screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, full MCP server + REST API, badge removal.
+- **Preview mode (Cloud)**: before paying, a workspace can claim the sample project, create one project with a ready review link, and run the widget install check; sending a real client link unlocks with Pro.
 - **Enterprise (Cloud)**: Custom pricing — dedicated Cloudflare deployment, data residency, SLAs, custom invoicing, and SSO/security assistance.
 - **7-Day Refund Policy**: Full refund within 7 calendar days of any Pinloom Cloud payment via Dodo Payments (Merchant of Record). See https://pinloom.morrowoodstudio.dev/refund-policy.
 - **Self-Hosted (MIT)**: $0 forever via the curl installer or your own Cloudflare account.

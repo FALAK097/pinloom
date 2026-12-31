@@ -49,7 +49,10 @@ export function SendClientModal({
   const subject = `Quick review of ${projectName}?`
   const body = `Hi ${greetingName},\n\n${brief.trim()}\n\n${reviewUrl}\n\nThanks!`
   const whatsappText = `${body}`
-  const mailtoHref = `mailto:${encodeURIComponent(clientEmail.trim())}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  const trimmedEmail = clientEmail.trim()
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)
+  const emailInvalid = trimmedEmail.length > 0 && !emailValid
+  const mailtoHref = `mailto:${emailValid ? trimmedEmail : ''}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`
 
   return (
@@ -118,7 +121,13 @@ export function SendClientModal({
                 placeholder="maya@acme.com"
                 maxLength={254}
                 autoComplete="email"
+                aria-invalid={emailInvalid ? true : undefined}
               />
+              {emailInvalid ? (
+                <p className="d-field-error" role="alert">
+                  Enter a valid email or leave this blank.
+                </p>
+              ) : null}
             </div>
           </div>
 

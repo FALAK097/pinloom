@@ -158,7 +158,7 @@ All tools are strictly scoped to the workspace that owns the bearer token. Schem
 Every dashboard workflow is also available over REST with the same `plm_*` bearer token. Full schema: `https://pinloom.morrowoodstudio.dev/openapi.json`.
 
 - **Workspace**: `GET /api/auth/me` (session cookie or bearer token)
-- **Projects**: `GET|POST /api/app/projects`, `GET|PATCH|DELETE /api/app/projects/{id}`
+- **Projects**: `GET|POST /api/app/projects` (new projects include a ready review link), `GET|PATCH|DELETE /api/app/projects/{id}`, `POST /api/app/projects/{id}/check-install`, `POST /api/app/sample`
 - **Review links**: `POST /api/app/projects/{id}/review-links`, `DELETE /api/app/review-links/{id}`
 - **Notes**: `GET /api/app/notes?projectId=&status=&limit=`, `GET|PATCH /api/app/notes/{id}`, `POST /api/app/notes/{id}/messages`
 - **Integrations**: `GET|POST /api/app/integrations`, `DELETE /api/app/integrations/{id}`, `POST /api/app/integrations/{id}/test`, `GET|POST|PATCH /api/app/composio`

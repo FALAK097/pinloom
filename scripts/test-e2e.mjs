@@ -222,7 +222,7 @@ async function runTests() {
       notes: [{ type: 'copy', text: 'This should require payment before accepting client notes.', selector: 'h1', selectorQuality: 'semantic' }],
     }),
   })
-  assert(blockedNoteRes.status === 402, `unpaid real review ingest expected 402, got ${blockedNoteRes.status}`)
+  assert(blockedNoteRes.status === 404, `unpaid real review ingest expected 404 (inactive link), got ${blockedNoteRes.status}`)
   const blockedSecondProject = await fetch(`${BASE}/api/app/projects`, {
     method: 'POST',
     headers: { ...originHeaders, Cookie: sessionCookie },
