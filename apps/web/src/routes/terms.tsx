@@ -71,9 +71,9 @@ function TermsPage() {
             <h2>Plans, billing and cancellation</h2>
             <ul>
               <li>
-                <strong>Pro:</strong> $29 one-time (USD) for lifetime Cloud access. Includes
-                unlimited sites, notes, screenshots, team members, Composio apps, badge removal, and
-                MCP. No recurring charges or renewals.
+                <strong>Pro:</strong> $19 one-time (USD, regularly $29) for lifetime Cloud access.
+                Includes unlimited sites, notes, screenshots, team members, Composio apps, badge
+                removal, and MCP. No recurring charges or renewals.
               </li>
               <li>
                 <strong>Enterprise:</strong> Custom contract pricing for dedicated deployments,
@@ -85,16 +85,13 @@ function TermsPage() {
               </li>
               <li>
                 Prices are in USD. Dodo Payments is the merchant of record and calculates taxes and
-                local currency at checkout. Legacy subscriptions renew until cancelled and can be
-                managed anytime from the customer portal; access continues to the end of the paid
-                period.
+                local currency at checkout. Pro is a single one-time payment with no renewals.
               </li>
             </ul>
 
             <h2>7-day refund policy</h2>
             <p>
-              Every Pinloom Cloud payment (one-time or legacy renewal) is eligible for a full refund
-              within{' '}
+              Every Pinloom Cloud payment is eligible for a full refund within{' '}
               <strong>7 calendar days</strong> of the payment date. Email{' '}
               <a href={`mailto:${site.email}?subject=Pinloom%20refund%20request`}>{site.email}</a>{' '}
               with your workspace name or receipt ID. Approved refunds are processed via Dodo

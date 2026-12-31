@@ -19,7 +19,7 @@ export const HOME_FAQS: FaqItem[] = [
   },
   {
     q: 'How do pricing, refunds, and free self-hosting work?',
-    a: 'Pinloom Cloud has no free tier. Pro is a flat $29 one-time with unlimited sites, notes, screenshots, team members, Composio apps, badge removal, and remote MCP access. Enterprise offers custom SLAs and dedicated deployments. Every Cloud payment is covered by a 7-day full refund policy via Dodo Payments. Want it free? Self-host our MIT codebase with one curl command or on your own Cloudflare account with every Pro feature unlocked.',
+    a: 'Pinloom Cloud has no free tier. Pro is a flat $19 one-time with unlimited sites, notes, screenshots, team members, Composio apps, badge removal, and remote MCP access. Enterprise offers custom SLAs and dedicated deployments. Every Cloud payment is covered by a 7-day full refund policy via Dodo Payments. Want it free? Self-host our MIT codebase with one curl command or on your own Cloudflare account with every Pro feature unlocked.',
   },
   {
     q: 'Is Pinloom open source?',
@@ -27,7 +27,7 @@ export const HOME_FAQS: FaqItem[] = [
   },
   {
     q: 'How is Pinloom different from Pastel, BugHerd, or Marker.io?',
-    a: 'Pinloom is MIT open source and self-hostable for $0 with one curl command or on Cloudflare, with flat $29 one-time Cloud Pro pricing (and a 7-day refund policy) instead of per-seat agency tiers — plus native Markdown fix packets and a full-product remote MCP server for AI coding agents.',
+    a: 'Pinloom is MIT open source and self-hostable for $0 with one curl command or on Cloudflare, with flat $19 one-time Cloud Pro pricing (and a 7-day refund policy) instead of per-seat agency tiers — plus native Markdown fix packets and a full-product remote MCP server for AI coding agents.',
   },
   {
     q: 'Can Claude Code, Cursor, or Codex fix client feedback automatically?',
@@ -50,7 +50,7 @@ export const AGENT_FAQS: FaqItem[] = [
   },
   {
     q: 'How is MCP access priced?',
-    a: 'Both Markdown fix packets and the 23-tool remote MCP server are included on Pinloom Cloud Pro ($29 one-time with a 7-day full refund policy) and unlocked for $0 on MIT self-hosted deployments.',
+    a: 'Both Markdown fix packets and the 23-tool remote MCP server are included on Pinloom Cloud Pro ($19 one-time with a 7-day full refund policy) and unlocked for $0 on MIT self-hosted deployments.',
   },
   {
     q: 'Does my agent deploy or resolve notes without me?',
@@ -65,11 +65,11 @@ export const AGENT_FAQS: FaqItem[] = [
 export const COMPARE_INDEX_FAQS: FaqItem[] = [
   {
     q: 'What is the best open-source alternative to Pastel or BugHerd?',
-    a: 'Pinloom is MIT open source and self-hostable with one curl command or on your own Cloudflare account (Cloudflare Workers, D1, R2, KV) for $0 with every Pro feature unlocked. Managed Pinloom Cloud Pro is a flat $29 one-time backed by a 7-day full refund policy, with unlimited sites, notes, screenshots, and teammates.',
+    a: 'Pinloom is MIT open source and self-hostable with one curl command or on your own Cloudflare account (Cloudflare Workers, D1, R2, KV) for $0 with every Pro feature unlocked. Managed Pinloom Cloud Pro is a flat $19 one-time backed by a 7-day full refund policy, with unlimited sites, notes, screenshots, and teammates.',
   },
   {
     q: 'How does flat-rate studio pricing compare to per-seat agency tools?',
-    a: 'Per-seat visual feedback tools increase your monthly bill every time you add a designer, developer, or project manager. Pinloom Cloud Pro charges a flat $29 one-time, covering unlimited sites, notes, screenshots, and teammates so growing studios keep predictable costs.',
+    a: 'Per-seat visual feedback tools increase your monthly bill every time you add a designer, developer, or project manager. Pinloom Cloud Pro charges a flat $19 one-time, covering unlimited sites, notes, screenshots, and teammates so growing studios keep predictable costs.',
   },
   {
     q: 'Does Pinloom offer a refund policy on paid plans?',
@@ -77,6 +77,6 @@ export const COMPARE_INDEX_FAQS: FaqItem[] = [
   },
   {
     q: 'Which website feedback tools support MCP for AI coding agents?',
-    a: 'Several tools now offer AI agent or MCP workflows, including Pastel, Marker.io, BugHerd, Feedbucket, Userback, Agentation, and Pinloom. Pinloom stands out for combining a remote Streamable HTTP MCP server at https://pinloom.morrowoodstudio.dev/api/mcp with Markdown fix packets, flat $29 one-time Cloud Pro pricing, and free MIT self-hosting.',
+    a: 'Several tools now offer AI agent or MCP workflows, including Pastel, Marker.io, BugHerd, Feedbucket, Userback, Agentation, and Pinloom. Pinloom stands out for combining a remote Streamable HTTP MCP server at https://pinloom.morrowoodstudio.dev/api/mcp with Markdown fix packets, flat $19 one-time Cloud Pro pricing, and free MIT self-hosting.',
   },
 ]

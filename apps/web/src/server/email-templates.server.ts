@@ -273,7 +273,7 @@ export function welcomeEmail(input: {
     ? 'Your self-hosted edition includes every Pro feature.'
     : input.hasActivePlan
       ? 'Your Pro workspace is active.'
-      : 'Activate Pro ($29 one-time, 7-day full refund) to start collecting feedback. Or self-host free under MIT.'
+      : 'Activate Pro ($19 one-time, 7-day full refund) to start collecting feedback. Or self-host free under MIT.'
 
   const text = [
     greeting,
@@ -498,7 +498,7 @@ export function onboardingDay7Email(input: {
     '- Invite your team to a shared inbox.',
     input.isPro
       ? 'Every payment is covered by our 7-day full refund policy.'
-      : `Activate Pro ($29 one-time, 7-day refund) or self-host under MIT for free: ${input.appUrl}/self-host`,
+      : `Activate Pro ($19 one-time, 7-day refund) or self-host under MIT for free: ${input.appUrl}/self-host`,
     '',
     `Open settings: ${input.appUrl}/app/settings`,
     `Unsubscribe: ${input.unsubscribeUrl}`,
@@ -519,7 +519,7 @@ export function onboardingDay7Email(input: {
       <p style="margin:0 0 14px;font-size:13px;color:${BRAND_MUTED};">${
         input.isPro
           ? `Every payment is covered by our ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}.`
-          : `Activate Pro ($29 one-time, ${link(`${input.appUrl}/refund-policy`, '7-day refund')}) or ${link(`${input.appUrl}/self-host`, 'self-host under MIT for free')}.`
+          : `Activate Pro ($19 one-time, ${link(`${input.appUrl}/refund-policy`, '7-day refund')}) or ${link(`${input.appUrl}/self-host`, 'self-host under MIT for free')}.`
       }</p>
       ${renderButton(input.isPro ? 'Open integrations' : 'View plans', input.isPro ? `${input.appUrl}/app/settings?tab=integrations` : `${input.appUrl}/app/settings?tab=billing`)}
     `,
@@ -585,7 +585,7 @@ export function paymentAbandonedEmail(input: {
     '',
     intro,
     '',
-    'Pro is $29 one-time with a 7-day full refund policy. Prefer free? Self-host under MIT.',
+    'Pro is $19 one-time with a 7-day full refund policy. Prefer free? Self-host under MIT.',
     '',
     `Finish activation: ${billingUrl}`,
     `Self-hosting: ${input.appUrl}/self-host`,
@@ -601,7 +601,7 @@ export function paymentAbandonedEmail(input: {
     bodyHtml: `
       ${p(escapeHtml(greeting))}
       ${p(escapeHtml(intro))}
-      ${p(`Pro is $29 one-time with a ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}. Prefer free? ${link(`${input.appUrl}/self-host`, 'Self-host under MIT')}.`)}
+      ${p(`Pro is $19 one-time with a ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}. Prefer free? ${link(`${input.appUrl}/self-host`, 'Self-host under MIT')}.`)}
       ${renderButton('Finish activation', billingUrl)}
     `,
     unsubscribeUrl: input.unsubscribeUrl,
@@ -627,13 +627,7 @@ export function subscriptionActiveEmail(input: {
     ? `Pinloom Pro renewed for ${input.workspaceName}`
     : `Pinloom Pro is active for ${input.workspaceName}`
   const greeting = safeGreeting(input.name)
-  const priceText = isLifetime
-    ? '$29 one-time'
-    : input.interval === 'annual'
-      ? '$70/year'
-      : input.interval === 'monthly'
-        ? '$10/month'
-        : 'Pro'
+  const priceText = isLifetime ? '$19 one-time' : 'Pro'
   const renewLine = isLifetime
     ? 'Pay once — no recurring charges or renewals.'
     : input.periodEnd

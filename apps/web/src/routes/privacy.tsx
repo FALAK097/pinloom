@@ -117,7 +117,7 @@ function PrivacyPage() {
             <h2>Subprocessors</h2>
             <ul>
               <li>Cloudflare: hosting, database (D1), object storage (R2), KV, abuse protection, and transactional/onboarding email sending (Cloudflare Email Service).</li>
-              <li>Dodo Payments: checkout, one-time payments, legacy subscriptions, tax, invoicing, and 7-day refunds.</li>
+              <li>Dodo Payments: checkout, one-time payments, tax, invoicing, and 7-day refunds.</li>
               <li>Composio: OAuth app connections and delivery to connected apps.</li>
               <li>Resend: optional transactional email fallback for self-hosted deployments.</li>
             </ul>

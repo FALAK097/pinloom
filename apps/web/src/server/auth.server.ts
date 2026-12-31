@@ -318,7 +318,7 @@ function authErrorRedirect(
   base: string,
   mode: 'login' | 'signup',
   code: string,
-  extra?: { invite?: string; plan?: 'pro'; interval?: 'lifetime' | 'monthly' | 'annual' },
+  extra?: { invite?: string; plan?: 'pro'; interval?: 'lifetime' },
 ): string {
   const params = new URLSearchParams()
   params.set('oauth_error', code)
@@ -1127,7 +1127,7 @@ type OAuthStatePayload = {
   mode: 'login' | 'signup'
   invite?: string
   plan?: 'pro'
-  interval?: 'lifetime' | 'monthly' | 'annual'
+  interval?: 'lifetime'
   createdAt: number
 }
 
@@ -1151,10 +1151,7 @@ export async function handleGoogleStart(request: Request): Promise<Response> {
   const rawPlan = url.searchParams.get('plan')?.toLowerCase() || ''
   const plan = rawPlan === 'pro' || rawPlan === 'studio' || rawPlan === 'agency' ? ('pro' as const) : undefined
   const rawInterval = url.searchParams.get('interval')
-  const interval =
-    rawInterval === 'lifetime' || rawInterval === 'monthly' || rawInterval === 'annual'
-      ? rawInterval
-      : undefined
+  const interval = rawInterval === 'lifetime' ? rawInterval : undefined
 
   const clientId = env.GOOGLE_CLIENT_ID?.trim()
   const clientSecret = env.GOOGLE_CLIENT_SECRET?.trim()

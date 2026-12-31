@@ -22,10 +22,9 @@ import {
 } from '../../server/http.server'
 
 const checkoutSchema = z.object({
-  // Legacy paid plan names still normalize to the single Pro plan.
   plan: z.enum(['pro', 'studio', 'agency']).optional().default('pro').transform(() => 'pro' as const),
   interval: z
-    .enum(['lifetime', 'one_time', 'monthly', 'annual'])
+    .enum(['lifetime', 'one_time'])
     .optional()
     .default('lifetime')
     .transform(() => 'lifetime' as const),

@@ -17,7 +17,7 @@ export function Hero() {
 
           <p className="hero-lede">
             Add one script tag, send a private review link, and let clients pin notes right on the
-            page. $29 one-time Cloud or free MIT self-host.
+            page. $19 one-time Cloud or free MIT self-host.
           </p>
 
           <div className="hero-ctas">

@@ -19,7 +19,7 @@ type SettingsSearch = {
   tab?: SettingsTab
   checkout?: CheckoutCode
   plan?: 'pro'
-  interval?: 'lifetime' | 'monthly' | 'annual'
+  interval?: 'lifetime'
   autostart?: string
   welcome?: string
 }
@@ -40,10 +40,7 @@ function validateSearch(search: Record<string, unknown>): SettingsSearch {
   const code = search.checkout
   const checkout: CheckoutCode | undefined =
     code === 'success' || code === 'cancelled' || code === 'unavailable' || code === 'error' ? code : undefined
-  const interval =
-    search.interval === 'lifetime' || search.interval === 'monthly' || search.interval === 'annual'
-      ? search.interval
-      : undefined
+  const interval = search.interval === 'lifetime' ? search.interval : undefined
   return {
     ...(tab ? { tab } : {}),
     ...(checkout ? { checkout } : {}),

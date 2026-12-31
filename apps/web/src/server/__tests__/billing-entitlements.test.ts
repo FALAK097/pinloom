@@ -190,7 +190,7 @@ describe('Entitlements without Free plan + self-hosted override', () => {
       data: {
         customer_id: 'cus_123',
         is_partial: false,
-        amount: 2900,
+        amount: 1900,
         currency: 'USD',
       },
     })

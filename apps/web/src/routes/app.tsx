@@ -327,7 +327,7 @@ function InboxPage() {
           </span>
           <div className="d-upgrade-text">
             <strong>Activate Pinloom Pro to start collecting client feedback.</strong>
-            <span>$29 one-time with a 7-day full refund policy — or self-host for free under MIT.</span>
+            <span>$19 one-time with a 7-day full refund policy — or self-host for free under MIT.</span>
           </div>
           <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
             Activate Pro

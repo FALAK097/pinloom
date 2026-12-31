@@ -1137,9 +1137,7 @@
                     "type": "string",
                     "enum": [
                       "lifetime",
-                      "one_time",
-                      "monthly",
-                      "annual"
+                      "one_time"
                     ],
                     "default": "lifetime"
                   }
@@ -1477,7 +1475,7 @@
         }
       },
       "PlanRequired": {
-        "description": "Pro ($29 one-time) or self-hosted mode required",
+        "description": "Pro ($19 one-time) or self-hosted mode required",
         "content": {
           "application/json": {
             "schema": {

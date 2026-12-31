@@ -16,7 +16,7 @@ export const API_TOKEN_RE = /^plm_[A-Za-z0-9_-]{43}$/
 const BEARER_RE = /^Bearer\s+(\S+)$/i
 
 export const AGENT_UPGRADE_MESSAGE =
-  'Agent access and API tokens require an active Pinloom Pro workspace ($29 one-time, 7-day refund policy) — or self-host for free under MIT.'
+  'Agent access and API tokens require an active Pinloom Pro workspace ($19 one-time, 7-day refund policy) — or self-host for free under MIT.'
 
 export type AgentAuth = {
   tokenId: string

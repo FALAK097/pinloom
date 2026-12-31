@@ -271,7 +271,7 @@ const CAPABILITIES = [
   {
     icon: FileCode2,
     title: 'Fix packets & remote MCP',
-    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($29 one-time, 7-day refund) or MIT self-hosted ($0).',
+    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($19 one-time, 7-day refund) or MIT self-hosted ($0).',
   },
   {
     icon: ShieldCheck,

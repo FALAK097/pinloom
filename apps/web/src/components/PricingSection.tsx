@@ -27,7 +27,7 @@ export function PricingSection() {
           Flat studio pricing. Free when you self-host.
         </h2>
         <p className="section-lede">
-          Managed Pinloom Cloud is $29 one-time with a 7-day full refund policy — or self-host the
+          Managed Pinloom Cloud is $19 one-time with a 7-day full refund policy — or self-host the
           full MIT source with one curl command for $0.
         </p>
       </div>
@@ -70,6 +70,11 @@ export function PricingSection() {
                 <p className="plan-tagline">{plan.tagline}</p>
 
                 <div className="plan-price">
+                  {isPro && plan.compareAt ? (
+                    <s className="plan-compare" aria-label={`Regular price ${formatPrice(plan.compareAt)}`}>
+                      {formatPrice(plan.compareAt)}
+                    </s>
+                  ) : null}
                   <span className="plan-amount">{price !== null ? formatPrice(price) : 'Custom'}</span>
                   <span className="plan-period">
                     {isPro ? 'one-time' : 'for your organization'}

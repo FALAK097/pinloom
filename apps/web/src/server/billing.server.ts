@@ -16,15 +16,7 @@ import { HttpError, errorResponse, jsonResponse, readRawBody } from './http.serv
 
 type PaidTier = 'PRO'
 type PaidPlan = 'pro'
-type BillingInterval = 'lifetime' | 'monthly' | 'annual'
-type ProductEnvKey =
-  | 'DODO_PRO_LIFETIME_PRODUCT_ID'
-  | 'DODO_PRO_MONTHLY_PRODUCT_ID'
-  | 'DODO_PRO_ANNUAL_PRODUCT_ID'
-  | 'DODO_STUDIO_MONTHLY_PRODUCT_ID'
-  | 'DODO_STUDIO_ANNUAL_PRODUCT_ID'
-  | 'DODO_AGENCY_MONTHLY_PRODUCT_ID'
-  | 'DODO_AGENCY_ANNUAL_PRODUCT_ID'
+type BillingInterval = 'lifetime'
 
 const DAY_MS = 86_400_000
 const MAX_WEBHOOK_BYTES = 1024 * 1024
@@ -36,11 +28,10 @@ export class BillingNotConfiguredError extends Error {
   }
 }
 
-function productIdFor(interval: BillingInterval): string {
-  const key = `DODO_PRO_${interval.toUpperCase()}_PRODUCT_ID` as ProductEnvKey
-  const productId = env[key]
+function productIdFor(_interval: BillingInterval = 'lifetime'): string {
+  const productId = env.DODO_PRO_LIFETIME_PRODUCT_ID
   if (typeof productId !== 'string' || !productId.trim()) {
-    throw new BillingNotConfiguredError(`Dodo product ID is missing for pro ${interval}.`)
+    throw new BillingNotConfiguredError('Dodo product ID is missing for pro lifetime.')
   }
   return productId.trim()
 }
@@ -71,41 +62,20 @@ function planTierForProductId(productId: string | null | undefined): PaidTier | 
   if (!productId) return null
   const id = productId.trim()
   if (!id) return null
-  const paidProductIds = [
-    env.DODO_PRO_LIFETIME_PRODUCT_ID,
-    env.DODO_PRO_MONTHLY_PRODUCT_ID,
-    env.DODO_PRO_ANNUAL_PRODUCT_ID,
-    env.DODO_STUDIO_MONTHLY_PRODUCT_ID,
-    env.DODO_STUDIO_ANNUAL_PRODUCT_ID,
-    env.DODO_AGENCY_MONTHLY_PRODUCT_ID,
-    env.DODO_AGENCY_ANNUAL_PRODUCT_ID,
-  ]
-  if (paidProductIds.some((value) => value && value.trim() === id)) return 'PRO'
+  const lifetimeId = env.DODO_PRO_LIFETIME_PRODUCT_ID?.trim()
+  if (lifetimeId && lifetimeId === id) return 'PRO'
   return null
 }
 
 function intervalForProductId(
   productId: string | null | undefined,
   metadata?: JsonRecord | null,
-): 'lifetime' | 'monthly' | 'annual' | null {
+): 'lifetime' | null {
   const metaInterval = asString(metadata?.interval, 20)?.toLowerCase()
   if (metaInterval === 'lifetime' || metaInterval === 'one_time' || metaInterval === 'onetime') return 'lifetime'
-  if (metaInterval === 'monthly' || metaInterval === 'annual') return metaInterval
   if (!productId) return null
   const id = productId.trim()
   if (env.DODO_PRO_LIFETIME_PRODUCT_ID && env.DODO_PRO_LIFETIME_PRODUCT_ID.trim() === id) return 'lifetime'
-  const annualIds = [
-    env.DODO_PRO_ANNUAL_PRODUCT_ID,
-    env.DODO_STUDIO_ANNUAL_PRODUCT_ID,
-    env.DODO_AGENCY_ANNUAL_PRODUCT_ID,
-  ]
-  if (annualIds.some((value) => value && value.trim() === id)) return 'annual'
-  const monthlyIds = [
-    env.DODO_PRO_MONTHLY_PRODUCT_ID,
-    env.DODO_STUDIO_MONTHLY_PRODUCT_ID,
-    env.DODO_AGENCY_MONTHLY_PRODUCT_ID,
-  ]
-  if (monthlyIds.some((value) => value && value.trim() === id)) return 'monthly'
   return null
 }
 

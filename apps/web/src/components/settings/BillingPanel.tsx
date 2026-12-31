@@ -100,7 +100,7 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
         return {
           tone: 'info',
           title: 'Activate Pro to open your workspace',
-          body: 'Pay $29 once for lifetime Pinloom Cloud access. Includes a 7-day full refund.',
+          body: 'Pay $19 once (regularly $29) for lifetime Pinloom Cloud access. Includes a 7-day full refund.',
         }
       }
       return null
@@ -108,8 +108,8 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
 }
 
 function setupMailto(): string {
-  const subject = 'Pinloom Pro lifetime plan ($29)'
-  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro ($29 one-time) for my studio.\n\nThanks!`
+  const subject = 'Pinloom Pro lifetime plan ($19)'
+  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro ($19 one-time) for my studio.\n\nThanks!`
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
@@ -212,7 +212,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
             : `Current period ends ${periodEnd}.`
         : isActive
           ? 'Manage receipts and invoices in the Dodo Payments portal.'
-          : 'Activate Pro for $29 one-time to unlock the workspace, or self-host Pinloom for free.'
+          : 'Activate Pro for $19 one-time to unlock the workspace, or self-host Pinloom for free.'
 
   async function handleRefresh() {
     if (refreshing) return
@@ -320,9 +320,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
             : plan === 'enterprise'
               ? 'Custom agreement with dedicated support and billing.'
               : plan === 'pro'
-                ? isLifetime
-                  ? `${formatPrice(PRO_PRICE.oneTime)} one-time — lifetime Cloud access.`
-                  : 'Active legacy Pro subscription.'
+                ? `${formatPrice(PRO_PRICE.oneTime)} one-time — lifetime Cloud access.`
                 : `Not active — ${formatPrice(PRO_PRICE.oneTime)} one-time unlocks Pro forever.`}
         </p>
         <p className="d-settings-meta">
@@ -438,7 +436,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                 </a>
               }
             >
-              Nothing was charged. Email <strong>{site.email}</strong> to activate Pro ($29 one-time).
+              Nothing was charged. Email <strong>{site.email}</strong> to activate Pro ($19 one-time).
             </InlineNotice>
           ) : null}
 
@@ -456,6 +454,9 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
               </div>
               <p className="d-settings-hint">Everything a web studio needs for client reviews.</p>
               <div className="d-plan-price">
+                <s className="d-plan-compare" aria-label={`Regular price ${formatPrice(PRO_PRICE.compareAt)}`}>
+                  {formatPrice(PRO_PRICE.compareAt)}
+                </s>
                 <span className="d-plan-amount">{formatPrice(PRO_PRICE.oneTime)}</span>
                 <span className="d-plan-per">one-time</span>
               </div>

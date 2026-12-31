@@ -109,7 +109,7 @@ cf d1 migrations apply <D1_DATABASE_ID> --dir ./migrations
 | `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` or `live_mode` |
 | `DODO_PAYMENTS_API_KEY` | Server-side Dodo API key (Cloud only) |
 | `DODO_PAYMENTS_WEBHOOK_KEY` | Standard Webhooks signing secret (Cloud only) |
-| `DODO_PRO_LIFETIME_PRODUCT_ID` | Pro $29 one-time lifetime product ID (Dodo Payments One-Time product). Legacy monthly/annual/Studio/Agency product IDs remain mapped to Pro. |
+| `DODO_PRO_LIFETIME_PRODUCT_ID` | Pro $19 one-time lifetime product ID (Dodo Payments One-Time product, regularly $29). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth PKCE S256 credentials |
 | `COMPOSIO_API_KEY` | Composio user or project key |
 | `RESEND_API_KEY` | Optional email fallback for self-hosters without Cloudflare Email Service |
@@ -162,7 +162,7 @@ Machine-readable discovery files live under `apps/web/public/` and are served fr
 
 | Edition | Price | What is included |
 |---|---|---|
-| **Cloud Pro** | $29 one-time | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, full MCP + REST API access, fix packets, badge removal, **7-day full refund policy** |
+| **Cloud Pro** | ~~$29~~ $19 one-time | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, full MCP + REST API access, fix packets, badge removal, **7-day full refund policy** |
 | **Cloud Enterprise** | Custom | Dedicated Cloudflare deployment, custom SLA, DPA, invoicing, and security review support |
 | **Self-Hosted (MIT)** | $0 forever | Full source with `SELF_HOSTED="true"` unlocking every Pro feature — run with one curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) or deploy to your own Cloudflare account |
 
