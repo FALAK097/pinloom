@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 import { SectionBand } from './Container'
 import { HeroProductMockup } from './ProductMockups'
 
-const proof = ['Open source & self-hostable (MIT)', 'No client accounts', '7-day refund guarantee']
+const proof = ['MIT open source', 'No client logins', '7-day refund']
 
 export function Hero() {
   return (

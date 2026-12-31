@@ -46,7 +46,7 @@ export const plans: Array<Plan> = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    tagline: 'For larger agencies, custom SLAs, and dedicated deployments.',
+    tagline: 'Dedicated deployments, custom SLAs, and invoicing.',
     monthly: null,
     annualMonthly: null,
     annualTotal: null,

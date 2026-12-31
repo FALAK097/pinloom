@@ -110,7 +110,7 @@ export function SiteFooter() {
                   href="https://waitlyze.com"
                   target="_blank"
                   rel="noopener"
-                  className="footer-all-link"
+                  className="footer-ext-link"
                 >
                   Waitlyze
                   <ArrowUpRight size={14} aria-hidden="true" />
@@ -121,7 +121,7 @@ export function SiteFooter() {
                   href="https://cogni.morrowoodstudio.dev"
                   target="_blank"
                   rel="noopener"
-                  className="footer-all-link"
+                  className="footer-ext-link"
                 >
                   Cogni
                   <ArrowUpRight size={14} aria-hidden="true" />
@@ -132,7 +132,7 @@ export function SiteFooter() {
                   href="https://morrowoodstudio.dev"
                   target="_blank"
                   rel="noopener"
-                  className="footer-all-link"
+                  className="footer-ext-link"
                 >
                   Morrowood Studio
                   <ArrowUpRight size={14} aria-hidden="true" />
