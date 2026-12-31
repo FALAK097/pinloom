@@ -121,9 +121,9 @@ function UseCaseDetailPage() {
             </h1>
             <p className="uc-detail-lede">{useCase.lede}</p>
             <div className="uc-hero-ctas">
-              <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+              <Link to="/signup" className="btn btn-primary btn-lg">
                 Get started
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <Link to="/self-host" className="btn btn-secondary btn-lg">
                 Self-host free (MIT)
@@ -148,15 +148,15 @@ function UseCaseDetailPage() {
               <p>{useCase.installNote}</p>
               <div className="uc-install-meta">
                 <span>
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                  <Check size={14} aria-hidden="true" />
                   15.2 KB gzipped
                 </span>
                 <span>
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                  <Check size={14} aria-hidden="true" />
                   Isolated Shadow DOM
                 </span>
                 <span>
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+                  <Check size={14} aria-hidden="true" />
                   Hidden from normal visitors
                 </span>
               </div>
@@ -185,9 +185,9 @@ function UseCaseDetailPage() {
                   }
                 >
                   {copyState === 'copied' ? (
-                    <Check size={13} aria-hidden="true" />
+                    <Check size={14} aria-hidden="true" />
                   ) : (
-                    <ClipboardCopy size={13} aria-hidden="true" />
+                    <ClipboardCopy size={14} aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -201,7 +201,6 @@ function UseCaseDetailPage() {
         {/* How it works — 3 numbered steps */}
         <SectionBand className="uc-steps-section" aria-labelledby="uc-steps-title">
           <div className="center-head">
-            <span className="section-pill">How it works</span>
             <h2 id="uc-steps-title" className="section-title">
               Three steps from setup to sign-off.
             </h2>
@@ -220,10 +219,9 @@ function UseCaseDetailPage() {
           </ol>
         </SectionBand>
 
-        {/* Benefits — 4 cards with subtle corner DitherGlow */}
+        {/* Benefits — 4 cards */}
         <SectionBand className="uc-benefits-section" aria-labelledby="uc-benefits-title">
           <div className="center-head">
-            <span className="section-pill">Built for {useCase.name}</span>
             <h2 id="uc-benefits-title" className="section-title">
               Why it works for {useCase.name}.
             </h2>
@@ -236,8 +234,8 @@ function UseCaseDetailPage() {
                   className="effect-layer uc-card-dither"
                   position="top-right"
                   palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
-                  intensity={0.14}
-                  radius={0.5}
+                  intensity={0.18}
+                  radius={0.55}
                   speed={0.12}
                 />
                 <div className="uc-benefit-content">
@@ -253,7 +251,6 @@ function UseCaseDetailPage() {
         <SectionBand className="faq-section" aria-labelledby="uc-faq-title">
           <div className="faq-grid">
             <div className="faq-intro">
-              <span className="section-pill">Questions</span>
               <h2 id="uc-faq-title" className="section-title">
                 Frequently asked questions.
               </h2>
@@ -360,12 +357,12 @@ function UseCaseDetailPage() {
                 Ready to simplify {useCase.name} client reviews?
               </h2>
               <div className="final-cta-actions">
-                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+                <Link to="/signup" className="btn btn-primary btn-lg">
                   Get started
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link to="/" hash="demo" className="btn btn-secondary btn-lg">
-                  <MousePointer2 size={17} aria-hidden="true" />
+                  <MousePointer2 size={16} aria-hidden="true" />
                   Try live demo
                 </Link>
               </div>

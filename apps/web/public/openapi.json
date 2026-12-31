@@ -5,181 +5,832 @@
     "version": "1.1.0",
     "summary": "Full-product REST API for Pinloom, authenticated with workspace-scoped agent tokens.",
     "description": "Pinloom is an open-source visual client feedback tool for web studios. Every dashboard workflow is available programmatically with the same `plm_*` bearer token used by the remote MCP server at `/api/mcp`. Discover MCP tools, resources, and prompts at `/api/agent`, `.well-known/mcp.json`, and `/agent-instructions.md`.",
-    "license": { "name": "MIT", "url": "https://github.com/FALAK097/pinloom" },
-    "contact": { "name": "Morrowood Studio", "email": "hello@morrowoodstudio.dev", "url": "https://morrowoodstudio.dev" }
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/FALAK097/pinloom"
+    },
+    "contact": {
+      "name": "Morrowood Studio",
+      "email": "hello@morrowoodstudio.dev",
+      "url": "https://morrowoodstudio.dev"
+    }
   },
   "servers": [
-    { "url": "https://pinloom.morrowoodstudio.dev", "description": "Pinloom Cloud" },
-    { "url": "http://localhost:3000", "description": "Self-hosted instance" }
+    {
+      "url": "https://pinloom.morrowoodstudio.dev",
+      "description": "Pinloom Cloud"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Self-hosted instance"
+    }
   ],
-  "security": [{ "bearerAuth": [] }],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
   "tags": [
-    { "name": "Discovery", "description": "Public agent discovery resources." },
-    { "name": "Workspace", "description": "Current user, workspace, plan, usage, and limits." },
-    { "name": "Projects", "description": "Client websites and their embed keys." },
-    { "name": "Review links", "description": "Private client review links." },
-    { "name": "Notes", "description": "Pinned client feedback, replies, and resolution." },
-    { "name": "Integrations", "description": "Email, Slack, Google Chat, and Composio delivery." },
-    { "name": "Team", "description": "Workspace members and invites." },
-    { "name": "Agent tokens", "description": "Create and revoke `plm_*` workspace tokens." }
+    {
+      "name": "Discovery",
+      "description": "Public agent discovery resources."
+    },
+    {
+      "name": "Workspace",
+      "description": "Current user, workspace, plan, usage, and limits."
+    },
+    {
+      "name": "Projects",
+      "description": "Client websites and their embed keys."
+    },
+    {
+      "name": "Review links",
+      "description": "Private client review links."
+    },
+    {
+      "name": "Notes",
+      "description": "Pinned client feedback, replies, and resolution."
+    },
+    {
+      "name": "Integrations",
+      "description": "Email, Slack, Google Chat, and Composio delivery."
+    },
+    {
+      "name": "Team",
+      "description": "Workspace members and invites."
+    },
+    {
+      "name": "Agent tokens",
+      "description": "Create and revoke `plm_*` workspace tokens."
+    },
+    {
+      "name": "Settings",
+      "description": "Profile, workspace, members, integrations, API keys, and audit activity."
+    }
   ],
   "paths": {
     "/api/agent": {
       "get": {
-        "tags": ["Discovery"],
+        "tags": [
+          "Discovery"
+        ],
         "summary": "Agent capability catalog",
         "security": [],
         "description": "Public JSON catalog of MCP tools, resources, prompts, REST routes, auth, and self-hosting.",
-        "responses": { "200": { "description": "Capability catalog", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "responses": {
+          "200": {
+            "description": "Capability catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/auth/me": {
       "get": {
-        "tags": ["Workspace"],
+        "tags": [
+          "Workspace"
+        ],
         "summary": "Get current user, workspace, plan, usage, and limits",
         "description": "Returns `isSelfHosted`, `user`, `workspace`, `usage`, and `limits`. Works with a session cookie or `Authorization: Bearer plm_*`.",
         "responses": {
-          "200": { "description": "Current identity and workspace", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Me" } } } },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "200": {
+            "description": "Current identity and workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
     "/api/app/projects": {
       "get": {
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "List projects",
-        "responses": { "200": { "description": "Active projects", "content": { "application/json": { "schema": { "type": "object", "properties": { "projects": { "type": "array", "items": { "$ref": "#/components/schemas/Project" } } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Active projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Project"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Create project",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name", "siteUrl"], "properties": { "name": { "type": "string", "maxLength": 80 }, "siteUrl": { "type": "string", "format": "uri" } } } } } },
-        "responses": { "201": { "description": "Project created", "content": { "application/json": { "schema": { "type": "object", "properties": { "project": { "$ref": "#/components/schemas/Project" } } } } } }, "402": { "$ref": "#/components/responses/PlanRequired" } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "siteUrl"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "siteUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Project created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "#/components/schemas/Project"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "$ref": "#/components/responses/PlanRequired"
+          }
+        }
       }
     },
     "/api/app/projects/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "get": {
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Get project with review links",
-        "responses": { "200": { "description": "Project detail", "content": { "application/json": { "schema": { "type": "object", "properties": { "project": { "$ref": "#/components/schemas/Project" }, "reviewLinks": { "type": "array", "items": { "$ref": "#/components/schemas/ReviewLink" } } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Project detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "#/components/schemas/Project"
+                    },
+                    "reviewLinks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewLink"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "patch": {
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Update project",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "name": { "type": "string" }, "siteUrl": { "type": "string" }, "allowedOrigins": { "type": "array", "items": { "type": "string" } }, "badgeVisible": { "type": "boolean" }, "brandColor": { "type": ["string", "null"] } } } } } },
-        "responses": { "200": { "description": "Project updated", "content": { "application/json": { "schema": { "type": "object", "properties": { "project": { "$ref": "#/components/schemas/Project" } } } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "siteUrl": {
+                    "type": "string"
+                  },
+                  "allowedOrigins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "badgeVisible": {
+                    "type": "boolean"
+                  },
+                  "brandColor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Project updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "project": {
+                      "$ref": "#/components/schemas/Project"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "delete": {
-        "tags": ["Projects"],
+        "tags": [
+          "Projects"
+        ],
         "summary": "Delete project",
         "description": "Permanently deletes the project, its review links, rounds, notes, messages, and screenshots.",
-        "responses": { "200": { "description": "Deleted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } } }
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/projects/{id}/review-links": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "post": {
-        "tags": ["Review links"],
+        "tags": [
+          "Review links"
+        ],
         "summary": "Create review link",
-        "requestBody": { "required": false, "content": { "application/json": { "schema": { "type": "object", "properties": { "label": { "type": "string", "maxLength": 80 }, "clientName": { "type": "string", "maxLength": 80 }, "targetUrl": { "type": "string", "format": "uri" }, "expiresInDays": { "type": "integer", "minimum": 1, "maximum": 3650 } } } } } },
-        "responses": { "201": { "description": "Review link created", "content": { "application/json": { "schema": { "type": "object", "properties": { "reviewLink": { "$ref": "#/components/schemas/ReviewLink" } } } } } } }
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "clientName": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "targetUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "expiresInDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Review link created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "reviewLink": {
+                      "$ref": "#/components/schemas/ReviewLink"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/review-links/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "delete": {
-        "tags": ["Review links"],
+        "tags": [
+          "Review links"
+        ],
         "summary": "Revoke review link",
-        "responses": { "200": { "description": "Revoked", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "reviewLink": { "$ref": "#/components/schemas/ReviewLink" } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "reviewLink": {
+                      "$ref": "#/components/schemas/ReviewLink"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/notes": {
       "get": {
-        "tags": ["Notes"],
+        "tags": [
+          "Notes"
+        ],
         "summary": "List notes",
         "parameters": [
-          { "name": "projectId", "in": "query", "schema": { "type": "string" } },
-          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["open", "resolved", "all"], "default": "all" } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 100 } }
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "resolved",
+                "all"
+              ],
+              "default": "all"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          }
         ],
-        "responses": { "200": { "description": "Notes newest first", "content": { "application/json": { "schema": { "type": "object", "properties": { "notes": { "type": "array", "items": { "$ref": "#/components/schemas/Note" } } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Notes newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "notes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Note"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/notes/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "get": {
-        "tags": ["Notes"],
+        "tags": [
+          "Notes"
+        ],
         "summary": "Get one note with conversation",
-        "responses": { "200": { "description": "Note detail", "content": { "application/json": { "schema": { "type": "object", "properties": { "note": { "$ref": "#/components/schemas/Note" } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Note detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "note": {
+                      "$ref": "#/components/schemas/Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "patch": {
-        "tags": ["Notes"],
+        "tags": [
+          "Notes"
+        ],
         "summary": "Set note status",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "open", "resolved"] } } } } } },
-        "responses": { "200": { "description": "Updated note", "content": { "application/json": { "schema": { "type": "object", "properties": { "note": { "$ref": "#/components/schemas/Note" } } } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "RESOLVED",
+                      "open",
+                      "resolved"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated note",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "note": {
+                      "$ref": "#/components/schemas/Note"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/notes/{id}/messages": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "post": {
-        "tags": ["Notes"],
+        "tags": [
+          "Notes"
+        ],
         "summary": "Reply to a note as the studio",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["body"], "properties": { "body": { "type": "string", "maxLength": 4000 } } } } } },
-        "responses": { "201": { "description": "Reply added", "content": { "application/json": { "schema": { "type": "object", "properties": { "message": { "$ref": "#/components/schemas/Message" } } } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "body"
+                ],
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reply added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "$ref": "#/components/schemas/Message"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/integrations": {
       "get": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "List delivery integrations",
-        "responses": { "200": { "description": "Integrations", "content": { "application/json": { "schema": { "type": "object", "properties": { "integrations": { "type": "array", "items": { "$ref": "#/components/schemas/Integration" } } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Integrations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "integrations": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Integration"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "Create delivery integration",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["kind"], "properties": { "kind": { "type": "string", "enum": ["email", "slack", "google_chat"] }, "email": { "type": "string", "format": "email" }, "webhookUrl": { "type": "string", "format": "uri" } } } } } },
-        "responses": { "201": { "description": "Integration created", "content": { "application/json": { "schema": { "type": "object", "properties": { "integration": { "$ref": "#/components/schemas/Integration" } } } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "email",
+                      "slack",
+                      "google_chat"
+                    ]
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "webhookUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Integration created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "integration": {
+                      "$ref": "#/components/schemas/Integration"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/integrations/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "delete": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "Delete integration",
-        "responses": { "200": { "description": "Deleted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } } }
+        "responses": {
+          "200": {
+            "description": "Deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/integrations/{id}/test": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "post": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "Send test delivery",
-        "responses": { "200": { "description": "Delivery result", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "error": { "type": "string" } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Delivery result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/composio": {
       "get": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "List Composio OAuth app connections",
-        "responses": { "200": { "description": "Composio toolkits and status", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "responses": {
+          "200": {
+            "description": "Composio toolkits and status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "Start Composio OAuth connect",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["toolkit"], "properties": { "toolkit": { "type": "string", "enum": ["gmail", "slack", "linear", "github", "jira", "notion"] } } } } } },
-        "responses": { "200": { "description": "Connect URL", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "toolkit"
+                ],
+                "properties": {
+                  "toolkit": {
+                    "type": "string",
+                    "enum": [
+                      "gmail",
+                      "slack",
+                      "linear",
+                      "github",
+                      "jira",
+                      "notion"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Connect URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       },
       "patch": {
-        "tags": ["Integrations"],
+        "tags": [
+          "Integrations"
+        ],
         "summary": "Save Composio app action config",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["toolkit", "config"], "properties": { "toolkit": { "type": "string" }, "config": { "type": "object" } } } } } },
-        "responses": { "200": { "description": "Saved config", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "toolkit",
+                  "config"
+                ],
+                "properties": {
+                  "toolkit": {
+                    "type": "string"
+                  },
+                  "config": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved config",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/team": {
       "get": {
-        "tags": ["Team"],
+        "tags": [
+          "Team"
+        ],
         "summary": "List team members and invites",
         "responses": {
           "200": {
@@ -189,8 +840,18 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "members": { "type": "array", "items": { "$ref": "#/components/schemas/TeamMember" } },
-                    "invites": { "type": "array", "items": { "$ref": "#/components/schemas/Invite" } }
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TeamMember"
+                      }
+                    },
+                    "invites": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Invite"
+                      }
+                    }
                   }
                 }
               }
@@ -201,84 +862,586 @@
     },
     "/api/app/team/invite": {
       "post": {
-        "tags": ["Team"],
+        "tags": [
+          "Team"
+        ],
         "summary": "Invite a team member",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["email"], "properties": { "email": { "type": "string", "format": "email" }, "role": { "type": "string", "enum": ["ADMIN", "MEMBER"], "default": "MEMBER" } } } } } },
-        "responses": { "201": { "description": "Invite created", "content": { "application/json": { "schema": { "type": "object", "properties": { "invite": { "$ref": "#/components/schemas/Invite" } } } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN",
+                      "MEMBER"
+                    ],
+                    "default": "MEMBER"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invite created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invite": {
+                      "$ref": "#/components/schemas/Invite"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/team/invites/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "delete": {
-        "tags": ["Team"],
+        "tags": [
+          "Team"
+        ],
         "summary": "Revoke pending invite",
-        "responses": { "200": { "description": "Revoked", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "responses": {
+          "200": {
+            "description": "Revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/team/members/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "patch": {
-        "tags": ["Team"],
+        "tags": [
+          "Team"
+        ],
         "summary": "Change member role",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["role"], "properties": { "role": { "type": "string", "enum": ["ADMIN", "MEMBER"] } } } } } },
-        "responses": { "200": { "description": "Updated member", "content": { "application/json": { "schema": { "type": "object" } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "role"
+                ],
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "ADMIN",
+                      "MEMBER"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated member",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
       },
       "delete": {
-        "tags": ["Team"],
+        "tags": [
+          "Team"
+        ],
         "summary": "Remove member",
-        "responses": { "200": { "description": "Removed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } } }
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/tokens": {
       "get": {
-        "tags": ["Agent tokens"],
+        "tags": [
+          "Agent tokens"
+        ],
         "summary": "List agent tokens",
-        "responses": { "200": { "description": "Token summaries (no secrets)", "content": { "application/json": { "schema": { "type": "object", "properties": { "tokens": { "type": "array", "items": { "$ref": "#/components/schemas/AgentToken" } } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Token summaries (no secrets)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tokens": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AgentToken"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "tags": ["Agent tokens"],
+        "tags": [
+          "Agent tokens"
+        ],
         "summary": "Create agent token",
         "description": "Returns the raw `plm_*` token once. Store it securely; only its hash is kept server-side.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "maxLength": 60 } } } } } },
-        "responses": { "201": { "description": "Created token with one-time secret", "content": { "application/json": { "schema": { "type": "object", "properties": { "token": { "allOf": [{ "$ref": "#/components/schemas/AgentToken" }, { "type": "object", "properties": { "rawToken": { "type": "string", "pattern": "^plm_" } } }] } } } } } } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created token with one-time secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/AgentToken"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "rawToken": {
+                              "type": "string",
+                              "pattern": "^plm_"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/tokens/{id}": {
-      "parameters": [{ "$ref": "#/components/parameters/Id" }],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
       "delete": {
-        "tags": ["Agent tokens"],
+        "tags": [
+          "Agent tokens"
+        ],
         "summary": "Revoke agent token",
-        "responses": { "200": { "description": "Revoked", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ok" } } } } }
+        "responses": {
+          "200": {
+            "description": "Revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/checkout": {
       "post": {
-        "tags": ["Workspace"],
+        "tags": [
+          "Workspace"
+        ],
         "summary": "Start Pro checkout (Cloud only)",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["plan", "interval"], "properties": { "plan": { "type": "string", "enum": ["pro", "studio", "agency"] }, "interval": { "type": "string", "enum": ["monthly", "annual"] } } } } } },
-        "responses": { "200": { "description": "Hosted checkout URL", "content": { "application/json": { "schema": { "type": "object", "properties": { "checkoutUrl": { "type": "string", "format": "uri" } } } } } }, "503": { "description": "Billing not configured (self-hosted)" } }
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "plan": {
+                    "type": "string",
+                    "enum": [
+                      "pro",
+                      "studio",
+                      "agency"
+                    ],
+                    "default": "pro"
+                  },
+                  "interval": {
+                    "type": "string",
+                    "enum": [
+                      "lifetime",
+                      "one_time",
+                      "monthly",
+                      "annual"
+                    ],
+                    "default": "lifetime"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hosted checkout URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "checkoutUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Billing not configured (self-hosted)"
+          }
+        }
       }
     },
     "/api/billing/portal": {
       "post": {
-        "tags": ["Workspace"],
+        "tags": [
+          "Workspace"
+        ],
         "summary": "Open customer billing portal (Cloud only)",
-        "responses": { "200": { "description": "Portal URL", "content": { "application/json": { "schema": { "type": "object", "properties": { "portalUrl": { "type": "string", "format": "uri" } } } } } } }
+        "responses": {
+          "200": {
+            "description": "Portal URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "portalUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/billing/sync": {
       "post": {
-        "tags": ["Workspace"],
-        "summary": "Sync subscription state with Dodo (Cloud only)",
-        "responses": { "200": { "description": "Refreshed workspace payload", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Me" } } } } }
+        "tags": [
+          "Workspace"
+        ],
+        "summary": "Sync billing state with Dodo (Cloud only)",
+        "responses": {
+          "200": {
+            "description": "Refreshed workspace payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/app/screenshots": {
       "get": {
-        "tags": ["Notes"],
+        "tags": [
+          "Notes"
+        ],
         "summary": "Fetch a private note screenshot",
-        "parameters": [{ "name": "key", "in": "query", "required": true, "schema": { "type": "string" } }],
-        "responses": { "200": { "description": "Image bytes", "content": { "image/jpeg": {} } }, "404": { "description": "Not found" } }
+        "parameters": [
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image bytes",
+            "content": {
+              "image/jpeg": {}
+            }
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/app/profile": {
+      "patch": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Update display name",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid display name"
+          }
+        }
+      }
+    },
+    "/api/app/workspace": {
+      "patch": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Rename workspace",
+        "description": "Owners and admins only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated workspace",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "workspace": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid workspace name"
+          },
+          "403": {
+            "description": "Only owners and admins can rename the workspace"
+          }
+        }
+      }
+    },
+    "/api/app/audit": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "List audit events",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent workspace audit events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "action": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "actorEmail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "targetType": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "targetId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -288,52 +1451,409 @@
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "plm_*",
-        "description": "Workspace-scoped agent token created in Settings → Agent access (`/app/settings`) or `POST /api/app/tokens`. Send as `Authorization: Bearer plm_...` to the REST API and the MCP server (`POST /api/mcp`). The same token can also be used on `/api/auth/me`."
+        "description": "Workspace-scoped agent token created in Settings → API keys (`/app/settings`) or `POST /api/app/tokens`. Send as `Authorization: Bearer plm_...` to the REST API and the MCP server (`POST /api/mcp`). The same token can also be used on `/api/auth/me`."
       }
     },
     "parameters": {
-      "Id": { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$" } }
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$"
+        }
+      }
     },
     "responses": {
-      "Unauthorized": { "description": "Missing, invalid, or revoked token", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
-      "PlanRequired": { "description": "Pro subscription or self-hosted mode required", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+      "Unauthorized": {
+        "description": "Missing, invalid, or revoked token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PlanRequired": {
+        "description": "Pro ($29 one-time) or self-hosted mode required",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
     },
     "schemas": {
-      "Error": { "type": "object", "required": ["error", "message"], "properties": { "error": { "type": "string" }, "message": { "type": "string" }, "upgrade": { "type": "boolean" } } },
-      "Ok": { "type": "object", "required": ["ok"], "properties": { "ok": { "type": "boolean" } } },
-      "Me": { "type": "object", "properties": { "isSelfHosted": { "type": "boolean" }, "user": { "type": "object" }, "workspace": { "type": "object" }, "usage": { "type": "object" }, "limits": { "type": "object" } } },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "upgrade": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Ok": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "isSelfHosted": {
+            "type": "boolean"
+          },
+          "user": {
+            "type": "object"
+          },
+          "workspace": {
+            "type": "object"
+          },
+          "usage": {
+            "type": "object"
+          },
+          "limits": {
+            "type": "object"
+          }
+        }
+      },
       "Project": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "name": { "type": "string" }, "siteUrl": { "type": "string" }, "publicKey": { "type": "string", "description": "Use with `<script src=\".../widget.js\" data-pinloom-key=\"pk_live_...\" defer></script>`." },
-          "badgeVisible": { "type": "boolean" }, "brandColor": { "type": ["string", "null"] }, "createdAt": { "type": "integer" },
-          "openNotes": { "type": "integer" }, "totalNotes": { "type": "integer" }, "reviewLinksCount": { "type": "integer" }
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "siteUrl": {
+            "type": "string"
+          },
+          "publicKey": {
+            "type": "string",
+            "description": "Use with `<script src=\".../widget.js\" data-pinloom-key=\"pk_live_...\" defer></script>`."
+          },
+          "badgeVisible": {
+            "type": "boolean"
+          },
+          "brandColor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "openNotes": {
+            "type": "integer"
+          },
+          "totalNotes": {
+            "type": "integer"
+          },
+          "reviewLinksCount": {
+            "type": "integer"
+          }
         }
       },
       "ReviewLink": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "label": { "type": ["string", "null"] }, "clientName": { "type": ["string", "null"] },
-          "url": { "type": "string", "description": "Share this private link with the client; no account is required." },
-          "expiresAt": { "type": ["integer", "null"] }, "revokedAt": { "type": ["integer", "null"] }, "createdAt": { "type": "integer" },
-          "openNotes": { "type": "integer" }, "totalNotes": { "type": "integer" }
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Share this private link with the client; no account is required."
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "revokedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "openNotes": {
+            "type": "integer"
+          },
+          "totalNotes": {
+            "type": "integer"
+          }
         }
       },
-      "Message": { "type": "object", "properties": { "id": { "type": "string" }, "authorKind": { "type": "string", "enum": ["client", "studio", "system"] }, "authorName": { "type": ["string", "null"] }, "body": { "type": "string" }, "createdAt": { "type": "integer" } } },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "authorKind": {
+            "type": "string",
+            "enum": [
+              "client",
+              "studio",
+              "system"
+            ]
+          },
+          "authorName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer"
+          }
+        }
+      },
       "Note": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "projectId": { "type": "string" }, "projectName": { "type": "string" }, "ordinal": { "type": "integer" },
-          "type": { "type": "string", "enum": ["change", "copy", "bug", "question"] }, "text": { "type": "string" }, "status": { "type": "string", "enum": ["OPEN", "RESOLVED"] },
-          "url": { "type": ["string", "null"] }, "selector": { "type": ["string", "null"] }, "targetText": { "type": ["string", "null"] }, "targetHtml": { "type": ["string", "null"] },
-          "viewport": { "type": ["object", "null"] }, "screenshotUrl": { "type": ["string", "null"] }, "clientName": { "type": ["string", "null"] },
-          "createdAt": { "type": "integer" }, "resolvedAt": { "type": ["integer", "null"] }, "messages": { "type": "array", "items": { "$ref": "#/components/schemas/Message" } }
+          "id": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "ordinal": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "change",
+              "copy",
+              "bug",
+              "question"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "RESOLVED"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selector": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "targetHtml": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "viewport": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "screenshotUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "clientName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "resolvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
         }
       },
-      "Integration": { "type": "object", "properties": { "id": { "type": "string" }, "kind": { "type": "string", "enum": ["email", "slack", "google_chat"] }, "name": { "type": "string" }, "enabled": { "type": "boolean" }, "detail": { "type": "string" }, "createdAt": { "type": "integer" } } },
-      "TeamMember": { "type": "object", "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "email": { "type": "string" }, "role": { "type": "string", "enum": ["OWNER", "ADMIN", "MEMBER"] }, "joinedAt": { "type": "integer" } } },
-      "Invite": { "type": "object", "properties": { "id": { "type": "string" }, "email": { "type": "string" }, "role": { "type": "string", "enum": ["ADMIN", "MEMBER"] }, "status": { "type": "string", "enum": ["pending", "accepted", "revoked", "expired"] }, "createdAt": { "type": "integer" }, "expiresAt": { "type": "integer" }, "inviteUrl": { "type": "string" } } },
-      "AgentToken": { "type": "object", "properties": { "id": { "type": "string" }, "name": { "type": "string" }, "prefix": { "type": "string" }, "lastUsedAt": { "type": ["integer", "null"] }, "createdAt": { "type": "integer" } } }
+      "Integration": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "email",
+              "slack",
+              "google_chat"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer"
+          }
+        }
+      },
+      "TeamMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "ADMIN",
+              "MEMBER"
+            ]
+          },
+          "joinedAt": {
+            "type": "integer"
+          }
+        }
+      },
+      "Invite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "MEMBER"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "accepted",
+              "revoked",
+              "expired"
+            ]
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "expiresAt": {
+            "type": "integer"
+          },
+          "inviteUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "AgentToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "integer"
+          }
+        }
+      }
     }
   }
 }

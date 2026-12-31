@@ -86,7 +86,7 @@ function ComparePage() {
             <p className="compare-lede">{comparison.lede}</p>
 
             <div className="compare-actions">
-              <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+              <Link to="/signup" className="btn btn-primary btn-lg">
                 Get started
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
@@ -274,10 +274,10 @@ function ComparePage() {
           <Container className="compare-cta-inner">
             <div>
               <h2 id="compare-cta-title">Try it on your next client site.</h2>
-              <p>Pro Cloud is $10/mo ($70/yr) with a 7-day refund policy — or self-host free under MIT.</p>
+              <p>Pro Cloud is $29 one-time with a 7-day refund policy — or self-host free under MIT.</p>
             </div>
             <div className="compare-cta-actions">
-              <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+              <Link to="/signup" className="btn btn-primary btn-lg">
                 Get started
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>

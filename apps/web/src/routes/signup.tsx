@@ -1,5 +1,5 @@
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { ArrowRight, CheckCircle2, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CheckCircle2, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 
 import {
@@ -12,31 +12,23 @@ import {
 import { cx, validateEmail } from '../components/dashboard/format'
 import {
   ApiError,
-  createCheckout,
   errorMessage,
   getMe,
+  normalizePlan,
   oauthErrorMessage,
   resendOtp,
   signup,
   verifyOtp,
-  type BillingInterval,
 } from '../lib/dashboard-client'
-import { PRO_PRICE } from '../lib/pricing'
 import { buildHead } from '../lib/seo'
 
 type AuthSearch = {
-  plan?: 'pro'
-  interval?: 'monthly' | 'annual'
   invite?: string
   email?: string
   oauth_error?: string
 }
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
-  const requestedPlan = typeof search.plan === 'string' ? search.plan.toLowerCase() : ''
-  const plan =
-    requestedPlan === 'pro' || requestedPlan === 'studio' || requestedPlan === 'agency' ? ('pro' as const) : undefined
-  const interval = search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
   const invite =
     typeof search.invite === 'string' && search.invite.trim() && search.invite.trim().length <= 200
       ? search.invite.trim()
@@ -49,7 +41,7 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
     typeof search.oauth_error === 'string' && search.oauth_error.trim() && search.oauth_error.trim().length <= 60
       ? search.oauth_error.trim()
       : undefined
-  return { plan, interval, invite, email, oauth_error }
+  return { invite, email, oauth_error }
 }
 
 export const Route = createFileRoute('/signup')({
@@ -57,8 +49,7 @@ export const Route = createFileRoute('/signup')({
   head: () =>
     buildHead({
       title: 'Create an account | Pinloom',
-      description:
-        'Create your Pinloom account for Pro ($10/mo or $70/yr with a 7-day refund policy) — or self-host for free under MIT.',
+      description: 'Create your Pinloom account and set up your workspace for visual client feedback.',
       path: '/signup',
       robots: 'noindex, follow',
     }),
@@ -79,7 +70,6 @@ function SignupPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState(search.email ?? '')
   const [password, setPassword] = useState('')
-  const [interval, setInterval] = useState<BillingInterval>(search.interval ?? 'annual')
   const [step, setStep] = useState<'form' | 'verify'>('form')
   const [otpCode, setOtpCode] = useState('')
   const [cooldown, setCooldown] = useState(0)
@@ -98,7 +88,15 @@ function SignupPage() {
         if (search.invite) {
           navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
         } else {
-          navigate({ to: '/app', replace: true })
+          const plan = normalizePlan(me.workspace.plan)
+          const active = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
+          if (active) {
+            navigate({ to: '/app', replace: true })
+          } else if (!me.onboardingCompleted) {
+            navigate({ to: '/onboarding', replace: true })
+          } else {
+            navigate({ to: '/app/settings', search: { tab: 'billing' }, replace: true })
+          }
         }
       })
       .catch(() => {})
@@ -123,7 +121,6 @@ function SignupPage() {
   }, [cooldown])
 
   const inviteToken = search.invite
-  const isPaidFlow = !inviteToken
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -199,17 +196,7 @@ function SignupPage() {
       return
     }
 
-    try {
-      const { checkoutUrl } = await createCheckout('pro', interval)
-      window.location.assign(checkoutUrl)
-    } catch (error) {
-      const unavailable = error instanceof ApiError && (error.status === 503 || error.code === 'not_configured')
-      navigate({
-        to: '/app/billing',
-        search: { checkout: unavailable ? 'unavailable' : 'error' },
-        replace: true,
-      })
-    }
+    navigate({ to: '/onboarding', replace: true })
   }
 
   async function handleResend() {
@@ -225,8 +212,6 @@ function SignupPage() {
   }
 
   const switchSearch = {
-    ...(search.plan ? { plan: search.plan } : {}),
-    ...(interval ? { interval } : {}),
     ...(inviteToken ? { invite: inviteToken } : {}),
     ...(search.email ? { email: search.email } : {}),
   }
@@ -289,10 +274,10 @@ function SignupPage() {
               {submitting
                 ? 'Verifying...'
                 : inviteToken
-                  ? 'Verify & join workspace'
-                  : 'Verify & continue to checkout'}
+                  ? 'Verify and join workspace'
+                  : 'Verify email'}
             </span>
-            {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
+            {!submitting ? <ArrowRight size={16} aria-hidden="true" /> : null}
           </button>
 
           <div className="auth-otp-meta">
@@ -311,45 +296,7 @@ function SignupPage() {
       subtitle={
         inviteToken
           ? 'Verify your invited email and you will land in your team workspace right after.'
-          : undefined
-      }
-      notice={
-        isPaidFlow ? (
-          <div className="auth-plan">
-            <span className="auth-plan-icon" aria-hidden="true">
-              <Sparkles size={15} />
-            </span>
-            <div className="auth-plan-text">
-              <strong>
-                Pro plan selected
-                <span className="auth-plan-price">
-                  {interval === 'annual'
-                    ? `$${PRO_PRICE.annualMonthly.toFixed(2)}/mo · $${PRO_PRICE.annualTotal}/yr`
-                    : `$${PRO_PRICE.monthly}/month`}
-                </span>
-              </strong>
-              <span>7-day full refund policy from payment. Checkout opens via Dodo Payments right after verification.</span>
-              <div className="auth-interval-toggle" role="group" aria-label="Billing interval">
-                <button
-                  type="button"
-                  aria-pressed={interval === 'monthly'}
-                  className={cx(interval === 'monthly' && 'is-active')}
-                  onClick={() => setInterval('monthly')}
-                >
-                  Monthly ($10)
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={interval === 'annual'}
-                  className={cx(interval === 'annual' && 'is-active')}
-                  onClick={() => setInterval('annual')}
-                >
-                  Annual ($70 · save $50)
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : undefined
+          : 'Set up your workspace in a couple of minutes.'
       }
       footer={
         <p>
@@ -368,13 +315,7 @@ function SignupPage() {
           </div>
         ) : null}
 
-        <GoogleAuthButton
-          mode="signup"
-          invite={inviteToken}
-          plan={isPaidFlow ? 'pro' : undefined}
-          interval={isPaidFlow ? interval : undefined}
-          disabled={submitting}
-        />
+        <GoogleAuthButton mode="signup" invite={inviteToken} disabled={submitting} />
         <AuthDivider label="or sign up with email" />
 
         <div className={cx('auth-field', nameError && 'has-error')}>
@@ -486,8 +427,8 @@ function SignupPage() {
           <Link to="/self-host" className="auth-link">
             Read the MIT guide
           </Link>
-          . By continuing you agree to the <Link to="/terms">terms</Link>,{' '}
-          <Link to="/refund-policy">7-day refund policy</Link>, and <Link to="/privacy">privacy policy</Link>.
+          . By continuing you agree to the <Link to="/terms">terms</Link> and{' '}
+          <Link to="/privacy">privacy policy</Link>.
         </p>
       </form>
     </AuthShell>

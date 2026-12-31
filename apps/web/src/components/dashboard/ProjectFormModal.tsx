@@ -157,7 +157,7 @@ function ProjectFormModalInner({
               tone="upgrade"
               title="Project limit reached"
               action={
-                <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm">
+                <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
                   See plans
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </Link>

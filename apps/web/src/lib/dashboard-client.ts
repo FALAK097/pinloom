@@ -4,7 +4,7 @@
 
 export type PlanId = 'none' | 'pro' | 'enterprise'
 export type PaidPlanId = 'pro'
-export type BillingInterval = 'monthly' | 'annual'
+export type BillingInterval = 'lifetime'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
 export type NoteType = 'change' | 'copy' | 'bug' | 'question'
 type MessageAuthorKind = 'client' | 'studio' | 'system'
@@ -24,6 +24,7 @@ type AuthMethods = { password: boolean; google: boolean }
 
 export type Me = {
   isSelfHosted: boolean
+  onboardingCompleted: boolean
   user: { id: string; name: string; email: string; emailVerified?: boolean; authMethods?: AuthMethods }
   workspace: { id: string; name: string; plan: PlanId; subscription: Subscription | null }
   workspaces?: WorkspaceSummary[]
@@ -364,6 +365,7 @@ export async function getMe(): Promise<Me | null> {
 
     return {
       isSelfHosted: raw.isSelfHosted === true,
+      onboardingCompleted: raw.onboardingCompleted === true,
       user: {
         id: asString(user.id),
         name: asString(user.name, 'Studio owner'),
@@ -462,6 +464,122 @@ export async function submitEnterpriseContact(input: {
 
 export async function logout(): Promise<void> {
   await apiRequest('/api/auth/logout', { method: 'POST', skipAuthRedirect: true })
+}
+
+// ---------------------------------------------------------------------------
+// Account settings + audit
+// ---------------------------------------------------------------------------
+
+export type AuditEvent = {
+  id: string
+  action: string
+  summary: string
+  actorName: string | null
+  actorEmail: string | null
+  targetType: string | null
+  targetId: string | null
+  createdAt: Timestamp
+}
+
+export async function updateProfile(input: { name: string }): Promise<{ id: string; name: string; email: string }> {
+  const data = await apiRequest<{ user?: { id?: unknown; name?: unknown; email?: unknown } }>('/api/app/profile', {
+    method: 'PATCH',
+    body: input,
+  })
+  const user = data?.user
+  return {
+    id: asString(user?.id),
+    name: asString(user?.name, input.name),
+    email: asString(user?.email),
+  }
+}
+
+export async function updateWorkspace(input: { name: string }): Promise<{ id: string; name: string }> {
+  const data = await apiRequest<{ workspace?: { id?: unknown; name?: unknown } }>('/api/app/workspace', {
+    method: 'PATCH',
+    body: input,
+  })
+  const workspace = data?.workspace
+  return {
+    id: asString(workspace?.id),
+    name: asString(workspace?.name, input.name),
+  }
+}
+
+export async function listAuditEvents(): Promise<AuditEvent[]> {
+  const data = await apiRequest<{ events?: Array<Partial<AuditEvent>> }>('/api/app/audit')
+  if (!Array.isArray(data?.events)) return []
+  return data.events.map((raw, index) => ({
+    id: asString(raw?.id, `event-${index}`),
+    action: asString(raw?.action, 'event'),
+    summary: asString(raw?.summary, 'Workspace activity'),
+    actorName: typeof raw?.actorName === 'string' && raw.actorName ? raw.actorName : null,
+    actorEmail: typeof raw?.actorEmail === 'string' && raw.actorEmail ? raw.actorEmail : null,
+    targetType: typeof raw?.targetType === 'string' && raw.targetType ? raw.targetType : null,
+    targetId: typeof raw?.targetId === 'string' && raw.targetId ? raw.targetId : null,
+    createdAt: raw?.createdAt ?? null,
+  }))
+}
+
+// ---------------------------------------------------------------------------
+// Onboarding (post-signup, before paywall)
+// ---------------------------------------------------------------------------
+
+export type OnboardingRole = 'freelancer' | 'studio' | 'agency' | 'developer' | 'other'
+export type OnboardingFocus = 'client_reviews' | 'staging_qa' | 'design_handoff' | 'site_maintenance'
+export type OnboardingTeamSize = 'solo' | '2_5' | '6_20' | '21_plus'
+export type OnboardingChannel = 'email' | 'slack' | 'google_chat' | 'linear' | 'github' | 'notion' | 'jira'
+
+export type OnboardingData = {
+  role: OnboardingRole | null
+  focus: OnboardingFocus | null
+  teamSize: OnboardingTeamSize | null
+  channels: OnboardingChannel[]
+  completedAt: Timestamp
+}
+
+export type OnboardingResponse = {
+  onboarding: OnboardingData
+  workspaceName: string
+}
+
+function normalizeOnboarding(raw: Partial<OnboardingData> | null | undefined): OnboardingData {
+  const channels = Array.isArray(raw?.channels)
+    ? raw.channels.filter((value): value is OnboardingChannel => typeof value === 'string')
+    : []
+  return {
+    role: typeof raw?.role === 'string' ? (raw.role as OnboardingRole) : null,
+    focus: typeof raw?.focus === 'string' ? (raw.focus as OnboardingFocus) : null,
+    teamSize: typeof raw?.teamSize === 'string' ? (raw.teamSize as OnboardingTeamSize) : null,
+    channels,
+    completedAt: raw?.completedAt ?? null,
+  }
+}
+
+export async function getOnboarding(): Promise<OnboardingResponse> {
+  const data = await apiRequest<{ onboarding?: Partial<OnboardingData>; workspaceName?: unknown }>('/api/onboarding')
+  return {
+    onboarding: normalizeOnboarding(data?.onboarding),
+    workspaceName: asString(data?.workspaceName),
+  }
+}
+
+export async function saveOnboarding(input: {
+  role?: OnboardingRole
+  focus?: OnboardingFocus
+  teamSize?: OnboardingTeamSize
+  channels?: OnboardingChannel[]
+  workspaceName?: string
+  completed?: boolean
+}): Promise<OnboardingResponse> {
+  const data = await apiRequest<{ onboarding?: Partial<OnboardingData>; workspaceName?: unknown }>('/api/onboarding', {
+    method: 'PATCH',
+    body: input,
+  })
+  return {
+    onboarding: normalizeOnboarding(data?.onboarding),
+    workspaceName: asString(data?.workspaceName),
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -590,7 +708,10 @@ export async function testIntegration(id: string): Promise<{ ok: boolean; error?
 // Billing
 // ---------------------------------------------------------------------------
 
-export async function createCheckout(plan: PaidPlanId, interval: BillingInterval): Promise<{ checkoutUrl: string }> {
+export async function createCheckout(
+  plan: PaidPlanId = 'pro',
+  interval: BillingInterval = 'lifetime',
+): Promise<{ checkoutUrl: string }> {
   const data = await apiRequest<{ checkoutUrl?: string; url?: string }>('/api/checkout', {
     method: 'POST',
     body: { plan, interval },
@@ -605,6 +726,10 @@ export async function createPortal(): Promise<{ portalUrl: string }> {
   const portalUrl = data?.portalUrl || data?.url
   if (!portalUrl) throw new ApiError('The billing portal did not return a link. Try again in a moment.', 502)
   return { portalUrl }
+}
+
+export async function notifyCheckoutAbandoned(): Promise<void> {
+  await apiRequest('/api/billing/abandon', { method: 'POST', skipAuthRedirect: true })
 }
 
 // ---------------------------------------------------------------------------

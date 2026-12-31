@@ -82,6 +82,121 @@ describe('Entitlements without Free plan + self-hosted override', () => {
         { SELF_HOSTED: 'false' },
       ),
     ).toBe('NONE')
+    expect(
+      effectivePlan(
+        { plan: 'PRO', subscription_status: 'LIFETIME', current_period_end: null, cancel_at_period_end: 0, past_due_ends_at: null },
+        now,
+        { SELF_HOSTED: 'false' },
+      ),
+    ).toBe('PRO')
+    expect(
+      effectivePlan(
+        { plan: 'NONE', subscription_status: 'REFUNDED', current_period_end: null, cancel_at_period_end: 0, past_due_ends_at: null },
+        now,
+        { SELF_HOSTED: 'false' },
+      ),
+    ).toBe('NONE')
+  })
+
+  it('activates PRO LIFETIME on signed payment.succeeded and revokes on full refund.succeeded', async () => {
+    const secretBytes = Buffer.from('test-webhook-secret-key-bytes-32')
+    env.DODO_PAYMENTS_WEBHOOK_KEY = `whsec_${secretBytes.toString('base64')}`
+    const seen = new Set<string>()
+    let ws = {
+      id: 'ws_life_1',
+      name: 'Kova Studio',
+      plan: 'NONE',
+      subscription_status: null as string | null,
+      dodo_customer_id: null as string | null,
+      dodo_product_id: null as string | null,
+      current_period_end: 12345 as number | null,
+    }
+    env.DB = {
+      prepare: (sql: string) => {
+        const make = (params: unknown[] = []) => ({
+          bind: (...next: unknown[]) => make(next),
+          async first() {
+            if (sql.includes('FROM workspaces WHERE id = ?') && params[0] === ws.id) return ws
+            if (sql.includes('FROM workspaces WHERE dodo_customer_id = ?') && params[0] === ws.dodo_customer_id) return ws
+            return null
+          },
+          async run() {
+            if (sql.includes('INSERT INTO dodo_webhook_receipts')) {
+              const id = String(params[0])
+              if (seen.has(id)) return { meta: { changes: 0 } }
+              seen.add(id)
+              return { meta: { changes: 1 } }
+            }
+            if (sql.includes("subscription_status = 'LIFETIME'")) {
+              ws = {
+                ...ws,
+                plan: 'PRO',
+                dodo_customer_id: (params[0] as string | null) ?? ws.dodo_customer_id,
+                dodo_product_id: (params[1] as string | null) ?? ws.dodo_product_id,
+                subscription_status: 'LIFETIME',
+                current_period_end: null,
+              }
+            }
+            if (sql.includes("subscription_status = 'REFUNDED'")) {
+              ws = {
+                ...ws,
+                plan: 'NONE',
+                subscription_status: 'REFUNDED',
+              }
+            }
+            return { meta: { changes: 1 } }
+          },
+        })
+        return make()
+      },
+    }
+
+    const sendSigned = async (webhookId: string, bodyObj: unknown) => {
+      const raw = JSON.stringify(bodyObj)
+      const timestamp = String(Math.floor(Date.now() / 1000))
+      const sig = createHmac('sha256', secretBytes).update(`${webhookId}.${timestamp}.${raw}`).digest('base64')
+      return handleDodoWebhook(
+        new Request('https://pinloom.morrowoodstudio.dev/api/webhooks/dodo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'webhook-id': webhookId,
+            'webhook-timestamp': timestamp,
+            'webhook-signature': `v1,${sig}`,
+          },
+          body: raw,
+        }),
+      )
+    }
+
+    const payRes = await sendSigned('msg_life_pay_1', {
+      type: 'payment.succeeded',
+      data: {
+        payment_id: 'pay_123',
+        customer_id: 'cus_123',
+        product_cart: [{ product_id: 'pdt_pro_lifetime', quantity: 1 }],
+        metadata: { workspaceId: 'ws_life_1', plan: 'pro', interval: 'lifetime' },
+      },
+    })
+    expect(payRes.status).toBe(200)
+    expect(await payRes.json()).toEqual({ received: true })
+    expect(ws.plan).toBe('PRO')
+    expect(ws.subscription_status).toBe('LIFETIME')
+    expect(ws.current_period_end).toBeNull()
+    expect(ws.dodo_customer_id).toBe('cus_123')
+
+    const refundRes = await sendSigned('msg_life_refund_1', {
+      type: 'refund.succeeded',
+      data: {
+        customer_id: 'cus_123',
+        is_partial: false,
+        amount: 2900,
+        currency: 'USD',
+      },
+    })
+    expect(refundRes.status).toBe(200)
+    expect(ws.plan).toBe('NONE')
+    expect(ws.subscription_status).toBe('REFUNDED')
   })
 
   it('rejects Dodo webhook with invalid signature', async () => {

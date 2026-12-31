@@ -14,7 +14,7 @@ Pinloom is an open-source (MIT) visual client feedback tool for web studios. Add
 
 ## Authentication
 
-1. **Agent tokens (`plm_...`)**: Create a workspace-scoped token in Settings → Agent access (`https://pinloom.morrowoodstudio.dev/app/settings`) or `POST /api/app/tokens`. Pass `Authorization: Bearer plm_<token>` to:
+1. **Agent tokens (`plm_...`)**: Create a workspace-scoped token in Settings → API keys (`https://pinloom.morrowoodstudio.dev/app/settings`) or `POST /api/app/tokens`. Pass `Authorization: Bearer plm_<token>` to:
    - the remote MCP server at `/api/mcp` (all MCP tools, resources, and prompts)
    - every authenticated REST route under `/api/app/*` and `GET /api/auth/me`
    - private screenshot fetches at `/api/app/screenshots?key=...`
@@ -23,14 +23,14 @@ Pinloom is an open-source (MIT) visual client feedback tool for web studios. Add
 
 ## Agent Onboarding (Self-Serve)
 
-- **Cloud Pro**: $10/month or $70/year (flat, unlimited sites, notes, screenshots, team members, MCP, REST API), 7-day full refund policy via Dodo Payments. No free Cloud tier. Sign up at https://pinloom.morrowoodstudio.dev/signup, verify the 6-digit email OTP, then create a token at `/app/settings`.
+- **Cloud Pro**: $29 one-time (flat, unlimited sites, notes, screenshots, team members, MCP, REST API), 7-day full refund policy via Dodo Payments. No free Cloud tier. Sign up at https://pinloom.morrowoodstudio.dev/signup, verify the 6-digit email OTP, then create a token at `/app/settings`.
 - **Self-hosted (MIT, $0 forever)**: One curl command, no git clone and no Cloudflare account required:
 
 ```bash
 curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash
 ```
 
-  Open `http://localhost:3000`, sign up, and create a token in Settings → Agent access. `SELF_HOSTED=true` is the default and unlocks every Pro feature with no billing. Everything installs under `~/.pinloom` (`app`, `data`, `pinloom.env`, `pinloom.log`, `bin/pinloom`); manage it with `pinloom status|logs|restart|stop|start|upgrade`. Data persists in `~/.pinloom/data` and migrations run automatically. Without `RESEND_API_KEY` + `EMAIL_FROM`, OTP and login codes are printed to `pinloom logs`. Optional env vars in `~/.pinloom/pinloom.env`: `APP_URL` (set to your https domain behind a reverse proxy), `PORT`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `COMPOSIO_API_KEY`, `UNSUBSCRIBE_SECRET`. Use `/self-host` for the full guide.
+  Open `http://localhost:3000`, sign up, and create a token in Settings → API keys. `SELF_HOSTED=true` is the default and unlocks every Pro feature with no billing. Everything installs under `~/.pinloom` (`app`, `data`, `pinloom.env`, `pinloom.log`, `bin/pinloom`); manage it with `pinloom status|logs|restart|stop|start|upgrade`. Data persists in `~/.pinloom/data` and migrations run automatically. Without `RESEND_API_KEY` + `EMAIL_FROM`, OTP and login codes are printed to `pinloom logs`. Optional env vars in `~/.pinloom/pinloom.env`: `APP_URL` (set to your https domain behind a reverse proxy), `PORT`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NAME`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `COMPOSIO_API_KEY`, `UNSUBSCRIBE_SECRET`. Use `/self-host` for the full guide.
 
 ## MCP Server (First-Class)
 
@@ -113,7 +113,8 @@ http_headers = { Authorization = "Bearer plm_your_token" }
 
 The same bearer token authenticates every route listed in the OpenAPI spec (`/openapi.json`). Highlights:
 
-- Workspace: `GET /api/auth/me`
+- Workspace: `GET /api/auth/me`, `PATCH /api/app/profile`, `PATCH /api/app/workspace`
+- Audit: `GET /api/app/audit?limit=`
 - Projects: `GET|POST /api/app/projects`, `GET|PATCH|DELETE /api/app/projects/{id}`
 - Review links: `POST /api/app/projects/{id}/review-links`, `DELETE /api/app/review-links/{id}`
 - Notes: `GET /api/app/notes?projectId=&status=&limit=`, `GET|PATCH /api/app/notes/{id}`, `POST /api/app/notes/{id}/messages`
@@ -131,7 +132,7 @@ The same bearer token authenticates every route listed in the OpenAPI spec (`/op
 
 ## Facts (Verified)
 
-- Cloud pricing: Pro $10/month or $70/year; Enterprise custom; 7-day full refund policy from payment date (https://pinloom.morrowoodstudio.dev/refund-policy).
+- Cloud pricing: Pro $29 one-time; Enterprise custom; 7-day full refund policy from payment date (https://pinloom.morrowoodstudio.dev/refund-policy).
 - Self-hosting: MIT license, $0 forever with `SELF_HOSTED=true`, curl command above or Cloudflare Workers deploy.
 - Widget: 15.2 KB gzipped, deferred script tag, open Shadow DOM, zero runtime dependencies; hidden on normal visits.
 - Privacy: widget never reads input values, passwords, payment fields, cookies, local storage, or keystrokes. Screenshots exclude Pinloom's own widget elements.

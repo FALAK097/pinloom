@@ -22,11 +22,11 @@ const REFUND_DESCRIPTION =
 const REFUND_FAQS = [
   {
     q: 'How long do I have to request a refund?',
-    a: `You have ${REFUND_POLICY_DAYS} calendar days from the date of any Pinloom Cloud payment (monthly or annual) to request a full refund.`,
+    a: `You have ${REFUND_POLICY_DAYS} calendar days from the date of your Pinloom Cloud payment to request a full refund.`,
   },
   {
-    q: 'Do renewals qualify for the 7-day refund policy?',
-    a: `Yes. If a subscription renews by mistake, email ${site.email} within ${REFUND_POLICY_DAYS} days of the renewal charge for a full refund.`,
+    q: 'Do legacy subscription renewals qualify for the 7-day refund policy?',
+    a: `Yes. If a legacy subscription renews by mistake, email ${site.email} within ${REFUND_POLICY_DAYS} days of the renewal charge for a full refund.`,
   },
   {
     q: 'How quickly will my refund arrive?',
@@ -81,18 +81,18 @@ function RefundPolicyPage() {
               <ShieldCheck size={13} aria-hidden="true" /> Summary
             </span>
             <p>
-              Every Pinloom Cloud payment — monthly ($10/mo) or annual ($70/yr) — is backed by a{' '}
-              <strong>7-day full refund policy</strong> starting from the date of payment. Refunds
-              are processed through <strong>Dodo Payments</strong> (our merchant of record) back to
-              your original payment method.
+              Every Pinloom Cloud payment — $29 one-time (and any legacy monthly/annual renewal) —
+              is backed by a <strong>7-day full refund policy</strong> starting from the date of
+              payment. Refunds are processed through <strong>Dodo Payments</strong> (our merchant of
+              record) back to your original payment method.
             </p>
           </aside>
 
           <div className="legal-body">
             <h2>What is covered</h2>
             <ul>
-              <li>Initial Pinloom Cloud Pro monthly ($10/month) and annual ($70/year) payments.</li>
-              <li>Subscription renewal charges reported within 7 calendar days of billing.</li>
+              <li>Pinloom Cloud Pro ($29 one-time) lifetime payments.</li>
+              <li>Legacy subscription renewal charges reported within 7 calendar days of billing.</li>
               <li>100% of the payment amount charged through Dodo Payments (including applicable taxes).</li>
             </ul>
 
@@ -112,9 +112,10 @@ function RefundPolicyPage() {
               will not renew again.
             </p>
 
-            <h2>Cancelling without a refund</h2>
+            <h2>Legacy subscriptions</h2>
             <p>
-              You can cancel future renewals anytime from <strong>Billing &amp; plan</strong> →{' '}
+              If you are on an earlier monthly or annual subscription, you can cancel future
+              renewals anytime from <strong>Billing &amp; plan</strong> →{' '}
               <strong>Manage billing</strong> (Dodo Payments customer portal). Your workspace keeps
               full Pro access until the end of your current paid period.
             </p>

@@ -170,7 +170,7 @@ export function HeroProductMockup() {
             </p>
             <div className="hero-composer-foot">
               <span className="hero-composer-shot">
-                <Camera size={11} strokeWidth={2.2} />
+                <Camera size={14} />
                 Screenshot attached
               </span>
               <span className="hero-composer-submit">Pin note</span>
@@ -201,7 +201,7 @@ export function HeroProductMockup() {
           <code>h1.hero-title</code>
           <span>1440×900</span>
           <span className="hero-inbox-copy">
-            <ClipboardCopy size={11} />
+            <ClipboardCopy size={14} />
             Copy fix packet
           </span>
         </div>
@@ -256,7 +256,7 @@ export function ShowcaseSiteMockups() {
         <div className="showcase-preview site-mini site-mini--shopify">
           <div className="site-mini-bar">
             <span className="site-mini-domain">kinto.shop</span>
-            <ShoppingBag size={11} strokeWidth={2} />
+            <ShoppingBag size={14} />
           </div>
           <div className="site-mini-body">
             <div className="site-mini-product-img">
@@ -357,7 +357,7 @@ export function ShowcaseSiteMockups() {
           </div>
           <div className="showcase-pin">
             <span className="showcase-pin-num is-resolved">
-              <Check size={10} strokeWidth={3} />
+              <Check size={14} />
             </span>
             <span className="showcase-bubble">Looks ready to ship</span>
           </div>

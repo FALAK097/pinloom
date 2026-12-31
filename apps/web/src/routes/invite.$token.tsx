@@ -226,12 +226,12 @@ function InvitePage() {
           {signedIn ? (
             <Link to="/app" className="d-btn d-btn-primary auth-submit">
               <span>Open Pinloom</span>
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           ) : (
             <Link to="/login" className="d-btn d-btn-primary auth-submit">
               <span>Sign in</span>
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}
         </div>

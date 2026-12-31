@@ -8,6 +8,7 @@ import {
   type AgentAuth,
   type AgentAuthResult,
 } from './agent-auth.server'
+import { recordAuditEvent } from './audit.server'
 import { requireSession, type SessionContext } from './auth.server'
 import { randomId, randomToken, sha256Hex } from './crypto.server'
 import { dbAll, dbFirst, dbRun } from './db.server'
@@ -159,6 +160,15 @@ export async function createApiToken(request: Request): Promise<Response> {
         throw error
       }
       // The raw token is returned exactly once and is never stored or logged.
+      await recordAuditEvent({
+        workspaceId: session.workspace.id,
+        actor: { id: session.user.id, name: session.user.name, email: session.user.email },
+        action: 'api_key.created',
+        targetType: 'api_token',
+        targetId: id,
+        summary: `Created API key ${body.name}`,
+        createdAt: now,
+      })
       return jsonResponse({ token: { id, name: body.name, prefix, createdAt: now, rawToken } }, 201)
     }
     throw new Error('Could not generate a unique API token.')
@@ -166,16 +176,25 @@ export async function createApiToken(request: Request): Promise<Response> {
 }
 
 export async function revokeApiToken(request: Request, tokenId: string): Promise<Response> {
-  return withTokenApp(request, async ({ session }) => {
+  return withTokenApp(request, async ({ session, now }) => {
     const id = (tokenId ?? '').trim()
     if (!id || id.length > 100) throw new HttpError(404, 'not_found', 'Token not found.')
-    const existing = await dbFirst<{ id: string }>(
-      'SELECT id FROM api_tokens WHERE id = ? AND workspace_id = ?',
+    const existing = await dbFirst<{ id: string; name: string | null }>(
+      'SELECT id, name FROM api_tokens WHERE id = ? AND workspace_id = ?',
       id,
       session.workspace.id,
     )
     if (!existing) throw new HttpError(404, 'not_found', 'Token not found.')
     await dbRun('DELETE FROM api_tokens WHERE id = ? AND workspace_id = ?', id, session.workspace.id)
+    await recordAuditEvent({
+      workspaceId: session.workspace.id,
+      actor: { id: session.user.id, name: session.user.name, email: session.user.email },
+      action: 'api_key.revoked',
+      targetType: 'api_token',
+      targetId: id,
+      summary: `Revoked API key ${existing.name || 'token'}`,
+      createdAt: now,
+    })
     return jsonResponse({ ok: true, id })
   })
 }

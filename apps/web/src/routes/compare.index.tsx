@@ -29,7 +29,7 @@ const COMPARE_INDEX_DESCRIPTION =
 
 const highlights = [
   'MIT open source · $0 self-hosted',
-  'Cloud Pro $10/mo ($70/yr)',
+  'Cloud Pro $29 one-time',
   '7-day full refund policy',
   'No client logins required',
   'AI fix packets & remote MCP',
@@ -95,7 +95,7 @@ function CompareIndexPage() {
           <div className="compare-highlights" aria-label="Pinloom highlights">
             {highlights.map((item) => (
               <span key={item} className="compare-highlight-pill">
-                <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
                 {item}
               </span>
             ))}
@@ -201,7 +201,7 @@ function CompareIndexPage() {
                     </span>
                   </th>
                   <td>$0 self-hosted (MIT)</td>
-                  <td>$10/mo ($70/yr, 7-day refund)</td>
+                  <td>$29 one-time (7-day refund)</td>
                   <td>Yes (MIT)</td>
                   <td>Fix packets + MCP</td>
                 </tr>
@@ -255,7 +255,6 @@ function CompareIndexPage() {
         >
           <div className="faq-grid">
             <div className="faq-intro">
-              <span className="section-pill">Questions</span>
               <h2 id="compare-index-faq-title" className="section-title">
                 Questions about switching.
               </h2>

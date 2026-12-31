@@ -47,6 +47,7 @@ export const Route = createFileRoute('/app')({
 function AppLayout() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const href = useRouterState({ select: (state) => state.location.href })
   const [me, setMe] = useState<Me | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
@@ -89,6 +90,22 @@ function AppLayout() {
     return null
   }, [])
 
+  useEffect(() => {
+    if (status !== 'ready' || !me) return
+    const plan = normalizePlan(me.workspace.plan)
+    const hasAccess = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
+    if (hasAccess) return
+    if (!me.onboardingCompleted) {
+      navigate({ to: '/onboarding', replace: true })
+      return
+    }
+    const tab = new URL(href, 'https://local').searchParams.get('tab')
+    const onBilling = pathname === '/app/settings' && tab === 'billing'
+    if (!onBilling) {
+      navigate({ to: '/app/settings', search: { tab: 'billing' }, replace: true })
+    }
+  }, [status, me, pathname, href, navigate])
+
   if (status === 'error') {
     return (
       <DashboardBootError
@@ -100,6 +117,20 @@ function AppLayout() {
 
   if (status === 'loading' || !me) {
     return <DashboardBoot />
+  }
+
+  const plan = normalizePlan(me.workspace.plan)
+  const hasAccess = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
+  const needsOnboarding = !hasAccess && !me.onboardingCompleted
+  const searchTab = new URL(href, 'https://local').searchParams.get('tab')
+  const onBilling = pathname === '/app/settings' && searchTab === 'billing'
+
+  if (needsOnboarding) {
+    return <DashboardBoot label="Finishing setup..." />
+  }
+
+  if (!hasAccess && !onBilling) {
+    return <DashboardBoot label="Opening billing..." />
   }
 
   const isInbox = pathname === '/app' || pathname === '/app/'
@@ -266,7 +297,7 @@ function InboxPage() {
   const plan = normalizePlan(me.workspace.plan)
   const isInactive = !me.isSelfHosted && plan === 'none'
   const hasProjects = projects.length > 0 || me.usage.projects > 0
-  const isFiltered = status !== 'all' || Boolean(projectFilter)
+  const isFiltered = status !== 'all' || Boolean(query.trim()) || typeFilter !== 'all' || Boolean(projectFilter)
   const filterProject = projects.find((project) => project.id === projectFilter) ?? null
   const openPacketNotes = visibleNotes.filter((note) => note.status === 'OPEN')
   const fixPacket = openPacketNotes.length > 0 ? buildProjectFixPacket(openPacketNotes, filterProject?.name ?? 'All projects') : ''
@@ -275,7 +306,7 @@ function InboxPage() {
     <div className="d-page d-inbox-page">
       <PageHeader
         title="Inbox"
-        description="Every note your clients pinned, in one calm place."
+        description="Every client note in one place."
         actions={
           fixPacket ? (
             <CopyButton
@@ -296,9 +327,9 @@ function InboxPage() {
           </span>
           <div className="d-upgrade-text">
             <strong>Activate Pinloom Pro to start collecting client feedback.</strong>
-            <span>$10/mo or $70/yr with a 7-day full refund policy — or self-host for free under MIT.</span>
+            <span>$29 one-time with a 7-day full refund policy — or self-host for free under MIT.</span>
           </div>
-          <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm">
+          <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
             Activate Pro
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
@@ -324,7 +355,7 @@ function InboxPage() {
         <div className="d-toolbar-right d-inbox-controls">
           <label className="d-search">
             <span className="d-sr-only">Search notes</span>
-            <Search size={15} aria-hidden="true" />
+            <Search size={16} aria-hidden="true" />
             <input
               className="d-search-input"
               type="search"
@@ -341,7 +372,7 @@ function InboxPage() {
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
               >
-                <X size={13} aria-hidden="true" />
+                <X size={14} aria-hidden="true" />
               </button>
             ) : null}
           </label>
@@ -375,9 +406,9 @@ function InboxPage() {
               {projectFilter && !filterProject ? <option value={projectFilter}>Selected project</option> : null}
             </select>
           </label>
-          {projectFilter ? (
-            <button type="button" className="d-btn d-btn-ghost d-btn-sm" onClick={() => handleProjectChange('')}>
-              Clear
+          {isFiltered ? (
+            <button type="button" className="d-btn d-btn-ghost d-btn-sm" onClick={resetFilters}>
+              Reset
             </button>
           ) : null}
         </div>
@@ -487,11 +518,7 @@ function InboxEmpty({
           <MousePointerClick size={22} />
         </span>
         <h2>{title}</h2>
-        <p>
-          {status === 'resolved'
-            ? 'Resolved notes will collect here once you close them out.'
-            : 'Nothing matches these filters right now. Try a wider view.'}
-        </p>
+        <p>{status === 'resolved' ? 'Resolved notes will collect here.' : 'Nothing matches these filters.'}</p>
         <div className="d-state-actions">
           <button type="button" className="d-btn d-btn-secondary d-btn-sm" onClick={onReset}>
             Show all notes
@@ -508,11 +535,10 @@ function InboxEmpty({
     return (
       <div className="d-state-card d-state-card-hero">
         <EmptyInboxArt />
-        <p className="d-eyebrow">Your inbox is quiet</p>
         <h2>No client notes yet</h2>
         <p>
-          Create a project, paste one script tag on your site, and send your client a review link. Their
-          notes land right here with the exact element attached.
+          Create a project, add one script tag, and send a review link. Client notes land here with the
+          exact element attached.
         </p>
         <div className="d-state-actions">
           <Link to="/app/projects" className="d-btn d-btn-primary">

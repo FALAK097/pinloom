@@ -15,7 +15,6 @@ import {
 
 import { HOME_FAQS } from '../lib/faqs'
 import { site, STUDIO_AVATAR_COLORS } from '../lib/site'
-import { AsciiBadge } from './asciicn/ascii-badge'
 import { LogoMark } from './Brand'
 import { SectionBand } from './Container'
 import { DitherGlow } from './dithercn/dither-glow'
@@ -88,11 +87,6 @@ export function StackShowcaseBand() {
 
       <div className="showcase-split">
         <div className="showcase-split-copy">
-          <div className="showcase-badge-row">
-            <AsciiBadge shape="square" size="sm" color="orange">
-              SHADOW DOM
-            </AsciiBadge>
-          </div>
           <h2>Built for studios that ship client sites every week</h2>
           <p>
             Tiny 15.2 KB Shadow DOM widget. It stays invisible to normal visitors and activates only
@@ -117,7 +111,6 @@ export function ProblemSection() {
   return (
     <SectionBand className="problem-section" aria-labelledby="problem-title">
       <div className="center-head">
-        <span className="section-pill">Problem</span>
         <h2 id="problem-title" className="section-title">
           Feedback shouldn’t live across five apps and cropped screenshots.
         </h2>
@@ -151,7 +144,7 @@ export function ProblemSection() {
                 </div>
               </div>
               <div className="chaos-pill chaos-pill-light">
-                <PhoneCall size={15} strokeWidth={2} />
+                <PhoneCall size={16} />
                 <div>
                   <strong>Call</strong>
                   <span>Client is calling · Got a quick min?</span>
@@ -159,11 +152,11 @@ export function ProblemSection() {
               </div>
               <div className="chaos-file-row">
                 <span className="chaos-file chaos-file-light">
-                  <FileText size={13} strokeWidth={2} />
+                  <FileText size={14} />
                   homepage-notes.pdf
                 </span>
                 <span className="chaos-file chaos-file-light">
-                  <ImageIcon size={13} strokeWidth={2} />
+                  <ImageIcon size={14} />
                   Screen Shot 4.21 PM.png
                 </span>
               </div>
@@ -190,7 +183,7 @@ export function ProblemSection() {
                     <span>{note.text}</span>
                   </div>
                   <span className="calm-check">
-                    <Check size={14} strokeWidth={2.5} />
+                    <Check size={14} />
                   </span>
                 </div>
               ))}
@@ -210,7 +203,6 @@ export function HowItWorksSection() {
   return (
     <SectionBand id="how-it-works" className="how-section" aria-labelledby="how-title">
       <div className="center-head">
-        <span className="section-pill">How it works</span>
         <h2 id="how-title" className="section-title">
           As simple as pasting one line and sharing a link.
         </h2>
@@ -221,9 +213,6 @@ export function HowItWorksSection() {
           <div className="bento-stage" aria-hidden="true">
             <div className="micro-card setup-mini">
               <div className="setup-mini-head">
-                <AsciiBadge shape="square" size="sm" color="orange">
-                  1 LINE
-                </AsciiBadge>
                 <span className="setup-mini-active">
                   <i />
                   Active
@@ -246,15 +235,15 @@ export function HowItWorksSection() {
             <p>Paste once and start reviewing right away. No build step or browser extension.</p>
             <ul className="bento-list">
               <li className="bento-list-item">
-                <Code2 size={16} strokeWidth={1.9} aria-hidden="true" />
+                <Code2 size={16} aria-hidden="true" />
                 <span>Works on any HTML site</span>
               </li>
               <li className="bento-list-item">
-                <EyeOff size={16} strokeWidth={1.9} aria-hidden="true" />
+                <EyeOff size={16} aria-hidden="true" />
                 <span>Hidden from normal visitors</span>
               </li>
               <li className="bento-list-item">
-                <Users size={16} strokeWidth={1.9} aria-hidden="true" />
+                <Users size={16} aria-hidden="true" />
                 <span>Unlimited client reviewers</span>
               </li>
             </ul>
@@ -304,21 +293,18 @@ export function HowItWorksSection() {
             </p>
             <ul className="bento-list">
               <li className="bento-list-item">
-                <MousePointer2 size={16} strokeWidth={1.9} aria-hidden="true" />
+                <MousePointer2 size={16} aria-hidden="true" />
                 <span>Exact CSS selector &amp; element text</span>
               </li>
               <li className="bento-list-item">
-                <Monitor size={16} strokeWidth={1.9} aria-hidden="true" />
+                <Monitor size={16} aria-hidden="true" />
                 <span>Viewport &amp; browser captured</span>
               </li>
               <li className="bento-list-item">
-                <Camera size={16} strokeWidth={1.9} aria-hidden="true" />
+                <Camera size={16} aria-hidden="true" />
                 <span>Automatic screenshots on Pro</span>
               </li>
             </ul>
-            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-sm">
-              Get started
-            </Link>
           </div>
         </article>
       </div>
@@ -424,9 +410,6 @@ export function WorkflowSplitsSection() {
             Email, Slack, and Google Chat webhooks are built in. Connect Linear, GitHub, Jira,
             Notion, and Gmail in one click through Composio.
           </p>
-          <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary">
-            Get started
-          </Link>
         </div>
       </div>
 
@@ -437,9 +420,6 @@ export function WorkflowSplitsSection() {
             Fix, reply, and mark notes done in one calm inbox. Clients see live progress on the same
             link — no status emails needed.
           </p>
-          <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary">
-            Get started
-          </Link>
         </div>
 
         <div className="split-visual">
@@ -471,7 +451,6 @@ export function FaqSection() {
     <SectionBand className="faq-section" aria-labelledby="faq-title">
       <div className="faq-grid">
         <div className="faq-intro">
-          <span className="section-pill">Questions</span>
           <h2 id="faq-title" className="section-title">
             The short answers.
           </h2>
@@ -510,7 +489,7 @@ export function FaqSection() {
 }
 
 const finalPillars = [
-  'Pro Cloud is $10/mo ($70/yr) with a 7-day full refund policy.',
+  'Pro Cloud is $29 one-time (no renewals) with a 7-day full refund policy.',
   'No client accounts or training needed.',
   'MIT open source — self-host free with one curl command.',
 ] as const
@@ -537,7 +516,7 @@ export function FinalCta() {
             {finalPillars.map((pillar) => (
               <li key={pillar}>
                 <span className="final-cta-check" aria-hidden="true">
-                  <Check size={14} strokeWidth={2.6} />
+                  <Check size={14} />
                 </span>
                 <span>{pillar}</span>
               </li>
@@ -545,7 +524,7 @@ export function FinalCta() {
           </ul>
 
           <div className="final-cta-actions">
-            <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+            <Link to="/signup" className="btn btn-primary btn-lg">
               Get started
             </Link>
             <Link to="/self-host" className="btn btn-secondary btn-lg">

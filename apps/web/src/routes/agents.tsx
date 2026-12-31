@@ -13,7 +13,6 @@ import {
 import { useState } from 'react'
 
 import { AskAiSection } from '../components/AskAiSection'
-import { AsciiBadge } from '../components/asciicn/ascii-badge'
 import { LandingContainer, SectionBand } from '../components/Container'
 import { DitherGlow } from '../components/dithercn/dither-glow'
 import { GrainGradient } from '../components/gradients/grain-gradient'
@@ -272,7 +271,7 @@ const CAPABILITIES = [
   {
     icon: FileCode2,
     title: 'Fix packets & remote MCP',
-    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($10/mo, 7-day refund) or MIT self-hosted ($0).',
+    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($29 one-time, 7-day refund) or MIT self-hosted ($0).',
   },
   {
     icon: ShieldCheck,
@@ -301,7 +300,7 @@ export const Route = createFileRoute('/agents')({
           steps: [
             {
               name: 'Create a scoped API token',
-              text: 'Open Settings → Agent access in your Pinloom workspace on Pro and generate a workspace-scoped Bearer token (plm_*).',
+              text: 'Open Settings → API keys in your Pinloom workspace on Pro and generate a workspace-scoped Bearer token (plm_*).',
             },
             {
               name: 'Register the remote MCP endpoint',
@@ -364,7 +363,7 @@ function AgentsPage() {
             <div className="agents-hero-ctas">
               <Link to="/signup" className="btn btn-primary btn-lg">
                 Connect your agent
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
               <a href="#agent-setup" className="btn btn-secondary btn-lg">
                 See MCP setup
@@ -403,9 +402,7 @@ function AgentsPage() {
               <div className="agents-pin-picker">
                 <div className="agents-picker-head">
                   <strong>kova-studio.co</strong>
-                  <AsciiBadge shape="square" size="sm" color="orange">
-                    LIVE PINS
-                  </AsciiBadge>
+                  <span className="plan-badge-refund">Live pins</span>
                 </div>
                 <div className="agents-pin-list" role="tablist" aria-label="Select a client pin">
                   {AGENT_PINS.map((pin, idx) => (
@@ -441,7 +438,6 @@ function AgentsPage() {
         {/* Problem */}
         <SectionBand className="problem-section" aria-labelledby="agents-problem-title">
           <div className="center-head">
-            <span className="section-pill">Problem</span>
             <h2 id="agents-problem-title" className="section-title">
               Your agent builds in 5 minutes. Feedback still takes days.
             </h2>
@@ -494,7 +490,7 @@ function AgentsPage() {
                     <span>Exact selector, URL, viewport, and screenshot attached.</span>
                   </div>
                   <span className="calm-check">
-                    <Check size={14} strokeWidth={2.5} />
+                    <Check size={14} />
                   </span>
                 </div>
                 <div className="calm-row calm-row-real">
@@ -504,7 +500,7 @@ function AgentsPage() {
                     <span>Reads the fix packet directly via MCP or one copy-paste.</span>
                   </div>
                   <span className="calm-check">
-                    <Check size={14} strokeWidth={2.5} />
+                    <Check size={14} />
                   </span>
                 </div>
                 <div className="calm-row calm-row-real">
@@ -514,7 +510,7 @@ function AgentsPage() {
                     <span>Client checks progress immediately — no status emails.</span>
                   </div>
                   <span className="calm-check">
-                    <Check size={14} strokeWidth={2.5} />
+                    <Check size={14} />
                   </span>
                 </div>
               </div>
@@ -526,7 +522,6 @@ function AgentsPage() {
         {/* Interactive MCP Setup & Fix Packet Explorer */}
         <SectionBand id="agent-setup" className="agents-setup-section" aria-labelledby="agents-setup-title">
           <div className="center-head">
-            <span className="section-pill">How it works</span>
             <h2 id="agents-setup-title" className="section-title">
               Connect once. Pull notes directly into your repo.
             </h2>
@@ -538,7 +533,7 @@ function AgentsPage() {
                 <span className="hero-inbox-pin">Step 1</span>
                 <h3>Add Pinloom MCP</h3>
               </div>
-              <p>Paste the snippet below with a scoped API token from Settings → Agent access.</p>
+              <p>Paste the snippet below with a scoped API token from Settings → API keys.</p>
 
               <div className="if-seg" role="tablist" aria-label="Agent config format">
                 {(Object.keys(SETUP_SNIPPETS) as Array<'claude' | 'cursor' | 'codex'>).map((key) => (
@@ -564,7 +559,7 @@ function AgentsPage() {
                   aria-label={copiedSetup ? 'Copied' : 'Copy setup snippet'}
                   title={copiedSetup ? 'Copied' : 'Copy setup snippet'}
                 >
-                  {copiedSetup ? <Check size={13} /> : <ClipboardCopy size={13} />}
+                  {copiedSetup ? <Check size={14} /> : <ClipboardCopy size={14} />}
                 </button>
                 <pre>
                   <code>{activeSnippet.code}</code>
@@ -722,7 +717,7 @@ function AgentsPage() {
                   />
                   <div className="agents-cap-content">
                     <span className="agents-cap-icon" aria-hidden="true">
-                      <Icon size={18} strokeWidth={2} />
+                      <Icon size={20} />
                     </span>
                     <h3>{cap.title}</h3>
                     <p>{cap.body}</p>
@@ -739,7 +734,6 @@ function AgentsPage() {
         <SectionBand className="faq-section" aria-labelledby="agents-faq-title">
           <div className="faq-grid">
             <div className="faq-intro">
-              <span className="section-pill">Questions</span>
               <h2 id="agents-faq-title" className="section-title">
                 Your questions, answered.
               </h2>

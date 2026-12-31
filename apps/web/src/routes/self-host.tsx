@@ -14,7 +14,6 @@ import {
 import { useState } from 'react'
 
 import { AskAiSection } from '../components/AskAiSection'
-import { AsciiBadge } from '../components/asciicn/ascii-badge'
 import { LandingContainer, SectionBand } from '../components/Container'
 import { DitherGlow } from '../components/dithercn/dither-glow'
 import { RadialGlow } from '../components/gradients/radial-glow'
@@ -76,7 +75,7 @@ pinloom restart`,
   },
   {
     name: 'Connect your AI agent (MCP + REST)',
-    text: 'Create a workspace token in Settings → Agent access. Point Claude Code, Cursor, Codex, or any MCP client at /api/mcp. The same bearer token authenticates every REST route under /api/app/*; discover everything at /agent-instructions.md, /openapi.json, and /api/agent.',
+    text: 'Create a workspace token in Settings → API keys. Point Claude Code, Cursor, Codex, or any MCP client at /api/mcp. The same bearer token authenticates every REST route under /api/app/*; discover everything at /agent-instructions.md, /openapi.json, and /api/agent.',
     code: `claude mcp add --transport http pinloom \\
   https://feedback.yourdomain.com/api/mcp \\
   --header "Authorization: Bearer plm_your_token"`,
@@ -126,7 +125,7 @@ const SELF_HOST_FAQS = [
   },
   {
     q: 'Can I use MCP and the REST API on a self-hosted instance?',
-    a: 'Yes. Create a workspace token in Settings → Agent access and pass it as Authorization: Bearer plm_* to https://your-domain/api/mcp or any /api/app/* route. Discovery files (/agent-instructions.md, /openapi.json, /api/agent, /.well-known/mcp.json) are served from your own domain.',
+    a: 'Yes. Create a workspace token in Settings → API keys and pass it as Authorization: Bearer plm_* to https://your-domain/api/mcp or any /api/app/* route. Discovery files (/agent-instructions.md, /openapi.json, /api/agent, /.well-known/mcp.json) are served from your own domain.',
   },
   {
     q: 'How do I upgrade a self-hosted deployment?',
@@ -185,7 +184,7 @@ function CopySnippet({ code, label }: { code: string; label: string }) {
           aria-label={copied ? 'Copied' : `Copy ${label}`}
           title={copied ? 'Copied' : `Copy ${label}`}
         >
-          {copied ? <Check size={13} aria-hidden="true" /> : <ClipboardCopy size={13} aria-hidden="true" />}
+          {copied ? <Check size={14} aria-hidden="true" /> : <ClipboardCopy size={14} aria-hidden="true" />}
         </button>
       </div>
       <pre>
@@ -251,12 +250,12 @@ function SelfHostPage() {
             </p>
             <div className="uc-hero-ctas">
               <a href="#wizard" className="btn btn-primary btn-lg">
-                <Terminal size={17} aria-hidden="true" />
+                <Terminal size={16} aria-hidden="true" />
                 Quick start
               </a>
               <a href={site.github} target="_blank" rel="noopener" className="btn btn-secondary btn-lg">
                 View source on GitHub
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -298,7 +297,7 @@ function SelfHostPage() {
                   />
                   <div className="agents-cap-content">
                     <span className="agents-cap-icon" aria-hidden="true">
-                      <Icon size={18} strokeWidth={2} />
+                      <Icon size={20} />
                     </span>
                     <h3>{card.title}</h3>
                     <p>{card.desc}</p>
@@ -328,9 +327,7 @@ function SelfHostPage() {
                   <div className="selfhost-step-badge-line">
                     <span className="hero-inbox-pin">Step {idx + 1}</span>
                     {idx === 0 ? (
-                      <AsciiBadge shape="square" size="sm" color="orange">
-                        RECOMMENDED
-                      </AsciiBadge>
+                      <span className="plan-badge-refund">Recommended</span>
                     ) : null}
                   </div>
                   <h3 className="uc-section-heading">{step.name}</h3>
@@ -347,14 +344,13 @@ function SelfHostPage() {
         <SectionBand className="faq-section" aria-labelledby="selfhost-faq-title">
           <div className="faq-grid">
             <div className="faq-intro">
-              <span className="section-pill">Questions</span>
               <h2 id="selfhost-faq-title" className="section-title">
                 Self-hosting FAQ.
               </h2>
               <p className="section-lede">
                 Prefer managed hosting with automatic updates, backups, and support?{' '}
                 <Link to="/" hash="pricing" className="text-link">
-                  See Pinloom Cloud Pro ($10/mo)
+                  See Pinloom Cloud Pro ($29 one-time)
                 </Link>
                 .
               </p>
@@ -401,8 +397,8 @@ function SelfHostPage() {
                 <a href={site.github} target="_blank" rel="noopener" className="btn btn-primary btn-lg">
                   Star on GitHub
                 </a>
-                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-secondary btn-lg">
-                  Use Pinloom Cloud ($10/mo)
+                <Link to="/signup" className="btn btn-secondary btn-lg">
+                  Use Pinloom Cloud ($29 one-time)
                 </Link>
               </div>
             </div>

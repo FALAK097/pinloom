@@ -144,6 +144,7 @@ type WorkspaceSummary = {
 export type MePayload = {
   isSelfHosted: boolean
   user: SessionUser
+  onboardingCompleted: boolean
   workspace: {
     id: string
     name: string
@@ -317,7 +318,7 @@ function authErrorRedirect(
   base: string,
   mode: 'login' | 'signup',
   code: string,
-  extra?: { invite?: string; plan?: 'pro'; interval?: 'monthly' | 'annual' },
+  extra?: { invite?: string; plan?: 'pro'; interval?: 'lifetime' | 'monthly' | 'annual' },
 ): string {
   const params = new URLSearchParams()
   params.set('oauth_error', code)
@@ -364,13 +365,17 @@ async function loadAuthMethods(userId: string): Promise<AuthMethods> {
 export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow, now: number = Date.now()): Promise<MePayload> {
   const plan = effectivePlan(workspace, now)
   const selfHosted = isSelfHosted()
-  const [usage, workspaces, authMethods, userRow] = await Promise.all([
+  const [usage, workspaces, authMethods, userRow, onboardingRow] = await Promise.all([
     getUsage(workspace.id, now),
     loadWorkspaceSummaries(user.id, now),
     loadAuthMethods(user.id),
     dbFirst<{ email_verified_at: number | null }>('SELECT email_verified_at FROM users WHERE id = ?', user.id).catch(
       () => null,
     ),
+    dbFirst<{ completed_at: number | null }>(
+      'SELECT completed_at FROM workspace_onboarding WHERE workspace_id = ?',
+      workspace.id,
+    ).catch(() => null),
   ])
   const lastPaymentAt = workspace.last_payment_at ?? null
   const refundEligibleUntil =
@@ -379,6 +384,7 @@ export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow,
       : null
   return {
     isSelfHosted: selfHosted,
+    onboardingCompleted: Boolean(onboardingRow?.completed_at),
     user: {
       id: user.id,
       name: user.name,
@@ -1121,7 +1127,7 @@ type OAuthStatePayload = {
   mode: 'login' | 'signup'
   invite?: string
   plan?: 'pro'
-  interval?: 'monthly' | 'annual'
+  interval?: 'lifetime' | 'monthly' | 'annual'
   createdAt: number
 }
 
@@ -1145,7 +1151,10 @@ export async function handleGoogleStart(request: Request): Promise<Response> {
   const rawPlan = url.searchParams.get('plan')?.toLowerCase() || ''
   const plan = rawPlan === 'pro' || rawPlan === 'studio' || rawPlan === 'agency' ? ('pro' as const) : undefined
   const rawInterval = url.searchParams.get('interval')
-  const interval = rawInterval === 'monthly' || rawInterval === 'annual' ? rawInterval : undefined
+  const interval =
+    rawInterval === 'lifetime' || rawInterval === 'monthly' || rawInterval === 'annual'
+      ? rawInterval
+      : undefined
 
   const clientId = env.GOOGLE_CLIENT_ID?.trim()
   const clientSecret = env.GOOGLE_CLIENT_SECRET?.trim()
@@ -1398,10 +1407,8 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
     let destination = `${base}/app`
     if (saved.invite && !inviteApplied) {
       destination = `${base}/invite/${encodeURIComponent(saved.invite)}`
-    } else if (saved.plan === 'pro' && !isPlanActive(activePlan)) {
-      destination = `${base}/app/billing?plan=pro&interval=${saved.interval ?? 'monthly'}&autostart=1`
-    } else if (isNewAccount && !inviteApplied && !isSelfHosted() && !isPlanActive(activePlan)) {
-      destination = `${base}/app/billing?welcome=1`
+    } else if (!isPlanActive(activePlan) && !isSelfHosted()) {
+      destination = `${base}/onboarding`
     }
 
     const sessionCookieHeader = serializeCookie(SESSION_COOKIE, sessionToken, {

@@ -293,5 +293,5 @@ if [ -L "$HOME/.local/bin/pinloom" ]; then
   echo "  (also symlinked at ~/.local/bin/pinloom — add ~/.local/bin to PATH to run 'pinloom')"
 fi
 echo ""
-echo "Next: open $url, sign up, and create an agent token in Settings → Agent access."
+echo "Next: open $url, sign up, and create an agent token in Settings → API keys."
 echo "Until Resend is configured, OTP codes are printed in the log: $BIN_DIR/pinloom logs"

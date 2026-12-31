@@ -3,14 +3,11 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
-  Clock,
   ExternalLink,
   Link2,
   MessageSquare,
   Pencil,
   Plus,
-  Sparkles,
   Trash2,
   TriangleAlert,
   User,
@@ -327,8 +324,6 @@ function ProjectDetailPage() {
   const { project, reviewLinks } = detail
   const tileColor = projectTileColor(project)
   const snippet = `<script src="${WIDGET_SCRIPT_BASE}" data-pinloom-key="${project.publicKey}" defer></script>`
-  const newestLink = reviewLinks.find((link) => link.id === newestLinkId) ?? null
-  const newestUrl = newestLink ? resolveLinkUrl(newestLink, origin) : ''
   const latestActive = reviewLinks.find((link) => reviewLinkState(link) === 'active') ?? null
   const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive, origin) : ''
   const openNotes = notes.filter((note) => note.status === 'OPEN')
@@ -385,14 +380,7 @@ function ProjectDetailPage() {
 
       <section className="d-setup" aria-labelledby="setup-title">
         <div className="d-setup-head">
-          <div>
-            <p className="d-eyebrow">Setup</p>
-            <h2 id="setup-title">Get Pinloom live in three steps</h2>
-          </div>
-          <span className="d-setup-time">
-            <Clock size={14} aria-hidden="true" />
-            About 2 minutes
-          </span>
+          <h2 id="setup-title">Set up this project</h2>
         </div>
 
         <ol className="d-steps">
@@ -401,10 +389,9 @@ function ProjectDetailPage() {
               1
             </span>
             <div className="d-step-body">
-              <h3>Add the script to your site</h3>
+              <h3>Add the script</h3>
               <p>
-                Paste this before the closing <code>&lt;/body&gt;</code> tag on every page you want clients
-                to review.
+                Paste this before <code>&lt;/body&gt;</code> on the pages you want reviewed.
               </p>
               <div className="d-snippet">
                 <pre>
@@ -412,10 +399,7 @@ function ProjectDetailPage() {
                 </pre>
                 <CopyButton value={snippet} label="Copy script" copiedLabel="Copied" variant="dark" size="sm" />
               </div>
-              <p className="d-step-note">
-                Site builders: add it as a custom code block in the footer. React or Next.js: put it in your
-                root layout. No other setup needed.
-              </p>
+              <p className="d-step-note">Works in any site builder or framework.</p>
             </div>
           </li>
 
@@ -425,10 +409,7 @@ function ProjectDetailPage() {
             </span>
             <div className="d-step-body">
               <h3>Create a review link</h3>
-              <p>
-                A private link for one client or one round. It opens your live site with the Pinloom pin
-                tool turned on.
-              </p>
+              <p>One private link per client or round. It opens your live site with the pin tool on.</p>
 
               <form className="d-link-form" onSubmit={handleCreateLink}>
                 <Field label="Label" htmlFor={labelId} optional hint="For you, like Homepage round 1.">
@@ -469,7 +450,7 @@ function ProjectDetailPage() {
                     tone="upgrade"
                     title="Review link limit reached"
                     action={
-                      <Link to="/app/billing" className="d-btn d-btn-primary d-btn-sm">
+                      <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
                         See plans
                         <ArrowUpRight size={14} aria-hidden="true" />
                       </Link>
@@ -480,32 +461,6 @@ function ProjectDetailPage() {
                 ) : (
                   <InlineNotice tone="error">{linkError}</InlineNotice>
                 )
-              ) : null}
-
-              {newestLink && newestUrl ? (
-                <div className="d-new-link" role="status">
-                  <div className="d-new-link-head">
-                    <span className="d-new-link-icon" aria-hidden="true">
-                      <CheckCircle2 size={17} />
-                    </span>
-                    <div>
-                      <strong>Review link ready</strong>
-                      <span>
-                        {newestLink.clientName ? `Send this to ${newestLink.clientName}.` : 'Send this to your client.'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="d-new-link-row">
-                    <code>{newestUrl}</code>
-                    <div className="d-new-link-actions">
-                      <CopyButton value={newestUrl} label="Copy link" copiedLabel="Copied" variant="dark" size="sm" />
-                      <a href={newestUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-secondary d-btn-sm">
-                        <ExternalLink size={14} aria-hidden="true" />
-                        Open
-                      </a>
-                    </div>
-                  </div>
-                </div>
               ) : null}
 
               {linkActionError ? (
@@ -541,18 +496,15 @@ function ProjectDetailPage() {
               3
             </span>
             <div className="d-step-body">
-              <h3>Share it with your client</h3>
-              <p>
-                Send the review link by email or chat. Your client opens it, clicks any element they want
-                changed, and leaves a note. No account needed.
-              </p>
+              <h3>Share the link</h3>
+              <p>Clients open it, click an element, and leave a note. No account needed.</p>
               <div className="d-step3-row">
                 {latestActiveUrl ? (
                   <CopyButton value={latestActiveUrl} label="Copy latest active link" copiedLabel="Copied" variant="secondary" size="sm" />
                 ) : (
                   <span className="d-hint">Create a review link in step 2 first.</span>
                 )}
-                <Link to="/app/integrations" className="d-textlink">
+                <Link to="/app/settings" search={{ tab: 'integrations' }} className="d-textlink">
                   Send new notes to Slack or email
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
@@ -560,16 +512,6 @@ function ProjectDetailPage() {
             </div>
           </li>
         </ol>
-
-        <div className="d-how">
-          <span className="d-how-icon" aria-hidden="true">
-            <Sparkles size={15} />
-          </span>
-          <p>
-            <strong>How it works:</strong> your client pins a note on their site, it lands in your inbox, and
-            you can reply, resolve, or copy a fix packet for your AI agent.{' '}
-          </p>
-        </div>
       </section>
 
       <section className="d-panel" aria-labelledby="project-notes-title">
@@ -719,7 +661,7 @@ function ReviewLinkRow({
             </span>
           ) : null}
           <StatusPill tone={tone} dot>
-            {state === 'active' ? 'Active' : state === 'expired' ? 'Expired' : 'Revoked'}
+            {highlighted ? 'Just created' : state === 'active' ? 'Active' : state === 'expired' ? 'Expired' : 'Revoked'}
           </StatusPill>
         </div>
         <div className="d-link-row-url">

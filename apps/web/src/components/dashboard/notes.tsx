@@ -54,7 +54,7 @@ function TypeChip({ type }: { type: string }) {
   const Icon = meta.icon
   return (
     <span className={`d-typechip d-typechip-${meta.tone}`}>
-      <Icon size={12} strokeWidth={2.4} aria-hidden="true" />
+      <Icon size={14} aria-hidden="true" />
       <span>{meta.label}</span>
     </span>
   )
@@ -115,40 +115,42 @@ export function NoteCard({
           <span className="d-note-status">
             <NoteStatusBadge status={note.status} />
           </span>
+          <time className="d-note-date-top" dateTime={String(note.createdAt ?? '')}>
+            {formatShortDate(note.createdAt, 'Just now')}
+          </time>
         </span>
 
         <span className="d-note-text">{note.text || 'No note text'}</span>
 
         <span className="d-note-meta">
           <span className="d-meta-item d-meta-selector" title={selector || undefined}>
-            <Code2 size={13} aria-hidden="true" />
+            <Code2 size={14} aria-hidden="true" />
             <code>{selector || 'No selector'}</code>
           </span>
           {showProject && note.url ? (
             <span className="d-meta-item d-meta-page d-meta-hide-sm" title={note.url}>
-              <Globe size={13} aria-hidden="true" />
+              <Globe size={14} aria-hidden="true" />
               <span>{prettyUrl(note.url)}</span>
             </span>
           ) : null}
           {viewport !== 'Unknown' ? (
             <span className="d-meta-item d-meta-hide-sm">
-              <Monitor size={13} aria-hidden="true" />
+              <Monitor size={14} aria-hidden="true" />
               <span>{viewport}</span>
             </span>
           ) : null}
           {note.screenshotUrl ? (
             <span className="d-meta-item d-meta-shot">
-              <ImageIcon size={13} aria-hidden="true" />
+              <ImageIcon size={14} aria-hidden="true" />
               <span>Screenshot</span>
             </span>
           ) : null}
-          <span className="d-meta-item">
-            <MessageCircle size={13} aria-hidden="true" />
-            <span>{replies === 0 ? 'No replies' : `${replies} ${replies === 1 ? 'reply' : 'replies'}`}</span>
-          </span>
-          <span className="d-meta-item d-meta-date">
-            <time dateTime={String(note.createdAt ?? '')}>{formatShortDate(note.createdAt, 'Just now')}</time>
-          </span>
+          {replies > 0 ? (
+            <span className="d-meta-item">
+              <MessageCircle size={14} aria-hidden="true" />
+              <span>{`${replies} ${replies === 1 ? 'reply' : 'replies'}`}</span>
+            </span>
+          ) : null}
         </span>
       </button>
     </li>
@@ -376,10 +378,7 @@ export function NoteDetail({
 
           {note.targetHtml || note.userAgent || note.selectorQuality ? (
             <details className="d-details">
-              <summary>
-                <span>Element HTML and browser details</span>
-                <span className="d-details-hint">Open</span>
-              </summary>
+              <summary>Element HTML and browser details</summary>
               <div className="d-details-body">
                 {note.selectorQuality ? (
                   <p className="d-details-note">
@@ -483,19 +482,19 @@ export function NoteDetail({
       <footer className="d-detail-foot">
         <button
           type="button"
-          className="d-btn d-btn-secondary d-btn-sm"
+          className={cx('d-btn d-btn-sm', resolved ? 'd-btn-secondary' : 'd-btn-primary')}
           onClick={toggleStatus}
           disabled={statusBusy}
         >
-          {statusBusy ? <Spinner size={14} /> : resolved ? <RotateCcw size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+          {statusBusy ? <Spinner size={14} /> : resolved ? <RotateCcw size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />}
           <span>{resolved ? 'Reopen note' : 'Mark resolved'}</span>
         </button>
         <button
           type="button"
-          className={cx('d-btn d-btn-dark d-btn-sm', copyState === 'copied' && 'is-copied')}
+          className={cx('d-btn d-btn-secondary d-btn-sm', copyState === 'copied' && 'is-copied')}
           onClick={copyPacket}
         >
-          {copyState === 'copied' ? <Check size={15} aria-hidden="true" /> : <ClipboardCopy size={15} aria-hidden="true" />}
+          {copyState === 'copied' ? <Check size={16} aria-hidden="true" /> : <ClipboardCopy size={16} aria-hidden="true" />}
           <span>{copyState === 'copied' ? 'Fix packet copied' : copyState === 'error' ? 'Copy failed. Try again' : 'Copy fix packet'}</span>
         </button>
       </footer>

@@ -15,6 +15,7 @@ import {
   errorMessage,
   getMe,
   login,
+  normalizePlan,
   oauthErrorMessage,
   requestLoginOtp,
   resendOtp,
@@ -23,18 +24,12 @@ import {
 import { buildHead } from '../lib/seo'
 
 type AuthSearch = {
-  plan?: 'pro'
-  interval?: 'monthly' | 'annual'
   invite?: string
   email?: string
   oauth_error?: string
 }
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
-  const requestedPlan = typeof search.plan === 'string' ? search.plan.toLowerCase() : ''
-  const plan =
-    requestedPlan === 'pro' || requestedPlan === 'studio' || requestedPlan === 'agency' ? ('pro' as const) : undefined
-  const interval = search.interval === 'monthly' || search.interval === 'annual' ? search.interval : undefined
   const invite =
     typeof search.invite === 'string' && search.invite.trim() && search.invite.trim().length <= 200
       ? search.invite.trim()
@@ -47,7 +42,7 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
     typeof search.oauth_error === 'string' && search.oauth_error.trim() && search.oauth_error.trim().length <= 60
       ? search.oauth_error.trim()
       : undefined
-  return { plan, interval, invite, email, oauth_error }
+  return { invite, email, oauth_error }
 }
 
 export const Route = createFileRoute('/login')({
@@ -92,7 +87,15 @@ function LoginPage() {
         if (search.invite) {
           navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
         } else {
-          navigate({ to: '/app', replace: true })
+          const plan = normalizePlan(me.workspace.plan)
+          const active = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
+          if (active) {
+            navigate({ to: '/app', replace: true })
+          } else if (!me.onboardingCompleted) {
+            navigate({ to: '/onboarding', replace: true })
+          } else {
+            navigate({ to: '/app/settings', search: { tab: 'billing' }, replace: true })
+          }
         }
       })
       .catch(() => {})
@@ -206,13 +209,19 @@ function LoginPage() {
     setFormError(null)
     setSubmitting(true)
     try {
-      await verifyOtp({
+      const result = await verifyOtp({
         email: email.trim(),
         code: otpCode,
         purpose: otpStep,
         ...(inviteToken ? { inviteToken } : {}),
       })
-      finishSignIn()
+      if (inviteToken) {
+        navigate({ to: '/invite/$token', params: { token: inviteToken }, replace: true })
+      } else if (otpStep === 'signup_verify' && !result.isSelfHosted) {
+        navigate({ to: '/onboarding', replace: true })
+      } else {
+        finishSignIn()
+      }
     } catch (error) {
       setFormError(errorMessage(error, 'Invalid or expired code. Try again.'))
     } finally {
@@ -233,8 +242,6 @@ function LoginPage() {
   }
 
   const switchSearch = {
-    ...(search.plan ? { plan: search.plan } : {}),
-    ...(search.interval ? { interval: search.interval } : {}),
     ...(inviteToken ? { invite: inviteToken } : {}),
     ...(search.email ? { email: search.email } : {}),
   }
@@ -292,7 +299,7 @@ function LoginPage() {
 
           <button type="submit" className="d-btn d-btn-primary auth-submit" disabled={submitting}>
             <span>{submitting ? 'Verifying...' : 'Verify & sign in'}</span>
-            {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
+            {!submitting ? <ArrowRight size={16} aria-hidden="true" /> : null}
           </button>
 
           <div className="auth-otp-meta">
@@ -330,13 +337,7 @@ function LoginPage() {
           </div>
         ) : null}
 
-        <GoogleAuthButton
-          mode="login"
-          invite={inviteToken}
-          plan={search.plan}
-          interval={search.interval}
-          disabled={submitting}
-        />
+        <GoogleAuthButton mode="login" invite={inviteToken} disabled={submitting} />
         <AuthDivider label="or sign in with email" />
 
         <div className="auth-mode-tabs" role="tablist" aria-label="Sign-in method">
@@ -437,7 +438,7 @@ function LoginPage() {
               aria-busy={submitting || undefined}
             >
               <span>{submitting ? 'Signing in...' : 'Sign in'}</span>
-              {!submitting ? <ArrowRight size={17} aria-hidden="true" /> : null}
+              {!submitting ? <ArrowRight size={16} aria-hidden="true" /> : null}
             </button>
           </form>
         ) : (

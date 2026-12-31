@@ -52,6 +52,7 @@ describe('Branded platform email templates', () => {
     expect(email.html).toContain('#E54D2E')
     expect(email.html).toContain('pinloom')
     expect(email.html).toContain('Morrowood Studio')
+    expect(email.html).not.toMatch(/border(?:-(?:top|right|bottom|left))?:\s*\d/)
   })
 
   it('escapes HTML in user-provided strings to prevent XSS', () => {
@@ -76,8 +77,13 @@ describe('Branded platform email templates', () => {
   it('mentions the 7-day refund policy in welcome & subscription emails', () => {
     const welcome = welcomeEmail({ name: 'M', workspaceName: 'Studio', appUrl: APP_URL, isSelfHosted: false, hasActivePlan: false })
     const sub = subscriptionActiveEmail({ name: 'M', workspaceName: 'Studio', interval: 'monthly', isRenewal: false, appUrl: APP_URL })
+    const lifetime = subscriptionActiveEmail({ name: 'M', workspaceName: 'Studio', interval: 'lifetime', isRenewal: false, appUrl: APP_URL })
     expect(welcome.text.toLowerCase()).toContain('7-day')
     expect(sub.text.toLowerCase()).toContain('7-day')
     expect(sub.html).toContain('/refund-policy')
+    expect(lifetime.text).toContain('$29 one-time')
+    expect(lifetime.text.toLowerCase()).toContain('7-day')
+    expect(lifetime.html).toContain('$29 one-time')
+    expect(lifetime.html).toContain('/refund-policy')
   })
 })

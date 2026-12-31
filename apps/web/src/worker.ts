@@ -1,6 +1,7 @@
 import handler from '@tanstack/react-start/server-entry'
 
 import type { AppEnv } from './server/env.server'
+import { processDropoffEmails } from './server/dropoff.server'
 import { processOnboardingEmails } from './server/onboarding.server'
 
 export default {
@@ -9,6 +10,11 @@ export default {
     return handler.fetch(request)
   },
   async scheduled(_controller: ScheduledController, workerEnv: AppEnv, ctx: ExecutionContext) {
-    ctx.waitUntil(processOnboardingEmails(workerEnv))
+    ctx.waitUntil(
+      Promise.allSettled([
+        processOnboardingEmails(workerEnv),
+        processDropoffEmails(workerEnv),
+      ]),
+    )
   },
 }

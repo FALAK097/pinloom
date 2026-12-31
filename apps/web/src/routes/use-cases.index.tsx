@@ -23,7 +23,7 @@ const INDEX_DESCRIPTION =
 const highlights = [
   '15.2 KB Shadow DOM widget',
   'Zero client logins required',
-  '$10/mo Cloud · 7-day refund',
+  '$29 one-time Cloud · 7-day refund',
   'MIT open source · $0 self-hosted',
 ] as const
 
@@ -86,7 +86,7 @@ function UseCasesIndexPage() {
           <div className="uc-highlights" aria-label="Pinloom highlights">
             {highlights.map((item) => (
               <span key={item} className="uc-highlight-pill">
-                <Check size={13} strokeWidth={2.6} aria-hidden="true" />
+                <Check size={14} aria-hidden="true" />
                 {item}
               </span>
             ))}
@@ -204,9 +204,9 @@ function UseCasesIndexPage() {
                 Start collecting pinned client feedback in under two minutes.
               </h2>
               <div className="final-cta-actions">
-                <Link to="/signup" search={{ plan: 'pro', interval: 'annual' }} className="btn btn-primary btn-lg">
+                <Link to="/signup" className="btn btn-primary btn-lg">
                   Get started
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
                 <Link to="/self-host" className="btn btn-secondary btn-lg">
                   Self-host free (MIT)

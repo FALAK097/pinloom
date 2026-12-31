@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { hasBearerAuth } from './agent-auth.server'
+import { recordAuditEvent } from './audit.server'
 import { emailSchema, getSession, requireSession, type SessionContext } from './auth.server'
 import { randomId, randomToken } from './crypto.server'
 import { dbAll, dbFirst, dbRun, type WorkspaceRow } from './db.server'
@@ -211,7 +212,7 @@ const createInviteSchema = z.object({
 export async function createInvite(request: Request): Promise<Response> {
   return withTeam(request, async ({ session, workspace, plan, canManage, now }) => {
     if (!isPlanActive(plan)) {
-      throw planLimit('Team members and a shared inbox are included in Pro ($10/mo or $70/yr). Activate Pro or self-host for free under MIT.')
+      throw planLimit('Team members and a shared inbox are included in Pro ($29 one-time). Activate Pro or self-host for free under MIT.')
     }
     requireManager({ canManage })
 
@@ -289,6 +290,17 @@ export async function createInvite(request: Request): Promise<Response> {
       emailSent = false
     }
 
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: session.user.id, name: session.user.name, email: session.user.email },
+      action: 'team.invited',
+      targetType: 'invite',
+      targetId: inviteId,
+      summary: `Invited ${email} as ${role === 'ADMIN' ? 'admin' : 'member'}`,
+      metadata: { email, role },
+      createdAt: now,
+    })
+
     return jsonResponse(
       {
         invite: {
@@ -308,7 +320,7 @@ export async function createInvite(request: Request): Promise<Response> {
 }
 
 export async function revokeInvite(request: Request, inviteId: string): Promise<Response> {
-  return withTeam(request, async ({ workspace, canManage, now }) => {
+  return withTeam(request, async ({ session, workspace, canManage, now }) => {
     requireManager({ canManage })
     const row = await dbFirst<InviteRow>(
       'SELECT * FROM workspace_invites WHERE id = ? AND workspace_id = ?',
@@ -322,6 +334,15 @@ export async function revokeInvite(request: Request, inviteId: string): Promise<
     if (row.revoked_at === null) {
       await dbRun('UPDATE workspace_invites SET revoked_at = ? WHERE id = ? AND workspace_id = ?', now, inviteId, workspace.id)
       row.revoked_at = now
+      await recordAuditEvent({
+        workspaceId: workspace.id,
+        actor: { id: session.user.id, name: session.user.name, email: session.user.email },
+        action: 'team.invite_revoked',
+        targetType: 'invite',
+        targetId: inviteId,
+        summary: `Revoked the invite for ${row.email}`,
+        createdAt: now,
+      })
     }
     return jsonResponse({ ok: true, invite: toTeamInvite(row, now, false) })
   })
@@ -332,7 +353,7 @@ const changeRoleSchema = z.object({
 })
 
 export async function changeMemberRole(request: Request, memberId: string): Promise<Response> {
-  return withTeam(request, async ({ session, workspace, canManage }) => {
+  return withTeam(request, async ({ session, workspace, canManage, now }) => {
     requireManager({ canManage })
     const body = parseWith(changeRoleSchema, await readJson(request, 8 * 1024))
     const target = await loadMember(workspace.id, memberId)
@@ -349,13 +370,23 @@ export async function changeMemberRole(request: Request, memberId: string): Prom
         memberId,
       )
       target.role = nextRole
+      await recordAuditEvent({
+        workspaceId: workspace.id,
+        actor: { id: session.user.id, name: session.user.name, email: session.user.email },
+        action: 'team.role_changed',
+        targetType: 'member',
+        targetId: memberId,
+        summary: `Changed ${target.name} to ${nextRole === 'ADMIN' ? 'admin' : 'member'}`,
+        metadata: { email: target.email, role: nextRole },
+        createdAt: now,
+      })
     }
     return jsonResponse({ member: toTeamMember(target, session.user.id) })
   })
 }
 
 export async function removeMember(request: Request, memberId: string): Promise<Response> {
-  return withTeam(request, async ({ workspace, canManage }) => {
+  return withTeam(request, async ({ session, workspace, canManage, now }) => {
     requireManager({ canManage })
     const target = await loadMember(workspace.id, memberId)
     if (!target) throw new HttpError(404, 'not_found', 'Team member not found.')
@@ -369,6 +400,16 @@ export async function removeMember(request: Request, memberId: string): Promise<
         workspace.id,
       ),
     ])
+    await recordAuditEvent({
+      workspaceId: workspace.id,
+      actor: { id: session.user.id, name: session.user.name, email: session.user.email },
+      action: 'team.member_removed',
+      targetType: 'member',
+      targetId: memberId,
+      summary: `Removed ${target.name} from the workspace`,
+      metadata: { email: target.email },
+      createdAt: now,
+    })
 
     try {
       const content = memberRemovedEmail({

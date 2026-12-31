@@ -4,7 +4,7 @@ export const site = {
   url: 'https://pinloom.morrowoodstudio.dev',
   title: 'Pinloom — Visual Website Feedback Tool for Studios & AI Agents',
   description:
-    'Open-source visual website feedback tool for web studios. Cloud Pro ($10/mo, 7-day refund) or free MIT self-hosting. Zero client logins; MCP-ready.',
+    'Open-source visual website feedback tool for web studios. Cloud Pro ($29 one-time, 7-day refund) or free MIT self-hosting. Zero client logins; MCP-ready.',
   shortDescription: 'Client feedback, pinned to the exact spot.',
   ogImage: 'https://pinloom.morrowoodstudio.dev/og.png?v=2',
   ogImageAlt:
@@ -24,6 +24,7 @@ export const STUDIO_AVATAR_COLORS = ['#E54D2E', '#F59E0B', '#12A150', '#0EA5E9',
 export const navLinks = [
   { label: 'Live demo', href: '/#demo' },
   { label: 'How it works', href: '/#how-it-works' },
+  { label: 'AI agents', href: '/agents' },
   { label: 'Self-host', href: '/self-host' },
   { label: 'Pricing', href: '/#pricing' },
 ] as const
