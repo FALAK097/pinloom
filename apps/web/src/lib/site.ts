@@ -16,7 +16,6 @@ export const site = {
     feedback: 'https://pinloom.userjot.com/feedback',
     roadmap: 'https://pinloom.userjot.com/roadmap',
     changelog: 'https://pinloom.userjot.com/updates',
-    help: 'https://pinloom.userjot.com/help',
   },
   studio: 'https://morrowoodstudio.dev',
   studioName: 'Morrowood Studio',

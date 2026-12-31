@@ -55,7 +55,6 @@ No Docker or git clone required. Installs natively into `~/.pinloom`; data persi
 - [Feedback Board](https://pinloom.userjot.com/feedback): Public feature requests, bug reports, and upvoting.
 - [Roadmap](https://pinloom.userjot.com/roadmap): Planned and completed features.
 - [Changelog](https://pinloom.userjot.com/updates): Product updates and releases (RSS: https://pinloom.userjot.com/updates/feed.xml).
-- [Help Center](https://pinloom.userjot.com/help): Guides for setup, review rounds, fix packets, agents, and billing.
 
 ## Legal & Source
 

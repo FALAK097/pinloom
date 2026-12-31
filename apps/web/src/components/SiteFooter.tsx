@@ -139,17 +139,6 @@ export function SiteFooter() {
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </a>
               </li>
-              <li>
-                <a
-                  href={site.community.help}
-                  target="_blank"
-                  rel="noopener"
-                  className="footer-ext-link"
-                >
-                  Help center
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-              </li>
             </ul>
           </div>
 

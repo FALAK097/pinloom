@@ -20,7 +20,6 @@ Pinloom is an open-source visual client feedback tool for web studios. One 15.2 
 - Public Feedback Board: https://pinloom.userjot.com/feedback
 - Public Roadmap: https://pinloom.userjot.com/roadmap
 - Changelog: https://pinloom.userjot.com/updates
-- Help Center: https://pinloom.userjot.com/help
 
 ---
 
@@ -357,4 +356,3 @@ Yes. Agentation helps developers annotate localhost apps during active coding; P
 - Feedback board (feature requests and bug reports): https://pinloom.userjot.com/feedback
 - Public roadmap: https://pinloom.userjot.com/roadmap
 - Changelog and release notes: https://pinloom.userjot.com/updates (RSS: https://pinloom.userjot.com/updates/feed.xml)
-- Help center: https://pinloom.userjot.com/help
