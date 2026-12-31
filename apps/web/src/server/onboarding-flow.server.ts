@@ -98,10 +98,6 @@ export async function saveOnboarding(request: Request): Promise<Response> {
     const channels = body.channels ?? parseJson<string[]>(existing?.channels_json, [])
     const completing = body.completed === true
 
-    if (completing && (!role || !focus || !teamSize || channels.length === 0)) {
-      throw new HttpError(400, 'incomplete_onboarding', 'Answer all onboarding questions before continuing.')
-    }
-
     const workspaceRole = (session.role || 'MEMBER').toUpperCase()
     const canRenameWorkspace = workspaceRole === 'OWNER' || workspaceRole === 'ADMIN'
     let workspaceName = session.workspace.name

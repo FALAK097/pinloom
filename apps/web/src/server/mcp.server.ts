@@ -788,6 +788,7 @@ function projectSummaryPayload(row: ProjectSummaryRow) {
     allowedOrigins: parseJson<string[]>(row.allowed_origins, []),
     badgeVisible: Boolean(row.badge_visible),
     brandColor: row.brand_color ?? null,
+    isSample: Boolean(row.is_sample),
     createdAt: row.created_at,
     openNotes: Number(row.open_notes ?? 0),
     totalNotes: Number(row.total_notes ?? 0),

@@ -47,7 +47,6 @@ export const Route = createFileRoute('/app')({
 function AppLayout() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const href = useRouterState({ select: (state) => state.location.href })
   const [me, setMe] = useState<Me | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [error, setError] = useState<string | null>(null)
@@ -92,19 +91,10 @@ function AppLayout() {
 
   useEffect(() => {
     if (status !== 'ready' || !me) return
-    const plan = normalizePlan(me.workspace.plan)
-    const hasAccess = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
-    if (hasAccess) return
     if (!me.onboardingCompleted) {
       navigate({ to: '/onboarding', replace: true })
-      return
     }
-    const tab = new URL(href, 'https://local').searchParams.get('tab')
-    const onBilling = pathname === '/app/settings' && tab === 'billing'
-    if (!onBilling) {
-      navigate({ to: '/app/settings', search: { tab: 'billing' }, replace: true })
-    }
-  }, [status, me, pathname, href, navigate])
+  }, [status, me, navigate])
 
   if (status === 'error') {
     return (
@@ -119,18 +109,8 @@ function AppLayout() {
     return <DashboardBoot />
   }
 
-  const plan = normalizePlan(me.workspace.plan)
-  const hasAccess = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
-  const needsOnboarding = !hasAccess && !me.onboardingCompleted
-  const searchTab = new URL(href, 'https://local').searchParams.get('tab')
-  const onBilling = pathname === '/app/settings' && searchTab === 'billing'
-
-  if (needsOnboarding) {
-    return <DashboardBoot label="Finishing setup..." />
-  }
-
-  if (!hasAccess && !onBilling) {
-    return <DashboardBoot label="Opening billing..." />
+  if (!me.onboardingCompleted) {
+    return <DashboardBoot label="Opening setup..." />
   }
 
   const isInbox = pathname === '/app' || pathname === '/app/'
@@ -326,8 +306,11 @@ function InboxPage() {
             <Sparkles size={16} />
           </span>
           <div className="d-upgrade-text">
-            <strong>Activate Pinloom Pro to start collecting client feedback.</strong>
-            <span>$19 one-time with a 7-day full refund policy — or self-host for free under MIT.</span>
+            <strong>Preview mode: try Pinloom before you pay.</strong>
+            <span>
+              Test the sample or one site, then pay $19 once when you send a real review link. 7-day refund
+              policy — or self-host for free under MIT.
+            </span>
           </div>
           <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
             Activate Pro

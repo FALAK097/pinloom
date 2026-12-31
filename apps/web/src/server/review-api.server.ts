@@ -115,6 +115,7 @@ type ReviewLookupRow = {
   project_brand_color: string | null
   project_badge_visible: number
   project_archived_at: number | null
+  project_is_sample: number
   w_id: string
   w_name: string
   w_slug: string | null
@@ -141,6 +142,7 @@ type ReviewContext = {
   brandColor: string
   badgeVisible: boolean
   screenshots: boolean
+  isSample: boolean
   siteUrl: string
   targetUrl: string | null
 }
@@ -200,6 +202,7 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
        p.brand_color AS project_brand_color,
        p.badge_visible AS project_badge_visible,
        p.archived_at AS project_archived_at,
+       p.is_sample AS project_is_sample,
        w.id AS w_id,
        w.name AS w_name,
        w.slug AS w_slug,
@@ -260,6 +263,7 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
     brandColor,
     badgeVisible,
     screenshots: limits.screenshots,
+    isSample: Boolean(row.project_is_sample),
     siteUrl: row.project_site_url,
     targetUrl: row.link_target_url,
   }
@@ -438,9 +442,22 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
     const plan = effectivePlan(review.workspace, now)
     const limits = limitsForPlan(plan)
     if (!limits.active) {
-      return reviewError(402, 'subscription_required', SUBSCRIPTION_REQUIRED_MESSAGE)
+      if (!review.isSample) {
+        return reviewError(402, 'subscription_required', SUBSCRIPTION_REQUIRED_MESSAGE)
+      }
+      const sampleCount = await dbFirst<{ count: number }>(
+        'SELECT COUNT(*) AS count FROM notes WHERE project_id = ?',
+        review.projectId,
+      )
+      if (Number(sampleCount?.count ?? 0) + body.notes.length > 50) {
+        return reviewError(
+          402,
+          'plan_limit',
+          'The sample project has reached its preview note limit. Activate Pinloom Pro to start a real review.',
+        )
+      }
     }
-    if (limits.notesPerMonth !== null) {
+    if (limits.active && limits.notesPerMonth !== null) {
       const usage = await getUsage(review.workspace.id, now)
       if (usage.notesThisMonth + body.notes.length > limits.notesPerMonth) {
         return reviewError(

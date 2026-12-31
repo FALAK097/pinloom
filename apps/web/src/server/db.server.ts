@@ -41,6 +41,7 @@ export type ProjectRow = {
   public_key: string
   badge_visible: number
   brand_color: string | null
+  is_sample: number
   created_at: number
   archived_at: number | null
 }

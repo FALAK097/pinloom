@@ -43,6 +43,7 @@ import { Route as ApiAppIntegrationsRouteImport } from './routes/api/app/integra
 import { Route as ApiAppNotesRouteImport } from './routes/api/app/notes'
 import { Route as ApiAppProfileRouteImport } from './routes/api/app/profile'
 import { Route as ApiAppProjectsRouteImport } from './routes/api/app/projects'
+import { Route as ApiAppSampleRouteImport } from './routes/api/app/sample'
 import { Route as ApiAppScreenshotsRouteImport } from './routes/api/app/screenshots'
 import { Route as ApiAppTeamRouteImport } from './routes/api/app/team'
 import { Route as ApiAppTokensRouteImport } from './routes/api/app/tokens'
@@ -82,6 +83,7 @@ import { Route as ApiV1ReviewNotesRouteImport } from './routes/api/v1/review.not
 import { Route as ApiV1ReviewScreenshotRouteImport } from './routes/api/v1/review.screenshot'
 import { Route as ApiAppIntegrationsIdTestRouteImport } from './routes/api/app/integrations.$id.test'
 import { Route as ApiAppNotesIdMessagesRouteImport } from './routes/api/app/notes.$id.messages'
+import { Route as ApiAppProjectsIdCheckInstallRouteImport } from './routes/api/app/projects.$id.check-install'
 import { Route as ApiAppProjectsIdReviewLinksRouteImport } from './routes/api/app/projects.$id.review-links'
 import { Route as ApiAppTeamInvitesIdRouteImport } from './routes/api/app/team.invites.$id'
 import { Route as ApiAppTeamMembersIdRouteImport } from './routes/api/app/team.members.$id'
@@ -254,6 +256,11 @@ const ApiAppProfileRoute = ApiAppProfileRouteImport.update({
 const ApiAppProjectsRoute = ApiAppProjectsRouteImport.update({
   id: '/api/app/projects',
   path: '/api/app/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppSampleRoute = ApiAppSampleRouteImport.update({
+  id: '/api/app/sample',
+  path: '/api/app/sample',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAppScreenshotsRoute = ApiAppScreenshotsRouteImport.update({
@@ -453,6 +460,12 @@ const ApiAppNotesIdMessagesRoute = ApiAppNotesIdMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => ApiAppNotesIdRoute,
 } as any)
+const ApiAppProjectsIdCheckInstallRoute =
+  ApiAppProjectsIdCheckInstallRouteImport.update({
+    id: '/check-install',
+    path: '/check-install',
+    getParentRoute: () => ApiAppProjectsIdRoute,
+  } as any)
 const ApiAppProjectsIdReviewLinksRoute =
   ApiAppProjectsIdReviewLinksRouteImport.update({
     id: '/review-links',
@@ -505,6 +518,7 @@ export interface FileRoutesByFullPath {
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/profile': typeof ApiAppProfileRoute
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
+  '/api/app/sample': typeof ApiAppSampleRoute
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
@@ -544,6 +558,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
+  '/api/app/projects/$id/check-install': typeof ApiAppProjectsIdCheckInstallRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
@@ -583,6 +598,7 @@ export interface FileRoutesByTo {
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/profile': typeof ApiAppProfileRoute
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
+  '/api/app/sample': typeof ApiAppSampleRoute
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
@@ -622,6 +638,7 @@ export interface FileRoutesByTo {
   '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
+  '/api/app/projects/$id/check-install': typeof ApiAppProjectsIdCheckInstallRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
@@ -662,6 +679,7 @@ export interface FileRoutesById {
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/profile': typeof ApiAppProfileRoute
   '/api/app/projects': typeof ApiAppProjectsRouteWithChildren
+  '/api/app/sample': typeof ApiAppSampleRoute
   '/api/app/screenshots': typeof ApiAppScreenshotsRoute
   '/api/app/team': typeof ApiAppTeamRouteWithChildren
   '/api/app/tokens': typeof ApiAppTokensRouteWithChildren
@@ -701,6 +719,7 @@ export interface FileRoutesById {
   '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
+  '/api/app/projects/$id/check-install': typeof ApiAppProjectsIdCheckInstallRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
@@ -742,6 +761,7 @@ export interface FileRouteTypes {
     | '/api/app/notes'
     | '/api/app/profile'
     | '/api/app/projects'
+    | '/api/app/sample'
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
@@ -781,6 +801,7 @@ export interface FileRouteTypes {
     | '/api/v1/review/screenshot'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
+    | '/api/app/projects/$id/check-install'
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
@@ -820,6 +841,7 @@ export interface FileRouteTypes {
     | '/api/app/notes'
     | '/api/app/profile'
     | '/api/app/projects'
+    | '/api/app/sample'
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
@@ -859,6 +881,7 @@ export interface FileRouteTypes {
     | '/api/v1/review/screenshot'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
+    | '/api/app/projects/$id/check-install'
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
@@ -898,6 +921,7 @@ export interface FileRouteTypes {
     | '/api/app/notes'
     | '/api/app/profile'
     | '/api/app/projects'
+    | '/api/app/sample'
     | '/api/app/screenshots'
     | '/api/app/team'
     | '/api/app/tokens'
@@ -937,6 +961,7 @@ export interface FileRouteTypes {
     | '/api/v1/review/screenshot'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
+    | '/api/app/projects/$id/check-install'
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
@@ -972,6 +997,7 @@ export interface RootRouteChildren {
   ApiAppNotesRoute: typeof ApiAppNotesRouteWithChildren
   ApiAppProfileRoute: typeof ApiAppProfileRoute
   ApiAppProjectsRoute: typeof ApiAppProjectsRouteWithChildren
+  ApiAppSampleRoute: typeof ApiAppSampleRoute
   ApiAppScreenshotsRoute: typeof ApiAppScreenshotsRoute
   ApiAppTeamRoute: typeof ApiAppTeamRouteWithChildren
   ApiAppTokensRoute: typeof ApiAppTokensRouteWithChildren
@@ -1238,6 +1264,13 @@ declare module '@tanstack/react-router' {
       path: '/api/app/projects'
       fullPath: '/api/app/projects'
       preLoaderRoute: typeof ApiAppProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/sample': {
+      id: '/api/app/sample'
+      path: '/api/app/sample'
+      fullPath: '/api/app/sample'
+      preLoaderRoute: typeof ApiAppSampleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/app/screenshots': {
@@ -1513,6 +1546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppNotesIdMessagesRouteImport
       parentRoute: typeof ApiAppNotesIdRoute
     }
+    '/api/app/projects/$id/check-install': {
+      id: '/api/app/projects/$id/check-install'
+      path: '/check-install'
+      fullPath: '/api/app/projects/$id/check-install'
+      preLoaderRoute: typeof ApiAppProjectsIdCheckInstallRouteImport
+      parentRoute: typeof ApiAppProjectsIdRoute
+    }
     '/api/app/projects/$id/review-links': {
       id: '/api/app/projects/$id/review-links'
       path: '/review-links'
@@ -1626,10 +1666,12 @@ const ApiAppNotesRouteWithChildren = ApiAppNotesRoute._addFileChildren(
 )
 
 interface ApiAppProjectsIdRouteChildren {
+  ApiAppProjectsIdCheckInstallRoute: typeof ApiAppProjectsIdCheckInstallRoute
   ApiAppProjectsIdReviewLinksRoute: typeof ApiAppProjectsIdReviewLinksRoute
 }
 
 const ApiAppProjectsIdRouteChildren: ApiAppProjectsIdRouteChildren = {
+  ApiAppProjectsIdCheckInstallRoute: ApiAppProjectsIdCheckInstallRoute,
   ApiAppProjectsIdReviewLinksRoute: ApiAppProjectsIdReviewLinksRoute,
 }
 
@@ -1744,6 +1786,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAppNotesRoute: ApiAppNotesRouteWithChildren,
   ApiAppProfileRoute: ApiAppProfileRoute,
   ApiAppProjectsRoute: ApiAppProjectsRouteWithChildren,
+  ApiAppSampleRoute: ApiAppSampleRoute,
   ApiAppScreenshotsRoute: ApiAppScreenshotsRoute,
   ApiAppTeamRoute: ApiAppTeamRouteWithChildren,
   ApiAppTokensRoute: ApiAppTokensRouteWithChildren,

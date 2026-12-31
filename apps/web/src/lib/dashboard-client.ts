@@ -47,10 +47,25 @@ export type ProjectSummary = {
   publicKey: string
   badgeVisible: boolean
   brandColor: string | null
+  isSample: boolean
   createdAt: Timestamp
   openNotes: number
   totalNotes: number
   reviewLinksCount: number
+}
+
+export type InstallCheck = {
+  ok: boolean
+  code: string
+  platform: string
+  checkedUrl: string
+  httpStatus: number | null
+  hasScript: boolean
+  hasKey: boolean
+  keyMatches: boolean
+  cspWarning: boolean
+  message: string
+  nextSteps: string[]
 }
 
 export type ReviewLink = {
@@ -294,6 +309,7 @@ function normalizeProject(raw: Partial<ProjectSummary> | null | undefined): Proj
     publicKey: asString(raw?.publicKey),
     badgeVisible: raw?.badgeVisible !== false,
     brandColor: typeof raw?.brandColor === 'string' && raw.brandColor ? raw.brandColor : null,
+    isSample: raw?.isSample === true,
     createdAt: raw?.createdAt ?? null,
     openNotes: asNumber(raw?.openNotes),
     totalNotes: asNumber(raw?.totalNotes),
@@ -594,6 +610,38 @@ export async function listProjects(): Promise<ProjectSummary[]> {
 export async function createProject(input: { name: string; siteUrl: string }): Promise<ProjectSummary> {
   const data = await apiRequest<unknown>('/api/app/projects', { method: 'POST', body: input })
   return normalizeProject(unwrap<Partial<ProjectSummary>>(data, 'project'))
+}
+
+export async function claimSampleProject(): Promise<{ project: ProjectSummary; reviewLinks: ReviewLink[] }> {
+  const data = await apiRequest<{ project?: Partial<ProjectSummary>; reviewLinks?: Partial<ReviewLink>[] }>(
+    '/api/app/sample',
+    { method: 'POST' },
+  )
+  return {
+    project: normalizeProject(data?.project),
+    reviewLinks: Array.isArray(data?.reviewLinks) ? data.reviewLinks.map(normalizeReviewLink) : [],
+  }
+}
+
+export async function checkProjectInstall(id: string): Promise<InstallCheck> {
+  const data = await apiRequest<{ check?: Partial<InstallCheck> }>(
+    `/api/app/projects/${encodeURIComponent(id)}/check-install`,
+    { method: 'POST' },
+  )
+  const raw = data?.check ?? {}
+  return {
+    ok: raw.ok === true,
+    code: asString(raw.code, 'script_missing'),
+    platform: asString(raw.platform, 'custom'),
+    checkedUrl: asString(raw.checkedUrl),
+    httpStatus: asNullableNumber(raw.httpStatus),
+    hasScript: raw.hasScript === true,
+    hasKey: raw.hasKey === true,
+    keyMatches: raw.keyMatches === true,
+    cspWarning: raw.cspWarning === true,
+    message: asString(raw.message, 'Could not check installation.'),
+    nextSteps: Array.isArray(raw.nextSteps) ? raw.nextSteps.filter((step): step is string => typeof step === 'string') : [],
+  }
 }
 
 export async function getProject(id: string): Promise<ProjectDetail> {
