@@ -17,6 +17,8 @@ import { HOME_FAQS } from '../lib/faqs'
 import { site, STUDIO_AVATAR_COLORS } from '../lib/site'
 import { LogoMark } from './Brand'
 import { SectionBand } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
+import { RadialGlow } from './gradients/radial-glow'
 import { InteractiveFeatures } from './InteractiveFeatures'
 import { integrations } from '../lib/integrations'
 import { ShowcaseSiteMockups } from './ProductMockups'
@@ -117,6 +119,14 @@ export function ProblemSection() {
       <div className="problem-grid">
         <div className="problem-col">
           <div className="problem-visual problem-visual-chaos" aria-hidden="true">
+            <DitherGlow
+              className="effect-layer"
+              position="bottom-right"
+              palette={['#FAF7F5', '#FDE7DF', '#E54D2E']}
+              intensity={0.28}
+              radius={0.62}
+              speed={0.14}
+            />
             <span className="problem-tag">Before</span>
             <div className="chaos-stack">
               <div className="chaos-pill chaos-pill-light">
@@ -414,6 +424,14 @@ export function WorkflowSplitsSection() {
 
         <div className="split-visual">
           <div className="inbox-zero-card">
+            <DitherGlow
+              className="effect-layer"
+              position="left"
+              palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+              intensity={0.24}
+              radius={0.55}
+              speed={0.14}
+            />
             <div className="inbox-zero-content">
               <LogoMark size={68} interactive />
               <div className="inbox-zero-copy">
@@ -480,6 +498,15 @@ export function FinalCta() {
   return (
     <SectionBand className="final-cta" aria-labelledby="final-cta-title">
       <div className="final-cta-surface">
+        <RadialGlow
+          className="effect-layer"
+          colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
+          background="#FAF8F6"
+          speed={0.18}
+          grain={0.05}
+          maxDpr={1.25}
+        />
+        <div className="final-cta-scrim" aria-hidden="true" />
         <div className="final-cta-inner">
           <h2 id="final-cta-title" className="final-cta-title">
             You’re two minutes away from cleaner client reviews.

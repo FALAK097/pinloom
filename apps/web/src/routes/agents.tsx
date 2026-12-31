@@ -14,7 +14,9 @@ import { useState } from 'react'
 
 import { AskAiSection } from '../components/AskAiSection'
 import { LandingContainer, SectionBand } from '../components/Container'
+import { DitherGlow } from '../components/dithercn/dither-glow'
 import { GrainGradient } from '../components/gradients/grain-gradient'
+import { RadialGlow } from '../components/gradients/radial-glow'
 import { AiAgentTerminalMockup } from '../components/ProductMockups'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
@@ -447,6 +449,14 @@ function AgentsPage() {
 
           <div className="problem-grid">
             <div className="problem-visual problem-visual-chaos">
+              <DitherGlow
+                className="effect-layer"
+                position="bottom-right"
+                palette={['#FAF7F5', '#FDE7DF', '#E54D2E']}
+                intensity={0.22}
+                radius={0.58}
+                speed={0.14}
+              />
               <span className="problem-tag">Manual prompt loop</span>
               <div className="calm-stack">
                 <div className="chaos-pill chaos-pill-light">
@@ -697,6 +707,14 @@ function AgentsPage() {
               const Icon = cap.icon
               return (
                 <article key={cap.title} className="agents-cap-card">
+                  <DitherGlow
+                    className="effect-layer six-dither"
+                    position="top-right"
+                    palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+                    intensity={0.14}
+                    radius={0.5}
+                    speed={0.12}
+                  />
                   <div className="agents-cap-content">
                     <span className="agents-cap-icon" aria-hidden="true">
                       <Icon size={20} />
@@ -754,6 +772,15 @@ function AgentsPage() {
         {/* Final CTA */}
         <SectionBand className="final-cta" aria-labelledby="agents-cta-title">
           <div className="final-cta-surface">
+            <RadialGlow
+              className="effect-layer"
+              colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
+              background="#FAF8F6"
+              speed={0.18}
+              grain={0.05}
+              maxDpr={1.25}
+            />
+            <div className="final-cta-scrim" aria-hidden="true" />
             <div className="final-cta-inner">
               <h2 id="agents-cta-title" className="final-cta-title">
                 Turn live client pins into clean pull requests.

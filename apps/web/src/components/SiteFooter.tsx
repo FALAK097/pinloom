@@ -5,6 +5,7 @@ import { comparisons } from '../lib/comparisons'
 import { site } from '../lib/site'
 import { Logo, LogoMark } from './Brand'
 import { Container } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
 import { DitherText } from './dithercn/dither-text'
 
 const featuredSlugs = ['pastel', 'marker-io', 'bugherd', 'markup-io', 'userback']
@@ -152,6 +153,14 @@ export function SiteFooter() {
         </div>
 
         <div className="footer-showcase">
+          <DitherGlow
+            className="effect-layer"
+            position="bottom"
+            palette={['#FAF8F6', '#FDEAE3', '#E54D2E']}
+            intensity={0.28}
+            radius={0.78}
+            speed={0.14}
+          />
           <div className="footer-showcase-inner">
             <div className="footer-utility-bar">
               <div className="footer-utility-left">

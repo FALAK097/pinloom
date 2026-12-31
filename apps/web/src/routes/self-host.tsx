@@ -15,6 +15,8 @@ import { useState } from 'react'
 
 import { AskAiSection } from '../components/AskAiSection'
 import { LandingContainer, SectionBand } from '../components/Container'
+import { DitherGlow } from '../components/dithercn/dither-glow'
+import { RadialGlow } from '../components/gradients/radial-glow'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import {
@@ -285,6 +287,14 @@ function SelfHostPage() {
               const Icon = card.icon
               return (
                 <article key={card.title} className="agents-cap-card">
+                  <DitherGlow
+                    className="effect-layer six-dither"
+                    position="top-right"
+                    palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+                    intensity={0.14}
+                    radius={0.5}
+                    speed={0.12}
+                  />
                   <div className="agents-cap-content">
                     <span className="agents-cap-icon" aria-hidden="true">
                       <Icon size={20} />
@@ -370,6 +380,15 @@ function SelfHostPage() {
 
         <SectionBand className="final-cta" aria-labelledby="selfhost-cta-title">
           <div className="final-cta-surface">
+            <RadialGlow
+              className="effect-layer"
+              colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
+              background="#FAF8F6"
+              speed={0.18}
+              grain={0.05}
+              maxDpr={1.25}
+            />
+            <div className="final-cta-scrim" aria-hidden="true" />
             <div className="final-cta-inner">
               <h2 id="selfhost-cta-title" className="final-cta-title">
                 Own your feedback loop, or let us host it for you.

@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { navLinks } from '../lib/site'
@@ -60,7 +60,20 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}>
+    <>
+      <div className="announcement">
+        <Container className="announcement-inner">
+          <Link to="/agents" className="announcement-link">
+            <span>New: Your AI agent can now act on Pinloom notes over MCP.</span>
+            <span className="announcement-more">
+              See how it works
+              <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </Link>
+        </Container>
+      </div>
+
+      <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}>
       <Container className="nav-inner">
         <Logo />
 
@@ -114,6 +127,7 @@ export function SiteHeader() {
           </Container>
         </div>
       ) : null}
-    </header>
+      </header>
+    </>
   )
 }

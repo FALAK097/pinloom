@@ -4,6 +4,7 @@ import { ArrowLeft, RefreshCw, RotateCcw } from 'lucide-react'
 import { site } from '../lib/site'
 import { Logo, LogoMark } from './Brand'
 import { Container } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
 import { Divider } from './dithercn/divider'
 import { DitherNumeral } from './dithercn/not-found'
 
@@ -49,6 +50,15 @@ function ErrorShell({
       <main className="status-error-main" id="main-content">
         <Container size="narrow" className="status-error-wrap">
           <section className="status-error-card" aria-labelledby="status-error-title">
+            <DitherGlow
+              className="effect-layer"
+              position="top-right"
+              palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+              intensity={0.2}
+              radius={0.58}
+              speed={0.14}
+            />
+
             <div className="status-error-content">
               <div className="status-error-top">
                 <div className="status-error-mascot">

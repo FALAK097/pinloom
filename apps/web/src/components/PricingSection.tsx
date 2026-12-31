@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { formatPrice, plans, type BillingInterval } from '../lib/pricing'
 import { site } from '../lib/site'
 import { SectionBand } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
 import { EnterpriseContactModal } from './EnterpriseContactModal'
 
 const SELF_HOST_CMD = 'curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash'
@@ -70,6 +71,16 @@ export function PricingSection() {
               key={plan.id}
               className={`plan-card ${isPro ? 'plan-card-pro' : 'plan-card-enterprise'}`}
             >
+              {isPro ? (
+                <DitherGlow
+                  className="effect-layer"
+                  position="top-right"
+                  palette={['#FFFFFF', '#FDE8E0', '#E54D2E']}
+                  intensity={0.22}
+                  radius={0.52}
+                  speed={0.15}
+                />
+              ) : null}
               <div className="plan-card-content">
                 <div className="plan-head-row">
                   <h3 className="plan-name">{plan.name}</h3>
@@ -145,6 +156,14 @@ export function PricingSection() {
 
       {/* Self-hosting banner */}
       <div className="pricing-selfhost-banner">
+        <DitherGlow
+          className="effect-layer"
+          position="bottom-left"
+          palette={['#FAF8F6', '#FDEAE3', '#E54D2E']}
+          intensity={0.22}
+          radius={0.62}
+          speed={0.14}
+        />
         <div className="pricing-selfhost-inner">
           <div className="pricing-selfhost-copy">
             <div className="pricing-selfhost-badge-row">

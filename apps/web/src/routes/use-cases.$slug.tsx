@@ -3,6 +3,8 @@ import { ArrowRight, Check, ClipboardCopy, MousePointer2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { LandingContainer, SectionBand } from '../components/Container'
+import { DitherGlow } from '../components/dithercn/dither-glow'
+import { RadialGlow } from '../components/gradients/radial-glow'
 import { SiteFooter } from '../components/SiteFooter'
 import { SiteHeader } from '../components/SiteHeader'
 import { getComparison } from '../lib/comparisons'
@@ -228,6 +230,14 @@ function UseCaseDetailPage() {
           <div className="uc-benefits-grid">
             {useCase.benefits.map((benefit) => (
               <article key={benefit.title} className="uc-benefit-card">
+                <DitherGlow
+                  className="effect-layer uc-card-dither"
+                  position="top-right"
+                  palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+                  intensity={0.18}
+                  radius={0.55}
+                  speed={0.12}
+                />
                 <div className="uc-benefit-content">
                   <h3>{benefit.title}</h3>
                   <p>{benefit.body}</p>
@@ -333,6 +343,15 @@ function UseCaseDetailPage() {
         {/* Final CTA */}
         <SectionBand className="final-cta" aria-labelledby="uc-cta-title">
           <div className="final-cta-surface">
+            <RadialGlow
+              className="effect-layer"
+              colors={['#FDE7DF', '#F8C7B6', '#E54D2E']}
+              background="#FAF8F6"
+              speed={0.18}
+              grain={0.05}
+              maxDpr={1.25}
+            />
+            <div className="final-cta-scrim" aria-hidden="true" />
             <div className="final-cta-inner">
               <h2 id="uc-cta-title" className="final-cta-title">
                 Ready to simplify {useCase.name} client reviews?

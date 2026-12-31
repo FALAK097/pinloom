@@ -3,6 +3,7 @@ import { ArrowRight, Camera, Check, ClipboardCopy, Monitor, Smartphone } from 'l
 import { useState } from 'react'
 
 import { SectionBand } from './Container'
+import { DitherGlow } from './dithercn/dither-glow'
 
 const PIN_TARGETS = [
   {
@@ -125,6 +126,14 @@ export function InteractiveFeatures() {
       <div className="six-grid">
         {/* Card 1: Interactive Pin Selector */}
         <article className="six-card six-card-interactive">
+          <DitherGlow
+            className="effect-layer six-dither"
+            position="top-right"
+            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+            intensity={0.14}
+            radius={0.5}
+            speed={0.12}
+          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-mini-site" role="group" aria-label="Click an element to pin">
@@ -160,6 +169,14 @@ export function InteractiveFeatures() {
 
         {/* Card 2: Interactive Screenshot Capture */}
         <article className="six-card six-card-interactive">
+          <DitherGlow
+            className="effect-layer six-dither"
+            position="top-right"
+            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+            intensity={0.14}
+            radius={0.5}
+            speed={0.12}
+          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-shot-controls">
@@ -216,6 +233,14 @@ export function InteractiveFeatures() {
 
         {/* Card 3: Interactive Round Summary Switcher */}
         <article className="six-card six-card-interactive">
+          <DitherGlow
+            className="effect-layer six-dither"
+            position="top-right"
+            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+            intensity={0.14}
+            radius={0.5}
+            speed={0.12}
+          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-seg if-seg-center" role="tablist" aria-label="Notification channel">
@@ -263,6 +288,14 @@ export function InteractiveFeatures() {
 
         {/* Card 4: Interactive Thread & Resolve */}
         <article className="six-card six-card-interactive">
+          <DitherGlow
+            className="effect-layer six-dither"
+            position="top-right"
+            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+            intensity={0.14}
+            radius={0.5}
+            speed={0.12}
+          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="micro-card thread-mini">
@@ -298,6 +331,14 @@ export function InteractiveFeatures() {
 
         {/* Card 5: Interactive Open Source / Self-host */}
         <article className="six-card six-card-interactive">
+          <DitherGlow
+            className="effect-layer six-dither"
+            position="top-right"
+            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+            intensity={0.14}
+            radius={0.5}
+            speed={0.12}
+          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-seg if-seg-center" role="tablist" aria-label="Hosting mode">
@@ -357,6 +398,14 @@ export function InteractiveFeatures() {
 
         {/* Card 6: Interactive AI Agents Card linking to /agents */}
         <article id="ai-agents" className="six-card six-card-interactive six-card-ai">
+          <DitherGlow
+            className="effect-layer six-dither"
+            position="top-right"
+            palette={['#FFFFFF', '#FDEAE3', '#E54D2E']}
+            intensity={0.14}
+            radius={0.5}
+            speed={0.12}
+          />
           <div className="six-stage">
             <div className="if-panel">
               <div className="if-agent-tabs" role="tablist" aria-label="AI coding agent">
