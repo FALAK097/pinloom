@@ -45,7 +45,7 @@ function TermsPage() {
             Legal · plain English
           </p>
           <h1>Terms that fit on one page.</h1>
-          <p className="legal-updated">Last updated: 30 December 2026</p>
+          <p className="legal-updated">Last updated: 1 January 2027</p>
 
           <div className="legal-body">
             <h2>Open-source code &amp; free self-hosting</h2>
@@ -71,9 +71,11 @@ function TermsPage() {
             <h2>Plans, billing and cancellation</h2>
             <ul>
               <li>
-                <strong>Pro:</strong> $19 one-time (USD, regularly $29) for lifetime Cloud access.
-                Includes unlimited sites, notes, screenshots, team members, Composio apps, badge
-                removal, and MCP. No recurring charges or renewals.
+                <strong>Pro:</strong> $19 one-time (USD, regularly $29) for lifetime Cloud access, or
+                $5/month (USD, regularly $10) billed monthly. Includes unlimited sites, notes,
+                screenshots, team members, Composio apps, badge removal, and MCP. The one-time plan
+                has no renewals; monthly plans renew each month until cancelled and can be cancelled
+                anytime from the billing portal.
               </li>
               <li>
                 <strong>Enterprise:</strong> Custom contract pricing for dedicated deployments,
@@ -85,7 +87,8 @@ function TermsPage() {
               </li>
               <li>
                 Prices are in USD. Dodo Payments is the merchant of record and calculates taxes and
-                local currency at checkout. Pro is a single one-time payment with no renewals.
+                local currency at checkout. Pro is available as a single one-time payment or a
+                monthly subscription until cancelled.
               </li>
             </ul>
 

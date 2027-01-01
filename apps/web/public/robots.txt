@@ -1,4 +1,4 @@
-# Pinloom — Client feedback for web studios, pinned to the exact spot
+# Pinloom - Client feedback for web studios, pinned to the exact spot
 # AI & Agent Discovery:
 #   https://pinloom.morrowoodstudio.dev/agent-instructions.md
 #   https://pinloom.morrowoodstudio.dev/openapi.json

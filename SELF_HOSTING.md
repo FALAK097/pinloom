@@ -15,7 +15,7 @@ Pinloom is 100% open source under the **MIT License**. Self-hosted mode sets `SE
 
 ## Option 1: One curl command (Recommended · no Docker, no git clone)
 
-Requires **macOS or Linux** with `curl` and `tar`. No Docker, no git clone, no Cloudflare account, no sudo, and no manual Node/pnpm setup — the installer downloads Node.js 22.12+ locally if your system doesn't already have it.
+Requires **macOS or Linux** with `curl` and `tar`. No Docker, no git clone, no Cloudflare account, no sudo, and no manual Node/pnpm setup - the installer downloads Node.js 22.12+ locally if your system doesn't already have it.
 
 ```bash
 curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash
@@ -68,7 +68,7 @@ SELF_HOSTED="true"
 
 ### Email & OTP
 
-Signup requires 6-digit email OTP verification. With no email provider configured, Pinloom prints every email — including the OTP code in the subject line — to the log:
+Signup requires 6-digit email OTP verification. With no email provider configured, Pinloom prints every email - including the OTP code in the subject line - to the log:
 
 ```bash
 pinloom logs
@@ -101,11 +101,11 @@ If you enable Google sign-in, add `https://<your-domain>/api/auth/google/callbac
 | `APP_URL` | `http://localhost:3000` | Public origin used in review links, OAuth callbacks, email links, and widget snippets |
 | `PORT` | `3000` | HTTP listen port |
 | `SELF_HOSTED` | `true` | Unlocks every Pro feature with no billing |
-| `RESEND_API_KEY` | — | Optional Resend API key for real email delivery |
-| `EMAIL_FROM` | — | Verified sender address (required for Resend) |
+| `RESEND_API_KEY` | - | Optional Resend API key for real email delivery |
+| `EMAIL_FROM` | - | Verified sender address (required for Resend) |
 | `EMAIL_FROM_NAME` | `Pinloom` | Sender display name |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Optional Google OAuth PKCE sign-in |
-| `COMPOSIO_API_KEY` | — | Optional Composio OAuth app connections |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | - | Optional Google OAuth PKCE sign-in |
+| `COMPOSIO_API_KEY` | - | Optional Composio OAuth app connections |
 | `UNSUBSCRIBE_SECRET` | fallback | Optional HMAC secret for unsubscribe links |
 
 ### Upgrading
@@ -150,7 +150,7 @@ Manual Cloudflare setup is documented in [`apps/web/cloudflare.selfhost.example.
 
 Every self-hosted instance exposes the same agent surface as Pinloom Cloud:
 
-- MCP: `POST http://localhost:3000/api/mcp` — Streamable HTTP, 23 tools, 3 resources, 3 prompts
+- MCP: `POST http://localhost:3000/api/mcp` - Streamable HTTP, 23 tools, 3 resources, 3 prompts
 - REST API: `/api/app/*` with `Authorization: Bearer plm_*`
 - Discovery: `/agent-instructions.md`, `/openapi.json`, `/api/agent`, `/SKILL.md`, `/llms.txt`, `/llms-full.txt`, `/.well-known/mcp.json`
 - Installer itself: `https://pinloom.morrowoodstudio.dev/install.sh`

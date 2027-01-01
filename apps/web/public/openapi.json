@@ -1137,9 +1137,11 @@
                     "type": "string",
                     "enum": [
                       "lifetime",
+                      "monthly",
                       "one_time"
                     ],
-                    "default": "lifetime"
+                    "default": "lifetime",
+                    "description": "Use lifetime for the $19 one-time Pro plan, or monthly for the $5/month Pro subscription."
                   }
                 }
               }
@@ -1608,7 +1610,7 @@
         }
       },
       "PlanRequired": {
-        "description": "Pro ($19 one-time) or self-hosted mode required",
+        "description": "Pro ($19 one-time or $5/month) or self-hosted mode required",
         "content": {
           "application/json": {
             "schema": {

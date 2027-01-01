@@ -37,7 +37,7 @@ describe('Branded platform email templates', () => {
     ['onboardingDay1Email', onboardingDay1Email({ name: 'Maya', appUrl: APP_URL, unsubscribeUrl: UNSUB, hasProjects: false })],
     ['onboardingDay3Email', onboardingDay3Email({ name: 'Maya', appUrl: APP_URL, unsubscribeUrl: UNSUB })],
     ['onboardingDay7Email', onboardingDay7Email({ name: 'Maya', appUrl: APP_URL, unsubscribeUrl: UNSUB, isPro: false })],
-    ['subscriptionActiveEmail', subscriptionActiveEmail({ name: 'Maya', workspaceName: 'Kova Studio', interval: 'annual', periodEnd: Date.now() + 30 * 86_400_000, isRenewal: false, appUrl: APP_URL })],
+    ['subscriptionActiveEmail', subscriptionActiveEmail({ name: 'Maya', workspaceName: 'Kova Studio', interval: 'monthly', periodEnd: Date.now() + 30 * 86_400_000, isRenewal: false, appUrl: APP_URL })],
     ['paymentFailedEmail', paymentFailedEmail({ name: 'Maya', workspaceName: 'Kova Studio', graceEndsAt: Date.now() + 7 * 86_400_000, appUrl: APP_URL })],
     ['subscriptionCancelledEmail', subscriptionCancelledEmail({ name: 'Maya', workspaceName: 'Kova Studio', periodEnd: Date.now() + 14 * 86_400_000, appUrl: APP_URL })],
     ['refundConfirmedEmail', refundConfirmedEmail({ name: 'Maya', workspaceName: 'Kova Studio', amountFormatted: '$70.00', appUrl: APP_URL })],
@@ -76,10 +76,19 @@ describe('Branded platform email templates', () => {
 
   it('mentions the 7-day refund policy in welcome & subscription emails', () => {
     const welcome = welcomeEmail({ name: 'M', workspaceName: 'Studio', appUrl: APP_URL, isSelfHosted: false, hasActivePlan: false })
-    const sub = subscriptionActiveEmail({ name: 'M', workspaceName: 'Studio', interval: 'monthly', isRenewal: false, appUrl: APP_URL })
+    const sub = subscriptionActiveEmail({
+      name: 'M',
+      workspaceName: 'Studio',
+      interval: 'monthly',
+      periodEnd: Date.now() + 30 * 86_400_000,
+      isRenewal: false,
+      appUrl: APP_URL,
+    })
     const lifetime = subscriptionActiveEmail({ name: 'M', workspaceName: 'Studio', interval: 'lifetime', isRenewal: false, appUrl: APP_URL })
     expect(welcome.text.toLowerCase()).toContain('7-day')
     expect(sub.text.toLowerCase()).toContain('7-day')
+    expect(sub.text).toContain('$5/month')
+    expect(sub.text).toMatch(/Next renewal:/)
     expect(sub.html).toContain('/refund-policy')
     expect(lifetime.text).toContain('$19 one-time')
     expect(lifetime.text.toLowerCase()).toContain('7-day')

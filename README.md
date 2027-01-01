@@ -36,15 +36,15 @@ Runs in production at **https://pinloom.morrowoodstudio.dev** on Cloudflare Work
 - **Delivery where you work.** Direct email, Slack and Google Chat webhooks on every paid plan. Pro adds Composio app connections (Gmail, Slack, Linear, GitHub, Notion, Jira) with one-click OAuth. Connected Gmail is also used as the email sender when no Resend key is configured.
 - **Tiny widget.** Vanilla TypeScript, open Shadow DOM, zero runtime dependencies, 15.2 KB gzipped. It stays hidden on normal site visits and only activates with a valid review token.
 - **Auth & Verification**: Email + Password with mandatory **6-digit Email OTP verification**, passwordless Email OTP login, **Google OAuth (PKCE S256)**, and real OTP-verified **Forgot Password** reset flow.
-- **Branded Platform Emails**: Powered natively by **Cloudflare Email Service** (`send_email` binding configured via `cf` CLI, with Resend fallback for self-hosters) — covers OTP verification, sign-in OTP, password reset/changed, welcome email, team invite/accepted/removed, 3-step hourly onboarding sequence (Day 1, Day 3, Day 7 with RFC 8058 one-click unsubscribe), Dodo billing/refund emails, Enterprise inquiry + auto-reply, and round feedback digests.
-- **Real billing & 7-day refund policy**: Dodo Payments handles checkout, subscriptions, tax, local currency, customer portal, immediate sync, and webhooks. Pinloom Cloud has no free tier; every Cloud payment carries a **7-day full refund policy** from payment date. Self-hosted deployments (`SELF_HOSTED="true"`) unlock every Pro feature for $0.
+- **Branded Platform Emails**: Powered natively by **Cloudflare Email Service** (`send_email` binding configured via `cf` CLI, with Resend fallback for self-hosters) - covers OTP verification, sign-in OTP, password reset/changed, welcome email, team invite/accepted/removed, 3-step hourly onboarding sequence (Day 1, Day 3, Day 7 with RFC 8058 one-click unsubscribe), Dodo billing/refund emails, Enterprise inquiry + auto-reply, and round feedback digests.
+- **Real billing & 7-day refund policy**: Dodo Payments handles checkout, one-time and monthly billing, tax, local currency, customer portal, immediate sync, and webhooks. Pinloom Cloud has no free tier; Pro is $19 one-time (regularly $29) or $5/month (regularly $10), and every Cloud payment carries a **7-day full refund policy** from payment date. Self-hosted deployments (`SELF_HOSTED="true"`) unlock every Pro feature for $0.
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
 | Web app | TanStack Start 1.170, TanStack Router, React 19, Vite 8, Tailwind CSS 4 |
-| Hosting | Cloudflare Workers with `@cloudflare/vite-plugin` and `cloudflare.config.ts` (`cf` CLI) — or self-host natively with one curl command |
+| Hosting | Cloudflare Workers with `@cloudflare/vite-plugin` and `cloudflare.config.ts` (`cf` CLI) - or self-host natively with one curl command |
 | Data | Cloudflare D1 (SQLite), R2 (private uploads), KV (OAuth state) |
 | Billing | Dodo Payments 2.68 (hosted checkout, webhooks, customer portal) |
 | Integrations | Direct email/Slack/Google Chat + Composio 0.36 (OAuth app connections, Gmail delivery fallback) |
@@ -113,6 +113,7 @@ cf d1 migrations apply <D1_DATABASE_ID> --dir ./migrations
 | `DODO_PAYMENTS_API_KEY` | Server-side Dodo API key (Cloud only) |
 | `DODO_PAYMENTS_WEBHOOK_KEY` | Standard Webhooks signing secret (Cloud only) |
 | `DODO_PRO_LIFETIME_PRODUCT_ID` | Pro $19 one-time lifetime product ID (Dodo Payments One-Time product, regularly $29). |
+| `DODO_PRO_MONTHLY_PRODUCT_ID` | Pro $5/month subscription product ID (Dodo Payments Subscription product, regularly $10). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google OAuth PKCE S256 credentials |
 | `COMPOSIO_API_KEY` | Composio user or project key |
 | `RESEND_API_KEY` | Optional email fallback for self-hosters without Cloudflare Email Service |
@@ -133,7 +134,7 @@ cf d1 migrations apply <D1_DATABASE_ID> --dir ./migrations
 API routes live under:
 
 - `/api/auth/*`
-- `/api/app/projects*`, `/api/app/notes*`, `/api/app/integrations*`, `/api/app/composio`, `/api/app/team*`, `/api/app/tokens*`, `/api/app/screenshots` — accept a session cookie or `Authorization: Bearer plm_*`
+- `/api/app/projects*`, `/api/app/notes*`, `/api/app/integrations*`, `/api/app/composio`, `/api/app/team*`, `/api/app/tokens*`, `/api/app/screenshots` - accept a session cookie or `Authorization: Bearer plm_*`
 - `/api/v1/review`, `/api/v1/review/notes` (public, token-scoped, CORS)
 - `/api/mcp` (stateless Streamable HTTP remote MCP server, Bearer token `plm_*`)
 - `/api/agent` (machine-readable capability catalog), `/openapi.json` (OpenAPI 3.1)
@@ -144,7 +145,7 @@ API routes live under:
 
 Every workspace exposes a full-product, stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with one workspace-scoped `Authorization: Bearer plm_*` token created in Settings → API keys. The **same token** authenticates every authenticated REST route under `/api/app/*` and `GET /api/auth/me`, so agents can do everything the dashboard can do.
 
-MCP capabilities: **23 tools**, **3 resources**, **3 prompts** — all workspace-scoped (tool schemas never accept a `workspaceId`):
+MCP capabilities: **23 tools**, **3 resources**, **3 prompts** - all workspace-scoped (tool schemas never accept a `workspaceId`):
 
 - Read: `get_workspace`, `list_projects`, `get_project`, `list_notes`, `get_note`, `get_fix_packet`, `list_integrations`, `list_team`
 - Write: `create_project`, `update_project`, `delete_project`, `create_review_link`, `revoke_review_link`, `reply_to_note`, `resolve_note`, `reopen_note`, `create_integration`, `delete_integration`, `test_integration`, `invite_team_member`, `revoke_team_invite`, `update_team_member_role`, `remove_team_member`
@@ -153,21 +154,21 @@ MCP capabilities: **23 tools**, **3 resources**, **3 prompts** — all workspace
 
 Machine-readable discovery files live under `apps/web/public/` and are served from the site root (or your self-hosted domain):
 
-- [`agent-instructions.md`](apps/web/public/agent-instructions.md) — complete agent onboarding, auth, MCP, REST, curl-install guide
-- [`openapi.json`](apps/web/public/openapi.json) — OpenAPI 3.1 spec for the full REST API
+- [`agent-instructions.md`](apps/web/public/agent-instructions.md) - complete agent onboarding, auth, MCP, REST, curl-install guide
+- [`openapi.json`](apps/web/public/openapi.json) - OpenAPI 3.1 spec for the full REST API
 - [`llms.txt`](apps/web/public/llms.txt) and [`llms-full.txt`](apps/web/public/llms-full.txt)
 - [`SKILL.md`](apps/web/public/SKILL.md) (setup snippets for Claude Code, Cursor, Codex & safe workflow rules)
 - [`.well-known/mcp.json`](apps/web/public/.well-known/mcp.json) (SEP-2127 MCP Server Card)
-- `/api/agent` — runtime JSON catalog of MCP tools, resources, prompts, REST routes, auth, and self-hosting
-- `/install.sh` — one-line native self-host installer
+- `/api/agent` - runtime JSON catalog of MCP tools, resources, prompts, REST routes, auth, and self-hosting
+- `/install.sh` - one-line native self-host installer
 
 ## Plans & Self-Hosting
 
 | Edition | Price | What is included |
 |---|---|---|
-| **Cloud Pro** | ~~$29~~ $19 one-time | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, full MCP + REST API access, fix packets, badge removal, **7-day full refund policy** |
+| **Cloud Pro** | ~~$29~~ $19 one-time or ~~$10~~ $5/month | Unlimited projects, notes, automatic screenshots, email + Slack + Google Chat + Composio apps, unlimited team members, full MCP + REST API access, fix packets, badge removal, **7-day full refund policy** |
 | **Cloud Enterprise** | Custom | Dedicated Cloudflare deployment, custom SLA, DPA, invoicing, and security review support |
-| **Self-Hosted (MIT)** | $0 forever | Full source with `SELF_HOSTED="true"` unlocking every Pro feature — run with one curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) or deploy to your own Cloudflare account |
+| **Self-Hosted (MIT)** | $0 forever | Full source with `SELF_HOSTED="true"` unlocking every Pro feature - run with one curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) or deploy to your own Cloudflare account |
 
 ### Self-host with one curl command
 
@@ -175,7 +176,7 @@ Machine-readable discovery files live under `apps/web/public/` and are served fr
 curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash
 ```
 
-Open `http://localhost:3000` — no Docker, no git clone, no Cloudflare account, no sudo. Everything installs natively into `~/.pinloom` (`app`, `data`, `pinloom.env`, `pinloom.log`, `bin/pinloom`), Node.js 22.12+ is downloaded locally if needed, migrations run automatically, and OTP codes print to the log (`pinloom logs`) until Resend is configured. Manage with `pinloom status|logs|restart|stop|start|upgrade`. See [SELF_HOSTING.md](SELF_HOSTING.md) for email, custom domain, upgrades, and the optional Cloudflare wizard.
+Open `http://localhost:3000` - no Docker, no git clone, no Cloudflare account, no sudo. Everything installs natively into `~/.pinloom` (`app`, `data`, `pinloom.env`, `pinloom.log`, `bin/pinloom`), Node.js 22.12+ is downloaded locally if needed, migrations run automatically, and OTP codes print to the log (`pinloom logs`) until Resend is configured. Manage with `pinloom status|logs|restart|stop|start|upgrade`. See [SELF_HOSTING.md](SELF_HOSTING.md) for email, custom domain, upgrades, and the optional Cloudflare wizard.
 
 Dodo Payments is the merchant of record for Pinloom Cloud. Every Cloud payment is covered by our [7-day refund policy](https://pinloom.morrowoodstudio.dev/refund-policy).
 

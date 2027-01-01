@@ -163,7 +163,7 @@ export function InteractiveFeatures() {
           </div>
           <div className="six-copy">
             <h3>Pin the exact element</h3>
-            <p>Click any element above — every note captures its selector, route, and screen size.</p>
+            <p>Click any element above - every note captures its selector, route, and screen size.</p>
           </div>
         </article>
 
@@ -301,7 +301,7 @@ export function InteractiveFeatures() {
               <div className="micro-card thread-mini">
                 <div className="thread-mini-msg is-client">Can we tighten the top padding?</div>
                 {replied ? (
-                  <div className="thread-mini-msg is-studio">Tightened — live now.</div>
+                  <div className="thread-mini-msg is-studio">Tightened - live now.</div>
                 ) : null}
                 <div className="thread-mini-actions">
                   <button
@@ -325,7 +325,7 @@ export function InteractiveFeatures() {
           </div>
           <div className="six-copy">
             <h3>Reply and resolve in one place</h3>
-            <p>Reply right on the pin and flip status — clients see live progress on the same link.</p>
+            <p>Reply right on the pin and flip status - clients see live progress on the same link.</p>
           </div>
         </article>
 
@@ -366,7 +366,7 @@ export function InteractiveFeatures() {
                 <div className="micro-card if-oss-box">
                   <img src="/integrations/github.svg" alt="" width={22} height={22} />
                   <span className="plan-badge-refund">Pro · 7-day refund</span>
-                  <span className="if-oss-meta">$19 one-time · Managed edge DB</span>
+                  <span className="if-oss-meta">$19 one-time or $5/month · Managed edge DB</span>
                 </div>
               ) : (
                 <div className="micro-card if-oss-cmd">
@@ -387,7 +387,7 @@ export function InteractiveFeatures() {
           <div className="six-copy six-copy-link">
             <div>
               <h3>Open source &amp; self-hostable</h3>
-              <p>Use Pinloom Cloud or self-host the full MIT stack with one curl command — no Docker, every Pro feature unlocked.</p>
+              <p>Use Pinloom Cloud or self-host the full MIT stack with one curl command - no Docker, every Pro feature unlocked.</p>
             </div>
             <Link to="/self-host" className="six-agents-cta">
               Self-hosting guide

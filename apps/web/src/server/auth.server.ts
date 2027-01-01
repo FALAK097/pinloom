@@ -318,7 +318,7 @@ function authErrorRedirect(
   base: string,
   mode: 'login' | 'signup',
   code: string,
-  extra?: { invite?: string; plan?: 'pro'; interval?: 'lifetime' },
+  extra?: { invite?: string; plan?: 'pro'; interval?: 'lifetime' | 'monthly' },
 ): string {
   const params = new URLSearchParams()
   params.set('oauth_error', code)
@@ -1127,7 +1127,7 @@ type OAuthStatePayload = {
   mode: 'login' | 'signup'
   invite?: string
   plan?: 'pro'
-  interval?: 'lifetime'
+  interval?: 'lifetime' | 'monthly'
   createdAt: number
 }
 
@@ -1151,7 +1151,7 @@ export async function handleGoogleStart(request: Request): Promise<Response> {
   const rawPlan = url.searchParams.get('plan')?.toLowerCase() || ''
   const plan = rawPlan === 'pro' || rawPlan === 'studio' || rawPlan === 'agency' ? ('pro' as const) : undefined
   const rawInterval = url.searchParams.get('interval')
-  const interval = rawInterval === 'lifetime' ? rawInterval : undefined
+  const interval = rawInterval === 'lifetime' || rawInterval === 'monthly' ? rawInterval : undefined
 
   const clientId = env.GOOGLE_CLIENT_ID?.trim()
   const clientSecret = env.GOOGLE_CLIENT_SECRET?.trim()
@@ -1350,7 +1350,7 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
       }
       sessionToken = await createSessionForUser(existingOauth.user_id, targetWorkspace?.id ?? null, now)
     } else {
-      // 2. Existing user with matching verified email — link Google account securely
+      // 2. Existing user with matching verified email - link Google account securely
       const existingUser = await dbFirst<UserRow>('SELECT * FROM users WHERE email = ?', email)
       if (existingUser) {
         const wasUnverified = existingUser.email_verified_at === null || existingUser.email_verified_at === undefined
@@ -1377,7 +1377,7 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
         if (wasUnverified) isNewAccount = true
         sessionToken = await createSessionForUser(existingUser.id, targetWorkspace.id, now)
       } else {
-        // 3. New user — apply matching invite if present, else create a workspace (PRO if self-hosted, NONE on Cloud)
+        // 3. New user - apply matching invite if present, else create a workspace (PRO if self-hosted, NONE on Cloud)
         const userId = randomId('usr')
         isNewAccount = true
         linkedUser = { id: userId, name: displayName, email, emailVerified: true }

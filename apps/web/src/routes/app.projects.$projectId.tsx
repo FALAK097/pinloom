@@ -43,6 +43,7 @@ import {
   listNotes,
   normalizePlan,
   revokeReviewLink,
+  type BillingInterval,
   type InstallCheck,
   type Note,
   type ProjectDetail,
@@ -278,12 +279,12 @@ function ProjectDetailPage() {
     }
   }
 
-  async function handleUnlock() {
+  async function handleUnlock(interval: BillingInterval) {
     if (checkoutBusy) return
     setCheckoutBusy(true)
     setCheckoutError(null)
     try {
-      const { checkoutUrl } = await createCheckout('pro', 'lifetime')
+      const { checkoutUrl } = await createCheckout('pro', interval)
       window.location.assign(checkoutUrl)
     } catch (err) {
       setCheckoutError(errorMessage(err, 'We could not start checkout. Try again in a moment.'))
@@ -431,7 +432,7 @@ function ProjectDetailPage() {
         <div className="d-sample-banner" role="note">
           <span className="d-sample-badge">Sample project</span>
           <p>
-            Play with it — notes here are just for practice. Open the sample site, pin a note, and watch it
+            Play with it - notes here are just for practice. Open the sample site, pin a note, and watch it
             land in your inbox.
           </p>
           {latestActiveUrl ? (
@@ -524,7 +525,7 @@ function ProjectDetailPage() {
                   <h3>Pinloom is already installed</h3>
                   <p>
                     This sample uses a real demo site and a real review link. Open it, click any element, and
-                    leave a note — it lands in your inbox with the selector and page context attached.
+                    leave a note - it lands in your inbox with the selector and page context attached.
                   </p>
                   <div className="d-setup-tools">
                     {latestActiveUrl ? (
@@ -735,7 +736,7 @@ function ProjectDetailPage() {
                   Send to client
                 </button>
                 {previewLocked ? (
-                  <span className="d-hint">Preview mode — unlock to copy or send this link.</span>
+                  <span className="d-hint">Preview mode - unlock to copy or send this link.</span>
                 ) : latestActiveUrl ? (
                   <>
                     <CopyButton
@@ -884,7 +885,7 @@ function ProjectDetailPage() {
         reviewUrl={latestActiveUrl}
         initialClientName={latestActive?.clientName ?? null}
         isActive={isActive}
-        onCheckout={() => void handleUnlock()}
+        onCheckout={(interval) => void handleUnlock(interval)}
         checkoutBusy={checkoutBusy}
         checkoutError={checkoutError}
       />

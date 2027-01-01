@@ -27,6 +27,8 @@ type AuthSearch = {
   invite?: string
   email?: string
   oauth_error?: string
+  plan?: 'pro'
+  interval?: 'lifetime' | 'monthly'
 }
 
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
@@ -42,7 +44,10 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
     typeof search.oauth_error === 'string' && search.oauth_error.trim() && search.oauth_error.trim().length <= 60
       ? search.oauth_error.trim()
       : undefined
-  return { invite, email, oauth_error }
+  const plan = search.plan === 'pro' ? ('pro' as const) : undefined
+  const interval =
+    search.interval === 'lifetime' || search.interval === 'monthly' ? search.interval : undefined
+  return { invite, email, oauth_error, plan, interval }
 }
 
 export const Route = createFileRoute('/login')({
@@ -337,7 +342,13 @@ function LoginPage() {
           </div>
         ) : null}
 
-        <GoogleAuthButton mode="login" invite={inviteToken} disabled={submitting} />
+        <GoogleAuthButton
+          mode="login"
+          invite={inviteToken}
+          plan={search.plan}
+          interval={search.interval}
+          disabled={submitting}
+        />
         <AuthDivider label="or sign in with email" />
 
         <div className="auth-mode-tabs" role="tablist" aria-label="Sign-in method">

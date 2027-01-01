@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pinloom dashboard — single canonical stylesheet (.d-*)
+   Pinloom dashboard - single canonical stylesheet (.d-*)
    Strict 4/8pt spacing scale, 8-step type scale (floor 12px), 4-step radius,
    3-level elevation (flat by default), zero violet/lavender.
    ========================================================================== */
@@ -4267,5 +4267,142 @@ a.d-project-url:hover {
   .d-setup-tools .d-step-note {
     margin-left: 0;
     width: 100%;
+  }
+}
+
+/* Billing interval picker (Pro one-time / monthly) */
+.d-plan-interval {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.d-plan-interval button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-canvas);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.d-plan-interval button:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.d-plan-interval button.is-active {
+  border-color: var(--accent-solid);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
+}
+
+.d-plan-interval button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.d-plan-interval button s {
+  color: var(--ink-muted);
+  font-weight: 400;
+}
+
+.d-plan-interval button strong {
+  font-weight: 600;
+  color: inherit;
+}
+
+.d-send-plan-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.d-send-plan-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--surface-canvas);
+  color: var(--ink-secondary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.d-send-plan-option:hover {
+  border-color: var(--border-strong);
+}
+
+.d-send-plan-option.is-active {
+  border-color: var(--accent-solid);
+  background: var(--accent-soft);
+}
+
+.d-send-plan-option:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.d-send-plan-option span {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.d-send-plan-option s {
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+
+.d-send-plan-option strong {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--ink-primary);
+}
+
+.d-send-plan-option small {
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 480px) {
+  .d-send-plan-picker {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+@media (max-width: 640px) {
+  .d-plan-interval button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .d-plan-interval {
+    grid-template-columns: 1fr;
   }
 }

@@ -24,9 +24,10 @@ import {
   normalizePlan,
   notifyCheckoutAbandoned,
   syncBilling,
+  type BillingInterval,
   type PlanId,
 } from '../../lib/dashboard-client'
-import { PRO_PRICE, formatPrice } from '../../lib/pricing'
+import { PRO_PRICE, formatPrice, readBillingInterval, writeBillingInterval } from '../../lib/pricing'
 import { site } from '../../lib/site'
 import { useDashboard } from '../dashboard/DashboardShell'
 import { formatDate, subscriptionStatusLabel } from '../dashboard/format'
@@ -38,7 +39,7 @@ export type CheckoutCode = 'success' | 'cancelled' | 'unavailable' | 'error'
 export type BillingSearch = {
   checkout?: CheckoutCode
   plan?: 'pro'
-  interval?: 'lifetime' | 'monthly' | 'annual'
+  interval?: 'lifetime' | 'monthly'
   autostart?: string
   welcome?: string
 }
@@ -100,7 +101,7 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
         return {
           tone: 'info',
           title: 'Activate Pro to open your workspace',
-          body: 'Pay $19 once (regularly $29) for lifetime Pinloom Cloud access. Includes a 7-day full refund.',
+          body: 'Pay $19 once (regularly $29) for lifetime access, or $5/month (regularly $10). Includes a 7-day full refund.',
         }
       }
       return null
@@ -108,8 +109,8 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
 }
 
 function setupMailto(): string {
-  const subject = 'Pinloom Pro lifetime plan ($19)'
-  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro ($19 one-time) for my studio.\n\nThanks!`
+  const subject = 'Pinloom Pro plan ($19 one-time or $5/month)'
+  const body = `Hi Pinloom team,\n\nI would like help setting up Pinloom Pro ($19 one-time or $5/month) for my studio.\n\nThanks!`
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
@@ -133,10 +134,25 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const [unavailable, setUnavailable] = useState(false)
   const [enterpriseOpen, setEnterpriseOpen] = useState(false)
+  const initialSearchInterval = useRef(search.interval).current
+  const hadSearchInterval = initialSearchInterval === 'lifetime' || initialSearchInterval === 'monthly'
+  const [checkoutInterval, setCheckoutInterval] = useState<BillingInterval>(
+    initialSearchInterval === 'monthly' ? 'monthly' : 'lifetime',
+  )
 
   const plan = normalizePlan(me.workspace.plan)
   const isActive = plan === 'pro' || plan === 'enterprise'
   const selfHosted = me.isSelfHosted
+
+  useEffect(() => {
+    if (hadSearchInterval) return
+    setCheckoutInterval(readBillingInterval())
+  }, [hadSearchInterval])
+
+  function chooseCheckoutInterval(next: BillingInterval) {
+    setCheckoutInterval(next)
+    writeBillingInterval(next)
+  }
 
   useEffect(() => {
     if (!search.checkout && !search.welcome && !search.autostart && !search.plan) return
@@ -212,7 +228,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
             : `Current period ends ${periodEnd}.`
         : isActive
           ? 'Manage receipts and invoices in the Dodo Payments portal.'
-          : 'Activate Pro for $19 one-time to unlock the workspace, or self-host Pinloom for free.'
+          : 'Activate Pro for $19 one-time or $5/month to unlock the workspace, or self-host Pinloom for free.'
 
   async function handleRefresh() {
     if (refreshing) return
@@ -257,13 +273,13 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
     }
   }
 
-  async function startCheckout() {
+  async function startCheckout(interval: BillingInterval = checkoutInterval) {
     if (busy) return
     setBusy(true)
     setCheckoutError(null)
     setUnavailable(false)
     try {
-      const { checkoutUrl } = await createCheckout('pro', 'lifetime')
+      const { checkoutUrl } = await createCheckout('pro', interval)
       window.location.assign(checkoutUrl)
     } catch (err) {
       if (err instanceof ApiError && (err.status === 503 || err.code === 'not_configured')) {
@@ -320,8 +336,10 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
             : plan === 'enterprise'
               ? 'Custom agreement with dedicated support and billing.'
               : plan === 'pro'
-                ? `${formatPrice(PRO_PRICE.oneTime)} one-time — lifetime Cloud access.`
-                : `Not active — ${formatPrice(PRO_PRICE.oneTime)} one-time unlocks Pro forever.`}
+                ? isLifetime
+                  ? `${formatPrice(PRO_PRICE.oneTime)} one-time - lifetime Cloud access.`
+                  : 'Cloud Pro subscription active - manage billing and renewals in the Dodo Payments portal.'
+                : `Not active - ${formatPrice(PRO_PRICE.oneTime)} one-time or ${formatPrice(PRO_PRICE.monthly)}/month unlocks Pro.`}
         </p>
         <p className="d-settings-meta">
           <CalendarDays size={14} aria-hidden="true" />
@@ -436,7 +454,7 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                 </a>
               }
             >
-              Nothing was charged. Email <strong>{site.email}</strong> to activate Pro ($19 one-time).
+              Nothing was charged. Email <strong>{site.email}</strong> to activate Pro ($19 one-time or $5/month).
             </InlineNotice>
           ) : null}
 
@@ -453,14 +471,51 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                 {plan === 'pro' ? <StatusPill tone="ink">Current plan</StatusPill> : <StatusPill tone="coral">7-day refund</StatusPill>}
               </div>
               <p className="d-settings-hint">Everything a web studio needs for client reviews.</p>
-              <div className="d-plan-price">
-                <s className="d-plan-compare" aria-label={`Regular price ${formatPrice(PRO_PRICE.compareAt)}`}>
-                  {formatPrice(PRO_PRICE.compareAt)}
-                </s>
-                <span className="d-plan-amount">{formatPrice(PRO_PRICE.oneTime)}</span>
-                <span className="d-plan-per">one-time</span>
+              <div className="d-plan-interval" role="group" aria-label="Pro billing interval">
+                <button
+                  type="button"
+                  aria-pressed={checkoutInterval === 'lifetime'}
+                  className={checkoutInterval === 'lifetime' ? 'is-active' : ''}
+                  onClick={() => chooseCheckoutInterval('lifetime')}
+                >
+                  One-time
+                  <s aria-label={`Regular price ${formatPrice(PRO_PRICE.compareAt)}`}>
+                    {formatPrice(PRO_PRICE.compareAt)}
+                  </s>
+                  <strong>{formatPrice(PRO_PRICE.oneTime)}</strong>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={checkoutInterval === 'monthly'}
+                  className={checkoutInterval === 'monthly' ? 'is-active' : ''}
+                  onClick={() => chooseCheckoutInterval('monthly')}
+                >
+                  Monthly
+                  <s aria-label={`Regular price ${formatPrice(PRO_PRICE.monthlyCompareAt)}`}>
+                    {formatPrice(PRO_PRICE.monthlyCompareAt)}
+                  </s>
+                  <strong>{formatPrice(PRO_PRICE.monthly)}/mo</strong>
+                </button>
               </div>
-              <p className="d-plan-billed">Pay once. Lifetime Cloud access, no renewals.</p>
+              <div className="d-plan-price">
+                <s
+                  className="d-plan-compare"
+                  aria-label={`Regular price ${formatPrice(
+                    checkoutInterval === 'monthly' ? PRO_PRICE.monthlyCompareAt : PRO_PRICE.compareAt,
+                  )}`}
+                >
+                  {formatPrice(checkoutInterval === 'monthly' ? PRO_PRICE.monthlyCompareAt : PRO_PRICE.compareAt)}
+                </s>
+                <span className="d-plan-amount">
+                  {formatPrice(checkoutInterval === 'monthly' ? PRO_PRICE.monthly : PRO_PRICE.oneTime)}
+                </span>
+                <span className="d-plan-per">{checkoutInterval === 'monthly' ? '/ month' : 'one-time'}</span>
+              </div>
+              <p className="d-plan-billed">
+                {checkoutInterval === 'monthly'
+                  ? 'Billed monthly. Cancel anytime. 7-day full refund.'
+                  : 'Pay once. Lifetime Cloud access, no renewals.'}
+              </p>
               <div className="d-plan-action">
                 {plan === 'pro' ? (
                   <button type="button" className="d-btn d-btn-secondary d-plan-btn" disabled>
@@ -470,12 +525,18 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                   <button
                     type="button"
                     className="d-btn d-btn-primary d-plan-btn"
-                    onClick={() => void startCheckout()}
+                    onClick={() => void startCheckout(checkoutInterval)}
                     disabled={busy}
                     aria-busy={busy || undefined}
                   >
                     {busy ? <Spinner size={15} /> : <Sparkles size={15} aria-hidden="true" />}
-                    <span>{busy ? 'Opening checkout...' : 'Get Pro'}</span>
+                    <span>
+                      {busy
+                        ? 'Opening checkout...'
+                        : checkoutInterval === 'monthly'
+                          ? `Start monthly - ${formatPrice(PRO_PRICE.monthly)}/mo`
+                          : `Get Pro - ${formatPrice(PRO_PRICE.oneTime)}`}
+                    </span>
                   </button>
                 )}
               </div>

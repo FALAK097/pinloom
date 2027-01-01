@@ -37,6 +37,7 @@ export interface AppEnv {
   DODO_PAYMENTS_API_KEY?: string
   DODO_PAYMENTS_WEBHOOK_KEY?: string
   DODO_PRO_LIFETIME_PRODUCT_ID?: string
+  DODO_PRO_MONTHLY_PRODUCT_ID?: string
   COMPOSIO_API_KEY?: string
   GOOGLE_CLIENT_ID?: string
   GOOGLE_CLIENT_SECRET?: string

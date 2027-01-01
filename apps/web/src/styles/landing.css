@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pinloom marketing & subpages — Warm Stone + Pin Vermilion editorial system
+   Pinloom marketing & subpages - Warm Stone + Pin Vermilion editorial system
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -1489,7 +1489,7 @@
 .footer-bottom a:hover { color: var(--color-ink); }
 
 /* --------------------------------------------------------------------------
-   Subpages — Compare, Integrations Row, Legal, 404 (Warm Stone + Vermilion)
+   Subpages - Compare, Integrations Row, Legal, 404 (Warm Stone + Vermilion)
    -------------------------------------------------------------------------- */
 
 .compare-hero {
@@ -4652,7 +4652,7 @@
   margin-bottom: 8px;
 }
 
-/* Enterprise Contact Modal — unified with .d-modal tokens */
+/* Enterprise Contact Modal - unified with .d-modal tokens */
 .ent-overlay {
   position: fixed;
   inset: 0;
@@ -4817,7 +4817,7 @@
 
 @media (max-width: 820px) {
   .pricing-selfhost-inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .ent-grid {
     grid-template-columns: 1fr;
@@ -4825,7 +4825,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Ask AI — "Don't just take our word for it"
+   Ask AI - "Don't just take our word for it"
    -------------------------------------------------------------------------- */
 
 .ask-ai-section {
@@ -5039,4 +5039,95 @@
     font-size: var(--text-body);
   }
   .ask-ai-card img { width: 24px; height: 24px; }
+}
+
+/* Self-hosting banner responsiveness */
+.pricing-selfhost-banner {
+  width: 100%;
+  max-width: min(880px, 100%);
+}
+
+.pricing-selfhost-inner,
+.pricing-selfhost-copy,
+.pricing-selfhost-visual,
+.selfhost-arch-grid,
+.selfhost-arch-node,
+.selfhost-cmd-bar {
+  min-width: 0;
+}
+
+.pricing-selfhost-actions .btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+}
+
+.selfhost-arch-node span,
+.selfhost-arch-node strong,
+.selfhost-arch-node small {
+  overflow-wrap: anywhere;
+}
+
+.selfhost-cmd-bar code {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .pricing-selfhost-banner {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .pricing-selfhost-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .selfhost-cmd-bar {
+    align-items: flex-start;
+    max-width: 100%;
+  }
+
+  .selfhost-cmd-bar code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.45;
+  }
+
+  .pricing-selfhost-actions {
+    width: 100%;
+  }
+
+  .pricing-selfhost-actions .btn {
+    flex: 1 1 180px;
+  }
+}
+
+@media (max-width: 380px) {
+  .selfhost-arch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pricing-switch {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.pricing-switch small {
+  color: var(--accent-deep);
+}
+
+@media (max-width: 640px) {
+  .final-cta-actions .btn,
+  .uc-hero-ctas .btn {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: var(--btn-h-lg);
+    padding-block: var(--space-2);
+  }
 }

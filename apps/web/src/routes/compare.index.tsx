@@ -29,7 +29,7 @@ const COMPARE_INDEX_DESCRIPTION =
 
 const highlights = [
   'MIT open source · $0 self-hosted',
-  'Cloud Pro $19 one-time',
+  'Cloud Pro $19 one-time or $5/month',
   '7-day full refund policy',
   'No client logins required',
   'AI fix packets & remote MCP',
@@ -201,7 +201,7 @@ function CompareIndexPage() {
                     </span>
                   </th>
                   <td>$0 self-hosted (MIT)</td>
-                  <td>$19 one-time (7-day refund)</td>
+                  <td>$19 one-time or $5/month (7-day refund)</td>
                   <td>Yes (MIT)</td>
                   <td>Fix packets + MCP</td>
                 </tr>

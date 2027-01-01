@@ -32,14 +32,14 @@ import { site } from '../lib/site'
 
 const SELF_HOST_TITLE = 'Self-Host Pinloom Free with One curl Command (MIT Guide)'
 const SELF_HOST_DESCRIPTION =
-  'Run Pinloom free under the MIT License with one curl command — no Docker, no git clone, no Cloudflare account, every Pro feature, the full MCP server, and the REST API unlocked.'
+  'Run Pinloom free under the MIT License with one curl command - no Docker, no git clone, no Cloudflare account, every Pro feature, the full MCP server, and the REST API unlocked.'
 
 const CURL_INSTALL = `curl -fsSL ${site.url}/install.sh | bash`
 
 const SELF_HOST_STEPS = [
   {
     name: 'Run the one-line curl installer',
-    text: 'Installs Pinloom natively into ~/.pinloom — no Docker, no git clone, no Cloudflare account, and no sudo. It downloads Node.js 22.12+ into ~/.pinloom/node if your machine needs it, builds the app, applies migrations, and starts in the background on port 3000 with SELF_HOSTED=true.',
+    text: 'Installs Pinloom natively into ~/.pinloom - no Docker, no git clone, no Cloudflare account, and no sudo. It downloads Node.js 22.12+ into ~/.pinloom/node if your machine needs it, builds the app, applies migrations, and starts in the background on port 3000 with SELF_HOSTED=true.',
     code: CURL_INSTALL,
   },
   {
@@ -49,7 +49,7 @@ const SELF_HOST_STEPS = [
   },
   {
     name: 'Manage it with the pinloom CLI',
-    text: 'The installer adds a CLI at ~/.pinloom/bin/pinloom (also symlinked to ~/.local/bin/pinloom). Start, stop, restart, check health, follow logs, print the URL, edit config, or upgrade — config lives in ~/.pinloom/pinloom.env and data persists in ~/.pinloom/data.',
+    text: 'The installer adds a CLI at ~/.pinloom/bin/pinloom (also symlinked to ~/.local/bin/pinloom). Start, stop, restart, check health, follow logs, print the URL, edit config, or upgrade - config lives in ~/.pinloom/pinloom.env and data persists in ~/.pinloom/data.',
     code: `pinloom status
 pinloom logs
 pinloom restart
@@ -101,11 +101,11 @@ pnpm run self-host`,
 const SELF_HOST_FAQS = [
   {
     q: 'Is self-hosted Pinloom really free forever?',
-    a: 'Yes. Pinloom is MIT licensed. Setting SELF_HOSTED="true" unlocks every Pro feature — unlimited sites, notes, automatic screenshots, team members, Composio apps, badge removal, the 23-tool MCP server, and the full REST API — with no license key or billing required.',
+    a: 'Yes. Pinloom is MIT licensed. Setting SELF_HOSTED="true" unlocks every Pro feature - unlimited sites, notes, automatic screenshots, team members, Composio apps, badge removal, the 23-tool MCP server, and the full REST API - with no license key or billing required.',
   },
   {
     q: 'Do I need Docker or a Cloudflare account to self-host?',
-    a: 'No. The recommended way is one curl command on macOS or Linux. The installer downloads Pinloom and a local Node.js 22.12+ if needed, builds it into ~/.pinloom, applies migrations, and starts it in the background — no Docker, no git clone, no sudo, and no Cloudflare account. Cloudflare edge hosting remains an optional alternative.',
+    a: 'No. The recommended way is one curl command on macOS or Linux. The installer downloads Pinloom and a local Node.js 22.12+ if needed, builds it into ~/.pinloom, applies migrations, and starts it in the background - no Docker, no git clone, no sudo, and no Cloudflare account. Cloudflare edge hosting remains an optional alternative.',
   },
   {
     q: 'What does the installer create on my machine?',
@@ -113,7 +113,7 @@ const SELF_HOST_FAQS = [
   },
   {
     q: 'How do signup OTP and email work without Resend?',
-    a: 'Email OTP verification is required. With no email provider configured, every email — including the 6-digit OTP code in the subject — is printed to ~/.pinloom/pinloom.log. Run pinloom logs to read it. Set RESEND_API_KEY and EMAIL_FROM in ~/.pinloom/pinloom.env and restart to send real email.',
+    a: 'Email OTP verification is required. With no email provider configured, every email - including the 6-digit OTP code in the subject - is printed to ~/.pinloom/pinloom.log. Run pinloom logs to read it. Set RESEND_API_KEY and EMAIL_FROM in ~/.pinloom/pinloom.env and restart to send real email.',
   },
   {
     q: 'How do I change the port or public URL?',
@@ -316,7 +316,7 @@ function SelfHostPage() {
             </h2>
             <p className="section-lede">
               Step 1 gives you a working self-hosted studio. Steps 2–7 cover day-to-day management,
-              email, domain, agent, and upgrade setup — plus an optional Cloudflare deploy in step 8.
+              email, domain, agent, and upgrade setup - plus an optional Cloudflare deploy in step 8.
             </p>
           </div>
 
@@ -350,7 +350,7 @@ function SelfHostPage() {
               <p className="section-lede">
                 Prefer managed hosting with automatic updates, backups, and support?{' '}
                 <Link to="/" hash="pricing" className="text-link">
-                  See Pinloom Cloud Pro ($19 one-time)
+                  See Pinloom Cloud Pro ($19 one-time or $5/month)
                 </Link>
                 .
               </p>
@@ -398,7 +398,7 @@ function SelfHostPage() {
                   Star on GitHub
                 </a>
                 <Link to="/signup" className="btn btn-secondary btn-lg">
-                  Use Pinloom Cloud ($19 one-time)
+                  Use Pinloom Cloud ($19 one-time or $5/month)
                 </Link>
               </div>
             </div>

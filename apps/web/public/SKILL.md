@@ -1,6 +1,6 @@
 ---
 name: pinloom
-description: Run the full Pinloom client-feedback workflow from an AI agent — read and fix pinned website notes, manage projects, review links, deliveries, and team via the remote MCP server (Streamable HTTP) or bearer-authenticated REST API.
+description: Run the full Pinloom client-feedback workflow from an AI agent - read and fix pinned website notes, manage projects, review links, deliveries, and team via the remote MCP server (Streamable HTTP) or bearer-authenticated REST API.
 ---
 
 # Pinloom Agent Skill
@@ -11,7 +11,7 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
 - **Transport**: Streamable HTTP (stateless JSON-RPC 2.0)
 - **Supported protocol versions**: `2025-06-18`, `2025-03-26`, `2024-11-05`
 - **Capabilities**: `tools` (23), `resources` (3), `prompts` (3)
-- **Authentication**: `Authorization: Bearer plm_<token>` — one workspace-scoped token works for MCP and every REST route under `/api/app/*`
+- **Authentication**: `Authorization: Bearer plm_<token>` - one workspace-scoped token works for MCP and every REST route under `/api/app/*`
 - **Discovery docs**:
   - Server card: `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json`
   - Agent instructions: `https://pinloom.morrowoodstudio.dev/agent-instructions.md`
@@ -24,7 +24,7 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
 
 ## Setup
 
-Create a workspace-scoped API token (`plm_*`) in **Settings → API keys** at `https://pinloom.morrowoodstudio.dev/app/settings` (or `POST /api/app/tokens`). Available on Pinloom Cloud Pro at $19 one-time with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments.
+Create a workspace-scoped API token (`plm_*`) in **Settings → API keys** at `https://pinloom.morrowoodstudio.dev/app/settings` (or `POST /api/app/tokens`). Available on Pinloom Cloud Pro at $19 one-time (regularly $29) or $5/month (regularly $10) with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments.
 
 ### Claude Code
 
@@ -109,7 +109,7 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 
 ## REST API
 
-The same `plm_*` bearer token authenticates every route in `/openapi.json` under `/api/app/*` and `GET /api/auth/me` — projects, review links, notes and messages, integrations, Composio, team, tokens, screenshots, the sample project (`POST /api/app/sample`), and the install health check (`POST /api/app/projects/{id}/check-install`). New projects automatically include a ready review link. Example:
+The same `plm_*` bearer token authenticates every route in `/openapi.json` under `/api/app/*` and `GET /api/auth/me` - projects, review links, notes and messages, integrations, Composio, team, tokens, screenshots, the sample project (`POST /api/app/sample`), and the install health check (`POST /api/app/projects/{id}/check-install`). New projects automatically include a ready review link. Example:
 
 ```bash
 curl -sS https://pinloom.morrowoodstudio.dev/api/app/projects \

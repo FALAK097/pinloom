@@ -352,7 +352,7 @@ Callback logic:
 ### Self-hosted bypass
 
 - `SELF_HOSTED=true` → `effectivePlan` returns `PRO` for every workspace, no payment required.
-- Show an explicit "Self-hosted (MIT) — all features unlocked" state on Billing and Settings.
+- Show an explicit "Self-hosted (MIT) - all features unlocked" state on Billing and Settings.
 
 ---
 
@@ -362,11 +362,11 @@ A short, saved, multi-step onboarding flow sits between signup and Billing. It s
 
 **Recommended steps (5 screens):**
 
-1. **About you** — role: freelancer, web studio, agency, developer, other.
-2. **Your goal** — primary use case: client reviews, staging QA, design handoff, ongoing improvements.
-3. **Your team** — team size: just me, 2–5, 6–20, 21+.
-4. **Delivery** — channels: email, Slack, Google Chat, Linear, GitHub, Notion, Jira (multi-select, default email).
-5. **Workspace** — editable workspace name + summary of previous answers, final button "Finish setup".
+1. **About you** - role: freelancer, web studio, agency, developer, other.
+2. **Your goal** - primary use case: client reviews, staging QA, design handoff, ongoing improvements.
+3. **Your team** - team size: just me, 2–5, 6–20, 21+.
+4. **Delivery** - channels: email, Slack, Google Chat, Linear, GitHub, Notion, Jira (multi-select, default email).
+5. **Workspace** - editable workspace name + summary of previous answers, final button "Finish setup".
 
 **Flow requirements:**
 
@@ -1009,7 +1009,7 @@ Send reminders when a verified user drops out before becoming a paying customer.
    - Trigger: onboarding completed, effective plan still `NONE`, and either 1 hour passed or user returned from a cancelled checkout.
    - Immediate trigger: Billing detects `?checkout=cancelled` and calls `POST /api/billing/abandon`.
    - Backup trigger: hourly scheduled job sends after 1 hour (and at least 30 minutes after the latest `checkout_intents` row).
-   - Copy adapts: if a checkout intent exists → "Your checkout wasn't completed — no charge was made"; otherwise → "Activate your workspace".
+   - Copy adapts: if a checkout intent exists → "Your checkout wasn't completed - no charge was made"; otherwise → "Activate your workspace".
    - Idempotency key: `dropoff_payment:<workspaceId>`.
 
 ### Active-customer churn emails
@@ -1190,10 +1190,10 @@ For your payment provider integration, you need:
 
 There are four common patterns:
 
-1. **Hard paywall at signup / straight to checkout** — common for paid-only B2B tools. The user creates an account and is immediately sent to plan selection/checkout, often without seeing the app. High intent, but can hurt when users need to see value first.
-2. **Onboarding first, paywall after** — user answers onboarding questions or sees a short product preview, then pays. Works well when setup/context makes the purchase obvious.
-3. **Reverse trial** — full Pro access for 7–14 days, then downgrade to free/limited. Strong product-led growth pattern, but generally assumes a useful free tier to fall back to. Benchmarks often land far below hard-paywall conversion per paywall view, while freemium has much higher signup volume.
-4. **Freemium / feature gates** — free tier forever, upgrade at limits. Highest signup volume, lowest conversion rate; usually wrong for products with meaningful per-user infrastructure cost and no free tier.
+1. **Hard paywall at signup / straight to checkout** - common for paid-only B2B tools. The user creates an account and is immediately sent to plan selection/checkout, often without seeing the app. High intent, but can hurt when users need to see value first.
+2. **Onboarding first, paywall after** - user answers onboarding questions or sees a short product preview, then pays. Works well when setup/context makes the purchase obvious.
+3. **Reverse trial** - full Pro access for 7–14 days, then downgrade to free/limited. Strong product-led growth pattern, but generally assumes a useful free tier to fall back to. Benchmarks often land far below hard-paywall conversion per paywall view, while freemium has much higher signup volume.
+4. **Freemium / feature gates** - free tier forever, upgrade at limits. Highest signup volume, lowest conversion rate; usually wrong for products with meaningful per-user infrastructure cost and no free tier.
 
 For a no-free-tier product where workspace state and billing live on the account:
 

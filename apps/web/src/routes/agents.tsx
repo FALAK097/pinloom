@@ -256,7 +256,7 @@ const CAPABILITIES = [
   {
     icon: Monitor,
     title: 'Page URL & viewport',
-    body: 'No guessing whether the bug happened on mobile or desktop — URL, width, height, and browser come attached.',
+    body: 'No guessing whether the bug happened on mobile or desktop - URL, width, height, and browser come attached.',
   },
   {
     icon: Camera,
@@ -271,7 +271,7 @@ const CAPABILITIES = [
   {
     icon: FileCode2,
     title: 'Fix packets & remote MCP',
-    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($19 one-time, 7-day refund) or MIT self-hosted ($0).',
+    body: 'Copy a markdown fix packet or connect the live remote MCP server on Cloud Pro ($19 one-time or $5/month, 7-day refund) or MIT self-hosted ($0).',
   },
   {
     icon: ShieldCheck,
@@ -462,7 +462,7 @@ function AgentsPage() {
                 <div className="chaos-pill chaos-pill-light">
                   <div>
                     <strong>1. Client sends a screenshot</strong>
-                    <span>“Move this button slightly over” — no selector, no viewport.</span>
+                    <span>“Move this button slightly over” - no selector, no viewport.</span>
                   </div>
                 </div>
                 <div className="chaos-pill chaos-pill-light">
@@ -507,7 +507,7 @@ function AgentsPage() {
                   <span className="calm-num">3</span>
                   <div className="calm-row-text">
                     <strong>Resolved live on the same link</strong>
-                    <span>Client checks progress immediately — no status emails.</span>
+                    <span>Client checks progress immediately - no status emails.</span>
                   </div>
                   <span className="calm-check">
                     <Check size={14} />

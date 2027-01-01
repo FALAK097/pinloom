@@ -5,7 +5,7 @@
 #
 # Installs Pinloom natively into ~/.pinloom (no Docker, no git clone), builds it,
 # starts it in the background, and unlocks every Pro feature with SELF_HOSTED=true.
-# Re-run the same command to upgrade — your data and config are preserved.
+# Re-run the same command to upgrade - your data and config are preserved.
 #
 # Optional env vars:
 #   PINLOOM_HOME        install directory (default: ~/.pinloom)
@@ -290,7 +290,7 @@ echo ""
 echo "Manage it with:"
 echo "  $BIN_DIR/pinloom status|logs|restart|stop|start|upgrade"
 if [ -L "$HOME/.local/bin/pinloom" ]; then
-  echo "  (also symlinked at ~/.local/bin/pinloom — add ~/.local/bin to PATH to run 'pinloom')"
+  echo "  (also symlinked at ~/.local/bin/pinloom - add ~/.local/bin to PATH to run 'pinloom')"
 fi
 echo ""
 echo "Next: open $url, sign up, and create an agent token in Settings → API keys."

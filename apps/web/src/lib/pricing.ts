@@ -1,5 +1,5 @@
 type PlanId = 'pro' | 'enterprise'
-export type BillingInterval = 'lifetime'
+export type BillingInterval = 'lifetime' | 'monthly'
 
 export type Plan = {
   id: PlanId
@@ -18,6 +18,8 @@ export const REFUND_POLICY_DAYS = 7
 export const PRO_PRICE = {
   oneTime: 19,
   compareAt: 29,
+  monthly: 5,
+  monthlyCompareAt: 10,
 } as const
 
 export const plans: Array<Plan> = [
@@ -57,6 +59,27 @@ export const plans: Array<Plan> = [
     note: 'Need it free instead? Self-host Pinloom under the MIT License with one curl command or on your own Cloudflare account.',
   },
 ]
+
+const BILLING_INTERVAL_KEY = 'pinloom_billing_interval'
+
+export function readBillingInterval(): BillingInterval {
+  if (typeof window === 'undefined') return 'lifetime'
+  try {
+    const stored = window.localStorage.getItem(BILLING_INTERVAL_KEY)
+    return stored === 'monthly' ? 'monthly' : 'lifetime'
+  } catch {
+    return 'lifetime'
+  }
+}
+
+export function writeBillingInterval(interval: BillingInterval): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(BILLING_INTERVAL_KEY, interval)
+  } catch {
+    // storage unavailable; keep the choice for this page only
+  }
+}
 
 export function formatPrice(amount: number) {
   return new Intl.NumberFormat('en-US', {

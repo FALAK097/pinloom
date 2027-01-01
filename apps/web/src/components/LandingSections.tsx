@@ -44,7 +44,7 @@ export function StackShowcaseBand() {
           Works on any live site, stack, or CMS
         </h2>
         <p className="section-lede">
-          Next.js, Webflow, Shopify, WordPress, Astro, or plain HTML — one deferred script tag.
+          Next.js, Webflow, Shopify, WordPress, Astro, or plain HTML - one deferred script tag.
         </p>
       </div>
 
@@ -140,7 +140,7 @@ export function ProblemSection() {
                 <img src="/integrations/gmail.svg" alt="" width={16} height={16} />
                 <div>
                   <strong>Gmail</strong>
-                  <span>Re: Homepage v3 — which button?</span>
+                  <span>Re: Homepage v3 - which button?</span>
                 </div>
               </div>
               <div className="chaos-pill chaos-pill-light">
@@ -418,7 +418,7 @@ export function WorkflowSplitsSection() {
           <h2>Resolve rounds until you’re at “Inbox zero”</h2>
           <p>
             Fix, reply, and mark notes done in one calm inbox. Clients see live progress on the same
-            link — no status emails needed.
+            link - no status emails needed.
           </p>
         </div>
 
@@ -489,9 +489,9 @@ export function FaqSection() {
 }
 
 const finalPillars = [
-  'Pro Cloud is $19 one-time (regularly $29, no renewals) with a 7-day full refund policy.',
+  'Pro Cloud is $19 one-time (regularly $29) or $5/month (regularly $10), with a 7-day full refund policy.',
   'No client accounts or training needed.',
-  'MIT open source — self-host free with one curl command.',
+  'MIT open source. Self-host free with one curl command.',
 ] as const
 
 export function FinalCta() {

@@ -212,7 +212,7 @@ const createInviteSchema = z.object({
 export async function createInvite(request: Request): Promise<Response> {
   return withTeam(request, async ({ session, workspace, plan, canManage, now }) => {
     if (!isPlanActive(plan)) {
-      throw planLimit('Team members and a shared inbox are included in Pro ($19 one-time). Activate Pro or self-host for free under MIT.')
+      throw planLimit('Team members and a shared inbox are included in Pro ($19 one-time or $5/month). Activate Pro or self-host for free under MIT.')
     }
     requireManager({ canManage })
 

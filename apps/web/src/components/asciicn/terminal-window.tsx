@@ -89,7 +89,7 @@ export interface TerminalWindowProps extends Omit<
 > {
   /** The session to play. Default: installing a component with the shadcn CLI, building, and printing a frame. */
   script?: readonly TerminalStep[];
-  /** Text in the title bar, such as a path or a command. Default `"~/acme — zsh"`. */
+  /** Text in the title bar, such as a path or a command. Default `"~/acme - zsh"`. */
   title?: string;
   /** Playback speed multiplier. Default 1. */
   speed?: number;
@@ -599,7 +599,7 @@ type TerminalVars = CSSProperties &
  */
 export const TerminalWindow = ({
   script = DEFAULT_TERMINAL_SCRIPT,
-  title = "~/acme — zsh",
+  title = "~/acme - zsh",
   speed = 1,
   loop = true,
   rows = 18,

@@ -22,7 +22,7 @@ export const PLATFORM_RECIPES: PlatformRecipe[] = [
     where: 'Site settings → Custom code → Footer code',
     steps: [
       'Open Site settings → Custom code and paste the snippet into Footer code (before </body>).',
-      'Save changes, then publish the site — custom code does not run in the Designer canvas.',
+      'Save changes, then publish the site - custom code does not run in the Designer canvas.',
       'Test the published URL in a private window and make sure your plan allows custom code.',
     ],
   },
@@ -33,7 +33,7 @@ export const PLATFORM_RECIPES: PlatformRecipe[] = [
     steps: [
       'Open Project Settings → Custom Code, add a script named Pinloom, and paste the snippet.',
       'Choose placement “End of body” and apply it to all pages.',
-      'Publish, then open the live site in a private window — Custom Code does not run in preview.',
+      'Publish, then open the live site in a private window - Custom Code does not run in preview.',
     ],
   },
   {
@@ -62,7 +62,7 @@ export const PLATFORM_RECIPES: PlatformRecipe[] = [
     where: 'Settings → Development & integrations → Custom Code',
     steps: [
       'Open Custom Code → Add Custom Code, paste the snippet, and choose All pages.',
-      'Place it in Body — end, apply, and publish the site (custom code does not run in the editor).',
+      'Place it in Body - end, apply, and publish the site (custom code does not run in the editor).',
       'Test the connected live domain in a private window.',
     ],
   },

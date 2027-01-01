@@ -133,7 +133,7 @@ export async function getUsage(workspaceId: string, now: number = Date.now()): P
 }
 
 export const SUBSCRIPTION_REQUIRED_MESSAGE =
-  'Activate Pinloom Pro ($19 one-time, backed by a 7-day full refund policy) to unlock your workspace — or self-host for free under MIT.'
+  'Activate Pinloom Pro ($19 one-time or $5/month, backed by a 7-day full refund policy) to unlock your workspace - or self-host for free under MIT.'
 
 export function planLimit(message: string = SUBSCRIPTION_REQUIRED_MESSAGE, code = 'subscription_required'): HttpError {
   return new HttpError(402, code, message, { upgrade: true })

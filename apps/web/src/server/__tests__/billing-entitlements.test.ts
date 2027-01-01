@@ -199,6 +199,181 @@ describe('Entitlements without Free plan + self-hosted override', () => {
     expect(ws.subscription_status).toBe('REFUNDED')
   })
 
+  it('activates PRO MONTHLY on signed subscription.active and sets the billing period', async () => {
+    const secretBytes = Buffer.from('test-webhook-secret-key-bytes-32')
+    env.DODO_PAYMENTS_WEBHOOK_KEY = `whsec_${secretBytes.toString('base64')}`
+    env.DODO_PRO_MONTHLY_PRODUCT_ID = 'pdt_pro_monthly'
+    const seen = new Set<string>()
+    const periodEnd = Date.now() + 30 * DAY_MS
+    let ws = {
+      id: 'ws_monthly_1',
+      name: 'Kova Studio',
+      plan: 'NONE',
+      subscription_status: null as string | null,
+      dodo_customer_id: null as string | null,
+      dodo_subscription_id: null as string | null,
+      dodo_product_id: null as string | null,
+      current_period_end: null as number | null,
+      cancel_at_period_end: 0,
+      past_due_ends_at: null as number | null,
+    }
+    env.DB = {
+      prepare: (sql: string) => {
+        const make = (params: unknown[] = []) => ({
+          bind: (...next: unknown[]) => make(next),
+          async first() {
+            if (sql.includes('FROM workspaces WHERE id = ?') && params[0] === ws.id) return ws
+            if (sql.includes('FROM workspaces WHERE dodo_subscription_id = ?')) return null
+            return null
+          },
+          async run() {
+            if (sql.includes('INSERT INTO dodo_webhook_receipts')) {
+              const id = String(params[0])
+              if (seen.has(id)) return { meta: { changes: 0 } }
+              seen.add(id)
+              return { meta: { changes: 1 } }
+            }
+            if (sql.includes('UPDATE workspaces SET') && sql.includes('subscription_status = ?')) {
+              ws = {
+                ...ws,
+                plan: String(params[0]) as string,
+                dodo_customer_id: (params[1] as string | null) ?? ws.dodo_customer_id,
+                dodo_subscription_id: (params[2] as string | null) ?? ws.dodo_subscription_id,
+                dodo_product_id: (params[3] as string | null) ?? ws.dodo_product_id,
+                subscription_status: String(params[4]) as string,
+                current_period_end: params[5] as number | null,
+                cancel_at_period_end: Number(params[6]) as number,
+                past_due_ends_at: params[7] as number | null,
+              }
+            }
+            if (sql.includes("subscription_status = 'REFUNDED'")) {
+              ws = { ...ws, plan: 'NONE', subscription_status: 'REFUNDED', cancel_at_period_end: 0 }
+            }
+            return { meta: { changes: 1 } }
+          },
+        })
+        return make()
+      },
+    }
+
+    const raw = JSON.stringify({
+      type: 'subscription.active',
+      data: {
+        subscription_id: 'sub_monthly_1',
+        customer_id: 'cus_monthly_1',
+        product_id: 'pdt_pro_monthly',
+        status: 'active',
+        current_period_end: new Date(periodEnd).toISOString(),
+        metadata: { workspaceId: 'ws_monthly_1', plan: 'pro', interval: 'monthly' },
+      },
+    })
+    const webhookId = 'msg_monthly_1'
+    const timestamp = String(Math.floor(Date.now() / 1000))
+    const sig = createHmac('sha256', secretBytes).update(`${webhookId}.${timestamp}.${raw}`).digest('base64')
+    const res = await handleDodoWebhook(
+      new Request('https://pinloom.morrowoodstudio.dev/api/webhooks/dodo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'webhook-id': webhookId,
+          'webhook-timestamp': timestamp,
+          'webhook-signature': `v1,${sig}`,
+        },
+        body: raw,
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ received: true })
+    expect(ws.plan).toBe('PRO')
+    expect(ws.subscription_status).toBe('ACTIVE')
+    expect(ws.dodo_product_id).toBe('pdt_pro_monthly')
+    expect(ws.dodo_subscription_id).toBe('sub_monthly_1')
+    expect(ws.current_period_end).toBe(periodEnd)
+
+    const plan = effectivePlan(
+      {
+        plan: ws.plan,
+        subscription_status: ws.subscription_status,
+        current_period_end: ws.current_period_end,
+        cancel_at_period_end: ws.cancel_at_period_end,
+        past_due_ends_at: ws.past_due_ends_at,
+      },
+      Date.now(),
+      { SELF_HOSTED: 'false' },
+    )
+    expect(plan).toBe('PRO')
+
+    const previousApiKey = env.DODO_PAYMENTS_API_KEY
+    env.DODO_PAYMENTS_API_KEY = ''
+    try {
+      const refundRaw = JSON.stringify({
+        type: 'refund.succeeded',
+        data: {
+          customer_id: 'cus_monthly_1',
+          subscription_id: 'sub_monthly_1',
+          is_partial: false,
+          amount: 500,
+          currency: 'USD',
+          metadata: { workspaceId: 'ws_monthly_1' },
+        },
+      })
+      const refundId = 'msg_monthly_refund_1'
+      const refundTimestamp = String(Math.floor(Date.now() / 1000))
+      const refundSig = createHmac('sha256', secretBytes)
+        .update(`${refundId}.${refundTimestamp}.${refundRaw}`)
+        .digest('base64')
+      const refundRes = await handleDodoWebhook(
+        new Request('https://pinloom.morrowoodstudio.dev/api/webhooks/dodo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'webhook-id': refundId,
+            'webhook-timestamp': refundTimestamp,
+            'webhook-signature': `v1,${refundSig}`,
+          },
+          body: refundRaw,
+        }),
+      )
+      expect(refundRes.status).toBe(200)
+      expect(ws.plan).toBe('NONE')
+      expect(ws.subscription_status).toBe('REFUNDED')
+
+      const replayRaw = JSON.stringify({
+        type: 'subscription.active',
+        data: {
+          subscription_id: 'sub_monthly_1',
+          customer_id: 'cus_monthly_1',
+          product_id: 'pdt_pro_monthly',
+          status: 'active',
+          current_period_end: new Date(periodEnd + DAY_MS).toISOString(),
+          metadata: { workspaceId: 'ws_monthly_1', plan: 'pro', interval: 'monthly' },
+        },
+      })
+      const replayId = 'msg_monthly_replay_1'
+      const replayTimestamp = String(Math.floor(Date.now() / 1000))
+      const replaySig = createHmac('sha256', secretBytes)
+        .update(`${replayId}.${replayTimestamp}.${replayRaw}`)
+        .digest('base64')
+      const replayRes = await handleDodoWebhook(
+        new Request('https://pinloom.morrowoodstudio.dev/api/webhooks/dodo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'webhook-id': replayId,
+            'webhook-timestamp': replayTimestamp,
+            'webhook-signature': `v1,${replaySig}`,
+          },
+          body: replayRaw,
+        }),
+      )
+      expect(replayRes.status).toBe(200)
+      expect(ws.plan).toBe('NONE')
+      expect(ws.subscription_status).toBe('REFUNDED')
+    } finally {
+      env.DODO_PAYMENTS_API_KEY = previousApiKey
+    }
+  })
+
   it('rejects Dodo webhook with invalid signature', async () => {
     const secretBytes = Buffer.from('test-webhook-secret-key-bytes-32')
     env.DODO_PAYMENTS_WEBHOOK_KEY = `whsec_${secretBytes.toString('base64')}`

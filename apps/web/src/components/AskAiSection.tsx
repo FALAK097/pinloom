@@ -31,7 +31,7 @@ export function AskAiSection() {
 
   function handleProviderClick(provider: AskAiProvider) {
     if (provider.behavior !== 'copy') return
-    copyPrompt(`Copied the question — paste it into ${provider.label}.`, provider.id)
+    copyPrompt(`Copied the question - paste it into ${provider.label}.`, provider.id)
   }
 
   return (

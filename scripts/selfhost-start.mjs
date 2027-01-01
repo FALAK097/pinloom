@@ -3,7 +3,7 @@
 //
 // Applies runtime env from the environment / pinloom.env, runs D1 migrations
 // against local persisted state, and starts the Worker preview server
-// (workerd via @cloudflare/vite-plugin) — no Docker, git clone, or Cloudflare account.
+// (workerd via @cloudflare/vite-plugin) - no Docker, git clone, or Cloudflare account.
 
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -96,7 +96,7 @@ console.log('  Pinloom self-hosted (MIT) is starting')
 console.log(`  URL:     ${runtimeEnv.APP_URL}`)
 console.log(`  Data:    ${stateDir}`)
 console.log(
-  `  Plan:    ${runtimeEnv.SELF_HOSTED === 'true' ? 'Self-hosted — every Pro feature unlocked' : runtimeEnv.SELF_HOSTED}`,
+  `  Plan:    ${runtimeEnv.SELF_HOSTED === 'true' ? 'Self-hosted - every Pro feature unlocked' : runtimeEnv.SELF_HOSTED}`,
 )
 console.log(`  MCP:     ${runtimeEnv.APP_URL}/api/mcp`)
 console.log(`  Agents:  ${runtimeEnv.APP_URL}/agent-instructions.md`)

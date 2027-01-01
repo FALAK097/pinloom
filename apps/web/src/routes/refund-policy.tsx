@@ -70,24 +70,24 @@ function RefundPolicyPage() {
             Billing · Plain English
           </p>
           <h1>7-day refund policy, no hoops.</h1>
-          <p className="legal-updated">Last updated: 30 December 2026</p>
+          <p className="legal-updated">Last updated: 1 January 2027</p>
 
           <aside className="aeo-summary-card" aria-label="Refund policy summary">
             <span className="aeo-summary-label">
               <ShieldCheck size={13} aria-hidden="true" /> Summary
             </span>
             <p>
-              Every Pinloom Cloud payment ($19 one-time, regularly $29) is backed by a{' '}
-              <strong>7-day full refund policy</strong> starting from the date of payment. Refunds
-              are processed through <strong>Dodo Payments</strong> (our merchant of record) back to
-              your original payment method.
+              Every Pinloom Cloud payment ($19 one-time, regularly $29, or $5/month, regularly $10)
+              is backed by a <strong>7-day full refund policy</strong> starting from the date of
+              payment. Refunds are processed through <strong>Dodo Payments</strong> (our merchant of
+              record) back to your original payment method.
             </p>
           </aside>
 
           <div className="legal-body">
             <h2>What is covered</h2>
             <ul>
-              <li>Pinloom Cloud Pro ($19 one-time) lifetime payments.</li>
+              <li>Pinloom Cloud Pro payments: $19 one-time lifetime or $5/month subscriptions.</li>
               <li>100% of the payment amount charged through Dodo Payments (including applicable taxes).</li>
             </ul>
 
@@ -95,7 +95,7 @@ function RefundPolicyPage() {
             <p>
               Email <a href={`mailto:${site.email}?subject=Pinloom%20refund%20request`}>{site.email}</a>{' '}
               from the email address associated with your Pinloom account within 7 days of your
-              payment date. Include your workspace name (or Dodo Payments receipt ID) — no long
+              payment date. Include your workspace name (or Dodo Payments receipt ID) - no long
               justification required.
             </p>
 
@@ -104,7 +104,8 @@ function RefundPolicyPage() {
               We initiate eligible refunds within 1 business day through Dodo Payments. Banks and
               card issuers typically post the credit within <strong>5–10 business days</strong>.
               Once a full refund is processed, the workspace subscription is marked refunded and
-              will not renew again.
+              will not renew again. Monthly plans can also be cancelled anytime from the billing
+              portal; access continues through the current billing period.
             </p>
 
             <h2>Self-hosting for free</h2>

@@ -273,7 +273,7 @@ export function welcomeEmail(input: {
     ? 'Your self-hosted edition includes every Pro feature.'
     : input.hasActivePlan
       ? 'Your Pro workspace is active.'
-      : 'Activate Pro ($19 one-time, 7-day full refund) to start collecting feedback. Or self-host free under MIT.'
+      : 'Activate Pro ($19 one-time or $5/month, 7-day full refund) to start collecting feedback. Or self-host free under MIT.'
 
   const text = [
     greeting,
@@ -498,7 +498,7 @@ export function onboardingDay7Email(input: {
     '- Invite your team to a shared inbox.',
     input.isPro
       ? 'Every payment is covered by our 7-day full refund policy.'
-      : `Activate Pro ($19 one-time, 7-day refund) or self-host under MIT for free: ${input.appUrl}/self-host`,
+      : `Activate Pro ($19 one-time or $5/month, 7-day refund) or self-host under MIT for free: ${input.appUrl}/self-host`,
     '',
     `Open settings: ${input.appUrl}/app/settings`,
     `Unsubscribe: ${input.unsubscribeUrl}`,
@@ -519,7 +519,7 @@ export function onboardingDay7Email(input: {
       <p style="margin:0 0 14px;font-size:13px;color:${BRAND_MUTED};">${
         input.isPro
           ? `Every payment is covered by our ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}.`
-          : `Activate Pro ($19 one-time, ${link(`${input.appUrl}/refund-policy`, '7-day refund')}) or ${link(`${input.appUrl}/self-host`, 'self-host under MIT for free')}.`
+          : `Activate Pro ($19 one-time or $5/month, ${link(`${input.appUrl}/refund-policy`, '7-day refund')}) or ${link(`${input.appUrl}/self-host`, 'self-host under MIT for free')}.`
       }</p>
       ${renderButton(input.isPro ? 'Open integrations' : 'View plans', input.isPro ? `${input.appUrl}/app/settings?tab=integrations` : `${input.appUrl}/app/settings?tab=billing`)}
     `,
@@ -572,7 +572,7 @@ export function paymentAbandonedEmail(input: {
   startedCheckout?: boolean
 }): EmailContent {
   const subject = input.startedCheckout
-    ? `Your checkout wasn't completed — ${input.workspaceName} is still inactive`
+    ? `Your checkout wasn't completed - ${input.workspaceName} is still inactive`
     : `Activate ${input.workspaceName} on Pinloom`
   const greeting = safeGreeting(input.name)
   const billingUrl = `${input.appUrl}/app/settings?tab=billing`
@@ -585,7 +585,7 @@ export function paymentAbandonedEmail(input: {
     '',
     intro,
     '',
-    'Pro is $19 one-time with a 7-day full refund policy. Prefer free? Self-host under MIT.',
+    'Pro is $19 one-time or $5/month with a 7-day full refund policy. Prefer free? Self-host under MIT.',
     '',
     `Finish activation: ${billingUrl}`,
     `Self-hosting: ${input.appUrl}/self-host`,
@@ -601,7 +601,7 @@ export function paymentAbandonedEmail(input: {
     bodyHtml: `
       ${p(escapeHtml(greeting))}
       ${p(escapeHtml(intro))}
-      ${p(`Pro is $19 one-time with a ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}. Prefer free? ${link(`${input.appUrl}/self-host`, 'Self-host under MIT')}.`)}
+      ${p(`Pro is $19 one-time or $5/month with a ${link(`${input.appUrl}/refund-policy`, '7-day full refund policy')}. Prefer free? ${link(`${input.appUrl}/self-host`, 'Self-host under MIT')}.`)}
       ${renderButton('Finish activation', billingUrl)}
     `,
     unsubscribeUrl: input.unsubscribeUrl,
@@ -617,7 +617,7 @@ export function paymentAbandonedEmail(input: {
 export function subscriptionActiveEmail(input: {
   name?: string | null
   workspaceName: string
-  interval?: 'lifetime' | 'monthly' | 'annual' | string | null
+  interval?: 'lifetime' | 'monthly' | null
   periodEnd?: number | null
   isRenewal: boolean
   appUrl: string
@@ -627,9 +627,13 @@ export function subscriptionActiveEmail(input: {
     ? `Pinloom Pro renewed for ${input.workspaceName}`
     : `Pinloom Pro is active for ${input.workspaceName}`
   const greeting = safeGreeting(input.name)
-  const priceText = isLifetime ? '$19 one-time' : 'Pro'
+  const priceText = isLifetime
+    ? '$19 one-time'
+    : input.interval === 'monthly'
+      ? '$5/month'
+      : 'Pro'
   const renewLine = isLifetime
-    ? 'Pay once — no recurring charges or renewals.'
+    ? 'Pay once. No recurring charges or renewals.'
     : input.periodEnd
       ? `Next renewal: ${shortDate(input.periodEnd)}.`
       : 'Manage billing in the customer portal.'
@@ -637,7 +641,7 @@ export function subscriptionActiveEmail(input: {
     greeting,
     '',
     isLifetime
-      ? `Your Pinloom Pro lifetime access (${priceText}) for ${input.workspaceName} is active. Pay once — no recurring charges.`
+      ? `Your Pinloom Pro lifetime access (${priceText}) for ${input.workspaceName} is active. Pay once - no recurring charges.`
       : input.isRenewal
         ? `Your Pinloom Pro subscription (${priceText}) for ${input.workspaceName} renewed.`
         : `Pinloom Pro (${priceText}) is now active for ${input.workspaceName}.`,
@@ -658,7 +662,7 @@ export function subscriptionActiveEmail(input: {
       ${p(escapeHtml(greeting))}
       ${p(
         isLifetime
-          ? `Your <strong>Pinloom Pro</strong> lifetime access (${escapeHtml(priceText)}) for <strong>${escapeHtml(input.workspaceName)}</strong> is active. Pay once — no recurring charges.`
+          ? `Your <strong>Pinloom Pro</strong> lifetime access (${escapeHtml(priceText)}) for <strong>${escapeHtml(input.workspaceName)}</strong> is active. Pay once - no recurring charges.`
           : input.isRenewal
             ? `Your <strong>Pinloom Pro</strong> subscription (${escapeHtml(priceText)}) for <strong>${escapeHtml(input.workspaceName)}</strong> renewed.`
             : `<strong>${escapeHtml(input.workspaceName)}</strong> now has full Pinloom Pro access.`,
@@ -737,7 +741,7 @@ export function subscriptionCancelledEmail(input: {
     bodyHtml: `
       ${p(escapeHtml(greeting))}
       ${p(`Your Pinloom Pro subscription for <strong>${escapeHtml(input.workspaceName)}</strong> was cancelled. ${escapeHtml(accessLine)}`)}
-      ${p(`Payments within 7 days qualify for a full refund — see the ${link(`${input.appUrl}/refund-policy`, 'refund policy')}. You can also ${link(`${input.appUrl}/self-host`, 'self-host for free under MIT')}.`)}
+      ${p(`Payments within 7 days qualify for a full refund - see the ${link(`${input.appUrl}/refund-policy`, 'refund policy')}. You can also ${link(`${input.appUrl}/self-host`, 'self-host for free under MIT')}.`)}
       ${renderButton('View billing', `${input.appUrl}/app/settings?tab=billing`)}
     `,
   })
@@ -824,7 +828,7 @@ export function enterpriseInquiryEmail(input: {
   message: string
   submittedAt: number
 }): EmailContent {
-  const subject = `[Enterprise] ${input.company} — ${input.name}`
+  const subject = `[Enterprise] ${input.company} - ${input.name}`
   const text = [
     'New Pinloom Enterprise inquiry',
     '',

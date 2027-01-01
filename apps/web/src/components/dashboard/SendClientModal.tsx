@@ -1,6 +1,9 @@
 import { ArrowUpRight, Check, Link2, LockKeyhole, Mail, MessageCircle, Send } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 
+import type { BillingInterval } from '../../lib/dashboard-client'
+import { PRO_PRICE, formatPrice, readBillingInterval, writeBillingInterval } from '../../lib/pricing'
+import { cx } from './format'
 import { ActionButton, CopyButton, InlineNotice, Modal, Spinner } from './ui'
 
 type SendClientModalProps = {
@@ -10,7 +13,7 @@ type SendClientModalProps = {
   reviewUrl: string
   initialClientName?: string | null
   isActive: boolean
-  onCheckout: () => void
+  onCheckout: (interval: BillingInterval) => void
   checkoutBusy: boolean
   checkoutError: string | null
 }
@@ -36,14 +39,21 @@ export function SendClientModal({
   const [clientName, setClientName] = useState(initialClientName ?? '')
   const [clientEmail, setClientEmail] = useState('')
   const [brief, setBrief] = useState('')
+  const [billingInterval, setBillingInterval] = useState<BillingInterval>('lifetime')
 
   useEffect(() => {
     if (!open) return
     setClientName(initialClientName ?? '')
     setBrief(
-      `Please review ${projectName} on desktop and mobile. Click anything that looks off and leave a note — no account or login needed.`,
+      `Please review ${projectName} on desktop and mobile. Click anything that looks off and leave a note - no account or login needed.`,
     )
+    setBillingInterval(readBillingInterval())
   }, [open, initialClientName, projectName])
+
+  function chooseBillingInterval(next: BillingInterval) {
+    setBillingInterval(next)
+    writeBillingInterval(next)
+  }
 
   const greetingName = cleanName(clientName) || 'there'
   const subject = `Quick review of ${projectName}?`
@@ -63,8 +73,8 @@ export function SendClientModal({
       title={isActive ? 'Send to client' : 'Send your review link'}
       description={
         isActive
-          ? 'One private link. Your client clicks an element and leaves a note — no account or extension.'
-          : 'Your project and preview link are ready. Unlock Pinloom Pro once to share it with your client.'
+          ? 'One private link. Your client clicks an element and leaves a note - no account or extension.'
+          : 'Your project and preview link are ready. Unlock Pinloom Pro to share it with your client.'
       }
       footer={
         isActive ? (
@@ -82,8 +92,16 @@ export function SendClientModal({
             <ActionButton variant="secondary" onClick={onClose} disabled={checkoutBusy}>
               Keep exploring
             </ActionButton>
-            <ActionButton variant="primary" loading={checkoutBusy} onClick={onCheckout}>
-              {checkoutBusy ? 'Opening checkout...' : 'Unlock & send — $19'}
+            <ActionButton
+              variant="primary"
+              loading={checkoutBusy}
+              onClick={() => onCheckout(billingInterval)}
+            >
+              {checkoutBusy
+                ? 'Opening checkout...'
+                : billingInterval === 'monthly'
+                  ? `Unlock & send - ${formatPrice(PRO_PRICE.monthly)}/mo`
+                  : `Unlock & send - ${formatPrice(PRO_PRICE.oneTime)}`}
             </ActionButton>
           </>
         )
@@ -205,10 +223,40 @@ export function SendClientModal({
             </span>
             <div>
               <p className="d-send-paywall-price">
-                <strong>$19</strong> one-time · lifetime Cloud Pro
+                <strong>{formatPrice(billingInterval === 'monthly' ? PRO_PRICE.monthly : PRO_PRICE.oneTime)}</strong>{' '}
+                {billingInterval === 'monthly'
+                  ? '/ month · full Cloud Pro features'
+                  : 'one-time · lifetime Cloud Pro access'}
               </p>
-              <p className="d-send-paywall-sub">No subscription. Backed by a 7-day full refund policy.</p>
+              <p className="d-send-paywall-sub">One-time or monthly. Backed by a 7-day full refund policy.</p>
             </div>
+          </div>
+
+          <div className="d-send-plan-picker" role="group" aria-label="Pro billing interval">
+            <button
+              type="button"
+              aria-pressed={billingInterval === 'lifetime'}
+              className={cx('d-send-plan-option', billingInterval === 'lifetime' && 'is-active')}
+              onClick={() => chooseBillingInterval('lifetime')}
+            >
+              <span>
+                <s aria-label={`Regular price ${formatPrice(PRO_PRICE.compareAt)}`}>{formatPrice(PRO_PRICE.compareAt)}</s>
+                <strong>{formatPrice(PRO_PRICE.oneTime)}</strong>
+              </span>
+              <small>one-time · lifetime access</small>
+            </button>
+            <button
+              type="button"
+              aria-pressed={billingInterval === 'monthly'}
+              className={cx('d-send-plan-option', billingInterval === 'monthly' && 'is-active')}
+              onClick={() => chooseBillingInterval('monthly')}
+            >
+              <span>
+                <s aria-label={`Regular price ${formatPrice(PRO_PRICE.monthlyCompareAt)}`}>{formatPrice(PRO_PRICE.monthlyCompareAt)}</s>
+                <strong>{formatPrice(PRO_PRICE.monthly)}</strong>
+              </span>
+              <small>/ month · cancel anytime</small>
+            </button>
           </div>
 
           <ul className="d-send-perks">
@@ -226,7 +274,7 @@ export function SendClientModal({
 
           <div className="d-send-paywall-link">
             <Send size={14} aria-hidden="true" />
-            <span>Your link is ready and waiting — unlock to share it with your client.</span>
+            <span>Your link is ready and waiting. Unlock to share it with your client.</span>
           </div>
 
           {checkoutError ? (

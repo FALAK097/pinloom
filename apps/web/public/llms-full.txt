@@ -1,4 +1,4 @@
-# Pinloom — Full Knowledge Base
+# Pinloom - Full Knowledge Base
 
 > Canonical domain: https://pinloom.morrowoodstudio.dev
 > Last updated: 2026-12-31
@@ -31,7 +31,7 @@ Pinloom is an open-source visual client feedback tool for web studios. One 15.2 
 - **Typography**: `Figtree Variable` and `Geist Mono Variable` served via Fontsource.
 - **Hosting & Storage**: Cloudflare Workers (`pinloom`, custom domain `pinloom.morrowoodstudio.dev`, `workers.dev` disabled), Cloudflare D1 (SQLite relational store), Cloudflare R2 (private screenshot/upload storage), Cloudflare KV (OAuth state & ephemeral cache).
 - **Integrations**: Direct email, Slack, and Google Chat webhooks built in. Pro adds Composio 0.36 OAuth app connections (Linear, GitHub, Jira, Notion, Gmail, Slack). Connected Gmail can also act as the email sender when no Resend key is configured.
-- **Open source & self-hostable**: Entire web app, widget, migrations, remote MCP server, and REST API are MIT licensed. Self-host natively on macOS or Linux with one curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) — no Docker, no git clone — or deploy to your own Cloudflare account. The installer creates `~/.pinloom` with local D1/R2/KV state in `~/.pinloom/data` and applies migrations automatically.
+- **Open source & self-hostable**: Entire web app, widget, migrations, remote MCP server, and REST API are MIT licensed. Self-host natively on macOS or Linux with one curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) - no Docker, no git clone - or deploy to your own Cloudflare account. The installer creates `~/.pinloom` with local D1/R2/KV state in `~/.pinloom/data` and applies migrations automatically.
 
 ### Privacy & Security Guarantees
 
@@ -52,7 +52,7 @@ Pinloom Cloud does **not** have a free plan. Every Cloud payment is covered by a
 
 | Edition | Price | What is included |
 |---|---|---|
-| **Cloud Pro** | $19 one-time | Unlimited sites, notes, screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, remote MCP server, badge removal, 7-day full refund policy |
+| **Cloud Pro** | $19 one-time (regularly $29) or $5/month (regularly $10) | Unlimited sites, notes, screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, remote MCP server, badge removal, 7-day full refund policy. Monthly plans can be cancelled anytime. |
 | **Cloud Enterprise** | Custom | Everything in Pro plus dedicated Cloudflare deployment, data residency, custom invoicing, SLAs, and SSO/security assistance |
 | **Self-Hosted (MIT)** | $0 forever | One curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) or your own Cloudflare account; `SELF_HOSTED="true"` unlocks every Pro feature |
 
@@ -64,20 +64,20 @@ Pinloom Cloud does **not** have a free plan. Every Cloud payment is covered by a
 - **Transport**: Streamable HTTP (stateless JSON-RPC 2.0). `OPTIONS` handles CORS preflight (`204`); non-`POST` methods return `405 Method Not Allowed`.
 - **Supported protocol versions**: `2025-06-18`, `2025-03-26`, `2024-11-05`
 - **Capabilities**: `tools` (23), `resources` (3), `prompts` (3)
-- **Authentication**: `Authorization: Bearer plm_<token>` — workspace-scoped Pro API token created at `https://pinloom.morrowoodstudio.dev/app/settings` or `POST /api/app/tokens`. The same token also authenticates every REST route under `/api/app/*` and `GET /api/auth/me`. Missing/invalid tokens return `401` with `WWW-Authenticate: Bearer realm="pinloom"`. Free workspaces receive `403` indicating Pro upgrade is required.
+- **Authentication**: `Authorization: Bearer plm_<token>` - workspace-scoped Pro API token created at `https://pinloom.morrowoodstudio.dev/app/settings` or `POST /api/app/tokens`. The same token also authenticates every REST route under `/api/app/*` and `GET /api/auth/me`. Missing/invalid tokens return `401` with `WWW-Authenticate: Bearer realm="pinloom"`. Free workspaces receive `403` indicating Pro upgrade is required.
 - **Limits**: 240 requests/minute per token (`429` with `Retry-After: 60`), 128 KB max request body (`413`), up to 20 messages per JSON-RPC batch, up to 50 notes per call, up to 48,000 characters per fix packet.
 - **Notifications**: JSON-RPC notifications (messages without `id`) return `202 Accepted` with no body.
 - **Workspace isolation**: Tool schemas never accept a `workspaceId`; every query and mutation is strictly scoped to the workspace owning the Bearer token.
 
 ### Discovery Endpoints
 
-- `https://pinloom.morrowoodstudio.dev/llms.txt` — concise llmstxt.org index
-- `https://pinloom.morrowoodstudio.dev/llms-full.txt` — this full knowledge base
-- `https://pinloom.morrowoodstudio.dev/agent-instructions.md` — complete agent onboarding, auth, MCP, REST, and curl install guide
-- `https://pinloom.morrowoodstudio.dev/openapi.json` — OpenAPI 3.1 spec for the full REST API
-- `https://pinloom.morrowoodstudio.dev/api/agent` — machine-readable capability catalog (MCP tools, resources, prompts, REST routes)
-- `https://pinloom.morrowoodstudio.dev/SKILL.md` — agent skill instructions & safe workflow rules
-- `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json` — SEP-2127 MCP Server Card
+- `https://pinloom.morrowoodstudio.dev/llms.txt` - concise llmstxt.org index
+- `https://pinloom.morrowoodstudio.dev/llms-full.txt` - this full knowledge base
+- `https://pinloom.morrowoodstudio.dev/agent-instructions.md` - complete agent onboarding, auth, MCP, REST, and curl install guide
+- `https://pinloom.morrowoodstudio.dev/openapi.json` - OpenAPI 3.1 spec for the full REST API
+- `https://pinloom.morrowoodstudio.dev/api/agent` - machine-readable capability catalog (MCP tools, resources, prompts, REST routes)
+- `https://pinloom.morrowoodstudio.dev/SKILL.md` - agent skill instructions & safe workflow rules
+- `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json` - SEP-2127 MCP Server Card
 
 ### Client Configuration Snippets
 
@@ -114,44 +114,44 @@ All tools are strictly scoped to the workspace that owns the bearer token. Schem
 
 #### Read tools
 
-1. `get_workspace` — `{}` → workspace id, name, plan, `selfHosted`, acting role, usage (`projects`, `notesThisMonth`, `integrations`), plan limits, and canonical API/MCP/OpenAPI URLs.
-2. `list_projects` — `{}` → active website projects with `{ id, name, siteUrl, openNotes, totalNotes }`. Call first to find a `projectId`.
-3. `get_project` — `{ projectId }` → project detail (public embed key, allowed origins, badge visibility, brand color, counts) plus `reviewLinks[]` with shareable `/r/<token>` URLs and note counts.
-4. `list_notes` — `{ projectId?, status?: "open" | "resolved" | "all", limit?: 1..50 }` → notes newest first with selector, target text, page URL, viewport, client, and conversation.
-5. `get_note` — `{ noteId }` → one note with full element HTML (up to 20,000 chars), selector, target rect, viewport, context, screenshot URL (fetchable with the same Bearer token), and full conversation.
-6. `get_fix_packet` — `{ noteIds? (1–50), projectId?, status? }` → structured Markdown fix packet (up to 48,000 chars) with page, viewport, selector, element, type, status, conversation, `document.querySelector(...)` hint, and tailored fix instructions.
-7. `list_integrations` — `{}` → Email, Slack, and Google Chat delivery integrations with ids, kind, enabled flag, and detail.
-8. `list_team` — `{}` → workspace members and invites (roles, status, pending invite URLs).
+1. `get_workspace` - `{}` → workspace id, name, plan, `selfHosted`, acting role, usage (`projects`, `notesThisMonth`, `integrations`), plan limits, and canonical API/MCP/OpenAPI URLs.
+2. `list_projects` - `{}` → active website projects with `{ id, name, siteUrl, openNotes, totalNotes }`. Call first to find a `projectId`.
+3. `get_project` - `{ projectId }` → project detail (public embed key, allowed origins, badge visibility, brand color, counts) plus `reviewLinks[]` with shareable `/r/<token>` URLs and note counts.
+4. `list_notes` - `{ projectId?, status?: "open" | "resolved" | "all", limit?: 1..50 }` → notes newest first with selector, target text, page URL, viewport, client, and conversation.
+5. `get_note` - `{ noteId }` → one note with full element HTML (up to 20,000 chars), selector, target rect, viewport, context, screenshot URL (fetchable with the same Bearer token), and full conversation.
+6. `get_fix_packet` - `{ noteIds? (1–50), projectId?, status? }` → structured Markdown fix packet (up to 48,000 chars) with page, viewport, selector, element, type, status, conversation, `document.querySelector(...)` hint, and tailored fix instructions.
+7. `list_integrations` - `{}` → Email, Slack, and Google Chat delivery integrations with ids, kind, enabled flag, and detail.
+8. `list_team` - `{}` → workspace members and invites (roles, status, pending invite URLs).
 
 #### Write tools
 
-9. `create_project` — `{ name, siteUrl }` → creates a project and returns the project, public embed key, and ready-to-paste script tag.
-10. `update_project` — `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` → updates only provided fields.
-11. `delete_project` — `{ projectId }` → permanently deletes the project, review links, rounds, notes, messages, and screenshots (destructive).
-12. `create_review_link` — `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` → private client review link with shareable URL.
-13. `revoke_review_link` — `{ reviewLinkId }` → revokes a link (idempotent).
-14. `reply_to_note` — `{ noteId, body }` → posts a studio reply visible to client and team (same as REST message endpoint).
-15. `resolve_note` — `{ noteId, summary? }` → marks a note resolved with optional system summary (idempotent).
-16. `reopen_note` — `{ noteId }` → reopens a resolved note (idempotent).
-17. `create_integration` — `{ kind: "email" | "slack" | "google_chat", email?, webhookUrl? }` → connects a delivery channel; email defaults to the owner email.
-18. `delete_integration` — `{ integrationId }` → removes an integration (destructive).
-19. `test_integration` — `{ integrationId }` → sends a test delivery.
-20. `invite_team_member` — `{ email, role?: "ADMIN" | "MEMBER" }` → creates/updates a pending invite and returns its invite URL plus `emailSent`.
-21. `revoke_team_invite` — `{ inviteId }` → revokes a pending invite.
-22. `update_team_member_role` — `{ memberId, role: "ADMIN" | "MEMBER" }` → changes a non-owner member role.
-23. `remove_team_member` — `{ memberId }` → removes a non-owner member immediately (destructive).
+9. `create_project` - `{ name, siteUrl }` → creates a project and returns the project, public embed key, and ready-to-paste script tag.
+10. `update_project` - `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` → updates only provided fields.
+11. `delete_project` - `{ projectId }` → permanently deletes the project, review links, rounds, notes, messages, and screenshots (destructive).
+12. `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` → private client review link with shareable URL.
+13. `revoke_review_link` - `{ reviewLinkId }` → revokes a link (idempotent).
+14. `reply_to_note` - `{ noteId, body }` → posts a studio reply visible to client and team (same as REST message endpoint).
+15. `resolve_note` - `{ noteId, summary? }` → marks a note resolved with optional system summary (idempotent).
+16. `reopen_note` - `{ noteId }` → reopens a resolved note (idempotent).
+17. `create_integration` - `{ kind: "email" | "slack" | "google_chat", email?, webhookUrl? }` → connects a delivery channel; email defaults to the owner email.
+18. `delete_integration` - `{ integrationId }` → removes an integration (destructive).
+19. `test_integration` - `{ integrationId }` → sends a test delivery.
+20. `invite_team_member` - `{ email, role?: "ADMIN" | "MEMBER" }` → creates/updates a pending invite and returns its invite URL plus `emailSent`.
+21. `revoke_team_invite` - `{ inviteId }` → revokes a pending invite.
+22. `update_team_member_role` - `{ memberId, role: "ADMIN" | "MEMBER" }` → changes a non-owner member role.
+23. `remove_team_member` - `{ memberId }` → removes a non-owner member immediately (destructive).
 
 ### MCP Resources
 
-- `pinloom://workspace/overview` (`application/json`) — workspace identity, plan, usage, limits, and canonical endpoints.
-- `pinloom://projects` (`application/json`) — all active projects with note counts.
-- `pinloom://guide` (`text/markdown`) — agent workflow and safety guide.
+- `pinloom://workspace/overview` (`application/json`) - workspace identity, plan, usage, limits, and canonical endpoints.
+- `pinloom://projects` (`application/json`) - all active projects with note counts.
+- `pinloom://guide` (`text/markdown`) - agent workflow and safety guide.
 
 ### MCP Prompts
 
-- `fix_open_notes` (`projectId?`) — pull open notes, fix and verify, reply, and resolve.
-- `triage_inbox` — summarize open feedback across projects and suggest next steps without mutating.
-- `draft_client_reply` (`noteId`) — draft a studio reply for a note before posting.
+- `fix_open_notes` (`projectId?`) - pull open notes, fix and verify, reply, and resolve.
+- `triage_inbox` - summarize open feedback across projects and suggest next steps without mutating.
+- `draft_client_reply` (`noteId`) - draft a studio reply for a note before posting.
 
 ### Full-Product REST API (`/api/app`)
 
@@ -265,15 +265,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ### 5. Web Agencies (`/use-cases/web-agencies`)
 
-- Create one project per client site under a single flat Pro workspace (`$19 one-time`, unlimited sites and team members).
+- Create one project per client site under a single flat Pro workspace (`$19 one-time or $5/month`, unlimited sites and team members).
 - Add the embed script once across staging or production (`data-pinloom-key` per project).
-- Send each stakeholder group a private `/r/<token>` link — no client accounts, no seat fees, and live progress at `/status/<token>`.
+- Send each stakeholder group a private `/r/<token>` link - no client accounts, no seat fees, and live progress at `/status/<token>`.
 - Route one tidy round summary to Email, Slack, or Google Chat, and optionally connect Linear, GitHub, Jira, Notion, or Gmail via Composio OAuth.
 - Remove the `Powered by Pinloom` badge on Pro, or self-host the entire MIT stack with one curl command or on your own Cloudflare account for strict client data residency.
 
 ### 6. Freelancers (`/use-cases/freelancers`)
 
-- Start on Pinloom Cloud Pro (`$19 one-time`, 7-day full refund policy) — or self-host the MIT codebase with one curl command for `$0` forever (`/self-host`).
+- Start on Pinloom Cloud Pro (`$19 one-time or $5/month`, 7-day full refund policy) - or self-host the MIT codebase with one curl command for `$0` forever (`/self-host`).
 - Send a single review link instead of juggling Loom recordings, Slack DMs, and cropped screenshots.
 - Export all open notes as one structured Markdown fix packet or connect Claude Code, Cursor, or Codex over remote MCP (`/api/mcp`).
 
@@ -281,7 +281,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ## 10-Competitor Comparison Matrix
 
-All competitor pricing and capabilities verified as of **30 December 2026** against `apps/web/src/lib/comparisons.ts`. Pinloom Cloud has no free tier — Pro is $19 one-time flat with a 7-day full refund policy, Enterprise is custom, and MIT self-hosting with one curl command or on Cloudflare (`SELF_HOSTED="true"`) is $0 forever with every Pro feature unlocked.
+All competitor pricing and capabilities verified as of **30 December 2026** against `apps/web/src/lib/comparisons.ts`. Pinloom Cloud has no free tier - Pro is $19 one-time or $5/month with a 7-day full refund policy, Enterprise is custom, and MIT self-hosting with one curl command or on Cloudflare (`SELF_HOSTED="true"`) is $0 forever with every Pro feature unlocked.
 
 | Competitor | Category | Competitor Pricing | Free / Self-host | Open Source / Self-Host | AI Agent / MCP Handoff | Honest Fair Take |
 |---|---|---|---|---|---|---|
@@ -291,7 +291,7 @@ All competitor pricing and capabilities verified as of **30 December 2026** agai
 | **Markup.io** (`markup.io/pricing/`) | Visual review | Pro plans typically start around $79/mo | Restricted free tier / trial limits | No / No | Markup.io: limited native dev handoff. Pinloom: exact CSS selector, HTML, fix packet, MCP. | Markup.io is worth evaluating for video timestamp and PDF markup; Pinloom is far stronger for live website code handoffs at a fraction of the price. |
 | **Ruttl** (`ruttl.com/pricing/`) | Visual review | Paid tiers priced per user | Limited | No / No | Ruttl: standard ticket exports. Pinloom: fix packets & remote MCP. | Ruttl suits designers who want live in-browser CSS/copy editing via proxy/extension; Pinloom keeps your real DOM intact with a 15.2 KB script and Git as source of truth. |
 | **Agentation** (`agentation.com`) | AI & workflow | Free for internal dev use (commercial license to redistribute) | Free internal use | Source-restricted redistribution | Agentation: Markdown, MCP, webhooks, schema (localhost). Pinloom: live client links + inbox + fix packet + MCP. | Agentation is great for solo devs annotating localhost; Pinloom handles client-facing live site review and studio delivery. They pair well together. |
-| **Feedbucket** (`feedbucket.app/pricing`) | Visual review | Pro $49/mo, Business $89/mo | No (14-day free trial) | No / No | Feedbucket: MCP connector on every plan. Pinloom: fix packets & remote MCP. | Feedbucket is strong if video feedback and deep PM sync matter most; Pinloom offers $0 MIT self-hosting and flat $19 one-time Cloud Pro pricing. |
+| **Feedbucket** (`feedbucket.app/pricing`) | Visual review | Pro $49/mo, Business $89/mo | No (14-day free trial) | No / No | Feedbucket: MCP connector on every plan. Pinloom: fix packets & remote MCP. | Feedbucket is strong if video feedback and deep PM sync matter most; Pinloom offers $0 MIT self-hosting and $19 one-time or $5/month Cloud Pro pricing. |
 | **Userback** (`userback.io/pricing`) | Bug & QA tracker | Free (2 sites, 2 seats, 7-day history); Team $39/mo yearly ($49/mo monthly) | 7-day visibility cap | No / No | Userback: MCP connectors from Team. Pinloom: fix packets & remote MCP. | Userback excels for product surveys, feature portals, and session replays; Pinloom focuses purely on client site reviews with unlimited history. |
 | **Usersnap** (`usersnap.com/pricing`) | Bug & QA tracker | Starts around $39/mo billed yearly | Limited / trial | No / No | Usersnap: webhook / issue tracker routing. Pinloom: fix packets & remote MCP. | Usersnap fits mid-market/enterprise SaaS needing NPS, microsurveys, and governance; Pinloom is faster, lighter, and cheaper for client website reviews. |
 | **Loom & Email** | AI & workflow | Free / SaaS bundles, high studio rework cost | N/A | N/A | Manual video transcription into prompts vs structured Pinloom fix packets & MCP. | Loom remains useful for kickoff walkthroughs and storytelling; Pinloom replaces scattered revision rounds with exact element pins and live shared status. |
@@ -306,16 +306,16 @@ All competitor pricing and capabilities verified as of **30 December 2026** agai
 No. You send a private review link. They open it, point at what they mean, type a note, and send. They leave a name once so you know who left the note.
 
 **Will it work on my client's site?**
-Yes, if it renders HTML — WordPress, Webflow, Shopify, Squarespace, Next.js, Astro, or plain HTML. It is one 15.2 KB gzipped deferred script tag, with no browser extension and no framework requirement.
+Yes, if it renders HTML - WordPress, Webflow, Shopify, Squarespace, Next.js, Astro, or plain HTML. It is one 15.2 KB gzipped deferred script tag, with no browser extension and no framework requirement.
 
 **How do notes reach my studio?**
-Notes land in your Pinloom inbox. You can also send each review to email, Slack, or Google Chat — one tidy message per review round, not one per note. Composio adds OAuth integrations for Linear, GitHub, Jira, Notion, and Gmail.
+Notes land in your Pinloom inbox. You can also send each review to email, Slack, or Google Chat - one tidy message per review round, not one per note. Composio adds OAuth integrations for Linear, GitHub, Jira, Notion, and Gmail.
 
 **How does the fix packet work?**
 Pinloom turns every open note into one structured Markdown packet with its CSS selector, element text, element HTML, page URL, viewport, status, and your client's words. Copy it into Claude Code, Codex, Cursor, or connect directly over remote MCP.
 
 **How do pricing, refunds, and free self-hosting work?**
-Pinloom Cloud has no free tier. Pro is $19 one-time with a 7-day full refund policy from payment via Dodo Payments. Enterprise offers custom SLAs and dedicated deployments. Want Pinloom for free? Self-host the MIT codebase with one curl command or on your own Cloudflare account (`SELF_HOSTED="true"`) with every Pro feature unlocked.
+Pinloom Cloud has no free tier. Pro is $19 one-time (regularly $29) or $5/month (regularly $10), with a 7-day full refund policy from payment via Dodo Payments; monthly plans can be cancelled anytime. Enterprise offers custom SLAs and dedicated deployments. Want Pinloom for free? Self-host the MIT codebase with one curl command or on your own Cloudflare account (`SELF_HOSTED="true"`) with every Pro feature unlocked.
 
 **Is Pinloom open source?**
 Yes, under the MIT License (`https://github.com/FALAK097/pinloom`). Use Pinloom Cloud for the managed version, or self-host it for $0 with one curl command or on your own Cloudflare account (Workers, D1, R2, KV, Email Service).
@@ -332,7 +332,7 @@ Any agent that accepts Markdown or MCP: Claude Code, Cursor, Codex, and custom H
 Generate a scoped API token (`plm_*`) in Settings → API keys (`https://pinloom.morrowoodstudio.dev/app/settings`). Tokens belong to a single workspace, are stored hashed, and can be revoked anytime.
 
 **How is MCP access priced?**
-Both structured Markdown fix packets and the 23-tool remote MCP server are included on Cloud Pro ($19 one-time, 7-day refund policy) and unlocked for $0 on MIT self-hosted deployments.
+Both structured Markdown fix packets and the 23-tool remote MCP server are included on Cloud Pro ($19 one-time or $5/month, 7-day refund policy) and unlocked for $0 on MIT self-hosted deployments.
 
 **Does my agent deploy or resolve notes without me?**
 Only when you ask it to. You decide when to pull open notes, review the diff, reply to your client via `reply_to_note`, and mark items resolved via `resolve_note`.
@@ -343,7 +343,7 @@ Yes. The entire Pinloom app and remote MCP endpoint (`POST /api/mcp`) are MIT op
 ### Comparisons & Migration
 
 **How is Pinloom different from Pastel, Marker.io, BugHerd, or Markup.io?**
-Pinloom focuses narrowly on live website client reviews and fast code/agent handoff: one 15.2 KB Shadow DOM script tag, no proxy overlays, no survey or kanban bloat, $0 MIT open-source self-hosting with one curl command or on Cloudflare, and flat $19 one-time Cloud Pro pricing (7-day refund policy) for unlimited sites, notes, and team members.
+Pinloom focuses narrowly on live website client reviews and fast code/agent handoff: one 15.2 KB Shadow DOM script tag, no proxy overlays, no survey or kanban bloat, $0 MIT open-source self-hosting with one curl command or on Cloudflare, and $19 one-time or $5/month Cloud Pro pricing (7-day refund policy) for unlimited sites, notes, and team members.
 
 **Does Pinloom replace Loom?**
 Use Loom for high-level project kickoffs and storytelling; use Pinloom for actual revision rounds so every piece of feedback lands on the exact element with selector, viewport, and shared resolved status.

@@ -861,3 +861,29 @@
     font-size: var(--text-caption);
   }
 }
+
+/* Self-host command snippets wrap on narrow screens */
+.uc-install-card,
+.uc-code-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.uc-code-box pre {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .uc-code-box pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    overflow-x: hidden;
+  }
+}
+
+
+.aeo-summary-card code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

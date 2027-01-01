@@ -9,15 +9,21 @@ import { cx } from './format'
 export function GoogleAuthButton({
   mode,
   invite,
+  plan,
+  interval,
   disabled = false,
 }: {
   mode: 'login' | 'signup'
   invite?: string
+  plan?: 'pro'
+  interval?: 'lifetime' | 'monthly'
   disabled?: boolean
 }) {
   const params = new URLSearchParams()
   params.set('mode', mode)
   if (invite) params.set('invite', invite)
+  if (plan) params.set('plan', plan)
+  if (interval) params.set('interval', interval)
   const href = `/api/auth/google?${params.toString()}`
 
   return (

@@ -377,8 +377,8 @@ async function main() {
       UNSUBSCRIBE_SECRET: 'local-e2e-unsub-secret',
       DODO_PAYMENTS_ENVIRONMENT: 'test_mode',
       DODO_PAYMENTS_WEBHOOK_KEY: WEBHOOK_KEY,
+      DODO_PRO_LIFETIME_PRODUCT_ID: 'pdt_e2e_pro_lifetime',
       DODO_PRO_MONTHLY_PRODUCT_ID: 'pdt_e2e_pro_monthly',
-      DODO_PRO_ANNUAL_PRODUCT_ID: 'pdt_e2e_pro_annual',
       GOOGLE_CLIENT_ID: 'test-google-client-id.apps.googleusercontent.com',
       GOOGLE_CLIENT_SECRET: 'test-google-client-secret',
     }

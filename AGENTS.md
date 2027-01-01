@@ -1,4 +1,4 @@
-# AGENTS.md — Working in the Pinloom repository
+# AGENTS.md - Working in the Pinloom repository
 
 Pinloom is an agent-first, open-source visual client feedback tool for web studios. Everything the browser dashboard can do is also available to AI agents through the remote MCP server and the bearer-authenticated REST API.
 
@@ -18,8 +18,8 @@ Run `pnpm typecheck && pnpm build` before finishing changes. If you add or renam
 
 ## Architecture
 
-- `apps/web` — TanStack Start / React 19 / Vite 8 app running on Cloudflare Workers (`workerd`) via `@cloudflare/vite-plugin` and `cloudflare.config.ts`.
-- `packages/widget` — vanilla TypeScript Shadow DOM client widget built with esbuild into `apps/web/public/widget.js`.
+- `apps/web` - TanStack Start / React 19 / Vite 8 app running on Cloudflare Workers (`workerd`) via `@cloudflare/vite-plugin` and `cloudflare.config.ts`.
+- `packages/widget` - vanilla TypeScript Shadow DOM client widget built with esbuild into `apps/web/public/widget.js`.
 - Cloudflare bindings: D1 (`env.DB`), R2 (`env.FILES`), KV (`env.CACHE`), optional Email binding (`env.EMAIL`), all declared in `cloudflare.config.ts`.
 - Server modules live in `apps/web/src/server/*.server.ts`. DB helpers are in `db.server.ts`; HTTP helpers are in `http.server.ts`.
 - Migrations live in `apps/web/migrations/` and must be additive.

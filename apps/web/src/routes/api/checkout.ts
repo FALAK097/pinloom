@@ -24,10 +24,10 @@ import {
 const checkoutSchema = z.object({
   plan: z.enum(['pro', 'studio', 'agency']).optional().default('pro').transform(() => 'pro' as const),
   interval: z
-    .enum(['lifetime', 'one_time'])
+    .enum(['lifetime', 'monthly', 'one_time'])
     .optional()
     .default('lifetime')
-    .transform(() => 'lifetime' as const),
+    .transform((value) => (value === 'monthly' ? ('monthly' as const) : ('lifetime' as const))),
 })
 
 // A small in-isolate guard against accidental double-clicks and trivial abuse.

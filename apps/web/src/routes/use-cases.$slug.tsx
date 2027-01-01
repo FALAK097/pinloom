@@ -173,14 +173,14 @@ function UseCaseDetailPage() {
                     copyState === 'copied'
                       ? 'Copied'
                       : copyState === 'failed'
-                        ? 'Copy failed — select manually'
+                        ? 'Copy failed - select manually'
                         : 'Copy snippet'
                   }
                   title={
                     copyState === 'copied'
                       ? 'Copied'
                       : copyState === 'failed'
-                        ? 'Copy failed — select manually'
+                        ? 'Copy failed - select manually'
                         : 'Copy snippet'
                   }
                 >
@@ -198,7 +198,7 @@ function UseCaseDetailPage() {
           </div>
         </SectionBand>
 
-        {/* How it works — 3 numbered steps */}
+        {/* How it works - 3 numbered steps */}
         <SectionBand className="uc-steps-section" aria-labelledby="uc-steps-title">
           <div className="center-head">
             <h2 id="uc-steps-title" className="section-title">
@@ -219,7 +219,7 @@ function UseCaseDetailPage() {
           </ol>
         </SectionBand>
 
-        {/* Benefits — 4 cards */}
+        {/* Benefits - 4 cards */}
         <SectionBand className="uc-benefits-section" aria-labelledby="uc-benefits-title">
           <div className="center-head">
             <h2 id="uc-benefits-title" className="section-title">

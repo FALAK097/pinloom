@@ -23,7 +23,7 @@ const INDEX_DESCRIPTION =
 const highlights = [
   '15.2 KB Shadow DOM widget',
   'Zero client logins required',
-  '$19 one-time Cloud · 7-day refund',
+  '$19 one-time or $5/month Cloud · 7-day refund',
   'MIT open source · $0 self-hosted',
 ] as const
 
@@ -79,7 +79,7 @@ function UseCasesIndexPage() {
             </h1>
             <p className="section-lede">
               Step-by-step setup guides for agencies, solo freelancers, Webflow, Shopify, WordPress,
-              and Next.js — one 15.2 KB script, zero client logins, clean code handoffs.
+              and Next.js - one 15.2 KB script, zero client logins, clean code handoffs.
             </p>
           </div>
 

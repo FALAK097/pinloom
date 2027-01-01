@@ -6,7 +6,7 @@ import { processOnboardingEmails } from './server/onboarding.server'
 
 export default {
   fetch(request: Request) {
-    // Pass only `request` — TanStack Start's 2nd argument is `requestOpts`, not Cloudflare (env, ctx).
+    // Pass only `request` - TanStack Start's 2nd argument is `requestOpts`, not Cloudflare (env, ctx).
     return handler.fetch(request)
   },
   async scheduled(_controller: ScheduledController, workerEnv: AppEnv, ctx: ExecutionContext) {

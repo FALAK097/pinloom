@@ -231,7 +231,7 @@ export function buildInstallCheckResult(input: {
       nextSteps: [
         'Paste the snippet before </body> on every page, then publish or clear your cache.',
         'Check that the snippet is site-wide, not only on one page or in a draft theme.',
-        'Some frameworks inject scripts client-side — open the page in a private window to confirm.',
+        'Some frameworks inject scripts client-side - open the page in a private window to confirm.',
       ],
     }
   }

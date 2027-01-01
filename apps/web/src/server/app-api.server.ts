@@ -205,7 +205,7 @@ export async function createProject(request: Request): Promise<Response> {
       )
       if (Number(previewRow?.count ?? 0) >= 1) {
         throw planLimit(
-          'Preview mode includes one project. Activate Pinloom Pro ($19 one-time) to add more projects.',
+          'Preview mode includes one project. Activate Pinloom Pro ($19 one-time or $5/month) to add more projects.',
         )
       }
     } else if (limits.projects !== null && usage.projects >= limits.projects) {
@@ -326,7 +326,7 @@ export async function createSampleProject(request: Request): Promise<Response> {
       {
         ordinal: 2,
         type: 'copy',
-        text: 'The intro line could name Alibaug and Bandra here — that is what clients always ask about.',
+        text: 'The intro line could name Alibaug and Bandra here - that is what clients always ask about.',
         selector: 'p.m-lede',
         selectorQuality: 'semantic',
         targetText:
@@ -604,7 +604,7 @@ export async function createReviewLink(request: Request, projectId: string): Pro
       )
       if (Number(linkCount?.count ?? 0) >= 1) {
         throw planLimit(
-          'Preview mode includes one review link. Activate Pinloom Pro ($19 one-time) to send it to clients and add more.',
+          'Preview mode includes one review link. Activate Pinloom Pro ($19 one-time or $5/month) to send it to clients and add more.',
         )
       }
     }

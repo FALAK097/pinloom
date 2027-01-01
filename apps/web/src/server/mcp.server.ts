@@ -1587,7 +1587,7 @@ async function toolListIntegrations(_rawArgs: unknown, ctx: McpContext): Promise
   )
   const integrations = rows.map(integrationPayload)
   if (integrations.length === 0) return textResult('No delivery integrations connected yet.', { integrations: [] })
-  const lines = integrations.map((item) => `- ${item.name} (${item.kind}, id: ${item.id}) — ${item.detail}`)
+  const lines = integrations.map((item) => `- ${item.name} (${item.kind}, id: ${item.id}) - ${item.detail}`)
   return textResult(`Integrations:\n${lines.join('\n')}`, { integrations })
 }
 
@@ -1670,7 +1670,7 @@ async function toolCreateIntegration(rawArgs: unknown, ctx: McpContext): Promise
   const row = await dbFirst<IntegrationRow>('SELECT * FROM integrations WHERE id = ?', integrationId)
   if (!row) throw new Error('Integration was not created.')
   const integration = integrationPayload(row)
-  return textResult(`Connected ${integration.name} (${integration.id}) — ${integration.detail}.`, { integration })
+  return textResult(`Connected ${integration.name} (${integration.id}) - ${integration.detail}.`, { integration })
 }
 
 async function toolDeleteIntegration(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
@@ -1957,12 +1957,12 @@ const AGENT_GUIDE = `# Pinloom agent guide
 Pinloom stores visual client feedback pinned to exact DOM elements on live websites.
 
 ## Typical loop
-1. get_workspace — see plan, usage, and canonical API endpoints.
-2. list_projects — discover project ids and open note counts.
-3. list_notes or get_fix_packet — read feedback with selectors, URLs, viewports, HTML, and threads.
+1. get_workspace - see plan, usage, and canonical API endpoints.
+2. list_projects - discover project ids and open note counts.
+3. list_notes or get_fix_packet - read feedback with selectors, URLs, viewports, HTML, and threads.
 4. Make the smallest clean change in the client's codebase and verify it.
-5. reply_to_note — tell the client what shipped.
-6. resolve_note — mark the note resolved with a short summary. Use reopen_note if it regresses.
+5. reply_to_note - tell the client what shipped.
+6. resolve_note - mark the note resolved with a short summary. Use reopen_note if it regresses.
 
 ## Setting up a review
 - create_project → returns the public embed key and script tag.

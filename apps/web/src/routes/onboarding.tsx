@@ -49,8 +49,8 @@ const BENEFITS = [
   },
   {
     icon: ShieldCheck,
-    title: '$19 once — only when you send',
-    body: 'Test the sample for free. Pay once when you are ready to send a client review.',
+    title: '$19 once or $5/month, only when you send',
+    body: 'Test the sample for free. Pick one-time or monthly when you are ready to send a client review.',
   },
 ]
 
@@ -295,11 +295,11 @@ function OnboardingPage() {
 
           <div className="ob-skip">
             <button type="button" className="d-linkbtn" onClick={() => void skipForNow()} disabled={busy !== null}>
-              {busy === 'skip' ? 'Opening your dashboard...' : 'Skip for now — take me to the dashboard'}
+              {busy === 'skip' ? 'Opening your dashboard...' : 'Skip for now - take me to the dashboard'}
             </button>
             <span className="ob-skip-note">
               <Check size={14} aria-hidden="true" />
-              $19 one-time when you send a real review link
+              $19 one-time or $5/month when you send a real review link
             </span>
           </div>
         </div>

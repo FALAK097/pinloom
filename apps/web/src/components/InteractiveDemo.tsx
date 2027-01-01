@@ -393,7 +393,7 @@ export function InteractiveDemo() {
           </h2>
           <p className="section-lede">
             Click any element on the site and pin a note. Watch the studio inbox and markdown fix
-            packet update live. Preview only — nothing is sent.
+            packet update live. Preview only - nothing is sent.
           </p>
         </div>
         <div className="demo-head-side">

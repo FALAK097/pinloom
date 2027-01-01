@@ -138,7 +138,17 @@ export function softwareApplicationSchema(): Record<string, unknown> {
         availability: 'https://schema.org/InStock',
         url: `${site.url}/signup`,
         description:
-          'Managed Pinloom Cloud Pro at $19 one-time (regularly $29, no renewals) with unlimited sites, notes, screenshots, team members, Composio apps, badge removal, remote MCP access, and a 7-day refund policy.',
+          'Managed Pinloom Cloud Pro at $19 one-time (regularly $29) with unlimited sites, notes, screenshots, team members, Composio apps, badge removal, remote MCP access, and a 7-day refund policy.',
+      },
+      {
+        '@type': 'Offer',
+        name: 'Pro (Monthly)',
+        price: '5',
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: `${site.url}/signup`,
+        description:
+          'Managed Pinloom Cloud Pro at $5/month (regularly $10/month), cancel anytime, with unlimited sites, notes, screenshots, team members, Composio apps, badge removal, remote MCP access, and a 7-day refund policy.',
       },
     ],
     author: { '@id': ORGANIZATION_ID },

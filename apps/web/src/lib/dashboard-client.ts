@@ -4,7 +4,7 @@
 
 export type PlanId = 'none' | 'pro' | 'enterprise'
 export type PaidPlanId = 'pro'
-export type BillingInterval = 'lifetime'
+export type BillingInterval = 'lifetime' | 'monthly'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
 export type NoteType = 'change' | 'copy' | 'bug' | 'question'
 type MessageAuthorKind = 'client' | 'studio' | 'system'

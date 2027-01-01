@@ -308,8 +308,8 @@ function InboxPage() {
           <div className="d-upgrade-text">
             <strong>Preview mode: try Pinloom before you pay.</strong>
             <span>
-              Test the sample or one site, then pay $19 once when you send a real review link. 7-day refund
-              policy — or self-host for free under MIT.
+              Test the sample or one site, then pay $19 once or $5/month when you send a real review link.
+              7-day refund policy, or self-host for free under MIT.
             </span>
           </div>
           <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
