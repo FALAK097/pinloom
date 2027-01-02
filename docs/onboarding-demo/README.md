@@ -4,7 +4,8 @@ Recorded locally against the real app (Cloud paywall mode) for the onboarding PR
 
 ## Walkthrough
 
-- [Watch the MP4](onboarding-demo.mp4) - 27 seconds, 1440x900, suitable for X
+- [Watch the MP4](onboarding-demo.mp4) - 27 seconds, 1440x900, H.264 Main + AAC, suitable for X
+- [WebM fallback](onboarding-demo.webm)
 - [Animated GIF preview](onboarding-demo.gif)
 
 ## Flow captured
