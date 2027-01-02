@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ExternalLink,
   Link2,
-  LockKeyhole,
   MessageSquare,
   Pencil,
   Plus,
@@ -40,8 +39,8 @@ import {
   deleteProject,
   errorMessage,
   getProject,
+  isMeActive,
   listNotes,
-  normalizePlan,
   revokeReviewLink,
   type BillingInterval,
   type InstallCheck,
@@ -86,8 +85,7 @@ function ProjectDetailPage() {
   const { me, notify } = useDashboard()
   const labelId = useId()
   const clientId = useId()
-  const plan = normalizePlan(me.workspace.plan)
-  const isActive = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
+  const isActive = isMeActive(me)
 
   const origin = useClientOrigin()
   const [detail, setDetail] = useState<ProjectDetail | null>(null)
@@ -380,7 +378,6 @@ function ProjectDetailPage() {
   const activeLinks = reviewLinks.filter((link) => reviewLinkState(link) === 'active')
   const latestActive = activeLinks[0] ?? null
   const latestActiveUrl = latestActive ? resolveLinkUrl(latestActive, origin) : ''
-  const previewLocked = !isActive && !project.isSample
   const openNotes = notes.filter((note) => note.status === 'OPEN')
   const fixPacket = openNotes.length > 0 ? buildProjectFixPacket(openNotes, project.name) : ''
   const recipe = recipeForPlatform(recipePlatform)
@@ -428,32 +425,13 @@ function ProjectDetailPage() {
         All projects
       </Link>
 
-      {project.isSample ? (
-        <div className="d-sample-banner" role="note">
-          <span className="d-sample-badge">Sample project</span>
-          <p>
-            Play with it - notes here are just for practice. Open the sample site, pin a note, and watch it
-            land in your inbox.
-          </p>
-          {latestActiveUrl ? (
-            <a href={latestActiveUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-secondary d-btn-sm">
-              <ExternalLink size={14} aria-hidden="true" />
-              Open sample as client
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
       <header className="d-project-head">
         <div className="d-project-head-main">
           <span className="d-project-glyph d-project-glyph-lg" style={{ background: tileColor }} aria-hidden="true">
             {initials(project.name).slice(0, 1)}
           </span>
           <div className="d-project-head-text">
-            <h1 className="d-page-title">
-              {project.name}
-              {project.isSample ? <span className="d-inline-tag">Sample</span> : null}
-            </h1>
+            <h1 className="d-page-title">{project.name}</h1>
             <div className="d-project-head-meta">
               {project.siteUrl ? (
                 <a href={project.siteUrl} target="_blank" rel="noreferrer" className="d-project-url d-project-url-lg">
@@ -504,14 +482,7 @@ function ProjectDetailPage() {
 
       <section className="d-setup" aria-labelledby="setup-title">
         <div className="d-setup-head">
-          <h2 id="setup-title">{project.isSample ? 'Try the sample' : 'Set up this project'}</h2>
-          {!isActive ? (
-            <span className="d-setup-mode">
-              <StatusPill tone="butter" dot>
-                Preview mode
-              </StatusPill>
-            </span>
-          ) : null}
+          <h2 id="setup-title">Set up this project</h2>
         </div>
 
         <ol className="d-steps">
@@ -520,125 +491,96 @@ function ProjectDetailPage() {
               1
             </span>
             <div className="d-step-body">
-              {project.isSample ? (
-                <>
-                  <h3>Pinloom is already installed</h3>
-                  <p>
-                    This sample uses a real demo site and a real review link. Open it, click any element, and
-                    leave a note - it lands in your inbox with the selector and page context attached.
-                  </p>
-                  <div className="d-setup-tools">
-                    {latestActiveUrl ? (
-                      <a
-                        href={latestActiveUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="d-btn d-btn-primary d-btn-sm"
+              <h3>Add the script</h3>
+              <p>
+                Paste this before <code>&lt;/body&gt;</code> on the pages you want reviewed.
+              </p>
+              <div className="d-snippet">
+                <pre>
+                  <code>{snippet}</code>
+                </pre>
+                <CopyButton value={snippet} label="Copy script" copiedLabel="Copied" variant="dark" size="sm" />
+              </div>
+              <div className="d-setup-tools">
+                <button
+                  type="button"
+                  className="d-btn d-btn-secondary d-btn-sm"
+                  onClick={() => void handleCheckInstall()}
+                  disabled={checkBusy}
+                >
+                  {checkBusy ? <Spinner size={14} /> : <RefreshCw size={14} aria-hidden="true" />}
+                  {checkBusy ? 'Checking...' : 'Check installation'}
+                </button>
+                <button
+                  type="button"
+                  className="d-btn d-btn-ghost d-btn-sm"
+                  onClick={() => setShowRecipes((open) => !open)}
+                  aria-expanded={showRecipes}
+                >
+                  {showRecipes ? 'Hide setup guide' : 'Where do I paste this?'}
+                </button>
+                <span className="d-step-note">Works on any site builder or framework.</span>
+              </div>
+
+              {checkError ? (
+                <InlineNotice tone="error" title="Could not check installation">
+                  {checkError}
+                </InlineNotice>
+              ) : null}
+
+              {checkResult ? (
+                <div
+                  className={cx(
+                    'd-check-result',
+                    checkResult.ok && !checkResult.cspWarning ? 'is-ok' : checkResult.cspWarning ? 'is-warn' : 'is-error',
+                  )}
+                  role="status"
+                >
+                  <div className="d-check-head">
+                    {checkResult.ok ? (
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                    ) : (
+                      <TriangleAlert size={16} aria-hidden="true" />
+                    )}
+                    <strong>{checkResult.ok ? 'Installed' : 'Not detected yet'}</strong>
+                    <span className="d-check-platform">{checkPlatformLabel}</span>
+                  </div>
+                  <p>{checkResult.message}</p>
+                  {( !checkResult.ok || checkResult.cspWarning) && checkResult.nextSteps.length > 0 ? (
+                    <ul className="d-check-steps">
+                      {checkResult.nextSteps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {showRecipes ? (
+                <div className="d-recipes">
+                  <div className="d-recipe-tabs" role="group" aria-label="Site platform">
+                    {PLATFORM_RECIPES.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        aria-pressed={item.id === recipe.id}
+                        className={cx('d-recipe-tab', item.id === recipe.id && 'is-active')}
+                        onClick={() => setRecipePlatform(item.id)}
                       >
-                        <ExternalLink size={14} aria-hidden="true" />
-                        Open sample as client
-                      </a>
-                    ) : null}
-                    <Link to="/app/projects" className="d-textlink">
-                      Add my own site
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
-                </>
-              ) : (
-                <>
-                  <h3>Add the script</h3>
-                  <p>
-                    Paste this before <code>&lt;/body&gt;</code> on the pages you want reviewed.
-                  </p>
-                  <div className="d-snippet">
-                    <pre>
-                      <code>{snippet}</code>
-                    </pre>
-                    <CopyButton value={snippet} label="Copy script" copiedLabel="Copied" variant="dark" size="sm" />
+                  <div className="d-recipe-body">
+                    <strong>{recipe.where}</strong>
+                    <ol>
+                      {recipe.steps.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
                   </div>
-                  <div className="d-setup-tools">
-                    <button
-                      type="button"
-                      className="d-btn d-btn-secondary d-btn-sm"
-                      onClick={() => void handleCheckInstall()}
-                      disabled={checkBusy}
-                    >
-                      {checkBusy ? <Spinner size={14} /> : <RefreshCw size={14} aria-hidden="true" />}
-                      {checkBusy ? 'Checking...' : 'Check installation'}
-                    </button>
-                    <button
-                      type="button"
-                      className="d-btn d-btn-ghost d-btn-sm"
-                      onClick={() => setShowRecipes((open) => !open)}
-                      aria-expanded={showRecipes}
-                    >
-                      {showRecipes ? 'Hide setup guide' : 'Where do I paste this?'}
-                    </button>
-                    <span className="d-step-note">Works on any site builder or framework.</span>
-                  </div>
-
-                  {checkError ? (
-                    <InlineNotice tone="error" title="Could not check installation">
-                      {checkError}
-                    </InlineNotice>
-                  ) : null}
-
-                  {checkResult ? (
-                    <div
-                      className={cx(
-                        'd-check-result',
-                        checkResult.ok && !checkResult.cspWarning ? 'is-ok' : checkResult.cspWarning ? 'is-warn' : 'is-error',
-                      )}
-                      role="status"
-                    >
-                      <div className="d-check-head">
-                        {checkResult.ok ? (
-                          <CheckCircle2 size={16} aria-hidden="true" />
-                        ) : (
-                          <TriangleAlert size={16} aria-hidden="true" />
-                        )}
-                        <strong>{checkResult.ok ? 'Installed' : 'Not detected yet'}</strong>
-                        <span className="d-check-platform">{checkPlatformLabel}</span>
-                      </div>
-                      <p>{checkResult.message}</p>
-                      {( !checkResult.ok || checkResult.cspWarning) && checkResult.nextSteps.length > 0 ? (
-                        <ul className="d-check-steps">
-                          {checkResult.nextSteps.map((step) => (
-                            <li key={step}>{step}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                    </div>
-                  ) : null}
-
-                  {showRecipes ? (
-                    <div className="d-recipes">
-                      <div className="d-recipe-tabs" role="group" aria-label="Site platform">
-                        {PLATFORM_RECIPES.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            aria-pressed={item.id === recipe.id}
-                            className={cx('d-recipe-tab', item.id === recipe.id && 'is-active')}
-                            onClick={() => setRecipePlatform(item.id)}
-                          >
-                            {item.label}
-                          </button>
-                        ))}
-                      </div>
-                      <div className="d-recipe-body">
-                        <strong>{recipe.where}</strong>
-                        <ol>
-                          {recipe.steps.map((step) => (
-                            <li key={step}>{step}</li>
-                          ))}
-                        </ol>
-                      </div>
-                    </div>
-                  ) : null}
-                </>
-              )}
+                </div>
+              ) : null}
             </div>
           </li>
 
@@ -648,11 +590,7 @@ function ProjectDetailPage() {
             </span>
             <div className="d-step-body">
               <h3>Your review link</h3>
-              <p>
-                {isActive
-                  ? 'One private link per client or round. It opens your live site with the pin tool on.'
-                  : 'Preview mode includes one ready-to-preview link. Activate Pro to send it to clients or add more links.'}
-              </p>
+              <p>One private link per client or round. It opens your live site with the pin tool on.</p>
 
               {reviewLinks.length > 0 ? (
                 <ul className="d-link-list" aria-label="Review links">
@@ -663,7 +601,6 @@ function ProjectDetailPage() {
                       highlighted={link.id === newestLinkId}
                       confirming={revokeConfirmId === link.id}
                       busy={revokingId === link.id}
-                      locked={previewLocked}
                       actionsDisabled={Boolean(revokingId) && revokingId !== link.id}
                       onAskRevoke={() => setRevokeConfirmId(link.id)}
                       onCancelRevoke={() => setRevokeConfirmId(null)}
@@ -675,18 +612,14 @@ function ProjectDetailPage() {
                 <p className="d-link-empty">No review links yet. Create one below, then send it in step 3.</p>
               )}
 
-              {isActive ? (
-                reviewLinks.length === 0 ? (
-                  linkForm
-                ) : (
-                  <details className="d-add-link">
-                    <summary>Add another review link</summary>
-                    {linkForm}
-                  </details>
-                )
-              ) : activeLinks.length === 0 ? (
+              {reviewLinks.length === 0 ? (
                 linkForm
-              ) : null}
+              ) : (
+                <details className="d-add-link">
+                  <summary>Add another review link</summary>
+                  {linkForm}
+                </details>
+              )}
 
               {linkError ? (
                 linkUpgrade ? (
@@ -735,9 +668,7 @@ function ProjectDetailPage() {
                   <Send size={14} aria-hidden="true" />
                   Send to client
                 </button>
-                {previewLocked ? (
-                  <span className="d-hint">Preview mode - unlock to copy or send this link.</span>
-                ) : latestActiveUrl ? (
+                {latestActiveUrl ? (
                   <>
                     <CopyButton
                       value={latestActiveUrl}
@@ -898,7 +829,6 @@ function ReviewLinkRow({
   highlighted,
   confirming,
   busy,
-  locked,
   actionsDisabled,
   onAskRevoke,
   onCancelRevoke,
@@ -908,7 +838,6 @@ function ReviewLinkRow({
   highlighted: boolean
   confirming: boolean
   busy: boolean
-  locked: boolean
   actionsDisabled: boolean
   onAskRevoke: () => void
   onCancelRevoke: () => void
@@ -980,11 +909,6 @@ function ReviewLinkRow({
           </div>
         ) : state === 'revoked' ? (
           <span className="d-link-revoked">Clients can no longer open it</span>
-        ) : locked ? (
-          <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-secondary d-btn-sm">
-            <LockKeyhole size={14} aria-hidden="true" />
-            Unlock to share
-          </Link>
         ) : (
           <>
             <CopyButton

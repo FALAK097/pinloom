@@ -14,7 +14,7 @@ import {
   type ComposioToolkitSlug,
   type WorkspaceConnection,
 } from '../../../server/composio.server'
-import { effectivePlan, isPlanActive } from '../../../server/entitlements.server'
+import { SUBSCRIPTION_REQUIRED_MESSAGE, effectivePlan, isPlanActive, planLimit } from '../../../server/entitlements.server'
 import { env, getAppUrl } from '../../../server/env.server'
 import {
   jsonResponse,
@@ -46,6 +46,9 @@ export const Route = createFileRoute('/api/app/composio')({
       GET: async ({ request }) => {
         try {
           const session = await requireSession(request)
+          if (!isPlanActive(effectivePlan(session.workspace))) {
+            throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
+          }
           const connections = await listWorkspaceConnections(env, session.workspace.id)
           const byToolkit = new Map(connections.map((item) => [item.toolkit, item]))
           return jsonResponse({

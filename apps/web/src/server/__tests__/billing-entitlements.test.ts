@@ -52,7 +52,7 @@ describe('Entitlements without Free plan + self-hosted override', () => {
     expect(limits.badge).toBe(false)
   })
 
-  it('honors active, past_due grace, cancelled-at-period-end, and expired Pro states', () => {
+  it('strictly locks past_due/on_hold and honors active, cancelled-at-period-end, expired, lifetime states', () => {
     const now = 1_700_000_000_000
     expect(
       effectivePlan(
@@ -63,11 +63,25 @@ describe('Entitlements without Free plan + self-hosted override', () => {
     ).toBe('PRO')
     expect(
       effectivePlan(
-        { plan: 'PRO', subscription_status: 'PAST_DUE', current_period_end: now - DAY_MS, cancel_at_period_end: 0, past_due_ends_at: now + DAY_MS },
+        { plan: 'PRO', subscription_status: 'PAST_DUE', current_period_end: now + DAY_MS, cancel_at_period_end: 0, past_due_ends_at: now + DAY_MS },
         now,
         { SELF_HOSTED: 'false' },
       ),
-    ).toBe('PRO')
+    ).toBe('NONE')
+    expect(
+      effectivePlan(
+        { plan: 'PRO', subscription_status: 'ON_HOLD', current_period_end: now + DAY_MS, cancel_at_period_end: 0, past_due_ends_at: now + DAY_MS },
+        now,
+        { SELF_HOSTED: 'false' },
+      ),
+    ).toBe('NONE')
+    expect(
+      effectivePlan(
+        { plan: 'PRO', subscription_status: 'ACTIVE', current_period_end: now - DAY_MS, cancel_at_period_end: 0, past_due_ends_at: null },
+        now,
+        { SELF_HOSTED: 'false' },
+      ),
+    ).toBe('NONE')
     expect(
       effectivePlan(
         { plan: 'PRO', subscription_status: 'CANCELLED', current_period_end: now + DAY_MS, cancel_at_period_end: 1, past_due_ends_at: null },
@@ -75,6 +89,13 @@ describe('Entitlements without Free plan + self-hosted override', () => {
         { SELF_HOSTED: 'false' },
       ),
     ).toBe('PRO')
+    expect(
+      effectivePlan(
+        { plan: 'PRO', subscription_status: 'CANCELLED', current_period_end: now + DAY_MS, cancel_at_period_end: 0, past_due_ends_at: null },
+        now,
+        { SELF_HOSTED: 'false' },
+      ),
+    ).toBe('NONE')
     expect(
       effectivePlan(
         { plan: 'PRO', subscription_status: 'EXPIRED', current_period_end: now - DAY_MS, cancel_at_period_end: 0, past_due_ends_at: null },
@@ -372,6 +393,172 @@ describe('Entitlements without Free plan + self-hosted override', () => {
     } finally {
       env.DODO_PAYMENTS_API_KEY = previousApiKey
     }
+  })
+
+  it('ignores subscription events once a workspace is LIFETIME', async () => {
+    const secretBytes = Buffer.from('test-webhook-secret-key-bytes-32')
+    env.DODO_PAYMENTS_WEBHOOK_KEY = `whsec_${secretBytes.toString('base64')}`
+    env.DODO_PRO_MONTHLY_PRODUCT_ID = 'pdt_pro_monthly'
+    const seen = new Set<string>()
+    let workspaceUpdates = 0
+    const ws = {
+      id: 'ws_life_ignore',
+      name: 'Lifetime Studio',
+      plan: 'PRO',
+      subscription_status: 'LIFETIME' as string | null,
+      dodo_customer_id: 'cus_life_ignore',
+      dodo_subscription_id: null as string | null,
+      dodo_product_id: 'pdt_pro_lifetime',
+      current_period_end: null as number | null,
+      cancel_at_period_end: 0,
+      past_due_ends_at: null as number | null,
+    }
+    env.DB = {
+      prepare: (sql: string) => {
+        const make = (params: unknown[] = []) => ({
+          bind: (...next: unknown[]) => make(next),
+          async first() {
+            if (sql.includes('FROM workspaces WHERE id = ?') && params[0] === ws.id) return ws
+            return null
+          },
+          async run() {
+            if (sql.includes('INSERT INTO dodo_webhook_receipts')) {
+              const id = String(params[0])
+              if (seen.has(id)) return { meta: { changes: 0 } }
+              seen.add(id)
+              return { meta: { changes: 1 } }
+            }
+            if (sql.includes('UPDATE workspaces SET')) workspaceUpdates += 1
+            return { meta: { changes: 1 } }
+          },
+        })
+        return make()
+      },
+    }
+
+    const raw = JSON.stringify({
+      type: 'subscription.active',
+      data: {
+        subscription_id: 'sub_stray_monthly',
+        customer_id: 'cus_life_ignore',
+        product_id: 'pdt_pro_monthly',
+        status: 'active',
+        current_period_end: new Date(Date.now() + 30 * DAY_MS).toISOString(),
+        metadata: { workspaceId: ws.id, plan: 'pro', interval: 'monthly' },
+      },
+    })
+    const webhookId = 'msg_life_ignore_1'
+    const timestamp = String(Math.floor(Date.now() / 1000))
+    const sig = createHmac('sha256', secretBytes).update(`${webhookId}.${timestamp}.${raw}`).digest('base64')
+    const res = await handleDodoWebhook(
+      new Request('https://pinloom.morrowoodstudio.dev/api/webhooks/dodo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'webhook-id': webhookId,
+          'webhook-timestamp': timestamp,
+          'webhook-signature': `v1,${sig}`,
+        },
+        body: raw,
+      }),
+    )
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ received: true })
+    expect(ws.plan).toBe('PRO')
+    expect(ws.subscription_status).toBe('LIFETIME')
+    expect(workspaceUpdates).toBe(0)
+  })
+
+  it('does not re-grant a refunded lifetime payment on webhook replay, but allows a new payment id', async () => {
+    const secretBytes = Buffer.from('test-webhook-secret-key-bytes-32')
+    env.DODO_PAYMENTS_WEBHOOK_KEY = `whsec_${secretBytes.toString('base64')}`
+    const seen = new Set<string>()
+    let ws = {
+      id: 'ws_life_replay',
+      name: 'Replay Studio',
+      plan: 'NONE',
+      subscription_status: 'REFUNDED' as string | null,
+      dodo_customer_id: 'cus_life_replay',
+      dodo_subscription_id: null as string | null,
+      dodo_product_id: 'pdt_pro_lifetime',
+      current_period_end: null as number | null,
+      cancel_at_period_end: 0,
+      past_due_ends_at: null as number | null,
+      last_payment_id: 'pay_old' as string | null,
+      refunded_payment_id: 'pay_old' as string | null,
+    }
+    env.DB = {
+      prepare: (sql: string) => {
+        const make = (params: unknown[] = []) => ({
+          bind: (...next: unknown[]) => make(next),
+          async first() {
+            if (sql.includes('FROM workspaces WHERE id = ?') && params[0] === ws.id) return ws
+            return null
+          },
+          async run() {
+            if (sql.includes('INSERT INTO dodo_webhook_receipts')) {
+              const id = String(params[0])
+              if (seen.has(id)) return { meta: { changes: 0 } }
+              seen.add(id)
+              return { meta: { changes: 1 } }
+            }
+            if (sql.includes("subscription_status = 'LIFETIME'")) {
+              ws = {
+                ...ws,
+                plan: 'PRO',
+                subscription_status: 'LIFETIME',
+                dodo_customer_id: (params[0] as string | null) ?? ws.dodo_customer_id,
+                dodo_product_id: (params[1] as string | null) ?? ws.dodo_product_id,
+                last_payment_id: (params[2] as string | null) ?? ws.last_payment_id,
+                refunded_payment_id: null,
+                current_period_end: null,
+              }
+            }
+            return { meta: { changes: 1 } }
+          },
+        })
+        return make()
+      },
+    }
+
+    const sendPayment = async (webhookId: string, paymentId: string) => {
+      const raw = JSON.stringify({
+        type: 'payment.succeeded',
+        data: {
+          payment_id: paymentId,
+          customer_id: 'cus_life_replay',
+          product_cart: [{ product_id: 'pdt_pro_lifetime', quantity: 1 }],
+          metadata: { workspaceId: ws.id, plan: 'pro', interval: 'lifetime' },
+        },
+      })
+      const timestamp = String(Math.floor(Date.now() / 1000))
+      const sig = createHmac('sha256', secretBytes).update(`${webhookId}.${timestamp}.${raw}`).digest('base64')
+      return handleDodoWebhook(
+        new Request('https://pinloom.morrowoodstudio.dev/api/webhooks/dodo', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'webhook-id': webhookId,
+            'webhook-timestamp': timestamp,
+            'webhook-signature': `v1,${sig}`,
+          },
+          body: raw,
+        }),
+      )
+    }
+
+    const replayRes = await sendPayment('msg_life_replay_old', 'pay_old')
+    expect(replayRes.status).toBe(200)
+    expect(await replayRes.json()).toEqual({ received: true })
+    expect(ws.plan).toBe('NONE')
+    expect(ws.subscription_status).toBe('REFUNDED')
+
+    const newRes = await sendPayment('msg_life_replay_new', 'pay_new')
+    expect(newRes.status).toBe(200)
+    expect(await newRes.json()).toEqual({ received: true })
+    expect(ws.plan).toBe('PRO')
+    expect(ws.subscription_status).toBe('LIFETIME')
+    expect(ws.last_payment_id).toBe('pay_new')
   })
 
   it('rejects Dodo webhook with invalid signature', async () => {

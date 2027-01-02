@@ -1,15 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { z } from 'zod'
 
-import { hasBearerAuth } from '../../server/agent-auth.server'
-import { requireSession } from '../../server/auth.server'
+import { requireCookieSession } from '../../server/auth.server'
 import {
   BillingNotConfiguredError,
   createWorkspaceCheckout,
 } from '../../server/billing.server'
 import { randomId } from '../../server/crypto.server'
 import { dbRun } from '../../server/db.server'
-import { getAppUrl } from '../../server/env.server'
+import { effectivePlan, isPlanActive } from '../../server/entitlements.server'
+import { getAppUrl, isSelfHosted } from '../../server/env.server'
 import {
   HttpError,
   createRateLimiter,
@@ -21,13 +21,10 @@ import {
   toErrorResponse,
 } from '../../server/http.server'
 
-const checkoutSchema = z.object({
+const checkoutSchema = z.strictObject({
   plan: z.enum(['pro', 'studio', 'agency']).optional().default('pro').transform(() => 'pro' as const),
-  interval: z
-    .enum(['lifetime', 'monthly', 'one_time'])
-    .optional()
-    .default('lifetime')
-    .transform((value) => (value === 'monthly' ? ('monthly' as const) : ('lifetime' as const))),
+  interval: z.enum(['lifetime', 'monthly']).optional().default('lifetime'),
+  returnTo: z.enum(['settings', 'onboarding']).optional().default('settings'),
 })
 
 // A small in-isolate guard against accidental double-clicks and trivial abuse.
@@ -36,7 +33,7 @@ const allowAttempt = createRateLimiter(60_000, 8)
 
 async function handleCheckout(request: Request): Promise<Response> {
   try {
-    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
+    if (!isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
       return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
     }
 
@@ -45,9 +42,29 @@ async function handleCheckout(request: Request): Promise<Response> {
       return errorResponse(429, 'rate_limited', 'Too many checkout attempts. Try again in a minute.')
     }
 
-    const session = await requireSession(request)
+    const session = await requireCookieSession(request)
 
-    const body = parseWith(checkoutSchema, await readJson(request, 2_000))
+    const role = (session.role || 'MEMBER').toUpperCase()
+    if (role !== 'OWNER' && role !== 'ADMIN') {
+      return errorResponse(403, 'forbidden', 'Only workspace owners and admins can manage billing.')
+    }
+    if (isSelfHosted()) {
+      return errorResponse(403, 'self_hosted', 'Self-hosted Pinloom includes full Pro access and does not use billing.')
+    }
+
+    const body = parseWith(checkoutSchema, await readJson(request, 4_000))
+    const now = Date.now()
+    const status = (session.workspace.subscription_status ?? '').toUpperCase()
+    if (status === 'PAST_DUE' || status === 'ON_HOLD') {
+      return errorResponse(
+        409,
+        'billing_portal_required',
+        'Your subscription needs attention. Open the billing portal to update your payment details.',
+      )
+    }
+    if (isPlanActive(effectivePlan(session.workspace, now))) {
+      return errorResponse(409, 'already_active', 'This workspace already has an active paid plan.')
+    }
 
     let result: { checkoutUrl: string; sessionId: string }
     try {
@@ -58,6 +75,7 @@ async function handleCheckout(request: Request): Promise<Response> {
         userId: session.user.id,
         email: session.user.email,
         name: session.user.name,
+        returnTo: body.returnTo,
       })
     } catch (error) {
       if (error instanceof BillingNotConfiguredError) {

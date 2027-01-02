@@ -118,14 +118,22 @@ export async function createWorkspaceCheckout(input: {
   userId: string
   email: string
   name: string
+  returnTo?: 'settings' | 'onboarding'
 }): Promise<{ checkoutUrl: string; sessionId: string }> {
   const productId = productIdFor(input.interval)
   const client = createDodoClient()
   const appUrl = getAppUrl()
+  const onboardingReturn = input.returnTo === 'onboarding'
+  const returnUrl = onboardingReturn
+    ? `${appUrl}/onboarding?checkout=success`
+    : `${appUrl}/app/settings?tab=billing&checkout=success`
+  const cancelUrl = onboardingReturn
+    ? `${appUrl}/onboarding?checkout=cancelled`
+    : `${appUrl}/app/settings?tab=billing&checkout=cancelled`
   const session = await client.checkoutSessions.create({
     product_cart: [{ product_id: productId, quantity: 1 }],
-    return_url: `${appUrl}/app/settings?tab=billing&checkout=success`,
-    cancel_url: `${appUrl}/app/settings?tab=billing&checkout=cancelled`,
+    return_url: returnUrl,
+    cancel_url: cancelUrl,
     customer: { email: input.email, name: input.name },
     metadata: {
       product: 'pinloom',
@@ -223,6 +231,7 @@ const STATUS_BY_EVENT_TYPE: Record<string, string> = {
   'subscription.canceled': 'CANCELLED',
   'subscription.expired': 'EXPIRED',
   'subscription.failed': 'FAILED',
+  'subscription.revoked': 'EXPIRED',
 }
 
 function mapSubscriptionStatus(rawStatus: unknown, eventType: string): string | null {
@@ -243,6 +252,8 @@ function mapSubscriptionStatus(rawStatus: unknown, eventType: string): string | 
       return 'EXPIRED'
     case 'failed':
       return 'FAILED'
+    case 'revoked':
+      return 'EXPIRED'
     case 'pending':
       return 'PENDING'
     default:
@@ -309,6 +320,17 @@ async function applySubscriptionEvent(
   if (!workspace) {
     console.warn('dodo_webhook_workspace_not_found', { type: eventType })
     return false
+  }
+
+  // A lifetime purchase is terminal for subscription event handling: delayed or
+  // out-of-order monthly subscription webhooks must never overwrite it.
+  if ((workspace.subscription_status ?? '').toUpperCase() === 'LIFETIME') {
+    console.info('dodo_webhook_lifetime_subscription_ignored', {
+      type: eventType,
+      workspaceId: workspace.id,
+      subscriptionId,
+    })
+    return true
   }
 
   if (
@@ -468,6 +490,21 @@ async function applyLifetimePayment(
     return false
   }
 
+  // Once a lifetime purchase has been fully refunded, a replayed webhook for
+  // that same payment must not re-grant access. A genuinely new payment id is
+  // treated as a re-purchase (and clears refunded_payment_id below). Rows
+  // refunded before payment ids were recorded require support to re-purchase.
+  if ((workspace.subscription_status ?? '').toUpperCase() === 'REFUNDED') {
+    const refundedPaymentId = workspace.refunded_payment_id ?? null
+    if (!paymentId || !refundedPaymentId || refundedPaymentId === paymentId) {
+      console.info('dodo_webhook_refunded_payment_replay_ignored', {
+        workspaceId: workspace.id,
+        paymentId,
+      })
+      return true
+    }
+  }
+
   const now = Date.now()
   await dbRun(
     `UPDATE workspaces SET
@@ -478,12 +515,15 @@ async function applyLifetimePayment(
        current_period_end = NULL,
        cancel_at_period_end = 0,
        past_due_ends_at = NULL,
+       last_payment_id = ?,
+       refunded_payment_id = NULL,
        first_paid_at = COALESCE(first_paid_at, ?),
        last_payment_at = ?,
        last_event_at = ?
      WHERE id = ?`,
     customerId,
     productId,
+    paymentId,
     now,
     now,
     now,
@@ -731,13 +771,16 @@ async function processDodoEvent(
           })
         }
       }
+      const refundedPaymentId = asString(record.payment_id, 120)
       await dbRun(
         `UPDATE workspaces SET
            plan = 'NONE',
            subscription_status = 'REFUNDED',
            cancel_at_period_end = 0,
+           refunded_payment_id = COALESCE(?, refunded_payment_id, last_payment_id),
            last_event_at = ?
          WHERE id = ?`,
+        refundedPaymentId,
         Date.now(),
         workspace.id,
       )
@@ -799,7 +842,12 @@ export async function syncWorkspaceSubscription(workspaceId: string): Promise<{ 
             isLifetimePayment(extractProductId(paymentRecord), asRecord(paymentRecord.metadata))
           ) {
             await applyLifetimePayment(paymentRecord, { skipEmail: true })
-            return { synced: true, plan: 'PRO', status: 'LIFETIME' }
+            const updated = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', workspaceId)
+            return {
+              synced: true,
+              plan: updated?.plan ?? workspace.plan,
+              status: updated?.subscription_status ?? workspace.subscription_status,
+            }
           }
         }
         const foundSubId = asString(record.subscription_id, 120)

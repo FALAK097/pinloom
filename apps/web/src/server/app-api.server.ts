@@ -22,6 +22,7 @@ import {
   SUBSCRIPTION_REQUIRED_MESSAGE,
   effectivePlan,
   getUsage,
+  isPlanActive,
   limitsForPlan,
   planLimit,
   type Limits,
@@ -73,6 +74,9 @@ async function withApp(request: Request, handler: (ctx: AppContext) => Promise<R
     const session = await requireSession(request)
     const now = Date.now()
     const plan = effectivePlan(session.workspace, now)
+    if (!isPlanActive(plan)) {
+      throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
+    }
     return await handler({
       request,
       user: session.user,
@@ -105,7 +109,7 @@ function parseHttpUrl(value: string): URL | null {
   }
 }
 
-function normalizeSiteUrl(raw: string): string | null {
+export function normalizeSiteUrl(raw: string): string | null {
   let value = raw.trim()
   if (!value || value.length > 500) return null
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) value = `https://${value}`
@@ -181,6 +185,56 @@ const createProjectSchema = z.object({
   siteUrl: z.string().trim().min(1, 'Site URL is required.').max(500, 'Site URL is too long.'),
 })
 
+/**
+ * Creates a real project plus its initial "Round 1" review link atomically.
+ * Shared by the app API and post-payment onboarding completion.
+ */
+export async function createProjectWithInitialLink(input: {
+  workspaceId: string
+  name: string
+  siteUrl: string
+  now: number
+}): Promise<{ projectId: string; linkId: string; siteUrl: string }> {
+  const siteUrl = normalizeSiteUrl(input.siteUrl)
+  if (!siteUrl) throw new HttpError(400, 'invalid_request', 'siteUrl must be a valid http(s) URL.')
+  const siteOrigin = new URL(siteUrl).origin
+  const projectId = randomId('prj')
+  const linkId = randomId('rl')
+  const linkToken = randomToken(24)
+  let publicKey = randomPublicKey()
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          `INSERT INTO projects (id, workspace_id, name, site_url, allowed_origins, public_key, badge_visible, brand_color, created_at, archived_at)
+           VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?, NULL)`,
+        ).bind(
+          projectId,
+          input.workspaceId,
+          input.name,
+          siteUrl,
+          JSON.stringify([siteOrigin]),
+          publicKey,
+          input.now,
+        ),
+        env.DB.prepare(
+          `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
+           VALUES (?, ?, ?, 'Round 1', NULL, NULL, NULL, NULL, ?)`,
+        ).bind(linkId, projectId, linkToken, input.now),
+      ])
+      break
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (/public_key/i.test(message) && attempt < 2) {
+        publicKey = randomPublicKey()
+        continue
+      }
+      throw error
+    }
+  }
+  return { projectId, linkId, siteUrl }
+}
+
 export async function listProjects(request: Request): Promise<Response> {
   return withApp(request, async ({ workspace }) => {
     const rows = await dbAll<ProjectWithCountsRow>(
@@ -196,60 +250,18 @@ export async function createProject(request: Request): Promise<Response> {
     const body = parseWith(createProjectSchema, await readJson(request, 16 * 1024))
     const siteUrl = normalizeSiteUrl(body.siteUrl)
     if (!siteUrl) throw new HttpError(400, 'invalid_request', 'siteUrl must be a valid http(s) URL.')
-    const siteOrigin = new URL(siteUrl).origin
 
     const usage = await getUsage(workspace.id, now)
-    if (!limits.active) {
-      const previewRow = await dbFirst<{ count: number }>(
-        'SELECT COUNT(*) AS count FROM projects WHERE workspace_id = ? AND archived_at IS NULL AND is_sample = 0',
-        workspace.id,
-      )
-      if (Number(previewRow?.count ?? 0) >= 1) {
-        throw planLimit(
-          'Preview mode includes one project. Activate Pinloom Pro ($19 one-time or $5/month) to add more projects.',
-        )
-      }
-    } else if (limits.projects !== null && usage.projects >= limits.projects) {
+    if (limits.projects !== null && usage.projects >= limits.projects) {
       throw planLimit(`Your plan includes ${limits.projects} active projects.`)
     }
 
-    const projectId = randomId('prj')
-    const linkId = randomId('rl')
-    const linkToken = randomToken(24)
-    let publicKey = randomPublicKey()
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      try {
-        // Project + ready-to-preview review link are created atomically. Every
-        // project starts with a link so there is no separate setup step before
-        // a studio can see what the client sees.
-        await env.DB.batch([
-          env.DB.prepare(
-            `INSERT INTO projects (id, workspace_id, name, site_url, allowed_origins, public_key, badge_visible, brand_color, created_at, archived_at)
-             VALUES (?, ?, ?, ?, ?, ?, 1, NULL, ?, NULL)`,
-          ).bind(
-            projectId,
-            workspace.id,
-            body.name,
-            siteUrl,
-            JSON.stringify([siteOrigin]),
-            publicKey,
-            now,
-          ),
-          env.DB.prepare(
-            `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
-             VALUES (?, ?, ?, 'Round 1', NULL, NULL, NULL, NULL, ?)`,
-          ).bind(linkId, projectId, linkToken, now),
-        ])
-        break
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        if (/public_key/i.test(message) && attempt < 2) {
-          publicKey = randomPublicKey()
-          continue
-        }
-        throw error
-      }
-    }
+    const { projectId, linkId } = await createProjectWithInitialLink({
+      workspaceId: workspace.id,
+      name: body.name,
+      siteUrl,
+      now,
+    })
 
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new Error('Project was not created.')
@@ -296,7 +308,7 @@ async function sampleProjectPayload(projectId: string, workspaceId: string, orig
 /**
  * Idempotently creates the claimable sample project ("Marlow & Moss") with two
  * seeded client notes and a working review link in a single D1 batch.
- * Available before payment so a studio can try the full pin → inbox loop.
+ * Available on active paid/self-hosted workspaces only.
  */
 export async function createSampleProject(request: Request): Promise<Response> {
   return withApp(request, async ({ workspace, user, now }) => {
@@ -443,6 +455,16 @@ export async function updateProject(request: Request, projectId: string): Promis
     if (!existing) throw new HttpError(404, 'not_found', 'Project not found.')
 
     const body = parseWith(patchProjectSchema, await readJson(request, 16 * 1024))
+    if (
+      Boolean(existing.is_sample) &&
+      (body.name !== undefined || body.siteUrl !== undefined || body.allowedOrigins !== undefined)
+    ) {
+      throw new HttpError(
+        403,
+        'sample_project_locked',
+        'The sample project is read-only. Create a real project to change its name, URL, or allowed origins.',
+      )
+    }
     const updates: string[] = []
     const params: DbValue[] = []
 
@@ -596,27 +618,20 @@ const createReviewLinkSchema = z.object({
 })
 
 export async function createReviewLink(request: Request, projectId: string): Promise<Response> {
-  return withApp(request, async ({ workspace, user, limits, now }) => {
-    if (!limits.active) {
-      const linkCount = await dbFirst<{ count: number }>(
-        `SELECT COUNT(*) AS count
-         FROM review_links rl
-         JOIN projects p ON p.id = rl.project_id
-         WHERE p.workspace_id = ? AND rl.revoked_at IS NULL AND p.is_sample = 0`,
-        workspace.id,
-      )
-      if (Number(linkCount?.count ?? 0) >= 1) {
-        throw planLimit(
-          'Preview mode includes one review link. Activate Pinloom Pro ($19 one-time or $5/month) to send it to clients and add more.',
-        )
-      }
-    }
+  return withApp(request, async ({ workspace, user, now }) => {
     const project = await dbFirst<ProjectRow>(
       'SELECT * FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL',
       projectId,
       workspace.id,
     )
     if (!project) throw new HttpError(404, 'not_found', 'Project not found.')
+    if (Boolean(project.is_sample)) {
+      throw new HttpError(
+        403,
+        'sample_project_locked',
+        'Sample projects include one review link. Create a real project to add more client links.',
+      )
+    }
 
     const body = parseWith(createReviewLinkSchema, await readJson(request, 16 * 1024))
 

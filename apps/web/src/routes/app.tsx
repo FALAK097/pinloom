@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ArrowRight, FolderPlus, MousePointerClick, Plus, Search, Sparkles, TriangleAlert, X } from 'lucide-react'
+import { ArrowRight, FolderPlus, MousePointerClick, Plus, Search, TriangleAlert, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import {
@@ -21,9 +21,9 @@ import { CopyButton, PageHeader, useMediaQuery } from '../components/dashboard/u
 import {
   errorMessage,
   getMe,
+  isMeActive,
   listNotes,
   listProjects,
-  normalizePlan,
   type Me,
   type Note,
   type ProjectSummary,
@@ -89,12 +89,14 @@ function AppLayout() {
     return null
   }, [])
 
+  const isSettingsRoute = pathname === '/app/settings' || pathname.startsWith('/app/settings/')
+
   useEffect(() => {
     if (status !== 'ready' || !me) return
-    if (!me.onboardingCompleted) {
+    if (!isMeActive(me) && !isSettingsRoute) {
       navigate({ to: '/onboarding', replace: true })
     }
-  }, [status, me, navigate])
+  }, [status, me, isSettingsRoute, navigate])
 
   if (status === 'error') {
     return (
@@ -109,7 +111,7 @@ function AppLayout() {
     return <DashboardBoot />
   }
 
-  if (!me.onboardingCompleted) {
+  if (!isMeActive(me) && !isSettingsRoute) {
     return <DashboardBoot label="Opening setup..." />
   }
 
@@ -274,8 +276,6 @@ function InboxPage() {
     setTypeFilter('all')
   }
 
-  const plan = normalizePlan(me.workspace.plan)
-  const isInactive = !me.isSelfHosted && plan === 'none'
   const hasProjects = projects.length > 0 || me.usage.projects > 0
   const isFiltered = status !== 'all' || Boolean(query.trim()) || typeFilter !== 'all' || Boolean(projectFilter)
   const filterProject = projects.find((project) => project.id === projectFilter) ?? null
@@ -299,25 +299,6 @@ function InboxPage() {
           ) : undefined
         }
       />
-
-      {isInactive ? (
-        <div className="d-upgrade-bar" role="status">
-          <span className="d-upgrade-icon" aria-hidden="true">
-            <Sparkles size={16} />
-          </span>
-          <div className="d-upgrade-text">
-            <strong>Preview mode: try Pinloom before you pay.</strong>
-            <span>
-              Test the sample or one site, then pay $19 once or $5/month when you send a real review link.
-              7-day refund policy, or self-host for free under MIT.
-            </span>
-          </div>
-          <Link to="/app/settings" search={{ tab: 'billing' }} className="d-btn d-btn-primary d-btn-sm">
-            Activate Pro
-            <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-      ) : null}
 
       <div className="d-toolbar">
         <div className="d-tabs" role="tablist" aria-label="Filter notes by status">

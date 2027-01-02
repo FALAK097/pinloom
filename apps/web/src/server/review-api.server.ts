@@ -261,9 +261,9 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
   }
   const plan = effectivePlan(workspace, now)
   const limits = limitsForPlan(plan)
-  // Real client links stay inactive until the workspace is paid; the sample
-  // project is the one deliberate preview exception.
-  if (!limits.active && !row.project_is_sample) return null
+  // Strict paywall: every public review link (including sample links) requires
+  // an active paid or self-hosted workspace.
+  if (!limits.active) return null
   const brandColor = validColor(row.project_brand_color) ?? validColor(row.w_brand_color) ?? FALLBACK_BRAND_COLOR
   // The Free plan always keeps the badge. Paid plans follow the project setting.
   const badgeVisible = Boolean(row.project_badge_visible) || limits.badge
@@ -334,10 +334,12 @@ export async function handleGetReview(request: Request): Promise<Response> {
     const ip = request.headers.get('cf-connecting-ip') || 'local'
     if (!allowReviewRead(ip)) return reviewError(429, 'rate_limited', 'Too many requests. Try again in a minute.')
     const token = (url.searchParams.get('token') ?? '').trim()
-    const cached = await readCachedReviewPayload(token)
-    if (cached !== null) return reviewRawJson(cached)
+    // Entitlement/link validation must happen before any cached payload read so
+    // refunded or churned workspaces cannot be served stale cached content.
     const review = await findReviewByToken(token)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const cached = await readCachedReviewPayload(token)
+    if (cached !== null) return reviewRawJson(cached)
     const notes = await loadPublicNotes(review.projectId, token)
     const body = JSON.stringify({
       review: {
@@ -488,22 +490,9 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
     const plan = effectivePlan(review.workspace, now)
     const limits = limitsForPlan(plan)
     if (!limits.active) {
-      if (!review.isSample) {
-        return reviewError(404, 'invalid_review', 'This review link is not available.')
-      }
-      const sampleCount = await dbFirst<{ count: number }>(
-        'SELECT COUNT(*) AS count FROM notes WHERE project_id = ?',
-        review.projectId,
-      )
-      if (Number(sampleCount?.count ?? 0) + body.notes.length > 50) {
-        return reviewError(
-          402,
-          'plan_limit',
-          'The sample project has reached its preview note limit. Activate Pinloom Pro to start a real review.',
-        )
-      }
+      return reviewError(404, 'invalid_review', 'This review link is not available.')
     }
-    if (limits.active && limits.notesPerMonth !== null) {
+    if (limits.notesPerMonth !== null) {
       const usage = await getUsage(review.workspace.id, now)
       if (usage.notesThisMonth + body.notes.length > limits.notesPerMonth) {
         return reviewError(
@@ -652,7 +641,7 @@ export async function handleReviewRedirect(request: Request, token: string): Pro
       },
       now,
     )
-    if (!limitsForPlan(plan).active && !row.is_sample) return redirectTo(unavailableUrl)
+    if (!limitsForPlan(plan).active) return redirectTo(unavailableUrl)
 
     const target = row.target_url || row.site_url
     let targetUrl: URL

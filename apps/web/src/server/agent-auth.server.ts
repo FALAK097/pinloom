@@ -100,14 +100,21 @@ export async function authenticateAgentToken(
   const row = await dbFirst<AgentTokenLookupRow>(
     `SELECT t.id AS t_id, t.name AS t_name, t.last_used_at AS t_last_used_at,
        w.*,
-       u.id AS u_id, u.name AS u_name, u.email AS u_email,
-       m.role AS m_role
+       COALESCE(cu.id, u.id) AS u_id,
+       COALESCE(cu.name, u.name) AS u_name,
+       COALESCE(cu.email, u.email) AS u_email,
+       COALESCE(cm.role, m.role) AS m_role
      FROM api_tokens t
      JOIN workspaces w ON w.id = t.workspace_id
+     LEFT JOIN workspace_members cm ON cm.workspace_id = w.id AND cm.user_id = t.created_by_user_id
+     LEFT JOIN users cu ON cu.id = cm.user_id
      LEFT JOIN workspace_members m ON m.workspace_id = w.id
      LEFT JOIN users u ON u.id = m.user_id
      WHERE t.token_hash = ?
-     ORDER BY CASE UPPER(m.role) WHEN 'OWNER' THEN 0 WHEN 'ADMIN' THEN 1 ELSE 2 END, m.created_at ASC
+     ORDER BY
+       CASE WHEN m.user_id IS NOT NULL AND m.user_id = t.created_by_user_id THEN 0 ELSE 1 END,
+       CASE UPPER(COALESCE(m.role, '')) WHEN 'OWNER' THEN 0 WHEN 'ADMIN' THEN 1 ELSE 2 END,
+       m.created_at ASC
      LIMIT 1`,
     tokenHash,
   )

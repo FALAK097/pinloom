@@ -11,7 +11,15 @@ import {
   workspaceInviteEmail,
 } from './email-templates.server'
 import { sendPlatformEmail } from './email.server'
-import { effectivePlan, isPlanActive, limitsForPlan, planLimit, type Limits, type PlanTier } from './entitlements.server'
+import {
+  SUBSCRIPTION_REQUIRED_MESSAGE,
+  effectivePlan,
+  isPlanActive,
+  limitsForPlan,
+  planLimit,
+  type Limits,
+  type PlanTier,
+} from './entitlements.server'
 import { env, getAppUrl } from './env.server'
 import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResponse } from './http.server'
 
@@ -140,6 +148,9 @@ async function withTeam(request: Request, handler: (ctx: TeamContext) => Promise
     const session = await requireSession(request)
     const now = Date.now()
     const plan = effectivePlan(session.workspace, now)
+    if (!isPlanActive(plan)) {
+      throw planLimit(SUBSCRIPTION_REQUIRED_MESSAGE)
+    }
     const role = normalizeMemberRole(session.role)
     return await handler({
       request,

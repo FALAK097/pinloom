@@ -66,6 +66,7 @@ import { Route as ApiContactEnterpriseRouteImport } from './routes/api/contact/e
 import { Route as ApiEmailsUnsubscribeRouteImport } from './routes/api/emails/unsubscribe'
 import { Route as ApiInvitesTokenRouteImport } from './routes/api/invites.$token'
 import { Route as ApiOnboardingAbandonRouteImport } from './routes/api/onboarding/abandon'
+import { Route as ApiOnboardingCompleteRouteImport } from './routes/api/onboarding/complete'
 import { Route as ApiV1ReviewRouteImport } from './routes/api/v1/review'
 import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/app.projects.$projectId'
@@ -373,6 +374,11 @@ const ApiOnboardingAbandonRoute = ApiOnboardingAbandonRouteImport.update({
   path: '/abandon',
   getParentRoute: () => ApiOnboardingRoute,
 } as any)
+const ApiOnboardingCompleteRoute = ApiOnboardingCompleteRouteImport.update({
+  id: '/complete',
+  path: '/complete',
+  getParentRoute: () => ApiOnboardingRoute,
+} as any)
 const ApiV1ReviewRoute = ApiV1ReviewRouteImport.update({
   id: '/api/v1/review',
   path: '/api/v1/review',
@@ -541,6 +547,7 @@ export interface FileRoutesByFullPath {
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
+  '/api/onboarding/complete': typeof ApiOnboardingCompleteRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -621,6 +628,7 @@ export interface FileRoutesByTo {
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
+  '/api/onboarding/complete': typeof ApiOnboardingCompleteRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -702,6 +710,7 @@ export interface FileRoutesById {
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
   '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
+  '/api/onboarding/complete': typeof ApiOnboardingCompleteRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -784,6 +793,7 @@ export interface FileRouteTypes {
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
     | '/api/onboarding/abandon'
+    | '/api/onboarding/complete'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -864,6 +874,7 @@ export interface FileRouteTypes {
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
     | '/api/onboarding/abandon'
+    | '/api/onboarding/complete'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -944,6 +955,7 @@ export interface FileRouteTypes {
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
     | '/api/onboarding/abandon'
+    | '/api/onboarding/complete'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
@@ -1427,6 +1439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOnboardingAbandonRouteImport
       parentRoute: typeof ApiOnboardingRoute
     }
+    '/api/onboarding/complete': {
+      id: '/api/onboarding/complete'
+      path: '/complete'
+      fullPath: '/api/onboarding/complete'
+      preLoaderRoute: typeof ApiOnboardingCompleteRouteImport
+      parentRoute: typeof ApiOnboardingRoute
+    }
     '/api/v1/review': {
       id: '/api/v1/review'
       path: '/api/v1/review'
@@ -1609,10 +1628,12 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface ApiOnboardingRouteChildren {
   ApiOnboardingAbandonRoute: typeof ApiOnboardingAbandonRoute
+  ApiOnboardingCompleteRoute: typeof ApiOnboardingCompleteRoute
 }
 
 const ApiOnboardingRouteChildren: ApiOnboardingRouteChildren = {
   ApiOnboardingAbandonRoute: ApiOnboardingAbandonRoute,
+  ApiOnboardingCompleteRoute: ApiOnboardingCompleteRoute,
 }
 
 const ApiOnboardingRouteWithChildren = ApiOnboardingRoute._addFileChildren(

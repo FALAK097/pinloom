@@ -29,6 +29,8 @@ export type WorkspaceRow = {
   last_event_at: number | null
   first_paid_at?: number | null
   last_payment_at?: number | null
+  last_payment_id?: string | null
+  refunded_payment_id?: string | null
   created_at: number
 }
 

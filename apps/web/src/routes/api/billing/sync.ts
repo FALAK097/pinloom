@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { hasBearerAuth } from '../../../server/agent-auth.server'
-import { buildMePayload, requireSession } from '../../../server/auth.server'
+import { buildMePayload, requireCookieSession } from '../../../server/auth.server'
 import { syncWorkspaceSubscription } from '../../../server/billing.server'
 import { dbFirst, type WorkspaceRow } from '../../../server/db.server'
 import { getAppUrl } from '../../../server/env.server'
@@ -9,10 +8,14 @@ import { errorResponse, isSameOrigin, jsonResponse, toErrorResponse } from '../.
 
 async function handleSync(request: Request): Promise<Response> {
   try {
-    if (!hasBearerAuth(request) && !isSameOrigin(request, getAppUrl())) {
+    if (!isSameOrigin(request, getAppUrl(), { requireOrigin: true })) {
       return errorResponse(403, 'invalid_origin', 'Invalid request origin.')
     }
-    const session = await requireSession(request)
+    const session = await requireCookieSession(request)
+    const role = (session.role || 'MEMBER').toUpperCase()
+    if (role !== 'OWNER' && role !== 'ADMIN') {
+      return errorResponse(403, 'forbidden', 'Only workspace owners and admins can manage billing.')
+    }
     const syncResult = await syncWorkspaceSubscription(session.workspace.id)
     const refreshedWorkspace =
       (await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ?', session.workspace.id)) ?? session.workspace

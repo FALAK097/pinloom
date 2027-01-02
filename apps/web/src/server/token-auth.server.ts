@@ -1,18 +1,15 @@
 import { z } from 'zod'
 
 import {
-  AGENT_UPGRADE_MESSAGE,
   API_TOKEN_PREFIX,
   authenticateAgentToken,
-  hasBearerAuth,
   type AgentAuth,
   type AgentAuthResult,
 } from './agent-auth.server'
 import { recordAuditEvent } from './audit.server'
-import { requireSession, type SessionContext } from './auth.server'
+import { requireCookieSession, type SessionContext } from './auth.server'
 import { randomId, randomToken, sha256Hex } from './crypto.server'
 import { dbAll, dbFirst, dbRun } from './db.server'
-import { effectivePlan, isPlanActive, planLimit, type PlanTier } from './entitlements.server'
 import { getAppUrl } from './env.server'
 import { HttpError, isSameOrigin, jsonResponse, parseWith, readJson, toErrorResponse } from './http.server'
 
@@ -25,6 +22,7 @@ type ApiTokenRow = {
   name: string | null
   token_hash: string
   prefix: string | null
+  created_by_user_id: string | null
   last_used_at: number | null
   created_at: number
 }
@@ -57,12 +55,16 @@ export async function authenticateMcpBearer(request: Request, now: number = Date
 }
 
 // ---------------------------------------------------------------------------
-// Token management (session or agent bearer auth, Pro / self-hosted only)
+// Token management (cookie session only)
+//
+// Tokens can be listed/created/revoked while a workspace is inactive so the
+// onboarding wizard can issue a provisional key. The key itself stays unusable
+// until the workspace has an active paid plan because bearer authentication
+// (app API + MCP) requires an active entitlement.
 // ---------------------------------------------------------------------------
 
 type TokenAppContext = {
   session: SessionContext
-  plan: PlanTier
   now: number
 }
 
@@ -74,14 +76,13 @@ async function withTokenApp(
     if (
       request.method !== 'GET' &&
       request.method !== 'HEAD' &&
-      !hasBearerAuth(request) &&
       !isSameOrigin(request, getAppUrl())
     ) {
       throw new HttpError(403, 'invalid_origin', 'Invalid request origin.')
     }
-    const session = await requireSession(request)
+    const session = await requireCookieSession(request)
     const now = Date.now()
-    return await handler({ session, plan: effectivePlan(session.workspace, now), now })
+    return await handler({ session, now })
   } catch (error) {
     return toErrorResponse(error)
   }
@@ -97,7 +98,7 @@ function toTokenSummary(row: Pick<ApiTokenRow, 'id' | 'name' | 'prefix' | 'last_
   }
 }
 
-const createTokenSchema = z.object({
+const createTokenSchema = z.strictObject({
   name: z
     .string()
     .trim()
@@ -106,10 +107,9 @@ const createTokenSchema = z.object({
 })
 
 export async function listApiTokens(request: Request): Promise<Response> {
-  return withTokenApp(request, async ({ session, plan }) => {
-    if (!isPlanActive(plan)) throw planLimit(AGENT_UPGRADE_MESSAGE)
+  return withTokenApp(request, async ({ session }) => {
     const rows = await dbAll<ApiTokenRow>(
-      `SELECT id, workspace_id, name, token_hash, prefix, last_used_at, created_at
+      `SELECT id, workspace_id, name, token_hash, prefix, created_by_user_id, last_used_at, created_at
        FROM api_tokens
        WHERE workspace_id = ?
        ORDER BY created_at DESC`,
@@ -120,8 +120,7 @@ export async function listApiTokens(request: Request): Promise<Response> {
 }
 
 export async function createApiToken(request: Request): Promise<Response> {
-  return withTokenApp(request, async ({ session, plan, now }) => {
-    if (!isPlanActive(plan)) throw planLimit(AGENT_UPGRADE_MESSAGE)
+  return withTokenApp(request, async ({ session, now }) => {
     const body = parseWith(createTokenSchema, await readJson(request, 8 * 1024))
 
     const countRow = await dbFirst<{ count: number }>(
@@ -144,13 +143,14 @@ export async function createApiToken(request: Request): Promise<Response> {
       const tokenHash = await hashApiToken(rawToken)
       try {
         await dbRun(
-          `INSERT INTO api_tokens (id, workspace_id, name, token_hash, prefix, last_used_at, created_at)
-           VALUES (?, ?, ?, ?, ?, NULL, ?)`,
+          `INSERT INTO api_tokens (id, workspace_id, name, token_hash, prefix, created_by_user_id, last_used_at, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, NULL, ?)`,
           id,
           session.workspace.id,
           body.name,
           tokenHash,
           prefix,
+          session.user.id,
           now,
         )
       } catch (error) {

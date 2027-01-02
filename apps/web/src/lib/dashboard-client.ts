@@ -22,9 +22,17 @@ type Subscription = {
 
 type AuthMethods = { password: boolean; google: boolean }
 
+export type Access = {
+  active: boolean
+  state: string
+  reason: string | null
+  wasPaid: boolean
+}
+
 export type Me = {
   isSelfHosted: boolean
   onboardingCompleted: boolean
+  access: Access
   user: { id: string; name: string; email: string; emailVerified?: boolean; authMethods?: AuthMethods }
   workspace: { id: string; name: string; plan: PlanId; subscription: Subscription | null }
   workspaces?: WorkspaceSummary[]
@@ -38,6 +46,10 @@ export type Me = {
     mcp: boolean
     badge: boolean
   }
+}
+
+export function isMeActive(me: Pick<Me, 'isSelfHosted' | 'access' | 'limits'>): boolean {
+  return me.isSelfHosted || me.access.active || me.limits.active
 }
 
 export type ProjectSummary = {
@@ -355,6 +367,36 @@ function unwrap<T extends { id?: unknown }>(raw: unknown, key: string): T {
 // Auth
 // ---------------------------------------------------------------------------
 
+function normalizeAccess(
+  raw: unknown,
+  fallback: { active: boolean; plan: PlanId; subscription: Subscription | null },
+): Access {
+  const value = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null
+  const status = (fallback.subscription?.status ?? '').toLowerCase()
+  const hasPaid = Boolean(fallback.subscription?.firstPaidAt || fallback.subscription?.lastPaymentAt)
+  const inferredState = fallback.active
+    ? 'active'
+    : status === 'past_due' || status === 'on_hold' || status === 'paused'
+      ? 'past_due'
+      : status === 'cancelled' ||
+          status === 'canceled' ||
+          status === 'expired' ||
+          status === 'refunded' ||
+          hasPaid
+        ? 'churned'
+        : 'never_paid'
+  const state =
+    typeof value?.state === 'string' && value.state.trim() ? value.state.trim() : inferredState
+  const active = value?.active === true || fallback.active
+  return {
+    active,
+    state,
+    reason: typeof value?.reason === 'string' && value.reason.trim() ? value.reason.trim() : null,
+    wasPaid:
+      value?.wasPaid === true || hasPaid || state === 'churned' || state === 'past_due',
+  }
+}
+
 export async function getMe(): Promise<Me | null> {
   try {
     const raw = await apiRequest<Record<string, unknown> | null>('/api/auth/me', { skipAuthRedirect: true })
@@ -379,9 +421,16 @@ export async function getMe(): Promise<Me | null> {
         }
       : undefined
 
+    const selfHosted = raw.isSelfHosted === true
+    const plan = normalizePlan(workspace.plan)
+    const fallbackActive =
+      selfHosted || limits.active === true || plan === 'pro' || plan === 'enterprise'
+    const access = normalizeAccess(raw.access, { active: fallbackActive, plan, subscription })
+
     return {
-      isSelfHosted: raw.isSelfHosted === true,
+      isSelfHosted: selfHosted,
       onboardingCompleted: raw.onboardingCompleted === true,
+      access,
       user: {
         id: asString(user.id),
         name: asString(user.name, 'Studio owner'),
@@ -392,7 +441,7 @@ export async function getMe(): Promise<Me | null> {
       workspace: {
         id: asString(workspace.id),
         name: asString(workspace.name, 'My studio'),
-        plan: normalizePlan(workspace.plan),
+        plan,
         subscription,
       },
       usage: {
@@ -401,7 +450,7 @@ export async function getMe(): Promise<Me | null> {
         integrations: asNumber(usage.integrations),
       },
       limits: {
-        active: limits.active === true || normalizePlan(workspace.plan) === 'pro' || normalizePlan(workspace.plan) === 'enterprise',
+        active: fallbackActive || access.active,
         projects: asNullableNumber(limits.projects),
         notesPerMonth: asNullableNumber(limits.notesPerMonth),
         integrations: asNullableNumber(limits.integrations),
@@ -541,58 +590,133 @@ export async function listAuditEvents(): Promise<AuditEvent[]> {
 // Onboarding (post-signup, before paywall)
 // ---------------------------------------------------------------------------
 
-export type OnboardingRole = 'freelancer' | 'studio' | 'agency' | 'developer' | 'other'
+export type OnboardingStep = 'questions' | 'workspace' | 'agent' | 'plan' | 'done'
+export type OnboardingRole = 'studio' | 'freelancer' | 'agency' | 'developer' | 'other'
 export type OnboardingFocus = 'client_reviews' | 'staging_qa' | 'design_handoff' | 'site_maintenance'
-export type OnboardingTeamSize = 'solo' | '2_5' | '6_20' | '21_plus'
-export type OnboardingChannel = 'email' | 'slack' | 'google_chat' | 'linear' | 'github' | 'notion' | 'jira'
+export type OnboardingReferralSource =
+  | 'google'
+  | 'ai_assistant'
+  | 'friend_colleague'
+  | 'x_twitter'
+  | 'linkedin'
+  | 'newsletter_blog'
+  | 'product_hunt'
+  | 'other'
+export type OnboardingPlanInterval = 'lifetime' | 'monthly'
 
 export type OnboardingData = {
+  step: OnboardingStep
   role: OnboardingRole | null
   focus: OnboardingFocus | null
-  teamSize: OnboardingTeamSize | null
-  channels: OnboardingChannel[]
+  referralSource: OnboardingReferralSource | null
+  referralDetail: string | null
+  firstSiteUrl: string | null
+  planInterval: OnboardingPlanInterval | null
   completedAt: Timestamp
 }
 
 export type OnboardingResponse = {
   onboarding: OnboardingData
   workspaceName: string
+  access: Access | null
+  hasAgentKey: boolean
+}
+
+export type SaveOnboardingInput = {
+  step?: OnboardingStep
+  role?: OnboardingRole | null
+  focus?: OnboardingFocus | null
+  referralSource?: OnboardingReferralSource | null
+  referralDetail?: string | null
+  workspaceName?: string
+  firstSiteUrl?: string | null
+  planInterval?: OnboardingPlanInterval | null
+}
+
+export type CompleteOnboardingResult = {
+  ok: boolean
+  projectId?: string
+  onboarding: OnboardingData
+  workspaceName: string
+}
+
+const ONBOARDING_STEPS: OnboardingStep[] = ['questions', 'workspace', 'agent', 'plan', 'done']
+
+function isOnboardingStep(value: unknown): value is OnboardingStep {
+  return typeof value === 'string' && ONBOARDING_STEPS.includes(value as OnboardingStep)
+}
+
+function nullableString(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null
 }
 
 function normalizeOnboarding(raw: Partial<OnboardingData> | null | undefined): OnboardingData {
-  const channels = Array.isArray(raw?.channels)
-    ? raw.channels.filter((value): value is OnboardingChannel => typeof value === 'string')
-    : []
+  const completedAt = raw?.completedAt ?? null
+  const step = isOnboardingStep(raw?.step) ? raw.step : completedAt ? 'done' : 'questions'
   return {
-    role: typeof raw?.role === 'string' ? (raw.role as OnboardingRole) : null,
-    focus: typeof raw?.focus === 'string' ? (raw.focus as OnboardingFocus) : null,
-    teamSize: typeof raw?.teamSize === 'string' ? (raw.teamSize as OnboardingTeamSize) : null,
-    channels,
-    completedAt: raw?.completedAt ?? null,
+    step,
+    role: nullableString(raw?.role) as OnboardingRole | null,
+    focus: nullableString(raw?.focus) as OnboardingFocus | null,
+    referralSource: nullableString(raw?.referralSource) as OnboardingReferralSource | null,
+    referralDetail: nullableString(raw?.referralDetail),
+    firstSiteUrl: nullableString(raw?.firstSiteUrl),
+    planInterval:
+      raw?.planInterval === 'lifetime' || raw?.planInterval === 'monthly' ? raw.planInterval : null,
+    completedAt,
+  }
+}
+
+function normalizeOnboardingResponse(data: {
+  onboarding?: Partial<OnboardingData>
+  workspaceName?: unknown
+  access?: unknown
+  hasAgentKey?: unknown
+}): OnboardingResponse {
+  return {
+    onboarding: normalizeOnboarding(data?.onboarding),
+    workspaceName: asString(data?.workspaceName),
+    access:
+      data?.access && typeof data.access === 'object'
+        ? normalizeAccess(data.access, { active: false, plan: 'none', subscription: null })
+        : null,
+    hasAgentKey: data?.hasAgentKey === true,
   }
 }
 
 export async function getOnboarding(): Promise<OnboardingResponse> {
-  const data = await apiRequest<{ onboarding?: Partial<OnboardingData>; workspaceName?: unknown }>('/api/onboarding')
-  return {
-    onboarding: normalizeOnboarding(data?.onboarding),
-    workspaceName: asString(data?.workspaceName),
-  }
+  const data = await apiRequest<{
+    onboarding?: Partial<OnboardingData>
+    workspaceName?: unknown
+    access?: unknown
+    hasAgentKey?: unknown
+  }>('/api/onboarding')
+  return normalizeOnboardingResponse(data ?? {})
 }
 
-export async function saveOnboarding(input: {
-  role?: OnboardingRole
-  focus?: OnboardingFocus
-  teamSize?: OnboardingTeamSize
-  channels?: OnboardingChannel[]
-  workspaceName?: string
-  completed?: boolean
-}): Promise<OnboardingResponse> {
-  const data = await apiRequest<{ onboarding?: Partial<OnboardingData>; workspaceName?: unknown }>('/api/onboarding', {
+export async function saveOnboarding(input: SaveOnboardingInput): Promise<OnboardingResponse> {
+  const data = await apiRequest<{
+    onboarding?: Partial<OnboardingData>
+    workspaceName?: unknown
+    access?: unknown
+    hasAgentKey?: unknown
+  }>('/api/onboarding', {
     method: 'PATCH',
     body: input,
   })
+  return normalizeOnboardingResponse(data ?? {})
+}
+
+export async function completeOnboarding(): Promise<CompleteOnboardingResult> {
+  const data = await apiRequest<{
+    ok?: unknown
+    projectId?: unknown
+    onboarding?: Partial<OnboardingData>
+    workspaceName?: unknown
+  }>('/api/onboarding/complete', { method: 'POST' })
+  const projectId = typeof data?.projectId === 'string' && data.projectId ? data.projectId : undefined
   return {
+    ok: data?.ok !== false,
+    ...(projectId ? { projectId } : {}),
     onboarding: normalizeOnboarding(data?.onboarding),
     workspaceName: asString(data?.workspaceName),
   }
@@ -759,10 +883,11 @@ export async function testIntegration(id: string): Promise<{ ok: boolean; error?
 export async function createCheckout(
   plan: PaidPlanId = 'pro',
   interval: BillingInterval = 'lifetime',
+  returnTo?: 'onboarding',
 ): Promise<{ checkoutUrl: string }> {
   const data = await apiRequest<{ checkoutUrl?: string; url?: string }>('/api/checkout', {
     method: 'POST',
-    body: { plan, interval },
+    body: { plan, interval, ...(returnTo ? { returnTo } : {}) },
   })
   const checkoutUrl = data?.checkoutUrl || data?.url
   if (!checkoutUrl) throw new ApiError('Checkout did not return a link. Try again in a moment.', 502)

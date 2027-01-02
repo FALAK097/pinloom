@@ -1,16 +1,14 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, FolderPlus, Plus, Sparkles, TriangleAlert } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, FolderPlus, Plus, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, initials, prettyUrl, projectTileColor } from '../components/dashboard/format'
 import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
-import { PageHeader, Spinner } from '../components/dashboard/ui'
+import { PageHeader } from '../components/dashboard/ui'
 import {
-  claimSampleProject,
   errorMessage,
   listProjects,
-  normalizePlan,
   type ProjectSummary,
 } from '../lib/dashboard-client'
 
@@ -28,14 +26,13 @@ function ProjectsRoute() {
 }
 
 function ProjectsPage() {
-  const { me, notify } = useDashboard()
+  const { notify } = useDashboard()
   const navigate = useNavigate()
   const [projects, setProjects] = useState<ProjectSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [createOpen, setCreateOpen] = useState(false)
-  const [claimingSample, setClaimingSample] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -57,25 +54,10 @@ function ProjectsPage() {
     }
   }, [reloadKey])
 
-  const plan = normalizePlan(me.workspace.plan)
-  const isInactive = !me.isSelfHosted && plan === 'none'
-
   function handleSaved(project: ProjectSummary) {
     setCreateOpen(false)
     notify('Project created. Next: add the script and send a review link.', 'success')
     navigate({ to: '/app/projects/$projectId', params: { projectId: project.id } })
-  }
-
-  async function handleClaimSample() {
-    if (claimingSample) return
-    setClaimingSample(true)
-    try {
-      const { project } = await claimSampleProject()
-      navigate({ to: '/app/projects/$projectId', params: { projectId: project.id } })
-    } catch (err) {
-      notify(errorMessage(err, 'We could not open the sample project. Try again.'), 'error')
-      setClaimingSample(false)
-    }
   }
 
   return (
@@ -84,29 +66,10 @@ function ProjectsPage() {
         title="Projects"
         description="Sites you review with clients."
         actions={
-          <>
-            {isInactive ? (
-              <span className="d-usage-chip" title="Plan status">
-                <span>Preview mode</span>
-                <Link to="/app/settings" search={{ tab: 'billing' }} className="d-usage-upgrade">
-                  Activate
-                </Link>
-              </span>
-            ) : null}
-            <button
-              type="button"
-              className="d-btn d-btn-secondary d-btn-sm"
-              onClick={() => void handleClaimSample()}
-              disabled={claimingSample}
-            >
-              {claimingSample ? <Spinner size={15} /> : <Sparkles size={15} aria-hidden="true" />}
-              {claimingSample ? 'Opening sample...' : 'Try sample'}
-            </button>
-            <button type="button" className="d-btn d-btn-primary d-btn-sm" onClick={() => setCreateOpen(true)}>
-              <Plus size={16} aria-hidden="true" />
-              New project
-            </button>
-          </>
+          <button type="button" className="d-btn d-btn-primary d-btn-sm" onClick={() => setCreateOpen(true)}>
+            <Plus size={16} aria-hidden="true" />
+            New project
+          </button>
         }
       />
 
@@ -163,15 +126,6 @@ function ProjectsPage() {
               <Plus size={16} aria-hidden="true" />
               New project
             </button>
-            <button
-              type="button"
-              className="d-btn d-btn-secondary"
-              onClick={() => void handleClaimSample()}
-              disabled={claimingSample}
-            >
-              {claimingSample ? <Spinner size={15} /> : <Sparkles size={16} aria-hidden="true" />}
-              {claimingSample ? 'Opening sample...' : 'Try the sample project'}
-            </button>
           </div>
         </div>
       ) : (
@@ -201,10 +155,7 @@ function ProjectCard({ project }: { project: ProjectSummary }) {
           {initials(project.name).slice(0, 1)}
         </span>
         <div className="d-project-title">
-          <h3>
-            {project.name}
-            {project.isSample ? <span className="d-inline-tag">Sample</span> : null}
-          </h3>
+          <h3>{project.name}</h3>
           {project.siteUrl ? (
             <a href={project.siteUrl} target="_blank" rel="noreferrer" className="d-project-url">
               <span>{prettyUrl(project.siteUrl)}</span>

@@ -1,94 +1,190 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  Check,
-  Globe,
-  Layers,
-  MousePointerClick,
-  ShieldCheck,
-  Sparkles,
-  TriangleAlert,
-} from 'lucide-react'
-import { useEffect, useId, useState, type FormEvent } from 'react'
+import { CreditCard, KeyRound, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Logo } from '../components/Brand'
-import { normalizeSiteUrl, validateSiteUrl } from '../components/dashboard/format'
 import { Spinner } from '../components/dashboard/ui'
 import {
-  ApiError,
-  claimSampleProject,
-  createProject,
+  AgentStep,
+  CompleteScreen,
+  PlanStep,
+  QuestionsStep,
+  VerifyingScreen,
+  WorkspaceStep,
+  type QuestionAnswers,
+} from '../components/onboarding/OnboardingSteps'
+import {
+  completeOnboarding,
+  createCheckout,
   errorMessage,
   getMe,
-  normalizePlan,
+  getOnboarding,
+  isMeActive,
   saveOnboarding,
+  syncBilling,
+  type Access,
+  type BillingInterval,
+  type Me,
+  type OnboardingData,
+  type SaveOnboardingInput,
 } from '../lib/dashboard-client'
 import { buildHead } from '../lib/seo'
 
+type OnboardingSearch = { checkout?: 'success' | 'cancelled' }
+
+function validateOnboardingSearch(search: Record<string, unknown>): OnboardingSearch {
+  const checkout = search.checkout
+  if (checkout === 'success' || checkout === 'cancelled') return { checkout }
+  return {}
+}
+
 export const Route = createFileRoute('/onboarding')({
+  validateSearch: validateOnboardingSearch,
   head: () =>
     buildHead({
-      title: 'Start your first review | Pinloom',
-      description: 'Try the sample project or add your own site to start your first Pinloom review.',
+      title: 'Set up your studio | Pinloom',
+      description:
+        'Set up your Pinloom studio, connect your agent with a provisional API key, and choose a plan.',
       path: '/onboarding',
       robots: 'noindex, nofollow',
     }),
   component: OnboardingPage,
 })
 
-const BENEFITS = [
+const SIDE_POINTS = [
   {
-    icon: MousePointerClick,
-    title: 'Pin notes to the exact element',
-    body: 'Your client clicks the thing, types the change, and you see the selector and screenshot.',
+    icon: KeyRound,
+    title: 'Connect your agent',
+    body: 'Create a provisional API key now. It activates when payment is confirmed.',
   },
   {
-    icon: Layers,
-    title: 'One calm inbox and a fix packet',
-    body: 'Reply, resolve and hand the whole round to Claude Code, Cursor or Codex.',
+    icon: CreditCard,
+    title: 'One price, every feature',
+    body: '$19 once or $5/month. Same features on both plans.',
   },
   {
     icon: ShieldCheck,
-    title: '$19 once or $5/month, only when you send',
-    body: 'Test the sample for free. Pick one-time or monthly when you are ready to send a client review.',
+    title: '7-day full refund',
+    body: 'Full refund within 7 days of payment through Dodo Payments.',
   },
 ]
 
-function siteNameFromUrl(raw: string): string {
-  try {
-    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`)
-    const host = url.hostname.replace(/^www\./i, '')
-    return host || 'My site'
-  } catch {
-    return 'My site'
-  }
+type Stage = 'questions' | 'workspace' | 'agent' | 'plan' | 'verifying' | 'complete'
+
+type Completion = {
+  projectId?: string
+  workspaceName?: string
 }
-
-
 
 function OnboardingPage() {
   const navigate = useNavigate()
-  const urlId = useId()
+  const search = Route.useSearch()
+
   const [booted, setBooted] = useState(false)
   const [bootError, setBootError] = useState<string | null>(null)
-  const [siteUrl, setSiteUrl] = useState('')
-  const [busy, setBusy] = useState<'sample' | 'site' | 'skip' | null>(null)
+  const [me, setMe] = useState<Me | null>(null)
+  const [onboarding, setOnboarding] = useState<OnboardingData | null>(null)
+  const [workspaceName, setWorkspaceName] = useState('')
+  const [access, setAccess] = useState<Access | null>(null)
+  const [stage, setStage] = useState<Stage | null>(null)
+
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [checkoutBusy, setCheckoutBusy] = useState<BillingInterval | null>(null)
+  const [agentKeyCreated, setAgentKeyCreated] = useState(false)
+  const [completion, setCompletion] = useState<Completion | null>(null)
+
+  const [verifyAttempt, setVerifyAttempt] = useState(0)
+  const [verifyBusy, setVerifyBusy] = useState(false)
+  const [verifyTimedOut, setVerifyTimedOut] = useState(false)
+  const [verifyError, setVerifyError] = useState<string | null>(null)
+
+  const savingRef = useRef(false)
+  const checkoutRef = useRef(false)
+  const finishingRef = useRef(false)
+
+  async function finishActive(nextMe: Me, fallbackWorkspaceName?: string) {
+    if (finishingRef.current) return
+    finishingRef.current = true
+    const nextWorkspace = fallbackWorkspaceName || nextMe.workspace.name
+    try {
+      const result = await completeOnboarding()
+      setOnboarding(result.onboarding)
+      setCompletion({
+        ...(result.projectId ? { projectId: result.projectId } : {}),
+        workspaceName: result.workspaceName || nextWorkspace,
+      })
+      if (result.workspaceName) setWorkspaceName(result.workspaceName)
+    } catch {
+      // The workspace is already active; do not trap the user on completion setup.
+      setCompletion({ workspaceName: nextWorkspace })
+    } finally {
+      setStage('complete')
+      setBooted(true)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
-    getMe()
-      .then((me) => {
+    setBootError(null)
+    Promise.all([getMe(), getOnboarding()])
+      .then(async ([freshMe, onboardingRes]) => {
         if (cancelled) return
-        if (!me) {
+        if (!freshMe) {
           navigate({ to: '/login', replace: true })
           return
         }
-        const plan = normalizePlan(me.workspace.plan)
-        const active = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
-        if (active || me.onboardingCompleted) {
-          navigate({ to: '/app', replace: true })
+
+        const nextAccess = onboardingRes.access ?? freshMe.access
+        const mergedMe: Me = {
+          ...freshMe,
+          access: nextAccess,
+          limits: { ...freshMe.limits, active: freshMe.limits.active || nextAccess.active },
+        }
+        const active = freshMe.isSelfHosted || isMeActive(mergedMe)
+
+        setMe(mergedMe)
+        setOnboarding(onboardingRes.onboarding)
+        setWorkspaceName(onboardingRes.workspaceName || freshMe.workspace.name || 'My studio')
+        setAccess(nextAccess)
+        setAgentKeyCreated(onboardingRes.hasAgentKey)
+
+        if (active) {
+          if (freshMe.isSelfHosted) {
+            if (!freshMe.onboardingCompleted && !onboardingRes.onboarding.completedAt) {
+              try {
+                await completeOnboarding()
+              } catch {
+                // Self-hosted workspaces are already fully unlocked.
+              }
+            }
+            if (!cancelled) navigate({ to: '/app', replace: true })
+            return
+          }
+          const finishedSetup = onboardingRes.onboarding.step === 'done'
+          if (finishedSetup) {
+            navigate({ to: '/app', replace: true })
+            return
+          }
+          if (cancelled) return
+          await finishActive(
+            mergedMe,
+            onboardingRes.workspaceName || freshMe.workspace.name,
+          )
           return
+        }
+
+        if (search.checkout === 'success') {
+          setStage('verifying')
+        } else if (search.checkout === 'cancelled') {
+          setStage('plan')
+        } else {
+          const savedStep = onboardingRes.onboarding.step
+          if (savedStep === 'questions' || savedStep === 'workspace' || savedStep === 'agent') {
+            setStage(savedStep)
+          } else {
+            setStage('plan')
+          }
         }
         setBooted(true)
       })
@@ -99,58 +195,152 @@ function OnboardingPage() {
     return () => {
       cancelled = true
     }
-  }, [navigate])
+  }, [navigate, search.checkout])
 
-  async function startSample() {
-    if (busy) return
-    setBusy('sample')
-    setError(null)
-    try {
-      const { project } = await claimSampleProject()
-      await saveOnboarding({ completed: true })
-      navigate({ to: '/app/projects/$projectId', params: { projectId: project.id }, replace: true })
-    } catch (err) {
-      setError(errorMessage(err, 'We could not open the sample project. Try again.'))
-      setBusy(null)
-    }
-  }
+  // Wait for payment confirmation after checkout. Never unlock from the URL alone.
+  useEffect(() => {
+    if (stage !== 'verifying' || !booted) return
+    let cancelled = false
+    let timer: number | null = null
+    let tick = 0
+    const startedAt = Date.now()
 
-  async function handleSiteSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (busy) return
-    const validation = validateSiteUrl(siteUrl)
-    if (validation) {
-      setError(validation)
-      return
-    }
-    const cleaned = normalizeSiteUrl(siteUrl)
-    setBusy('site')
-    setError(null)
-    try {
-      const project = await createProject({ name: siteNameFromUrl(cleaned), siteUrl: cleaned })
-      await saveOnboarding({ completed: true })
-      navigate({ to: '/app/projects/$projectId', params: { projectId: project.id }, replace: true })
-    } catch (err) {
-      if (err instanceof ApiError && err.upgrade) {
-        navigate({ to: '/app/projects', replace: true })
+    setVerifyBusy(true)
+    setVerifyTimedOut(false)
+    setVerifyError(null)
+
+    async function runTick() {
+      if (cancelled) return
+      const shouldSync = tick <= 1
+      tick += 1
+      setVerifyBusy(true)
+      try {
+        if (shouldSync) {
+          try {
+            await syncBilling()
+          } catch {
+            // Fall through to /api/auth/me; webhooks may already have updated access.
+          }
+        }
+        if (cancelled) return
+        const fresh = await getMe()
+        if (cancelled) return
+        if (!fresh) {
+          navigate({ to: '/login', replace: true })
+          return
+        }
+        if (fresh.isSelfHosted || isMeActive(fresh)) {
+          setMe(fresh)
+          setAccess(fresh.access)
+          await finishActive(fresh, workspaceName)
+          return
+        }
+        setVerifyError(null)
+      } catch (err) {
+        if (!cancelled) {
+          setVerifyError(errorMessage(err, 'We could not check your payment. Try again in a moment.'))
+        }
+      } finally {
+        if (!cancelled) setVerifyBusy(false)
+      }
+
+      if (cancelled) return
+      if (Date.now() - startedAt >= 60_000) {
+        setVerifyTimedOut(true)
         return
       }
-      setError(errorMessage(err, 'We could not create the project. Try again.'))
-      setBusy(null)
+      timer = window.setTimeout(() => void runTick(), 5000)
+    }
+
+    void runTick()
+    return () => {
+      cancelled = true
+      if (timer !== null) window.clearTimeout(timer)
+    }
+    // verifyAttempt restarts the polling window on a manual check.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, booted, verifyAttempt])
+
+  async function advance(patch: SaveOnboardingInput, next: Stage) {
+    if (savingRef.current) return
+    savingRef.current = true
+    setBusy(true)
+    setError(null)
+    try {
+      const result = await saveOnboarding(patch)
+      setOnboarding(result.onboarding)
+      if (result.workspaceName) setWorkspaceName(result.workspaceName)
+      if (result.access) setAccess(result.access)
+      if (result.hasAgentKey) setAgentKeyCreated(true)
+      setStage(next)
+    } catch (err) {
+      setError(errorMessage(err, 'We could not save your progress. Try again.'))
+    } finally {
+      savingRef.current = false
+      setBusy(false)
     }
   }
 
-  async function skipForNow() {
-    if (busy) return
-    setBusy('skip')
+  function handleQuestionsContinue(answers: QuestionAnswers) {
+    void advance(
+      {
+        step: 'workspace',
+        role: answers.role,
+        focus: answers.focus,
+        referralSource: answers.referralSource,
+        referralDetail: answers.referralDetail,
+      },
+      'workspace',
+    )
+  }
+
+  function handleQuestionsSkip() {
+    void advance(
+      {
+        step: 'workspace',
+        role: null,
+        focus: null,
+        referralSource: null,
+        referralDetail: null,
+      },
+      'workspace',
+    )
+  }
+
+  function handleWorkspaceContinue(nextWorkspaceName: string, firstSiteUrl: string | null) {
+    void advance({ step: 'agent', workspaceName: nextWorkspaceName, firstSiteUrl }, 'agent')
+  }
+
+  function handleWorkspaceSkipUrl(nextWorkspaceName: string) {
+    void advance({ step: 'agent', workspaceName: nextWorkspaceName, firstSiteUrl: null }, 'agent')
+  }
+
+  function handleAgentContinue() {
+    void advance({ step: 'plan' }, 'plan')
+  }
+
+  async function handleChoosePlan(interval: BillingInterval) {
+    if (checkoutRef.current) return
+    checkoutRef.current = true
+    setCheckoutBusy(interval)
     setError(null)
     try {
-      await saveOnboarding({ completed: true })
-      navigate({ to: '/app', replace: true })
+      const saved = await saveOnboarding({ step: 'plan', planInterval: interval })
+      setOnboarding(saved.onboarding)
+      if (saved.workspaceName) setWorkspaceName(saved.workspaceName)
+      if (saved.access) setAccess(saved.access)
+      const { checkoutUrl } = await createCheckout('pro', interval, 'onboarding')
+      window.location.assign(checkoutUrl)
     } catch (err) {
-      setError(errorMessage(err, 'We could not save your progress. Try again.'))
-      setBusy(null)
+      setError(errorMessage(err, 'We could not start checkout. Try again in a moment.'))
+      setCheckoutBusy(null)
+      checkoutRef.current = false
     }
+  }
+
+  function handleCheckAgain() {
+    if (verifyBusy) return
+    setVerifyAttempt((attempt) => attempt + 1)
   }
 
   if (bootError) {
@@ -160,7 +350,11 @@ function OnboardingPage() {
           <TriangleAlert size={22} aria-hidden="true" />
           <h1>We could not open setup</h1>
           <p>{bootError}</p>
-          <button type="button" className="ob-btn ob-btn-primary" onClick={() => window.location.reload()}>
+          <button
+            type="button"
+            className="ob-btn ob-btn-primary"
+            onClick={() => window.location.reload()}
+          >
             Try again
           </button>
         </div>
@@ -168,7 +362,7 @@ function OnboardingPage() {
     )
   }
 
-  if (!booted) {
+  if (!booted || !me || !onboarding || !stage) {
     return (
       <div className="ob-boot" role="status" aria-live="polite">
         <div className="ob-boot-inner">
@@ -180,20 +374,25 @@ function OnboardingPage() {
     )
   }
 
+  const clearError = () => setError(null)
+
   return (
     <div className="ob-page">
-      <aside className="ob-side" aria-label="About Pinloom">
+      <aside className="ob-side" aria-label="About setup">
         <div className="ob-brand">
           <Logo asLink={false} />
         </div>
 
         <div className="ob-side-copy">
-          <h1>See your client&apos;s feedback pinned to the page.</h1>
-          <p>No client logins, no screenshot scavenger hunt. Try it in under a minute.</p>
+          <h1>Set up Pinloom for your studio.</h1>
+          <p>
+            Answer a few optional questions, connect your agent, then choose a plan. Your workspace
+            unlocks as soon as payment is confirmed.
+          </p>
         </div>
 
         <ul className="ob-benefits">
-          {BENEFITS.map((item) => {
+          {SIDE_POINTS.map((item) => {
             const Icon = item.icon
             return (
               <li key={item.title} className="ob-benefit">
@@ -215,94 +414,72 @@ function OnboardingPage() {
           <Logo asLink={false} />
         </div>
 
-        <div className="ob-form">
-          <p className="ob-eyebrow">First review</p>
-          <h2 className="ob-title">What are we reviewing?</h2>
-          <p className="ob-sub">
-            Pick the fastest way in. You can add more sites later, and every answer here stays optional.
-          </p>
+        {stage === 'questions' ? (
+          <QuestionsStep
+            initial={{
+              role: onboarding.role,
+              focus: onboarding.focus,
+              referralSource: onboarding.referralSource,
+              referralDetail: onboarding.referralDetail,
+            }}
+            busy={busy}
+            error={error}
+            onContinue={handleQuestionsContinue}
+            onSkip={handleQuestionsSkip}
+            onClearError={clearError}
+          />
+        ) : null}
 
-          <div className="ob-choice-grid">
-            <button
-              type="button"
-              className="ob-choice ob-choice-primary"
-              onClick={() => void startSample()}
-              disabled={busy !== null}
-            >
-              <span className="ob-choice-icon" aria-hidden="true">
-                <MousePointerClick size={22} />
-              </span>
-              <span className="ob-choice-body">
-                <span className="ob-choice-title">
-                  Try the sample project
-                  <span className="ob-chip">Recommended</span>
-                </span>
-                <span className="ob-choice-desc">
-                  A real demo site with two sample notes already waiting. Pin a note, see it in the inbox,
-                  and copy a fix packet before touching your own site.
-                </span>
-                <span className="ob-choice-meta">
-                  {busy === 'sample' ? <Spinner size={14} /> : <Sparkles size={14} aria-hidden="true" />}
-                  {busy === 'sample' ? 'Opening the sample...' : 'No card needed · takes about a minute'}
-                </span>
-              </span>
-              <ArrowRight size={18} className="ob-choice-arrow" aria-hidden="true" />
-            </button>
+        {stage === 'workspace' ? (
+          <WorkspaceStep
+            initialWorkspaceName={workspaceName}
+            initialSiteUrl={onboarding.firstSiteUrl ?? ''}
+            busy={busy}
+            error={error}
+            onContinue={handleWorkspaceContinue}
+            onSkipUrl={handleWorkspaceSkipUrl}
+            onClearError={clearError}
+          />
+        ) : null}
 
-            <form className="ob-choice ob-choice-site" onSubmit={(event) => void handleSiteSubmit(event)} noValidate>
-              <span className="ob-choice-icon" aria-hidden="true">
-                <Globe size={22} />
-              </span>
-              <div className="ob-choice-body">
-                <span className="ob-choice-title">Use my own site</span>
-                <span className="ob-choice-desc">
-                  Paste the site you want reviewed. We&apos;ll give you one script tag, a ready review link,
-                  and a check that the script is installed.
-                </span>
-                <div className="ob-url-row">
-                  <label htmlFor={urlId} className="d-sr-only">
-                    Site URL
-                  </label>
-                  <input
-                    id={urlId}
-                    className="ob-input"
-                    type="url"
-                    inputMode="url"
-                    placeholder="https://acme.com"
-                    value={siteUrl}
-                    onChange={(event) => {
-                      setSiteUrl(event.target.value)
-                      if (error) setError(null)
-                    }}
-                    autoComplete="url"
-                    disabled={busy !== null}
-                  />
-                  <button type="submit" className="ob-btn ob-btn-secondary" disabled={busy !== null || !siteUrl.trim()}>
-                    {busy === 'site' ? <Spinner size={15} /> : null}
-                    {busy === 'site' ? 'Creating...' : 'Continue'}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
+        {stage === 'agent' ? (
+          <AgentStep
+            busy={busy}
+            error={error}
+            onContinue={handleAgentContinue}
+            onSkip={handleAgentContinue}
+            onClearError={clearError}
+            onKeyCreated={() => setAgentKeyCreated(true)}
+          />
+        ) : null}
 
-          {error ? (
-            <div className="ob-error" role="alert">
-              <TriangleAlert size={16} aria-hidden="true" />
-              <span>{error}</span>
-            </div>
-          ) : null}
+        {stage === 'plan' ? (
+          <PlanStep
+            access={access}
+            notice={search.checkout === 'cancelled' ? 'cancelled' : null}
+            busyInterval={checkoutBusy}
+            error={error}
+            onChoose={(interval) => void handleChoosePlan(interval)}
+            onClearError={clearError}
+          />
+        ) : null}
 
-          <div className="ob-skip">
-            <button type="button" className="d-linkbtn" onClick={() => void skipForNow()} disabled={busy !== null}>
-              {busy === 'skip' ? 'Opening your dashboard...' : 'Skip for now - take me to the dashboard'}
-            </button>
-            <span className="ob-skip-note">
-              <Check size={14} aria-hidden="true" />
-              $19 one-time or $5/month when you send a real review link
-            </span>
-          </div>
-        </div>
+        {stage === 'verifying' ? (
+          <VerifyingScreen
+            busy={verifyBusy}
+            timedOut={verifyTimedOut}
+            error={verifyError}
+            onCheckAgain={handleCheckAgain}
+          />
+        ) : null}
+
+        {stage === 'complete' ? (
+          <CompleteScreen
+            projectId={completion?.projectId}
+            workspaceName={completion?.workspaceName ?? workspaceName}
+            showConnectAgent={!agentKeyCreated}
+          />
+        ) : null}
       </main>
     </div>
   )

@@ -31,9 +31,11 @@ import {
   getUsage,
   isPlanActive,
   limitsForPlan,
+  resolveWorkspaceAccess,
   type Limits,
   type PlanTier,
   type Usage,
+  type WorkspaceAccess,
 } from './entitlements.server'
 import { env, getAppUrl, isSelfHosted } from './env.server'
 import {
@@ -145,6 +147,7 @@ export type MePayload = {
   isSelfHosted: boolean
   user: SessionUser
   onboardingCompleted: boolean
+  access: WorkspaceAccess
   workspace: {
     id: string
     name: string
@@ -364,6 +367,7 @@ async function loadAuthMethods(userId: string): Promise<AuthMethods> {
 
 export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow, now: number = Date.now()): Promise<MePayload> {
   const plan = effectivePlan(workspace, now)
+  const access = resolveWorkspaceAccess(workspace, now)
   const selfHosted = isSelfHosted()
   const [usage, workspaces, authMethods, userRow, onboardingRow] = await Promise.all([
     getUsage(workspace.id, now),
@@ -385,6 +389,7 @@ export async function buildMePayload(user: SessionUser, workspace: WorkspaceRow,
   return {
     isSelfHosted: selfHosted,
     onboardingCompleted: Boolean(onboardingRow?.completed_at),
+    access,
     user: {
       id: user.id,
       name: user.name,
@@ -468,8 +473,9 @@ export async function requireSession(request: Request): Promise<SessionContext> 
   if (session) return session
   if (hasBearerAuth(request)) {
     // Agent-first: a workspace-scoped `plm_*` bearer token can call every
-    // authenticated app API route as the workspace owner.
-    const result = await authenticateAgentToken(request)
+    // authenticated app API route as the workspace owner, but only while the
+    // workspace has an active paid entitlement.
+    const result = await authenticateAgentToken(request, Date.now(), { requireActivePlan: true })
     if (!result.ok) {
       throw new HttpError(result.status, result.code, result.message, result.upgrade ? { upgrade: true } : undefined)
     }
@@ -481,6 +487,21 @@ export async function requireSession(request: Request): Promise<SessionContext> 
     }
   }
   throw new HttpError(401, 'unauthorized', 'Sign in to continue.')
+}
+
+// Cookie-session only. Used by endpoints that must never be callable with a
+// workspace API bearer token (onboarding, token management, billing, settings).
+export async function requireCookieSession(request: Request): Promise<SessionContext> {
+  if (hasBearerAuth(request)) {
+    throw new HttpError(
+      403,
+      'bearer_not_allowed',
+      'This endpoint requires a browser session and cannot be used with an API token.',
+    )
+  }
+  const session = await getSession(request)
+  if (!session) throw new HttpError(401, 'unauthorized', 'Sign in to continue.')
+  return session
 }
 
 type SignupInviteRow = {

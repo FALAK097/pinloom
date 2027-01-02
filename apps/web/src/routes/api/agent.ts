@@ -34,7 +34,6 @@ const REST_ROUTES = [
   { method: 'GET,POST', path: '/api/app/projects', purpose: 'List or create projects (new projects start with a ready review link).' },
   { method: 'GET,PATCH,DELETE', path: '/api/app/projects/{id}', purpose: 'Read, update, or delete a project.' },
   { method: 'POST', path: '/api/app/projects/{id}/check-install', purpose: 'Check whether the widget script is installed on the project site and return diagnostics.' },
-  { method: 'POST', path: '/api/app/sample', purpose: 'Create or claim the workspace sample project with seeded notes and a review link.' },
   { method: 'POST', path: '/api/app/projects/{id}/review-links', purpose: 'Create a private client review link.' },
   { method: 'DELETE', path: '/api/app/review-links/{id}', purpose: 'Revoke a review link.' },
   { method: 'GET', path: '/api/app/notes?projectId=&status=&limit=', purpose: 'List notes with filters.' },

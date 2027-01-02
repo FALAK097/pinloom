@@ -1450,7 +1450,7 @@
           "Projects"
         ],
         "summary": "Create or claim the sample project",
-        "description": "Idempotently creates the workspace sample project with two seeded notes and a ready review link. Available before payment; the sample review link accepts notes on Cloud preview workspaces.",
+        "description": "Available on active paid workspaces only. Creates the workspace sample project with two seeded notes and a ready review link.",
         "responses": {
           "200": {
             "description": "Existing sample project",

@@ -96,10 +96,8 @@ function LoginPage() {
           const active = me.isSelfHosted || plan === 'pro' || plan === 'enterprise'
           if (active) {
             navigate({ to: '/app', replace: true })
-          } else if (!me.onboardingCompleted) {
-            navigate({ to: '/onboarding', replace: true })
           } else {
-            navigate({ to: '/app/settings', search: { tab: 'billing' }, replace: true })
+            navigate({ to: '/onboarding', replace: true })
           }
         }
       })
