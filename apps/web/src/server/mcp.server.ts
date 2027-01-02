@@ -1,4 +1,5 @@
 import { waitUntil } from 'cloudflare:workers'
+import { recordAuditEvent } from './audit.server'
 import { z } from 'zod'
 
 import { tokenHasScope } from './agent-auth.server'
@@ -2701,6 +2702,20 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
         )
       }
       const result = await executeMcpTool(toolName, rawArgs, ctx)
+      if (requiredScope !== 'read' || toolName === 'export_workspace') {
+        waitUntil(
+          recordAuditEvent({
+            workspaceId: ctx.auth.workspace.id,
+            actor: { id: ctx.auth.user.id, name: ctx.auth.user.name, email: ctx.auth.user.email },
+            action: `mcp.${toolName}`,
+            targetType: 'mcp_tool',
+            targetId: toolName,
+            summary: `Agent called ${toolName}${result.isError ? ' (failed)' : ''}`,
+            metadata: { tool: toolName, scope: requiredScope, tokenId: ctx.auth.tokenId, failed: Boolean(result.isError) },
+            createdAt: ctx.now,
+          }),
+        )
+      }
       return rpcResult(id, result)
     }
     default:

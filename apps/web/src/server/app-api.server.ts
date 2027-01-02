@@ -961,7 +961,7 @@ export async function importProjectNotes(request: Request, projectId: string): P
 }
 
 export async function exportWorkspace(request: Request): Promise<Response> {
-  return withApp(request, async ({ workspace }) => {
+  return withApp(request, async ({ workspace, user }) => {
     if (!allowWorkspaceExport(workspace.id)) {
       throw new HttpError(429, 'rate_limited', 'Too many exports. Try again in a minute.')
     }
@@ -969,6 +969,14 @@ export async function exportWorkspace(request: Request): Promise<Response> {
     const projectId = url.searchParams.get('projectId')?.trim() || null
     try {
       const data = await exportWorkspaceData(workspace.id, projectId)
+      await recordAuditEvent({
+        workspaceId: workspace.id,
+        actor: { id: user?.id, name: user?.name, email: user?.email },
+        action: 'workspace.exported',
+        targetType: projectId ? 'project' : 'workspace',
+        targetId: projectId ?? workspace.id,
+        summary: projectId ? 'Exported a project' : 'Exported the workspace',
+      })
       return new Response(JSON.stringify(data, null, 2), {
         status: 200,
         headers: {

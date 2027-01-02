@@ -713,10 +713,16 @@ export async function updateWorkspace(input: { name: string }): Promise<{ id: st
   }
 }
 
-export async function listAuditEvents(): Promise<AuditEvent[]> {
-  const data = await apiRequest<{ events?: Array<Partial<AuditEvent>> }>('/api/app/audit')
-  if (!Array.isArray(data?.events)) return []
-  return data.events.map((raw, index) => ({
+export async function listAuditEvents(
+  options: { category?: string; before?: number; limit?: number } = {},
+): Promise<{ events: AuditEvent[]; hasMore: boolean }> {
+  const qs = new URLSearchParams()
+  if (options.category) qs.set('category', options.category)
+  if (options.before) qs.set('before', String(options.before))
+  qs.set('limit', String(options.limit ?? 50))
+  const data = await apiRequest<{ events?: Array<Partial<AuditEvent>>; hasMore?: boolean }>(`/api/app/audit?${qs}`)
+  if (!Array.isArray(data?.events)) return { events: [], hasMore: false }
+  const events = data.events.map((raw, index) => ({
     id: asString(raw?.id, `event-${index}`),
     action: asString(raw?.action, 'event'),
     summary: asString(raw?.summary, 'Workspace activity'),
@@ -726,6 +732,7 @@ export async function listAuditEvents(): Promise<AuditEvent[]> {
     targetId: typeof raw?.targetId === 'string' && raw.targetId ? raw.targetId : null,
     createdAt: raw?.createdAt ?? null,
   }))
+  return { events, hasMore: Boolean(data.hasMore) }
 }
 
 // ---------------------------------------------------------------------------

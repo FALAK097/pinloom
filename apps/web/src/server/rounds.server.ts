@@ -87,7 +87,9 @@ type SnapshotRow = {
   version: number
   decision: string
   reviewer_name: string | null
-  snapshot_json: string
+  snapshot_json?: string | null
+  note_count?: number | null
+  diff_json?: string | null
   created_at: number
 }
 
@@ -150,6 +152,35 @@ function parseSnapshotNotes(raw: string | null | undefined): SnapshotNote[] | nu
 
 function noteListEntry(note: SnapshotNote): { id: string; ordinal: number; text: string } {
   return { id: note.id, ordinal: note.ordinal, text: note.text }
+}
+
+function parseDiffNoteList(raw: unknown): Array<{ id: string; ordinal: number; text: string }> {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((item): item is { id: string; ordinal?: unknown; text?: unknown } => Boolean(item) && typeof item === 'object' && typeof (item as { id?: unknown }).id === 'string')
+    .slice(0, MAX_DIFF_NOTE_LIST)
+    .map((item) => ({
+      id: item.id,
+      ordinal: Number(item.ordinal ?? 0),
+      text: typeof item.text === 'string' ? item.text : '',
+    }))
+}
+
+function parseSnapshotDiff(raw: string | null | undefined): SnapshotDiff | null {
+  const parsed = parseJson<Partial<SnapshotDiff> | null>(raw, null)
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const count = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.trunc(value)) : 0)
+  return {
+    added: count(parsed.added),
+    removed: count(parsed.removed),
+    resolved: count(parsed.resolved),
+    reopened: count(parsed.reopened),
+    verifiedFixed: count(parsed.verifiedFixed),
+    stillBroken: count(parsed.stillBroken),
+    addedNotes: parseDiffNoteList(parsed.addedNotes),
+    resolvedNotes: parseDiffNoteList(parsed.resolvedNotes),
+    reopenedNotes: parseDiffNoteList(parsed.reopenedNotes),
+  }
 }
 
 /**
@@ -379,9 +410,10 @@ export async function createRoundSnapshot(input: {
   const snapshotId = randomId('snap')
   const reviewerName = cleanInline(input.reviewerName) || null
   const snapshotJson = JSON.stringify({ notes: currentNotes })
+  const diffJson = JSON.stringify(diff)
 
   await dbRun(
-    'INSERT INTO round_snapshots (id, workspace_id, project_id, review_link_id, round_id, version, decision, reviewer_name, snapshot_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO round_snapshots (id, workspace_id, project_id, review_link_id, round_id, version, decision, reviewer_name, snapshot_json, note_count, diff_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     snapshotId,
     input.workspaceId,
     input.projectId,
@@ -391,6 +423,8 @@ export async function createRoundSnapshot(input: {
     input.decision,
     reviewerName,
     snapshotJson,
+    currentNotes.length,
+    diffJson,
     now,
   )
 
@@ -415,17 +449,19 @@ export async function listRoundSnapshots(
 
   const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)))
   const rows = await dbAll<SnapshotRow>(
-    'SELECT id, workspace_id, project_id, review_link_id, round_id, version, decision, reviewer_name, snapshot_json, created_at FROM round_snapshots WHERE project_id = ? AND workspace_id = ? ORDER BY version DESC, rowid DESC LIMIT ?',
+    'SELECT id, workspace_id, project_id, review_link_id, round_id, version, decision, reviewer_name, note_count, diff_json, CASE WHEN diff_json IS NULL THEN snapshot_json END AS snapshot_json, created_at FROM round_snapshots WHERE project_id = ? AND workspace_id = ? ORDER BY version DESC, rowid DESC LIMIT ?',
     projectId,
     workspaceId,
     safeLimit,
   )
 
-  const parsedNotes = rows.map((row) => parseSnapshotNotes(row.snapshot_json) ?? [])
+  const parsedNotes = rows.map((row) => (row.diff_json ? null : parseSnapshotNotes(row.snapshot_json) ?? []))
 
   return rows.map((row, index) => {
     const notes = parsedNotes[index]
-    const previous = index + 1 < rows.length ? parsedNotes[index + 1] : null
+    const stored = row.diff_json ? parseSnapshotDiff(row.diff_json) : null
+    const previousParsed = index + 1 < rows.length ? parsedNotes[index + 1] : null
+    const previous = previousParsed
     return {
       id: row.id,
       version: Number(row.version),
@@ -434,8 +470,8 @@ export async function listRoundSnapshots(
       roundId: row.round_id ?? null,
       reviewLinkId: row.review_link_id ?? null,
       createdAt: Number(row.created_at),
-      noteCount: notes.length,
-      diff: diffSnapshots(previous, notes),
+      noteCount: stored ? Number(row.note_count ?? 0) : (notes ?? []).length,
+      diff: stored ?? diffSnapshots(previous, notes ?? []),
     }
   })
 }

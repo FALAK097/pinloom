@@ -122,16 +122,32 @@ export async function listAuditEvents(request: Request): Promise<Response> {
     const url = new URL(request.url)
     const limitRaw = Number(url.searchParams.get('limit') ?? '100')
     const limit = Number.isFinite(limitRaw) ? Math.min(200, Math.max(1, Math.trunc(limitRaw))) : 100
+    const category = (url.searchParams.get('category') ?? '').trim().toLowerCase()
+    const beforeRaw = Number(url.searchParams.get('before') ?? '')
+    const before = Number.isFinite(beforeRaw) && beforeRaw > 0 ? Math.trunc(beforeRaw) : null
+    const where = ['workspace_id = ?']
+    const params: Array<string | number> = [session.workspace.id]
+    if (/^[a-z_]{1,40}$/.test(category)) {
+      where.push("action LIKE ? ESCAPE '\\'")
+      params.push(`${category.replace(/_/g, '\\_')}.%`)
+    }
+    if (before) {
+      where.push('created_at < ?')
+      params.push(before)
+    }
     const rows = await dbAll<AuditRow>(
       `SELECT id, action, target_type, target_id, summary, metadata_json, actor_name, actor_email, created_at
        FROM audit_events
-       WHERE workspace_id = ?
+       WHERE ${where.join(' AND ')}
        ORDER BY created_at DESC
        LIMIT ?`,
-      session.workspace.id,
-      limit,
+      ...params,
+      limit + 1,
     )
+    const hasMore = rows.length > limit
+    if (hasMore) rows.length = limit
     return jsonResponse({
+      hasMore,
       events: rows.map((row) => ({
         id: row.id,
         action: row.action,

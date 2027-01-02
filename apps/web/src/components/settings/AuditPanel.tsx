@@ -11,22 +11,59 @@ function actionLabel(action: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+const CATEGORIES: Array<{ value: string; label: string }> = [
+  { value: '', label: 'All activity' },
+  { value: 'review', label: 'Client sign-off' },
+  { value: 'note', label: 'Notes & verification' },
+  { value: 'project', label: 'Projects' },
+  { value: 'review_link', label: 'Review links' },
+  { value: 'mcp', label: 'Agents (MCP)' },
+  { value: 'oauth', label: 'OAuth' },
+  { value: 'api_key', label: 'API keys' },
+  { value: 'integration', label: 'Integrations' },
+  { value: 'notes', label: 'Imports' },
+  { value: 'workspace', label: 'Workspace & exports' },
+  { value: 'team', label: 'Team' },
+  { value: 'billing', label: 'Billing' },
+  { value: 'email', label: 'Emails' },
+]
+
 export function AuditPanel() {
   const [events, setEvents] = useState<AuditEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [category, setCategory] = useState('')
+  const [hasMore, setHasMore] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      setEvents(await listAuditEvents())
+      const page = await listAuditEvents({ category })
+      setEvents(page.events)
+      setHasMore(page.hasMore)
     } catch (err) {
       setError(errorMessage(err, 'We could not load the audit log. Try again.'))
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [category])
+
+  const loadMore = useCallback(async () => {
+    const last = events[events.length - 1]
+    const before = typeof last?.createdAt === 'number' ? last.createdAt : Number(last?.createdAt)
+    if (!before) return
+    setLoading(true)
+    try {
+      const page = await listAuditEvents({ category, before })
+      setEvents((current) => [...current, ...page.events])
+      setHasMore(page.hasMore)
+    } catch (err) {
+      setError(errorMessage(err, 'We could not load more events.'))
+    } finally {
+      setLoading(false)
+    }
+  }, [category, events])
 
   useEffect(() => {
     void load()
@@ -63,8 +100,20 @@ export function AuditPanel() {
         <p className="d-settings-hint">
           {events.length === 0
             ? 'Workspace changes will appear here.'
-            : `Latest ${events.length} ${events.length === 1 ? 'event' : 'events'}.`}
+            : `Showing ${events.length} ${events.length === 1 ? 'event' : 'events'}${hasMore ? ' (more available)' : ''}.`}
         </p>
+        <select
+          className="d-select"
+          aria-label="Filter activity"
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          {CATEGORIES.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          ))}
+        </select>
         <button type="button" className="d-btn d-btn-ghost d-btn-sm" onClick={() => void load()} disabled={loading}>
           <RefreshCw size={13} aria-hidden="true" />
           {loading ? 'Refreshing...' : 'Refresh'}
@@ -106,6 +155,13 @@ export function AuditPanel() {
               ))}
             </tbody>
           </table>
+          {hasMore ? (
+            <div className="d-settings-panel-toolbar">
+              <button type="button" className="d-btn d-btn-secondary d-btn-sm" onClick={() => void loadMore()} disabled={loading}>
+                {loading ? 'Loading...' : 'Load more'}
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
     </div>
