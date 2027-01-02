@@ -73,3 +73,12 @@ Do not reintroduce Docker or `git clone` as the primary self-hosting path in doc
 - Any mutation must stay workspace-isolated and validated with Zod (`z.strictObject` for MCP tool args).
 - Never commit real tokens, `.dev.vars`, or `.cloudflare/state`.
 - The real Worker runtime can be tested locally with `node scripts/test-e2e.mjs` after `pnpm build`.
+
+## Cloudflare Worker performance invariants (2027-01)
+
+- **Review cache**: `apps/web/src/server/review-cache.server.ts` caches `GET /api/v1/review` in the colo Cache API for 20 s. Any new mutation that changes notes, review links, project name/branding, or note messages MUST call `invalidateReviewCacheByToken` or `invalidateReviewCacheForProject` (see `review-api.server.ts`, `app-api.server.ts`, `mcp.server.ts`). Never cache non-200 responses; helper functions are safe no-ops when `caches.default` is unavailable (Node tests / self-host).
+- **Delivery**: `deliverRound` on note ingest is scheduled with `waitUntil` (from `cloudflare:workers`) and errors are logged, not thrown; do not re-await it inline in the 201 response. The vitest `cloudflare:workers` mock in `src/server/__tests__/mock-cf-workers.ts` exports a `waitUntil` stub.
+- **MCP**: `tools/list`, `resources/list`, `resources/templates/list` and `prompts/list` results are pre-serialised once at module scope in `mcp.server.ts`; update those constants if the list payloads ever become per-caller. `tools/call` and auth stay per-request.
+- **Public review endpoints** have best-effort per-isolate limiters (`createRateLimiter` in `review-api.server.ts`, GET 300/min, POST 60/min, screenshot 240/min). These are not global quotas; use a Workers rate-limiting binding or DO token bucket for real limits.
+- **`apps/web/public/_headers`** caches `/widget.js` and `/widget-capture.js` for 1 h plus `stale-while-revalidate=86400`. Keep `max-age` short enough that widget releases propagate, or version filenames before making them immutable.
+- Verify with `pnpm typecheck`, `pnpm test`, `pnpm build` before finishing.
