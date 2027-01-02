@@ -44,6 +44,7 @@ import {
   isPublicDnsAddress,
   type InstallCheckResult,
 } from './install-check'
+import { invalidateReviewCacheByToken, invalidateReviewCacheForProject } from './review-cache.server'
 
 const DAY_MS = 86_400_000
 const COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
@@ -504,6 +505,7 @@ export async function updateProject(request: Request, projectId: string): Promis
       `UPDATE projects SET ${updates.join(', ')} WHERE id = ? AND workspace_id = ? AND archived_at IS NULL`,
       ...params,
     )
+    await invalidateReviewCacheForProject(projectId)
 
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new HttpError(404, 'not_found', 'Project not found.')
@@ -531,6 +533,7 @@ export async function deleteProject(request: Request, projectId: string): Promis
     )
     if (!existing) throw new HttpError(404, 'not_found', 'Project not found.')
 
+    await invalidateReviewCacheForProject(projectId)
     await env.DB.batch([
       env.DB.prepare('DELETE FROM note_messages WHERE note_id IN (SELECT id FROM notes WHERE project_id = ?)').bind(projectId),
       env.DB.prepare('DELETE FROM notes WHERE project_id = ?').bind(projectId),
@@ -704,6 +707,7 @@ export async function revokeReviewLink(request: Request, linkId: string): Promis
     if (!row) throw new HttpError(404, 'not_found', 'Review link not found.')
     if (row.revoked_at === null) {
       await dbRun('UPDATE review_links SET revoked_at = ? WHERE id = ?', now, linkId)
+      await invalidateReviewCacheByToken(row.token)
     }
     const updated = await loadReviewLink(linkId)
     if (!updated) throw new HttpError(404, 'not_found', 'Review link not found.')
@@ -1044,6 +1048,7 @@ export async function updateNote(request: Request, noteId: string): Promise<Resp
     const note = await loadNote(noteId, workspace.id)
     if (!note) throw new HttpError(404, 'not_found', 'Note not found.')
     if (statusChanged) {
+      await invalidateReviewCacheForProject(note.projectId)
       await recordAuditEvent({
         workspaceId: workspace.id,
         actor: { id: user.id, name: user.name, email: user.email },
@@ -1065,8 +1070,8 @@ const createMessageSchema = z.object({
 
 export async function createNoteMessage(request: Request, noteId: string): Promise<Response> {
   return withApp(request, async ({ workspace, user, now }) => {
-    const existing = await dbFirst<{ id: string }>(
-      `SELECT n.id FROM notes n JOIN projects p ON p.id = n.project_id
+    const existing = await dbFirst<{ id: string; project_id: string }>(
+      `SELECT n.id, n.project_id FROM notes n JOIN projects p ON p.id = n.project_id
        WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL`,
       noteId,
       workspace.id,
@@ -1090,6 +1095,7 @@ export async function createNoteMessage(request: Request, noteId: string): Promi
       message.body,
       now,
     )
+    await invalidateReviewCacheForProject(existing.project_id)
     await recordAuditEvent({
       workspaceId: workspace.id,
       actor: { id: user.id, name: user.name, email: user.email },

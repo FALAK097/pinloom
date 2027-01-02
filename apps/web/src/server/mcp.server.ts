@@ -19,6 +19,7 @@ import { sendPlatformEmail } from './email.server'
 import { env, getAppUrl, isSelfHosted } from './env.server'
 import { getUsage, limitsForPlan } from './entitlements.server'
 import { createRateLimiter } from './http.server'
+import { invalidateReviewCacheByToken, invalidateReviewCacheForProject } from './review-cache.server'
 import { authenticateMcpBearer, type TokenAuth } from './token-auth.server'
 
 // ---------------------------------------------------------------------------
@@ -83,11 +84,19 @@ function withCors(headers?: HeadersInit): Headers {
   return out
 }
 
-function mcpJson(data: unknown, status = 200, extraHeaders?: HeadersInit): Response {
+function mcpJsonHeaders(extraHeaders?: HeadersInit): Headers {
   const headers = withCors(extraHeaders)
   headers.set('Content-Type', 'application/json; charset=utf-8')
   headers.set('Cache-Control', 'no-store')
-  return new Response(JSON.stringify(data), { status, headers })
+  return headers
+}
+
+function mcpJson(data: unknown, status = 200, extraHeaders?: HeadersInit): Response {
+  return new Response(JSON.stringify(data), { status, headers: mcpJsonHeaders(extraHeaders) })
+}
+
+function mcpRawJson(raw: string, status = 200, extraHeaders?: HeadersInit): Response {
+  return new Response(raw, { status, headers: mcpJsonHeaders(extraHeaders) })
 }
 
 function rpcError(id: JsonRpcId, code: number, message: string, data?: unknown): JsonRpcResponse {
@@ -97,6 +106,12 @@ function rpcError(id: JsonRpcId, code: number, message: string, data?: unknown):
 
 function rpcResult(id: JsonRpcId, result: unknown): JsonRpcResponse {
   return { jsonrpc: '2.0', id, result }
+}
+
+// Serializes a JSON-RPC response from an already-serialized result payload, so
+// large static lists (tools/resources/prompts) are stringified once per isolate.
+function serializedRpcResult(id: JsonRpcId, resultJson: string): string {
+  return `{"jsonrpc":"2.0","id":${JSON.stringify(id)},"result":${resultJson}}`
 }
 
 function errorHttpResponse(
@@ -1205,8 +1220,8 @@ async function toolReplyToNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
   if (!parsed.success) return toolError(formatZodIssues(parsed.error))
   const args = parsed.data
 
-  const note = await dbFirst<{ id: string; ordinal: number; project_name: string }>(
-    `SELECT n.id, n.ordinal, p.name AS project_name
+  const note = await dbFirst<{ id: string; ordinal: number; project_id: string; project_name: string }>(
+    `SELECT n.id, n.ordinal, n.project_id, p.name AS project_name
      FROM notes n
      JOIN projects p ON p.id = n.project_id
      WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL
@@ -1223,6 +1238,7 @@ async function toolReplyToNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
   )
     .bind(messageId, note.id, 'studio', authorName, args.body, ctx.now)
     .run()
+  await invalidateReviewCacheForProject(note.project_id)
 
   return textResult(`Reply added to note #${note.ordinal} (${note.project_name}).`, {
     message: {
@@ -1242,8 +1258,8 @@ async function toolResolveNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
   const args = parsed.data
   const summary = args.summary?.trim() ? args.summary.trim() : null
 
-  const note = await dbFirst<{ id: string; ordinal: number; status: string; project_name: string }>(
-    `SELECT n.id, n.ordinal, n.status, p.name AS project_name
+  const note = await dbFirst<{ id: string; ordinal: number; status: string; project_id: string; project_name: string }>(
+    `SELECT n.id, n.ordinal, n.status, n.project_id, p.name AS project_name
      FROM notes n
      JOIN projects p ON p.id = n.project_id
      WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL
@@ -1268,6 +1284,7 @@ async function toolResolveNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
       'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     ).bind(randomId('msg'), note.id, 'system', null, messageBody, ctx.now),
   ])
+  await invalidateReviewCacheForProject(note.project_id)
 
   return textResult(`Resolved note #${note.ordinal} (${note.project_name}).`, {
     noteId: note.id,
@@ -1428,6 +1445,7 @@ async function toolUpdateProject(rawArgs: unknown, ctx: McpContext): Promise<Cal
     `UPDATE projects SET ${updates.join(', ')} WHERE id = ? AND workspace_id = ? AND archived_at IS NULL`,
     ...params,
   )
+  await invalidateReviewCacheForProject(args.projectId)
   const row = await loadProjectSummary(args.projectId, ctx.auth.workspace.id)
   if (!row) return toolError('Project not found in this workspace.')
   const project = projectSummaryPayload(row)
@@ -1443,6 +1461,7 @@ async function toolDeleteProject(rawArgs: unknown, ctx: McpContext): Promise<Cal
     ctx.auth.workspace.id,
   )
   if (!existing) return toolError('Project not found in this workspace. Call list_projects for valid project ids.')
+  await invalidateReviewCacheForProject(existing.id)
   await env.DB.batch([
     env.DB.prepare('DELETE FROM note_messages WHERE note_id IN (SELECT id FROM notes WHERE project_id = ?)').bind(existing.id),
     env.DB.prepare('DELETE FROM notes WHERE project_id = ?').bind(existing.id),
@@ -1513,6 +1532,7 @@ async function toolRevokeReviewLink(rawArgs: unknown, ctx: McpContext): Promise<
   if (!row) return toolError('Review link not found in this workspace. Call get_project for valid review link ids.')
   if (row.revoked_at === null) {
     await dbRun('UPDATE review_links SET revoked_at = ? WHERE id = ?', ctx.now, row.id)
+    await invalidateReviewCacheByToken(row.token)
   }
   const updated = await loadReviewLinkCounts(row.id)
   if (!updated) return toolError('Review link not found in this workspace.')
@@ -1550,8 +1570,8 @@ async function toolGetNote(rawArgs: unknown, ctx: McpContext): Promise<CallToolR
 async function toolReopenNote(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
   const parsed = reopenNoteArgsSchema.safeParse(rawArgs ?? {})
   if (!parsed.success) return toolError(formatZodIssues(parsed.error))
-  const note = await dbFirst<{ id: string; ordinal: number; status: string; project_name: string }>(
-    `SELECT n.id, n.ordinal, n.status, p.name AS project_name
+  const note = await dbFirst<{ id: string; ordinal: number; status: string; project_id: string; project_name: string }>(
+    `SELECT n.id, n.ordinal, n.status, n.project_id, p.name AS project_name
      FROM notes n
      JOIN projects p ON p.id = n.project_id
      WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL
@@ -1573,6 +1593,7 @@ async function toolReopenNote(rawArgs: unknown, ctx: McpContext): Promise<CallTo
       'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     ).bind(randomId('msg'), note.id, 'system', null, 'Reopened by agent', ctx.now),
   ])
+  await invalidateReviewCacheForProject(note.project_id)
   return textResult(`Reopened note #${note.ordinal} (${note.project_name}).`, {
     noteId: note.id,
     status: 'OPEN',
@@ -2032,6 +2053,13 @@ const MCP_PROMPTS = [
   },
 ] as const
 
+// Static list payloads serialized once at module evaluation instead of on every
+// MCP handshake / tools/list request.
+const MCP_TOOLS_LIST_RESULT_JSON = JSON.stringify({ tools: MCP_TOOLS })
+const MCP_RESOURCES_LIST_RESULT_JSON = JSON.stringify({ resources: MCP_RESOURCES })
+const MCP_RESOURCE_TEMPLATES_LIST_RESULT_JSON = JSON.stringify({ resourceTemplates: [] })
+const MCP_PROMPTS_LIST_RESULT_JSON = JSON.stringify({ prompts: MCP_PROMPTS })
+
 async function readMcpResource(uri: string, ctx: McpContext) {
   if (uri === 'pinloom://workspace/overview') {
     return {
@@ -2152,7 +2180,7 @@ function isValidId(value: unknown): value is JsonRpcId {
   return value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
 }
 
-async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<JsonRpcResponse | null> {
+async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<JsonRpcResponse | string | null> {
   if (!isPlainObject(message)) {
     return rpcError(null, -32600, 'Invalid Request: expected a JSON-RPC object.')
   }
@@ -2194,11 +2222,11 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
     case 'ping':
       return rpcResult(id, {})
     case 'tools/list':
-      return rpcResult(id, { tools: MCP_TOOLS })
+      return serializedRpcResult(id, MCP_TOOLS_LIST_RESULT_JSON)
     case 'resources/list':
-      return rpcResult(id, { resources: MCP_RESOURCES })
+      return serializedRpcResult(id, MCP_RESOURCES_LIST_RESULT_JSON)
     case 'resources/templates/list':
-      return rpcResult(id, { resourceTemplates: [] })
+      return serializedRpcResult(id, MCP_RESOURCE_TEMPLATES_LIST_RESULT_JSON)
     case 'resources/read': {
       const uri = isPlainObject(params) && typeof params.uri === 'string' ? params.uri : ''
       if (!uri) return rpcError(id, -32602, 'Invalid params: resources/read requires a uri.')
@@ -2207,7 +2235,7 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
       return rpcResult(id, resource)
     }
     case 'prompts/list':
-      return rpcResult(id, { prompts: MCP_PROMPTS })
+      return serializedRpcResult(id, MCP_PROMPTS_LIST_RESULT_JSON)
     case 'prompts/get': {
       if (!isPlainObject(params) || typeof params.name !== 'string' || !params.name.trim()) {
         return rpcError(id, -32602, 'Invalid params: prompts/get requires a prompt name.')
@@ -2244,8 +2272,10 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
 // HTTP entry point (POST /api/mcp)
 // ---------------------------------------------------------------------------
 
+const textEncoder = new TextEncoder()
+
 function byteLength(value: string): number {
-  return new TextEncoder().encode(value).byteLength
+  return textEncoder.encode(value).byteLength
 }
 
 export async function handleMcpRequest(request: Request, now: number = Date.now()): Promise<Response> {
@@ -2298,13 +2328,14 @@ export async function handleMcpRequest(request: Request, now: number = Date.now(
     if (payload.length > MAX_BATCH_SIZE) {
       return mcpJson(rpcError(null, -32600, `Invalid Request: batches are limited to ${MAX_BATCH_SIZE} messages.`), 400)
     }
-    const responses: JsonRpcResponse[] = []
+    const responses: Array<JsonRpcResponse | string> = []
     for (const message of payload) {
       const response = await handleMcpRpcMessage(message, ctx)
       if (response) responses.push(response)
     }
     if (responses.length === 0) return new Response(null, { status: 202, headers: withCors() })
-    return mcpJson(responses, 200)
+    const serialized = responses.map((response) => (typeof response === 'string' ? response : JSON.stringify(response)))
+    return mcpRawJson(`[${serialized.join(',')}]`, 200)
   }
 
   const response = await handleMcpRpcMessage(payload, ctx)
@@ -2312,5 +2343,6 @@ export async function handleMcpRequest(request: Request, now: number = Date.now(
     // Notification accepted; no body per Streamable HTTP.
     return new Response(null, { status: 202, headers: withCors() })
   }
+  if (typeof response === 'string') return mcpRawJson(response, 200)
   return mcpJson(response, 200)
 }

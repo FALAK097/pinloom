@@ -1,8 +1,9 @@
+import { waitUntil } from 'cloudflare:workers'
 import { z } from 'zod'
 
 import { EMAIL_RE } from './auth.server'
 import { randomId } from './crypto.server'
-import { dbAll, dbFirst, isUniqueConstraintError, type NoteMessageRow, type NoteRow, type WorkspaceRow } from './db.server'
+import { dbAll, dbFirst, isUniqueConstraintError, type NoteMessageRow, type WorkspaceRow } from './db.server'
 import { deliverRound } from './deliveries.server'
 import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
 import { env } from './env.server'
@@ -16,6 +17,11 @@ import {
   reviewJson,
   reviewPreflight,
 } from './http.server'
+import {
+  invalidateReviewCacheByToken,
+  readCachedReviewPayload,
+  writeCachedReviewPayload,
+} from './review-cache.server'
 
 const MAX_INGEST_BYTES = 1024 * 1024
 const MAX_SCREENSHOT_BYTES = Math.floor(2.5 * 1024 * 1024)
@@ -33,6 +39,11 @@ const ROUND_KEY_RE = /^[A-Za-z0-9._:-]+$/
 const FALLBACK_BRAND_COLOR = '#E54D2E'
 
 const allowScreenshotUpload = createRateLimiter(60_000, 60)
+// Best-effort per-isolate guards for the public review endpoints (fail-open on
+// reads is fine, these just stop trivial loops from hammering D1).
+const allowReviewRead = createRateLimiter(60_000, 300)
+const allowReviewIngest = createRateLimiter(60_000, 60)
+const allowScreenshotRead = createRateLimiter(60_000, 240)
 
 function screenshotPrefix(workspaceId: string, projectId: string): string {
   return `screenshots/${workspaceId}/${projectId}/`
@@ -168,7 +179,7 @@ async function loadMessagesByNoteIds(noteIds: string[]): Promise<Map<string, Pub
     if (chunk.length === 0) continue
     const placeholders = chunk.map(() => '?').join(', ')
     const rows = await dbAll<NoteMessageRow>(
-      `SELECT * FROM note_messages WHERE note_id IN (${placeholders}) ORDER BY created_at ASC, rowid ASC`,
+      `SELECT id, note_id, author_kind, author_name, body, created_at FROM note_messages WHERE note_id IN (${placeholders}) ORDER BY created_at ASC, rowid ASC`,
       ...chunk,
     )
     for (const row of rows) {
@@ -277,8 +288,23 @@ function publicScreenshotUrl(token: string, key: string | null): string | null {
   return '/api/v1/review/screenshot?token=' + encodeURIComponent(token) + '&key=' + encodeURIComponent(key)
 }
 
+type PublicNoteRow = {
+  id: string
+  ordinal: number
+  type: string
+  text: string
+  status: string
+  selector: string | null
+  screenshot_key: string | null
+  created_at: number
+}
+
 async function loadPublicNotes(projectId: string, token: string): Promise<PublicNote[]> {
-  const rows = await dbAll<NoteRow>('SELECT * FROM notes WHERE project_id = ? ORDER BY created_at ASC, ordinal ASC', projectId)
+  const rows = await dbAll<PublicNoteRow>(
+    `SELECT id, ordinal, type, text, status, selector, screenshot_key, created_at
+     FROM notes WHERE project_id = ? ORDER BY created_at ASC, ordinal ASC`,
+    projectId,
+  )
   const messages = await loadMessagesByNoteIds(rows.map((row) => row.id))
   return rows.map((row) => ({
     id: row.id,
@@ -293,14 +319,27 @@ async function loadPublicNotes(projectId: string, token: string): Promise<Public
   }))
 }
 
+// The cached body is already serialized JSON; keep the same CORS/no-store
+// headers the widget expects from reviewJson().
+function reviewRawJson(raw: string, status = 200): Response {
+  const headers = new Headers(REVIEW_CORS_HEADERS)
+  headers.set('Content-Type', 'application/json; charset=utf-8')
+  headers.set('Cache-Control', 'no-store')
+  return new Response(raw, { status, headers })
+}
+
 export async function handleGetReview(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url)
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowReviewRead(ip)) return reviewError(429, 'rate_limited', 'Too many requests. Try again in a minute.')
     const token = (url.searchParams.get('token') ?? '').trim()
+    const cached = await readCachedReviewPayload(token)
+    if (cached !== null) return reviewRawJson(cached)
     const review = await findReviewByToken(token)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
     const notes = await loadPublicNotes(review.projectId, token)
-    return reviewJson({
+    const body = JSON.stringify({
       review: {
         projectName: review.projectName,
         clientName: review.clientName,
@@ -310,6 +349,8 @@ export async function handleGetReview(request: Request): Promise<Response> {
       },
       notes,
     })
+    await writeCachedReviewPayload(token, body)
+    return reviewRawJson(body)
   } catch (error) {
     if (error instanceof HttpError) return reviewError(error.status, error.code, error.message, error.extra)
     console.error('review_get_failed', { name: error instanceof Error ? error.name : 'unknown' })
@@ -421,6 +462,8 @@ const ingestSchema = z.object({
 
 export async function handleReviewIngest(request: Request): Promise<Response> {
   try {
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowReviewIngest(ip)) return reviewError(429, 'rate_limited', 'Too many notes. Try again in a minute.')
     const raw = await readJson(request, MAX_INGEST_BYTES)
     const rawRecord = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null
     const tokenValue = typeof rawRecord?.token === 'string' ? rawRecord.token.trim() : ''
@@ -531,10 +574,26 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
       throw error
     }
 
-    try {
-      await deliverRound(env, review.projectId, review.workspace.id, roundId)
-    } catch (error) {
+    // Drop the cached review payload so the sender's immediate refresh (and
+    // the studio inbox) sees the new notes instead of waiting out the TTL.
+    await invalidateReviewCacheByToken(tokenValue)
+
+    // Delivery (Slack / Google Chat / email / Composio) is fanned out after the
+    // response: a slow third-party webhook must not hold the widget request.
+    // Per-integration failures are recorded on delivery rows; this catch only
+    // guards unexpected failures outside that handling.
+    const delivery = deliverRound(env, review.projectId, review.workspace.id, roundId).catch((error) => {
       console.error('review_delivery_failed', {
+        roundId,
+        name: error instanceof Error ? error.name : 'unknown',
+      })
+    })
+    try {
+      waitUntil(delivery)
+    } catch (error) {
+      // Should only happen outside a Worker request context; the promise is
+      // already running and its rejection is handled above.
+      console.error('review_delivery_schedule_failed', {
         roundId,
         name: error instanceof Error ? error.name : 'unknown',
       })
@@ -660,18 +719,16 @@ export async function handleReviewScreenshotUpload(request: Request): Promise<Re
 export async function handlePublicScreenshot(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url)
+    const ip = request.headers.get('cf-connecting-ip') || 'local'
+    if (!allowScreenshotRead(ip)) return reviewError(429, 'rate_limited', 'Too many screenshot requests. Try again in a minute.')
     const token = (url.searchParams.get('token') ?? '').trim()
     const key = (url.searchParams.get('key') ?? '').trim()
     const review = await findReviewByToken(token)
     if (!review || !env.FILES) return reviewError(404, 'not_found', 'Screenshot not found.')
+    // validScreenshotKey already enforces the token-derived workspace/project
+    // prefix, so no extra notes ownership lookup is needed here.
     const ownedKey = validScreenshotKey(key, review.workspace.id, review.projectId)
     if (!ownedKey) return reviewError(404, 'not_found', 'Screenshot not found.')
-    const row = await dbFirst<{ id: string }>(
-      'SELECT id FROM notes WHERE project_id = ? AND screenshot_key = ? LIMIT 1',
-      review.projectId,
-      ownedKey,
-    )
-    if (!row) return reviewError(404, 'not_found', 'Screenshot not found.')
     const object = await env.FILES.get(ownedKey)
     if (!object) return reviewError(404, 'not_found', 'Screenshot not found.')
     const headers = new Headers(REVIEW_CORS_HEADERS)

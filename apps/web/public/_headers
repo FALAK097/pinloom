@@ -20,6 +20,14 @@
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600
 
+/widget.js
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/widget-capture.js
+  Content-Type: text/javascript; charset=utf-8
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
 /demo-site.html
   X-Robots-Tag: noindex, nofollow
 

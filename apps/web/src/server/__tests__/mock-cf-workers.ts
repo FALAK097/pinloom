@@ -1,3 +1,7 @@
+export function waitUntil(promise: Promise<unknown>): void {
+  void promise
+}
+
 export const env: Record<string, unknown> = {
   APP_URL: 'https://pinloom.morrowoodstudio.dev',
   SELF_HOSTED: 'false',
