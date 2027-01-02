@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { Logo } from '../components/Brand'
 import { Container } from '../components/Container'
@@ -30,6 +30,8 @@ type PublicNote = {
   status: 'OPEN' | 'RESOLVED'
   selector: string | null
   screenshotUrl: string | null
+  url?: string | null
+  viewport?: { width?: number; height?: number } | null
   createdAt: number
   verification: { state: 'fixed' | 'still_broken' | null; verifiedAt: number | null }
   messages: PublicMessage[]
@@ -60,10 +62,36 @@ type ReviewPayload = {
   notes: PublicNote[]
 }
 
-async function postReviewAction(url: string, body: Record<string, unknown>): Promise<Response> {
+const REVIEW_PASSWORD_KEY = 'pinloom_review_password'
+const REVIEW_PASSWORD_HEADER = 'X-Pinloom-Review-Password'
+
+function reviewHeaders(password?: string, extra?: Record<string, string>): Record<string, string> {
+  return {
+    ...extra,
+    ...(password ? { [REVIEW_PASSWORD_HEADER]: password } : {}),
+  }
+}
+
+function readStoredReviewPassword(): string {
+  try {
+    if (typeof window === 'undefined') return ''
+    return window.sessionStorage.getItem(REVIEW_PASSWORD_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+async function postReviewAction(
+  url: string,
+  body: Record<string, unknown>,
+  password: string,
+): Promise<Response> {
   return fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: reviewHeaders(password, {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    }),
     body: JSON.stringify(body),
   })
 }
@@ -78,7 +106,16 @@ async function readErrorMessage(response: Response, fallback: string): Promise<s
   return fallback
 }
 
-type LoadState = 'loading' | 'ready' | 'invalid' | 'error'
+async function responseHasPasswordRequired(response: Response): Promise<boolean> {
+  try {
+    const payload = (await response.clone().json()) as { error?: unknown }
+    return payload?.error === 'password_required'
+  } catch {
+    return false
+  }
+}
+
+type LoadState = 'loading' | 'ready' | 'password' | 'invalid' | 'error'
 
 const TYPE_LABEL: Record<string, string> = {
   change: 'Change',
@@ -105,6 +142,124 @@ function formatWhen(timestamp: number): string {
   } catch {
     return ''
   }
+}
+
+function pageGroupForNote(note: PublicNote): { key: string; label: string } {
+  const raw = (note.url ?? '').trim()
+  if (!raw) return { key: '__general__', label: 'General / all pages' }
+  try {
+    const parsed = new URL(raw, 'http://pinloom.local')
+    const pathname = parsed.pathname || '/'
+    const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/'
+    const label = `${normalizedPath}${parsed.search}`
+    return { key: label, label }
+  } catch {
+    return { key: raw, label: raw }
+  }
+}
+
+type PageGroup = { key: string; label: string; notes: PublicNote[] }
+
+function groupNotesByPage(notes: PublicNote[]): PageGroup[] {
+  const groups = new Map<string, PageGroup>()
+  for (const note of notes) {
+    const { key, label } = pageGroupForNote(note)
+    let group = groups.get(key)
+    if (!group) {
+      group = { key, label, notes: [] }
+      groups.set(key, group)
+    }
+    group.notes.push(note)
+  }
+  return Array.from(groups.values()).sort((a, b) => {
+    if (a.key === '__general__' && b.key !== '__general__') return 1
+    if (b.key === '__general__' && a.key !== '__general__') return -1
+    return a.label.localeCompare(b.label)
+  })
+}
+
+function formatViewport(viewport: PublicNote['viewport']): string | null {
+  if (!viewport) return null
+  const width =
+    typeof viewport.width === 'number' && Number.isFinite(viewport.width) && viewport.width > 0
+      ? Math.round(viewport.width)
+      : null
+  const height =
+    typeof viewport.height === 'number' && Number.isFinite(viewport.height) && viewport.height > 0
+      ? Math.round(viewport.height)
+      : null
+  if (width !== null && height !== null) return `${width} × ${height}`
+  if (width !== null) return `${width} px`
+  if (height !== null) return `${height} px`
+  return null
+}
+
+function StatusScreenshot({ url, password, alt }: { url: string; password: string; alt: string }) {
+  const [objectUrl, setObjectUrl] = useState<string | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    let blobUrl: string | null = null
+    const controller = new AbortController()
+    setObjectUrl(null)
+    setFailed(false)
+
+    void (async () => {
+      try {
+        const response = await fetch(url, {
+          signal: controller.signal,
+          headers: password ? { [REVIEW_PASSWORD_HEADER]: password } : {},
+        })
+        if (!response.ok) throw new Error(`Screenshot request failed with ${response.status}`)
+        const blob = await response.blob()
+        if (cancelled) return
+        blobUrl = URL.createObjectURL(blob)
+        setObjectUrl(blobUrl)
+      } catch {
+        if (cancelled || controller.signal.aborted) return
+        setFailed(true)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+      controller.abort()
+      if (blobUrl) URL.revokeObjectURL(blobUrl)
+    }
+  }, [url, password])
+
+  if (failed) {
+    return (
+      <div className="status-shot status-shot-fallback" role="status">
+        <span>Screenshot unavailable right now.</span>
+      </div>
+    )
+  }
+
+  if (!objectUrl) {
+    return (
+      <div className="status-shot status-shot-loading" aria-busy="true">
+        <span>Loading screenshot...</span>
+      </div>
+    )
+  }
+
+  return (
+    <a
+      className="status-shot"
+      href={objectUrl}
+      target="_blank"
+      rel="noreferrer"
+      aria-label="Open full page screenshot in a new tab"
+    >
+      <img src={objectUrl} alt={alt} loading="lazy" />
+      <span className="status-shot-cap">
+        <span>Captured with this note</span>
+        <span>Open full size</span>
+      </span>
+    </a>
+  )
 }
 
 function StatusTop() {
@@ -150,12 +305,14 @@ function LoadingView() {
 function NoteCard({
   note,
   accent,
+  password,
   onVerify,
   verifying,
   verifyError,
 }: {
   note: PublicNote
   accent: string
+  password: string
   onVerify: (note: PublicNote, state: 'fixed' | 'still_broken') => void
   verifying: boolean
   verifyError: string | null
@@ -163,6 +320,9 @@ function NoteCard({
   const label = TYPE_LABEL[note.type] ?? note.type
   const isResolved = note.status === 'RESOLVED'
   const verification = note.verification ?? { state: null, verifiedAt: null }
+  const pageGroup = pageGroupForNote(note)
+  const pageUrl = (note.url ?? '').trim()
+  const viewportLabel = formatViewport(note.viewport)
 
   return (
     <article className="status-note">
@@ -171,6 +331,16 @@ function NoteCard({
           #{note.ordinal}
         </span>
         <span className={`status-type note-type-${note.type}`}>{label}</span>
+        {pageUrl ? (
+          <span className="status-meta-badge status-page-badge" title={pageUrl}>
+            {pageGroup.label}
+          </span>
+        ) : null}
+        {viewportLabel ? (
+          <span className="status-meta-badge status-viewport-badge" aria-label={`Captured at ${viewportLabel}`}>
+            {viewportLabel}
+          </span>
+        ) : null}
         <span className={`status-chip ${isResolved ? 'is-resolved' : 'is-open'}`}>
           {isResolved ? 'Resolved' : 'Open'}
         </span>
@@ -228,19 +398,11 @@ function NoteCard({
       ) : null}
 
       {note.screenshotUrl ? (
-        <a
-          className="status-shot"
-          href={note.screenshotUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Open full page screenshot in a new tab"
-        >
-          <img src={note.screenshotUrl} alt={`Page screenshot for note ${note.ordinal}`} loading="lazy" />
-          <span className="status-shot-cap">
-            <span>Captured with this note</span>
-            <span>Open full size</span>
-          </span>
-        </a>
+        <StatusScreenshot
+          url={note.screenshotUrl}
+          password={password}
+          alt={`Page screenshot for note ${note.ordinal}`}
+        />
       ) : null}
 
       {note.messages.length > 0 ? (
@@ -280,10 +442,64 @@ function SectionHeading({ label, count }: { label: string; count: number }) {
   )
 }
 
+function NoteGroupList({
+  notes,
+  accent,
+  password,
+  onVerify,
+  verifyBusyKey,
+  verifyErrorNoteId,
+  verifyError,
+}: {
+  notes: PublicNote[]
+  accent: string
+  password: string
+  onVerify: (note: PublicNote, state: 'fixed' | 'still_broken') => void
+  verifyBusyKey: string | null
+  verifyErrorNoteId: string | null
+  verifyError: string | null
+}) {
+  const groups = groupNotesByPage(notes)
+  return (
+    <div className="status-groups">
+      {groups.map((group) => (
+        <div key={group.key} className="status-group">
+          <div className="status-group-head">
+            <h3 className="status-group-path">{group.label}</h3>
+            <span className="status-group-count">{group.notes.length}</span>
+          </div>
+          <div className="status-list">
+            {group.notes.map((note) => (
+              <NoteCard
+                key={note.id}
+                note={note}
+                accent={accent}
+                password={password}
+                onVerify={onVerify}
+                verifying={
+                  verifyBusyKey === `${note.id}:fixed` || verifyBusyKey === `${note.id}:still_broken`
+                }
+                verifyError={verifyErrorNoteId === note.id ? verifyError : null}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function ClientStatusPage() {
   const { token } = Route.useParams()
   const [state, setState] = useState<LoadState>('loading')
   const [data, setData] = useState<ReviewPayload | null>(null)
+  const [password, setPassword] = useState(readStoredReviewPassword)
+  const [passwordInput, setPasswordInput] = useState('')
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false)
+  const [passwordRequired, setPasswordRequired] = useState(false)
+  const [wrongPassword, setWrongPassword] = useState(false)
+  const passwordRef = useRef(password)
   const [reviewerName, setReviewerName] = useState('')
   const [comment, setComment] = useState('')
   const [decisionBusy, setDecisionBusy] = useState<'approved' | 'changes_requested' | null>(null)
@@ -291,6 +507,10 @@ function ClientStatusPage() {
   const [verifyBusyKey, setVerifyBusyKey] = useState<string | null>(null)
   const [verifyErrorNoteId, setVerifyErrorNoteId] = useState<string | null>(null)
   const [verifyError, setVerifyError] = useState<string | null>(null)
+
+  useEffect(() => {
+    passwordRef.current = password
+  }, [password])
 
   useEffect(() => {
     try {
@@ -309,20 +529,47 @@ function ClientStatusPage() {
     }
   }, [])
 
+  const showPasswordGate = useCallback((rejected: boolean, message?: string) => {
+    setData(null)
+    setPasswordRequired(true)
+    setWrongPassword(rejected)
+    setPasswordError(message ?? (rejected ? 'That password is not correct. Try again.' : null))
+    setState('password')
+    if (rejected) {
+      setPassword('')
+      passwordRef.current = ''
+      try {
+        window.sessionStorage.removeItem(REVIEW_PASSWORD_KEY)
+      } catch {
+        // sessionStorage may be unavailable
+      }
+    }
+  }, [])
+
   const load = useCallback(
     async (signal?: AbortSignal) => {
       setState('loading')
+      const activePassword = passwordRef.current
       try {
         const response = await fetch(`/api/v1/review?token=${encodeURIComponent(token)}`, {
           signal,
-          headers: { Accept: 'application/json' },
+          headers: reviewHeaders(activePassword, { Accept: 'application/json' }),
         })
         if (response.status === 404) {
           setData(null)
+          setPasswordRequired(false)
           setState('invalid')
           return
         }
+        if (response.status === 401) {
+          showPasswordGate(activePassword.length > 0)
+          return
+        }
         if (!response.ok) {
+          if (await responseHasPasswordRequired(response)) {
+            showPasswordGate(activePassword.length > 0)
+            return
+          }
           setState('error')
           return
         }
@@ -331,6 +578,9 @@ function ClientStatusPage() {
           setState('error')
           return
         }
+        setPasswordRequired(false)
+        setWrongPassword(false)
+        setPasswordError(null)
         setData(payload)
         setState('ready')
       } catch {
@@ -338,7 +588,7 @@ function ClientStatusPage() {
         setState('error')
       }
     },
-    [token],
+    [token, showPasswordGate],
   )
 
   useEffect(() => {
@@ -346,6 +596,60 @@ function ClientStatusPage() {
     void load(controller.signal)
     return () => controller.abort()
   }, [load])
+
+  async function submitPassword() {
+    if (passwordSubmitting) return
+    const candidate = passwordInput
+    if (!candidate) {
+      setWrongPassword(false)
+      setPasswordError('Enter the review password to continue.')
+      return
+    }
+    setPasswordSubmitting(true)
+    setPasswordError(null)
+    setWrongPassword(false)
+    try {
+      const response = await fetch(`/api/v1/review?token=${encodeURIComponent(token)}`, {
+        headers: reviewHeaders(candidate, { Accept: 'application/json' }),
+      })
+      if (response.status === 404) {
+        setPasswordRequired(false)
+        setState('invalid')
+        return
+      }
+      if (response.status === 401) {
+        setWrongPassword(true)
+        setPasswordError('That password is not correct. Try again.')
+        return
+      }
+      if (!response.ok) {
+        setPasswordError(await readErrorMessage(response, 'Could not unlock this review. Try again.'))
+        return
+      }
+      const payload = (await response.json()) as ReviewPayload
+      if (!payload || typeof payload !== 'object' || !payload.review || !Array.isArray(payload.notes)) {
+        setPasswordError('Could not load this review. Try again.')
+        return
+      }
+      try {
+        window.sessionStorage.setItem(REVIEW_PASSWORD_KEY, candidate)
+      } catch {
+        // sessionStorage may be unavailable
+      }
+      passwordRef.current = candidate
+      setPassword(candidate)
+      setPasswordInput('')
+      setPasswordRequired(false)
+      setWrongPassword(false)
+      setPasswordError(null)
+      setData(payload)
+      setState('ready')
+    } catch {
+      setPasswordError('Could not reach Pinloom. Check your connection and try again.')
+    } finally {
+      setPasswordSubmitting(false)
+    }
+  }
 
   async function submitDecision(decision: 'approved' | 'changes_requested') {
     if (decisionBusy) return
@@ -362,12 +666,20 @@ function ClientStatusPage() {
     setDecisionBusy(decision)
     setDecisionError(null)
     try {
-      const response = await postReviewAction('/api/v1/review/decision', {
-        token,
-        decision,
-        reviewerName: name,
-        comment: note || null,
-      })
+      const response = await postReviewAction(
+        '/api/v1/review/decision',
+        {
+          token,
+          decision,
+          reviewerName: name,
+          comment: note || null,
+        },
+        passwordRef.current,
+      )
+      if (response.status === 401) {
+        showPasswordGate(true, 'Your review password is no longer valid. Enter it again.')
+        return
+      }
       if (!response.ok) {
         setDecisionError(await readErrorMessage(response, 'Could not save your sign-off. Try again.'))
         return
@@ -394,12 +706,20 @@ function ClientStatusPage() {
     setVerifyErrorNoteId(null)
     setVerifyError(null)
     try {
-      const response = await postReviewAction('/api/v1/review/verify', {
-        token,
-        noteId: note.id,
-        state: nextState,
-        reviewerName: reviewerName.trim() || null,
-      })
+      const response = await postReviewAction(
+        '/api/v1/review/verify',
+        {
+          token,
+          noteId: note.id,
+          state: nextState,
+          reviewerName: reviewerName.trim() || null,
+        },
+        passwordRef.current,
+      )
+      if (response.status === 401) {
+        showPasswordGate(true, 'Your review password is no longer valid. Enter it again.')
+        return
+      }
       if (!response.ok) {
         setVerifyErrorNoteId(note.id)
         setVerifyError(await readErrorMessage(response, 'Could not save your check. Try again.'))
@@ -440,6 +760,48 @@ function ClientStatusPage() {
   }
 
   if (state === 'loading') return <LoadingView />
+
+  if (state === 'password' || passwordRequired) {
+    return (
+      <StateCard eyebrow="Password required" title="This review is password protected">
+        <p>Enter the password shared with you by the studio to see this review and its notes.</p>
+        <form
+          className="status-password-form"
+          onSubmit={(event) => {
+            event.preventDefault()
+            void submitPassword()
+          }}
+        >
+          <div className="status-field">
+            <label htmlFor="status-review-password">Review password</label>
+            <input
+              id="status-review-password"
+              type="password"
+              value={passwordInput}
+              onChange={(event) => setPasswordInput(event.target.value)}
+              autoComplete="current-password"
+              disabled={passwordSubmitting}
+              aria-invalid={wrongPassword ? true : undefined}
+              aria-describedby={passwordError ? 'status-password-error' : undefined}
+              autoFocus
+            />
+          </div>
+          {passwordError ? (
+            <p id="status-password-error" className="status-verify-error" role="alert">
+              {passwordError}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="btn btn-primary status-password-submit"
+            disabled={passwordSubmitting}
+          >
+            {passwordSubmitting ? 'Unlocking...' : 'Unlock review'}
+          </button>
+        </form>
+      </StateCard>
+    )
+  }
 
   if (state === 'invalid') {
     return (
@@ -599,36 +961,30 @@ function ClientStatusPage() {
         {openNotes.length > 0 ? (
           <section className="status-section">
             <SectionHeading label="Open" count={openNotes.length} />
-            <div className="status-list">
-              {openNotes.map((note) => (
-                <NoteCard
-                  key={note.id}
-                  note={note}
-                  accent={accent}
-                  onVerify={(target, next) => void submitVerification(target, next)}
-                  verifying={verifyBusyKey === `${note.id}:fixed` || verifyBusyKey === `${note.id}:still_broken`}
-                  verifyError={verifyErrorNoteId === note.id ? verifyError : null}
-                />
-              ))}
-            </div>
+            <NoteGroupList
+              notes={openNotes}
+              accent={accent}
+              password={password}
+              onVerify={(target, next) => void submitVerification(target, next)}
+              verifyBusyKey={verifyBusyKey}
+              verifyErrorNoteId={verifyErrorNoteId}
+              verifyError={verifyError}
+            />
           </section>
         ) : null}
 
         {resolvedNotes.length > 0 ? (
           <section className="status-section">
             <SectionHeading label="Resolved" count={resolvedNotes.length} />
-            <div className="status-list">
-              {resolvedNotes.map((note) => (
-                <NoteCard
-                  key={note.id}
-                  note={note}
-                  accent={accent}
-                  onVerify={(target, next) => void submitVerification(target, next)}
-                  verifying={verifyBusyKey === `${note.id}:fixed` || verifyBusyKey === `${note.id}:still_broken`}
-                  verifyError={verifyErrorNoteId === note.id ? verifyError : null}
-                />
-              ))}
-            </div>
+            <NoteGroupList
+              notes={resolvedNotes}
+              accent={accent}
+              password={password}
+              onVerify={(target, next) => void submitVerification(target, next)}
+              verifyBusyKey={verifyBusyKey}
+              verifyErrorNoteId={verifyErrorNoteId}
+              verifyError={verifyError}
+            />
           </section>
         ) : null}
       </Container>

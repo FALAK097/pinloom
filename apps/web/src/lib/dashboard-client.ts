@@ -116,11 +116,34 @@ export type ReviewLink = {
   expiresAt: Timestamp
   revokedAt: Timestamp
   createdAt: Timestamp
+  passwordProtected: boolean
   viewCount: number
   firstViewedAt: Timestamp
   lastViewedAt: Timestamp
   openNotes: number
   totalNotes: number
+}
+
+export type RoundSnapshotDiff = {
+  added: number
+  removed: number
+  resolved: number
+  reopened: number
+  verifiedFixed: number
+  stillBroken: number
+  addedNotes: Array<{ id: string; ordinal: number; text: string }>
+  resolvedNotes: Array<{ id: string; ordinal: number; text: string }>
+  reopenedNotes: Array<{ id: string; ordinal: number; text: string }>
+}
+
+export type RoundSnapshotSummary = {
+  id: string
+  version: number
+  decision: string
+  reviewerName: string | null
+  createdAt: Timestamp
+  noteCount: number
+  diff: RoundSnapshotDiff
 }
 
 export type ProjectDetail = {
@@ -129,6 +152,7 @@ export type ProjectDetail = {
   usage: { notesThisMonth: number }
   signoff: Signoff | null
   verification: VerificationSummary
+  roundHistory: RoundSnapshotSummary[]
 }
 
 export type Message = {
@@ -164,6 +188,7 @@ export type Note = {
   reviewLinkLabel: string | null
   createdAt: Timestamp
   resolvedAt: Timestamp
+  dueAt: Timestamp
   clientVerification: 'fixed' | 'still_broken' | null
   clientVerifiedAt: Timestamp
   messages: Message[]
@@ -345,6 +370,7 @@ function normalizeNote(raw: Partial<Note> | null | undefined): Note {
     reviewLinkLabel: typeof raw?.reviewLinkLabel === 'string' && raw.reviewLinkLabel ? raw.reviewLinkLabel : null,
     createdAt: raw?.createdAt ?? null,
     resolvedAt: raw?.resolvedAt ?? null,
+    dueAt: raw?.dueAt ?? null,
     clientVerification:
       raw?.clientVerification === 'fixed' || raw?.clientVerification === 'still_broken'
         ? raw.clientVerification
@@ -401,6 +427,45 @@ function normalizeVerificationSummary(raw: Partial<VerificationSummary> | null |
   }
 }
 
+function normalizeSnapshotNoteList(raw: unknown): Array<{ id: string; ordinal: number; text: string }> {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((item) => ({
+      id: asString(item.id),
+      ordinal: asNumber(item.ordinal),
+      text: asString(item.text),
+    }))
+}
+
+function normalizeRoundHistory(raw: unknown): RoundSnapshotSummary[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((item): item is Partial<RoundSnapshotSummary> => Boolean(item && typeof item === 'object'))
+    .map((item) => {
+      const diff = (item.diff ?? {}) as Partial<RoundSnapshotDiff>
+      return {
+        id: asString(item.id),
+        version: asNumber(item.version, 1),
+        decision: asString(item.decision, 'approved'),
+        reviewerName: typeof item.reviewerName === 'string' && item.reviewerName ? item.reviewerName : null,
+        createdAt: item.createdAt ?? null,
+        noteCount: asNumber(item.noteCount),
+        diff: {
+          added: asNumber(diff.added),
+          removed: asNumber(diff.removed),
+          resolved: asNumber(diff.resolved),
+          reopened: asNumber(diff.reopened),
+          verifiedFixed: asNumber(diff.verifiedFixed),
+          stillBroken: asNumber(diff.stillBroken),
+          addedNotes: normalizeSnapshotNoteList(diff.addedNotes),
+          resolvedNotes: normalizeSnapshotNoteList(diff.resolvedNotes),
+          reopenedNotes: normalizeSnapshotNoteList(diff.reopenedNotes),
+        },
+      }
+    })
+}
+
 function normalizeReviewLink(raw: Partial<ReviewLink> | null | undefined): ReviewLink {
   return {
     id: asString(raw?.id),
@@ -412,6 +477,7 @@ function normalizeReviewLink(raw: Partial<ReviewLink> | null | undefined): Revie
     expiresAt: raw?.expiresAt ?? null,
     revokedAt: raw?.revokedAt ?? null,
     createdAt: raw?.createdAt ?? null,
+    passwordProtected: raw?.passwordProtected === true,
     viewCount: asNumber(raw?.viewCount),
     firstViewedAt: raw?.firstViewedAt ?? null,
     lastViewedAt: raw?.lastViewedAt ?? null,
@@ -851,6 +917,7 @@ export async function getProject(id: string): Promise<ProjectDetail> {
     usage?: { notesThisMonth?: number }
     signoff?: Partial<Signoff> | null
     verification?: Partial<VerificationSummary> | null
+    roundHistory?: unknown
   }>(`/api/app/projects/${encodeURIComponent(id)}`)
   return {
     project: normalizeProject(data?.project),
@@ -858,6 +925,7 @@ export async function getProject(id: string): Promise<ProjectDetail> {
     usage: { notesThisMonth: asNumber(data?.usage?.notesThisMonth) },
     signoff: normalizeSignoff(data?.signoff),
     verification: normalizeVerificationSummary(data?.verification),
+    roundHistory: normalizeRoundHistory(data?.roundHistory),
   }
 }
 
@@ -894,7 +962,7 @@ export async function deleteProject(id: string): Promise<void> {
 
 export async function createReviewLink(
   projectId: string,
-  input: { label?: string; clientName?: string; targetUrl?: string; expiresInDays?: number },
+  input: { label?: string; clientName?: string; targetUrl?: string; expiresInDays?: number; password?: string },
 ): Promise<ReviewLink> {
   const data = await apiRequest<unknown>(`/api/app/projects/${encodeURIComponent(projectId)}/review-links`, {
     method: 'POST',
@@ -930,6 +998,14 @@ export async function updateNote(id: string, status: NoteStatus): Promise<Note> 
   const data = await apiRequest<unknown>(`/api/app/notes/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: { status },
+  })
+  return normalizeNote(unwrap<Partial<Note>>(data, 'note'))
+}
+
+export async function updateNoteDueDate(id: string, dueAt: number | null): Promise<Note> {
+  const data = await apiRequest<unknown>(`/api/app/notes/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { dueAt },
   })
   return normalizeNote(unwrap<Partial<Note>>(data, 'note'))
 }

@@ -7,6 +7,7 @@ import {
   handleOAuthProtectedResource,
 } from './server/oauth.server'
 import { processOnboardingEmails } from './server/onboarding.server'
+import { processDueReminders, processStudioDigests } from './server/reminders.server'
 
 export default {
   fetch(request: Request) {
@@ -32,6 +33,8 @@ export default {
       Promise.allSettled([
         processOnboardingEmails(workerEnv),
         processDropoffEmails(workerEnv),
+        processDueReminders(workerEnv),
+        processStudioDigests(workerEnv),
       ]),
     )
   },

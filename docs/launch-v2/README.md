@@ -16,3 +16,8 @@ Captured locally from the production build/dev server with seeded demo data.
 - `wordpress-guide.png` - WordPress install guide with plugin download
 - `settings-integrations.png` - integrations settings with signed Webhook option
 - `compare-index.png` - comparison index with Atarim, Jam.dev, and ClickUp added
+- `status-password.png` - password-protected review status gate
+- `status-page.png` - updated page-grouped status page with viewport badges (unlocked)
+- `project-detail.png` - updated project page with mobile review kit, round history, receipt exports, and link password controls
+- `dashboard-inbox.png` - inbox grouped by page with internal-note composer
+- `receipt-page.png` - printable round receipt page with Markdown/PDF export

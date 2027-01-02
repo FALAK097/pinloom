@@ -88,6 +88,7 @@ import { Route as ApiOnboardingCompleteRouteImport } from './routes/api/onboardi
 import { Route as ApiV1ReviewRouteImport } from './routes/api/v1/review'
 import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/app.projects.$projectId'
+import { Route as ReceiptProjectIdReceiptIdRouteImport } from './routes/receipt.$projectId.$receiptId'
 import { Route as ApiAppIntegrationsIdRouteImport } from './routes/api/app/integrations.$id'
 import { Route as ApiAppNotesIdRouteImport } from './routes/api/app/notes.$id'
 import { Route as ApiAppProjectsIdRouteImport } from './routes/api/app/projects.$id'
@@ -109,6 +110,7 @@ import { Route as ApiAppProjectsIdImportRouteImport } from './routes/api/app/pro
 import { Route as ApiAppProjectsIdReviewLinksRouteImport } from './routes/api/app/projects.$id.review-links'
 import { Route as ApiAppTeamInvitesIdRouteImport } from './routes/api/app/team.invites.$id'
 import { Route as ApiAppTeamMembersIdRouteImport } from './routes/api/app/team.members.$id'
+import { Route as ApiAppProjectsIdReceiptsReceiptIdRouteImport } from './routes/api/app/projects.$id.receipts.$receiptId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -505,6 +507,12 @@ const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
   path: '/$projectId',
   getParentRoute: () => AppProjectsRoute,
 } as any)
+const ReceiptProjectIdReceiptIdRoute =
+  ReceiptProjectIdReceiptIdRouteImport.update({
+    id: '/receipt/$projectId/$receiptId',
+    path: '/receipt/$projectId/$receiptId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAppIntegrationsIdRoute = ApiAppIntegrationsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -614,6 +622,12 @@ const ApiAppTeamMembersIdRoute = ApiAppTeamMembersIdRouteImport.update({
   path: '/members/$id',
   getParentRoute: () => ApiAppTeamRoute,
 } as any)
+const ApiAppProjectsIdReceiptsReceiptIdRoute =
+  ApiAppProjectsIdReceiptsReceiptIdRouteImport.update({
+    id: '/receipts/$receiptId',
+    path: '/receipts/$receiptId',
+    getParentRoute: () => ApiAppProjectsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -695,6 +709,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/receipt/$projectId/$receiptId': typeof ReceiptProjectIdReceiptIdRoute
   '/api/app/integrations/$id': typeof ApiAppIntegrationsIdRouteWithChildren
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
@@ -716,6 +731,7 @@ export interface FileRoutesByFullPath {
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
+  '/api/app/projects/$id/receipts/$receiptId': typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -797,6 +813,7 @@ export interface FileRoutesByTo {
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/receipt/$projectId/$receiptId': typeof ReceiptProjectIdReceiptIdRoute
   '/api/app/integrations/$id': typeof ApiAppIntegrationsIdRouteWithChildren
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
@@ -818,6 +835,7 @@ export interface FileRoutesByTo {
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
+  '/api/app/projects/$id/receipts/$receiptId': typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -900,6 +918,7 @@ export interface FileRoutesById {
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/receipt/$projectId/$receiptId': typeof ReceiptProjectIdReceiptIdRoute
   '/api/app/integrations/$id': typeof ApiAppIntegrationsIdRouteWithChildren
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
@@ -921,6 +940,7 @@ export interface FileRoutesById {
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
+  '/api/app/projects/$id/receipts/$receiptId': typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1004,6 +1024,7 @@ export interface FileRouteTypes {
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
+    | '/receipt/$projectId/$receiptId'
     | '/api/app/integrations/$id'
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
@@ -1025,6 +1046,7 @@ export interface FileRouteTypes {
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
+    | '/api/app/projects/$id/receipts/$receiptId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1106,6 +1128,7 @@ export interface FileRouteTypes {
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
+    | '/receipt/$projectId/$receiptId'
     | '/api/app/integrations/$id'
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
@@ -1127,6 +1150,7 @@ export interface FileRouteTypes {
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
+    | '/api/app/projects/$id/receipts/$receiptId'
   id:
     | '__root__'
     | '/'
@@ -1208,6 +1232,7 @@ export interface FileRouteTypes {
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
+    | '/receipt/$projectId/$receiptId'
     | '/api/app/integrations/$id'
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
@@ -1229,6 +1254,7 @@ export interface FileRouteTypes {
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
+    | '/api/app/projects/$id/receipts/$receiptId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1302,6 +1328,7 @@ export interface RootRouteChildren {
   ApiOauthTokenRoute: typeof ApiOauthTokenRoute
   ApiV1ReviewRoute: typeof ApiV1ReviewRouteWithChildren
   ApiWebhooksDodoRoute: typeof ApiWebhooksDodoRoute
+  ReceiptProjectIdReceiptIdRoute: typeof ReceiptProjectIdReceiptIdRoute
   ApiAppReviewLinksIdRoute: typeof ApiAppReviewLinksIdRoute
   ApiAuthOtpRequestRoute: typeof ApiAuthOtpRequestRoute
   ApiIntegrationsComposioCallbackRoute: typeof ApiIntegrationsComposioCallbackRoute
@@ -1862,6 +1889,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProjectsProjectIdRouteImport
       parentRoute: typeof AppProjectsRoute
     }
+    '/receipt/$projectId/$receiptId': {
+      id: '/receipt/$projectId/$receiptId'
+      path: '/receipt/$projectId/$receiptId'
+      fullPath: '/receipt/$projectId/$receiptId'
+      preLoaderRoute: typeof ReceiptProjectIdReceiptIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/app/integrations/$id': {
       id: '/api/app/integrations/$id'
       path: '/$id'
@@ -2009,6 +2043,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppTeamMembersIdRouteImport
       parentRoute: typeof ApiAppTeamRoute
     }
+    '/api/app/projects/$id/receipts/$receiptId': {
+      id: '/api/app/projects/$id/receipts/$receiptId'
+      path: '/receipts/$receiptId'
+      fullPath: '/api/app/projects/$id/receipts/$receiptId'
+      preLoaderRoute: typeof ApiAppProjectsIdReceiptsReceiptIdRouteImport
+      parentRoute: typeof ApiAppProjectsIdRoute
+    }
   }
 }
 
@@ -2108,12 +2149,15 @@ interface ApiAppProjectsIdRouteChildren {
   ApiAppProjectsIdCheckInstallRoute: typeof ApiAppProjectsIdCheckInstallRoute
   ApiAppProjectsIdImportRoute: typeof ApiAppProjectsIdImportRoute
   ApiAppProjectsIdReviewLinksRoute: typeof ApiAppProjectsIdReviewLinksRoute
+  ApiAppProjectsIdReceiptsReceiptIdRoute: typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 
 const ApiAppProjectsIdRouteChildren: ApiAppProjectsIdRouteChildren = {
   ApiAppProjectsIdCheckInstallRoute: ApiAppProjectsIdCheckInstallRoute,
   ApiAppProjectsIdImportRoute: ApiAppProjectsIdImportRoute,
   ApiAppProjectsIdReviewLinksRoute: ApiAppProjectsIdReviewLinksRoute,
+  ApiAppProjectsIdReceiptsReceiptIdRoute:
+    ApiAppProjectsIdReceiptsReceiptIdRoute,
 }
 
 const ApiAppProjectsIdRouteWithChildren =
@@ -2272,6 +2316,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOauthTokenRoute: ApiOauthTokenRoute,
   ApiV1ReviewRoute: ApiV1ReviewRouteWithChildren,
   ApiWebhooksDodoRoute: ApiWebhooksDodoRoute,
+  ReceiptProjectIdReceiptIdRoute: ReceiptProjectIdReceiptIdRoute,
   ApiAppReviewLinksIdRoute: ApiAppReviewLinksIdRoute,
   ApiAuthOtpRequestRoute: ApiAuthOtpRequestRoute,
   ApiIntegrationsComposioCallbackRoute: ApiIntegrationsComposioCallbackRoute,

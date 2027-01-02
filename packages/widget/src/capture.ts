@@ -1,6 +1,6 @@
 import { domToJpeg } from 'modern-screenshot'
 
-type CaptureWindow = Window & { __pinloomScreenshot?: (apiBase: string, token: string) => Promise<string | null> }
+type CaptureWindow = Window & { __pinloomScreenshot?: (apiBase: string, token: string, password?: string) => Promise<string | null> }
 
 async function nextFrame(): Promise<void> {
   await new Promise<void>((resolve) => {
@@ -9,11 +9,13 @@ async function nextFrame(): Promise<void> {
   })
 }
 
-async function upload(apiBase: string, token: string, blob: Blob): Promise<string | null> {
+async function upload(apiBase: string, token: string, blob: Blob, password?: string): Promise<string | null> {
   try {
+    const headers: Record<string, string> = { 'Content-Type': 'image/jpeg' }
+    if (password) headers['X-Pinloom-Review-Password'] = password
     const res = await fetch(apiBase + '/api/v1/review/screenshot?token=' + encodeURIComponent(token), {
       method: 'POST',
-      headers: { 'Content-Type': 'image/jpeg' },
+      headers,
       body: blob,
       mode: 'cors',
       credentials: 'omit',
@@ -27,7 +29,7 @@ async function upload(apiBase: string, token: string, blob: Blob): Promise<strin
   }
 }
 
-;(window as CaptureWindow).__pinloomScreenshot = async (apiBase, token) => {
+;(window as CaptureWindow).__pinloomScreenshot = async (apiBase, token, password) => {
   const host = document.querySelector('pinloom-widget') as HTMLElement | null
   const previous = host ? host.style.getPropertyValue('visibility') : ''
   const previousPriority = host ? host.style.getPropertyPriority('visibility') : ''
@@ -54,7 +56,7 @@ async function upload(apiBase: string, token: string, blob: Blob): Promise<strin
     const response = await fetch(dataUrl)
     const blob = await response.blob()
     if (!blob.size) return null
-    return await upload(apiBase, token, blob)
+    return await upload(apiBase, token, blob, password)
   } catch {
     return null
   } finally {

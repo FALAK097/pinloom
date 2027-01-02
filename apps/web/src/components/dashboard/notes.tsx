@@ -23,10 +23,13 @@ import { createPortal } from 'react-dom'
 import {
   addNoteMessage,
   errorMessage,
+  listTeam,
   updateNote,
+  updateNoteDueDate,
   type Message,
   type Note,
   type NoteType,
+  type TeamMember,
 } from '../../lib/dashboard-client'
 import {
   copyText,
@@ -212,9 +215,13 @@ export function NoteDetail({
   const replyId = useId()
   const [reply, setReply] = useState('')
   const [internalReply, setInternalReply] = useState(false)
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
   const [sending, setSending] = useState(false)
   const [replyError, setReplyError] = useState<string | null>(null)
   const [statusBusy, setStatusBusy] = useState(false)
+  const [dueBusy, setDueBusy] = useState(false)
+  const [dueError, setDueError] = useState<string | null>(null)
+  const [dueDate, setDueDate] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
   const copyTimer = useRef<number | null>(null)
@@ -224,6 +231,38 @@ export function NoteDetail({
       if (copyTimer.current) window.clearTimeout(copyTimer.current)
     }
   }, [])
+
+  useEffect(() => {
+    const value = note.dueAt
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      try {
+        const date = new Date(value)
+        const yyyy = date.getFullYear()
+        const mm = String(date.getMonth() + 1).padStart(2, '0')
+        const dd = String(date.getDate()).padStart(2, '0')
+        setDueDate(`${yyyy}-${mm}-${dd}`)
+        return
+      } catch {
+        // fall through
+      }
+    }
+    setDueDate('')
+  }, [note.id, note.dueAt])
+
+  useEffect(() => {
+    if (!internalReply || teamMembers.length > 0) return
+    let cancelled = false
+    listTeam()
+      .then((data) => {
+        if (!cancelled) setTeamMembers(data.members)
+      })
+      .catch(() => {
+        // mention suggestions are optional; the note can still be saved
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [internalReply, teamMembers.length])
 
   const resolved = note.status === 'RESOLVED'
   const replies = humanReplies(note.messages)
@@ -284,6 +323,35 @@ export function NoteDetail({
     } finally {
       setStatusBusy(false)
     }
+  }
+
+  async function saveDueDate(nextValue: string) {
+    if (dueBusy) return
+    setDueDate(nextValue)
+    setDueBusy(true)
+    setDueError(null)
+    try {
+      let dueAt: number | null = null
+      if (nextValue) {
+        const parsed = new Date(`${nextValue}T23:59:00`)
+        if (Number.isFinite(parsed.getTime())) dueAt = parsed.getTime()
+      }
+      const updated = await updateNoteDueDate(note.id, dueAt)
+      onUpdate({ ...note, ...updated })
+    } catch (error) {
+      setDueError(errorMessage(error, 'Could not update the due date. Try again.'))
+    } finally {
+      setDueBusy(false)
+    }
+  }
+
+  function insertMention(member: TeamMember) {
+    const token = member.name.trim().split(/\s+/)[0] || member.email.split('@')[0] || member.email
+    const mention = `@${token}`
+    setReply((current) => {
+      const needsSpace = current.length > 0 && !/\s$/.test(current)
+      return `${current}${needsSpace ? ' ' : ''}${mention} `
+    })
   }
 
   async function copyPacket() {
@@ -393,6 +461,30 @@ export function NoteDetail({
             </ContextRow>
             <ContextRow label="Captured">
               <time dateTime={String(note.createdAt ?? '')}>{formatDateTime(note.createdAt)}</time>
+            </ContextRow>
+            <ContextRow label="Due date">
+              <div className="d-due-row">
+                <input
+                  type="date"
+                  className="d-input d-due-input"
+                  value={dueDate}
+                  onChange={(event) => void saveDueDate(event.target.value)}
+                  disabled={dueBusy}
+                  aria-label="Note due date"
+                />
+                {dueBusy ? <Spinner size={13} /> : null}
+                {dueDate ? (
+                  <button
+                    type="button"
+                    className="d-textlink d-due-clear"
+                    onClick={() => void saveDueDate('')}
+                    disabled={dueBusy}
+                  >
+                    Clear
+                  </button>
+                ) : null}
+                {dueError ? <span className="d-inline-error">{dueError}</span> : null}
+              </div>
             </ContextRow>
           </dl>
 
@@ -507,6 +599,22 @@ export function NoteDetail({
               onKeyDown={onReplyKeyDown}
               disabled={sending}
             />
+            {internalReply ? (
+              <div className="d-mention-row" aria-label="Mention a teammate">
+                {teamMembers.slice(0, 6).map((member) => (
+                  <button
+                    key={member.id}
+                    type="button"
+                    className="d-mention-chip"
+                    onClick={() => insertMention(member)}
+                    disabled={sending}
+                  >
+                    @{member.name.trim().split(/\s+/)[0] || member.email}
+                  </button>
+                ))}
+                <span className="d-hint">Type @name to notify a teammate.</span>
+              </div>
+            ) : null}
             {replyError ? (
               <p className="d-inline-error" role="alert">
                 {replyError}

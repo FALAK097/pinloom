@@ -41,6 +41,8 @@ export interface PublicNote {
   text: string
   status: 'OPEN' | 'RESOLVED'
   selector: string
+  url?: string
+  viewport?: { width?: number; height?: number } | null
   createdAt: string
   messages: NoteMessage[]
 }

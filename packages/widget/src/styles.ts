@@ -66,6 +66,9 @@ export const CSS = `:host{all:initial}
 .pl-st-res i{background:#12A150}
 .pl-note-text{margin:8px 0 0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .pl-sel{display:inline-block;max-width:100%;margin-top:8px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--soft);font-family:var(--mono);font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.pl-note-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pl-badge,.pl-path{display:inline-flex;align-items:center;max-width:100%;height:22px;padding:0 8px;border:1px solid var(--line);border-radius:9999px;background:var(--surface);color:var(--soft);font-size:11px;font-weight:500;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-path{font-family:var(--mono);min-width:0;flex:0 1 auto}
 .pl-reply{margin-top:8px;padding:8px 12px;border-radius:8px;background:#FFF1ED;border:1px solid #F7CFC4}
 .pl-reply-who{display:block;font-size:12px;font-weight:600;color:#A83219}
 .pl-reply-text{margin:4px 0 0;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -116,8 +119,21 @@ export const CSS = `:host{all:initial}
 .pl-shot{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;font-weight:500;cursor:pointer}
 .pl-shot[hidden]{display:none}
 .pl-shot input{width:16px;height:16px;margin:0;accent-color:var(--coral)}
+.pl-gate{position:fixed;inset:0;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;background:rgba(20,19,18,.32);animation:pl-fade .14s ease backwards}
+.pl-gate-card{width:100%;max-width:360px;margin:auto;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 16px 40px -8px rgba(20,19,18,.18),0 4px 12px -2px rgba(20,19,18,.06);animation:pl-pop .2s cubic-bezier(.2,.8,.2,1) backwards}
+.pl-gate-brand{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;font-weight:600;line-height:1}
+.pl-gate-title{margin:0;font-size:18px;line-height:1.25;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
+.pl-gate-sub{margin:6px 0 14px;font-size:13px;line-height:1.45;color:var(--soft)}
+.pl-gate-label{display:block;margin-bottom:6px;font-size:13px;font-weight:500}
+.pl-gate-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pl-gate-actions .pl-btn{height:44px;font-size:14px}
+.pl-gate-card .pl-error{margin-top:10px}
 @media (max-width:640px){
 .pl-input,.pl-textarea{font-size:16px}
+.pl-remove,.pl-iconbtn,.pl-hintx{width:40px;height:40px}
+.pl-btn-sm,.pl-btn-xs,.pl-chip{height:40px}
+.pl-note{padding:12px}
+.pl-badge,.pl-path{height:24px}
 }
 @media (hover:none){
 .pl-hint-desk,.pl-hint-kbd{display:none}

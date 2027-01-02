@@ -91,7 +91,7 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 | `create_project` | `{ name, siteUrl }` | Create a project; returns public key and ready-to-paste embed snippet. |
 | `update_project` | `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` | Update project settings. |
 | `delete_project` | `{ projectId }` | Permanently delete a project and all its links, notes, and screenshots. |
-| `create_review_link` | `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` | Create a private `/r/<token>` review link for a client. |
+| `create_review_link` | `{ projectId, label?, clientName?, targetUrl?, expiresInDays?, password? }` | Create a private `/r/<token>` review link for a client. |
 | `revoke_review_link` | `{ reviewLinkId }` | Revoke a review link (idempotent). |
 | `reply_to_note` | `{ noteId, body, visibility?: "client" \| "internal" }` | Post a studio reply visible to the client, or an internal team-only note. |
 | `resolve_note` | `{ noteId, summary? }` | Mark a note resolved (idempotent). |

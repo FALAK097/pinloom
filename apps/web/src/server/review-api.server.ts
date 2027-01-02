@@ -12,8 +12,8 @@ import {
   recordRoundSignoff,
   serializeSignoff,
 } from './client-loop.server'
-import { randomId } from './crypto.server'
-import { dbAll, dbFirst, dbRun, isUniqueConstraintError, type NoteMessageRow, type WorkspaceRow } from './db.server'
+import { randomId, verifyPassword } from './crypto.server'
+import { dbAll, dbFirst, dbRun, isUniqueConstraintError, parseJson, type NoteMessageRow, type WorkspaceRow } from './db.server'
 import { deliverRound } from './deliveries.server'
 import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
 import { env } from './env.server'
@@ -47,6 +47,7 @@ const DAY_MS = 86_400_000
 const MAX_SCREENSHOTS_PER_PROJECT_DAY = 200
 const ROUND_KEY_RE = /^[A-Za-z0-9._:-]+$/
 const FALLBACK_BRAND_COLOR = '#E54D2E'
+const REVIEW_PASSWORD_HEADER = 'x-pinloom-review-password'
 
 const allowScreenshotUpload = createRateLimiter(60_000, 60)
 // Best-effort per-isolate guards for the public review endpoints (fail-open on
@@ -120,6 +121,8 @@ type PublicNote = {
   text: string
   status: string
   selector: string | null
+  url: string | null
+  viewport: { width?: number; height?: number } | null
   screenshotUrl: string | null
   createdAt: number
   verification: { state: 'fixed' | 'still_broken' | null; verifiedAt: number | null }
@@ -132,6 +135,7 @@ type ReviewLookupRow = {
   link_target_url: string | null
   link_expires_at: number | null
   link_revoked_at: number | null
+  link_password_hash: string | null
   project_id: string
   project_name: string
   project_site_url: string
@@ -159,6 +163,7 @@ type ReviewLookupRow = {
 type ReviewContext = {
   linkId: string
   projectId: string
+  passwordHash: string | null
   workspace: WorkspaceRow
   projectName: string
   clientName: string
@@ -221,6 +226,7 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
        rl.target_url AS link_target_url,
        rl.expires_at AS link_expires_at,
        rl.revoked_at AS link_revoked_at,
+       rl.password_hash AS link_password_hash,
        p.id AS project_id,
        p.name AS project_name,
        p.site_url AS project_site_url,
@@ -285,6 +291,7 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
   return {
     linkId: row.link_id,
     projectId: row.project_id,
+    passwordHash: row.link_password_hash ?? null,
     workspace,
     projectName: row.project_name,
     clientName: row.link_client_name?.trim() || 'there',
@@ -295,6 +302,19 @@ async function findReviewByToken(token: string): Promise<ReviewContext | null> {
     siteUrl: row.project_site_url,
     targetUrl: row.link_target_url,
   }
+}
+
+async function reviewPasswordGate(review: ReviewContext, request: Request): Promise<Response | null> {
+  if (!review.passwordHash) return null
+  const supplied = (request.headers.get(REVIEW_PASSWORD_HEADER) ?? '').slice(0, 200)
+  if (!supplied) {
+    return reviewError(401, 'password_required', 'This review link is password protected. Enter the password to continue.')
+  }
+  const matches = await verifyPassword(supplied, review.passwordHash).catch(() => false)
+  if (!matches) {
+    return reviewError(401, 'password_required', 'That password did not match. Try again.')
+  }
+  return null
 }
 
 function publicScreenshotUrl(token: string, key: string | null): string | null {
@@ -309,6 +329,8 @@ type PublicNoteRow = {
   text: string
   status: string
   selector: string | null
+  url: string | null
+  viewport: string | null
   screenshot_key: string | null
   client_verification: string | null
   client_verified_at: number | null
@@ -317,29 +339,40 @@ type PublicNoteRow = {
 
 async function loadPublicNotes(projectId: string, token: string): Promise<PublicNote[]> {
   const rows = await dbAll<PublicNoteRow>(
-    `SELECT id, ordinal, type, text, status, selector, screenshot_key, client_verification, client_verified_at, created_at
+    `SELECT id, ordinal, type, text, status, selector, url, viewport, screenshot_key, client_verification, client_verified_at, created_at
      FROM notes WHERE project_id = ? ORDER BY created_at ASC, ordinal ASC`,
     projectId,
   )
   const messages = await loadMessagesByNoteIds(rows.map((row) => row.id))
-  return rows.map((row) => ({
-    id: row.id,
-    ordinal: row.ordinal,
-    type: row.type,
-    text: row.text,
-    status: row.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
-    selector: row.selector ?? null,
-    screenshotUrl: publicScreenshotUrl(token, row.screenshot_key ?? null),
-    createdAt: row.created_at,
-    verification: {
-      state:
-        row.client_verification === 'fixed' || row.client_verification === 'still_broken'
-          ? row.client_verification
+  return rows.map((row) => {
+    const viewport = parseJson<{ width?: number; height?: number } | null>(row.viewport, null)
+    return {
+      id: row.id,
+      ordinal: row.ordinal,
+      type: row.type,
+      text: row.text,
+      status: row.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
+      selector: row.selector ?? null,
+      url: row.url ?? null,
+      viewport:
+        viewport && (typeof viewport.width === 'number' || typeof viewport.height === 'number')
+          ? {
+              ...(typeof viewport.width === 'number' ? { width: viewport.width } : {}),
+              ...(typeof viewport.height === 'number' ? { height: viewport.height } : {}),
+            }
           : null,
-      verifiedAt: row.client_verified_at ?? null,
-    },
-    messages: messages.get(row.id) ?? [],
-  }))
+      screenshotUrl: publicScreenshotUrl(token, row.screenshot_key ?? null),
+      createdAt: row.created_at,
+      verification: {
+        state:
+          row.client_verification === 'fixed' || row.client_verification === 'still_broken'
+            ? row.client_verification
+            : null,
+        verifiedAt: row.client_verified_at ?? null,
+      },
+      messages: messages.get(row.id) ?? [],
+    }
+  })
 }
 
 // The cached body is already serialized JSON; keep the same CORS/no-store
@@ -361,6 +394,8 @@ export async function handleGetReview(request: Request): Promise<Response> {
     // refunded or churned workspaces cannot be served stale cached content.
     const review = await findReviewByToken(token)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const passwordGate = await reviewPasswordGate(review, request)
+    if (passwordGate) return passwordGate
     const cached = await readCachedReviewPayload(token)
     if (cached !== null) return reviewRawJson(cached)
     const [notes, latestSignoff] = await Promise.all([
@@ -532,6 +567,8 @@ export async function handleReviewDecision(request: Request): Promise<Response> 
     const tokenValue = typeof rawRecord?.token === 'string' ? rawRecord.token.trim() : ''
     const review = await findReviewByToken(tokenValue)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const passwordGate = await reviewPasswordGate(review, request)
+    if (passwordGate) return passwordGate
     const body = parseWith(decisionSchema, raw)
     const fallbackName = review.clientName && review.clientName !== 'there' ? review.clientName : null
     const result = await recordRoundSignoff({
@@ -570,6 +607,8 @@ export async function handleReviewVerification(request: Request): Promise<Respon
     const tokenValue = typeof rawRecord?.token === 'string' ? rawRecord.token.trim() : ''
     const review = await findReviewByToken(tokenValue)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const passwordGate = await reviewPasswordGate(review, request)
+    if (passwordGate) return passwordGate
     const body = parseWith(verificationSchema, raw)
     const result = await recordNoteVerification({
       workspaceId: review.workspace.id,
@@ -626,6 +665,8 @@ export async function handleReviewIngest(request: Request): Promise<Response> {
 
     const review = await findReviewByToken(tokenValue)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const passwordGate = await reviewPasswordGate(review, request)
+    if (passwordGate) return passwordGate
 
     const body = parseWith(ingestSchema, raw)
 
@@ -841,6 +882,8 @@ export async function handleReviewScreenshotUpload(request: Request): Promise<Re
     const token = (url.searchParams.get('token') ?? '').trim()
     const review = await findReviewByToken(token)
     if (!review) return reviewError(404, 'invalid_review', 'This review link is no longer available.')
+    const passwordGate = await reviewPasswordGate(review, request)
+    if (passwordGate) return passwordGate
     if (!review.screenshots) {
       return reviewError(402, 'plan_limit', 'Screenshots are available on the Pro plan. Your note can still be sent without one.')
     }
@@ -890,6 +933,8 @@ export async function handlePublicScreenshot(request: Request): Promise<Response
     const key = (url.searchParams.get('key') ?? '').trim()
     const review = await findReviewByToken(token)
     if (!review || !env.FILES) return reviewError(404, 'not_found', 'Screenshot not found.')
+    const passwordGate = await reviewPasswordGate(review, request)
+    if (passwordGate) return passwordGate
     // validScreenshotKey already enforces the token-derived workspace/project
     // prefix, so no extra notes ownership lookup is needed here.
     const ownedKey = validScreenshotKey(key, review.workspace.id, review.projectId)

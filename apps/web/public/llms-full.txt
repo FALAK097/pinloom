@@ -129,7 +129,7 @@ All tools are strictly scoped to the workspace that owns the bearer token. Schem
 10. `create_project` - `{ name, siteUrl }` → creates a project and returns the project, public embed key, and ready-to-paste script tag.
 11. `update_project` - `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` → updates only provided fields.
 12. `delete_project` - `{ projectId }` → permanently deletes the project, review links, rounds, notes, messages, and screenshots (destructive).
-13. `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` → private client review link with shareable URL and `/status/<token>` status page.
+13. `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays?, password? }` → private client review link with shareable URL and `/status/<token>` status page.
 14. `revoke_review_link` - `{ reviewLinkId }` → revokes a link (idempotent).
 15. `reply_to_note` - `{ noteId, body }` → posts a studio reply visible to client and team (same as REST message endpoint).
 16. `resolve_note` - `{ noteId, summary? }` → marks a note resolved with optional system summary (idempotent).

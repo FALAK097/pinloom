@@ -67,7 +67,7 @@ Write:
 - `create_project` - `{ name, siteUrl }`; returns embed snippet and public key.
 - `update_project` - `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }`.
 - `delete_project` - `{ projectId }` (destructive; removes links, notes, messages, screenshots).
-- `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }`; returns private `/r/<token>` URL and `/status/<token>` status URL.
+- `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays?, password? }`; returns private `/r/<token>` URL and `/status/<token>` status URL.
 - `revoke_review_link` - `{ reviewLinkId }` (idempotent).
 - `reply_to_note` - `{ noteId, body, visibility? }` (`client` reply visible to client and team, or `internal` team-only note).
 - `resolve_note` - `{ noteId, summary? }` (idempotent).

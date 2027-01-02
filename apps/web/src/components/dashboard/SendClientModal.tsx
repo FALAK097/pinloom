@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react'
 import type { BillingInterval } from '../../lib/dashboard-client'
 import { PRO_PRICE, formatPrice, readBillingInterval, writeBillingInterval } from '../../lib/pricing'
 import { cx } from './format'
+import { QrCode } from './QrCode'
 import { ActionButton, CopyButton, InlineNotice, Modal, Spinner } from './ui'
 
 type SendClientModalProps = {
@@ -221,6 +222,14 @@ export function SendClientModal({
               <ArrowUpRight size={14} aria-hidden="true" />
               Open as client
             </a>
+          </div>
+
+          <div className="d-send-qr">
+            <QrCode value={reviewUrl} size={88} label="QR code to open the review link on your phone" />
+            <div>
+              <strong>Review on your phone</strong>
+              <p>Scan this QR code to open the live review link on mobile.</p>
+            </div>
           </div>
 
           <div className="d-send-actions">

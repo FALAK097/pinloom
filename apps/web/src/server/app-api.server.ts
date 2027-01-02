@@ -1,3 +1,4 @@
+import { waitUntil } from 'cloudflare:workers'
 import { z } from 'zod'
 
 import { hasBearerAuth } from './agent-auth.server'
@@ -5,9 +6,15 @@ import { trackEvent } from './analytics.server'
 import { recordAuditEvent } from './audit.server'
 import { EMAIL_RE, requireSession, type SessionUser } from './auth.server'
 import { loadLatestSignoff, loadVerificationSummary, serializeSignoff } from './client-loop.server'
+import { notifyInternalMentions } from './mentions.server'
 import { exportWorkspaceData, importNotesForProject } from './migration.server'
+import {
+  buildReceiptMarkdown,
+  getReceiptWithSnapshot,
+  listRoundSnapshots,
+} from './rounds.server'
 import { validateWebhookTargetUrl } from './webhooks.server'
-import { randomId, randomPublicKey, randomToken } from './crypto.server'
+import { hashPassword, randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
   dbAll,
   dbFirst,
@@ -431,7 +438,7 @@ export async function getProject(request: Request, projectId: string): Promise<R
     const row = await loadProjectSummary(projectId, workspace.id)
     if (!row) throw new HttpError(404, 'not_found', 'Project not found.')
     const origin = requestOrigin(request)
-    const [linkRows, usage, latestSignoff, verification] = await Promise.all([
+    const [linkRows, usage, latestSignoff, verification, roundHistory] = await Promise.all([
       dbAll<ReviewLinkWithCountsRow>(
         `SELECT rl.*,
            (SELECT COUNT(*) FROM notes n WHERE n.review_link_id = rl.id AND n.status = 'OPEN') AS open_notes,
@@ -444,6 +451,7 @@ export async function getProject(request: Request, projectId: string): Promise<R
       getUsage(workspace.id, now),
       loadLatestSignoff(projectId),
       loadVerificationSummary(projectId),
+      listRoundSnapshots(projectId, workspace.id, 20),
     ])
     return jsonResponse({
       project: toProjectSummary(row),
@@ -451,6 +459,7 @@ export async function getProject(request: Request, projectId: string): Promise<R
       usage: { notesThisMonth: usage.notesThisMonth },
       signoff: latestSignoff ? serializeSignoff(latestSignoff) : null,
       verification,
+      roundHistory,
     })
   })
 }
@@ -611,6 +620,7 @@ function toReviewLink(row: ReviewLinkWithCountsRow, origin: string) {
     expiresAt: row.expires_at ?? null,
     revokedAt: row.revoked_at ?? null,
     createdAt: row.created_at,
+    passwordProtected: Boolean(row.password_hash),
     viewCount: Number(row.view_count ?? 0),
     firstViewedAt: row.first_viewed_at ?? null,
     lastViewedAt: row.last_viewed_at ?? null,
@@ -638,6 +648,7 @@ const createReviewLinkSchema = z.object({
   expiresDays: z.number().int().min(1).max(3650).nullish(),
   expiresAt: z.union([z.number(), z.string().max(40)]).nullish(),
   expires: z.union([z.number(), z.string().max(40)]).nullish(),
+  password: z.string().trim().min(4, 'Password must be at least 4 characters.').max(100, 'Password is too long.').nullish(),
 })
 
 export async function createReviewLink(request: Request, projectId: string): Promise<Response> {
@@ -660,6 +671,8 @@ export async function createReviewLink(request: Request, projectId: string): Pro
 
     const label = body.label ? body.label : null
     const clientName = body.clientName ? body.clientName : null
+    const password = body.password ? body.password : null
+    const passwordHash = password ? await hashPassword(password) : null
 
     let targetUrl: string
     if (body.targetUrl) {
@@ -705,8 +718,8 @@ export async function createReviewLink(request: Request, projectId: string): Pro
     const linkId = randomId('rl')
     const token = randomToken(24)
     await dbRun(
-      `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+      `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at, password_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
       linkId,
       projectId,
       token,
@@ -715,6 +728,7 @@ export async function createReviewLink(request: Request, projectId: string): Pro
       targetUrl,
       expiresAt,
       now,
+      passwordHash,
     )
     const row = await loadReviewLink(linkId)
     if (!row) throw new Error('Review link was not created.')
@@ -969,6 +983,56 @@ export async function exportWorkspace(request: Request): Promise<Response> {
   })
 }
 
+export async function getProjectReceipt(request: Request, projectId: string, receiptId: string): Promise<Response> {
+  return withApp(request, async ({ workspace }) => {
+    try {
+      const data = await getReceiptWithSnapshot({ workspaceId: workspace.id, projectId, receiptId })
+      if (!data) throw new HttpError(404, 'not_found', 'Receipt not found.')
+      const markdown = buildReceiptMarkdown({
+        projectName: data.project.name,
+        projectSiteUrl: data.project.site_url,
+        workspaceName: workspace.name,
+        receipt: {
+          id: data.receipt.id,
+          decision: data.receipt.decision,
+          reviewerName: data.receipt.reviewer_name,
+          reviewerEmail: data.receipt.reviewer_email,
+          comment: data.receipt.comment,
+          createdAt: data.receipt.created_at,
+          openNoteCount: data.receipt.open_note_count,
+          totalNoteCount: data.receipt.total_note_count,
+          resolvedNoteCount: data.receipt.resolved_note_count,
+          verifiedFixedCount: data.receipt.verified_fixed_count,
+          device: data.receipt.device,
+          targetUrl: data.receipt.target_url,
+          roundVersion: data.receipt.round_version ?? null,
+        },
+        notes: data.notes,
+      })
+      const url = new URL(request.url)
+      if ((url.searchParams.get('format') ?? '').toLowerCase() === 'md') {
+        return new Response(markdown, {
+          status: 200,
+          headers: {
+            'Content-Type': 'text/markdown; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'Content-Disposition': `attachment; filename="pinloom-receipt-${data.receipt.round_version ?? 1}.md"`,
+          },
+        })
+      }
+      return jsonResponse({
+        receipt: data.receipt,
+        project: data.project,
+        notes: data.notes,
+        markdown,
+      })
+    } catch (error) {
+      if (error instanceof HttpError) throw error
+      throw new HttpError(404, 'not_found', error instanceof Error ? error.message : 'Receipt not found.')
+    }
+  })
+}
+
 // ---------------------------------------------------------------------------
 // Notes
 // ---------------------------------------------------------------------------
@@ -1049,6 +1113,7 @@ function toNote(row: NoteListRow, messages: MessageShape[]) {
     reviewLinkLabel: row.link_label ?? null,
     createdAt: row.created_at,
     resolvedAt: row.resolved_at ?? null,
+    dueAt: row.due_at ?? null,
     clientVerification:
       row.client_verification === 'fixed' || row.client_verification === 'still_broken'
         ? row.client_verification
@@ -1117,18 +1182,40 @@ export async function listNotes(request: Request): Promise<Response> {
   })
 }
 
-const patchNoteSchema = z.object({
-  status: z
-    .string()
-    .trim()
-    .transform((value) => value.toUpperCase())
-    .pipe(z.enum(['OPEN', 'RESOLVED'])),
-})
+const patchNoteSchema = z
+  .object({
+    status: z
+      .string()
+      .trim()
+      .transform((value) => value.toUpperCase())
+      .pipe(z.enum(['OPEN', 'RESOLVED']))
+      .optional(),
+    dueAt: z.union([z.number().finite(), z.string().max(40), z.null()]).optional(),
+  })
+  .refine((value) => value.status !== undefined || value.dueAt !== undefined, {
+    message: 'Provide status or dueAt.',
+  })
+
+function parseDueAt(raw: number | string | null): number | null {
+  if (raw === null) return null
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return null
+    return raw >= 1e11 ? Math.round(raw) : Math.round(raw * 1000)
+  }
+  const value = raw.trim()
+  if (!value) return null
+  if (/^\d{10,13}$/.test(value)) {
+    const n = Number(value)
+    return Number.isFinite(n) ? (value.length === 10 ? n * 1000 : n) : null
+  }
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
 
 export async function updateNote(request: Request, noteId: string): Promise<Response> {
   return withApp(request, async ({ workspace, user, now }) => {
-    const existing = await dbFirst<{ id: string; status: string }>(
-      `SELECT n.id, n.status FROM notes n JOIN projects p ON p.id = n.project_id
+    const existing = await dbFirst<{ id: string; status: string; due_at: number | null }>(
+      `SELECT n.id, n.status, n.due_at FROM notes n JOIN projects p ON p.id = n.project_id
        WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL`,
       noteId,
       workspace.id,
@@ -1136,19 +1223,28 @@ export async function updateNote(request: Request, noteId: string): Promise<Resp
     if (!existing) throw new HttpError(404, 'not_found', 'Note not found.')
 
     const body = parseWith(patchNoteSchema, await readJson(request, 8 * 1024))
-    const nextStatus = body.status
-    const statusChanged = (existing.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN') !== nextStatus
+    const nextStatus = body.status ?? (existing.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN')
+    const statusChanged = body.status !== undefined && (existing.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN') !== nextStatus
+    const dueChanged = body.dueAt !== undefined
+    const nextDueAt = dueChanged ? parseDueAt(body.dueAt ?? null) : (existing.due_at ?? null)
+    const statements: D1PreparedStatement[] = []
     if (statusChanged) {
       const resolvedAt = nextStatus === 'RESOLVED' ? now : null
-      await env.DB.batch([
+      statements.push(
         env.DB.prepare(
           'UPDATE notes SET status = ?, resolved_at = ?, client_verification = NULL, client_verified_at = NULL WHERE id = ?',
         ).bind(nextStatus, resolvedAt, noteId),
         env.DB.prepare(
           'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
         ).bind(randomId('msg'), noteId, 'system', null, nextStatus === 'RESOLVED' ? 'Marked resolved' : 'Reopened', now),
-      ])
+      )
     }
+    if (dueChanged && nextDueAt !== (existing.due_at ?? null)) {
+      statements.push(
+        env.DB.prepare('UPDATE notes SET due_at = ?, due_reminded_at = NULL WHERE id = ?').bind(nextDueAt, noteId),
+      )
+    }
+    if (statements.length > 0) await env.DB.batch(statements)
 
     const note = await loadNote(noteId, workspace.id)
     if (!note) throw new HttpError(404, 'not_found', 'Note not found.')
@@ -1169,6 +1265,18 @@ export async function updateNote(request: Request, noteId: string): Promise<Resp
         status: nextStatus,
       })
     }
+    if (dueChanged && nextDueAt !== (existing.due_at ?? null)) {
+      await recordAuditEvent({
+        workspaceId: workspace.id,
+        actor: { id: user.id, name: user.name, email: user.email },
+        action: 'note.due_date_updated',
+        targetType: 'note',
+        targetId: noteId,
+        summary: nextDueAt ? `Set a due date on a note in ${note.projectName ?? 'a project'}` : `Cleared the due date on a note`,
+        metadata: { projectId: note.projectId, dueAt: nextDueAt },
+        createdAt: now,
+      })
+    }
     return jsonResponse({ note })
   })
 }
@@ -1180,8 +1288,9 @@ const createMessageSchema = z.object({
 
 export async function createNoteMessage(request: Request, noteId: string): Promise<Response> {
   return withApp(request, async ({ workspace, user, now }) => {
-    const existing = await dbFirst<{ id: string; project_id: string }>(
-      `SELECT n.id, n.project_id FROM notes n JOIN projects p ON p.id = n.project_id
+    const existing = await dbFirst<{ id: string; project_id: string; project_name: string; note_text: string }>(
+      `SELECT n.id, n.project_id, p.name AS project_name, n.text AS note_text
+       FROM notes n JOIN projects p ON p.id = n.project_id
        WHERE n.id = ? AND p.workspace_id = ? AND p.archived_at IS NULL`,
       noteId,
       workspace.id,
@@ -1209,6 +1318,28 @@ export async function createNoteMessage(request: Request, noteId: string): Promi
       now,
     )
     await invalidateReviewCacheForProject(existing.project_id)
+    let mentionedUserIds: string[] = []
+    if (visibility === 'internal') {
+      const mentions = notifyInternalMentions({
+        workspaceId: workspace.id,
+        noteId,
+        messageId: message.id,
+        body: message.body,
+        actorUserId: user.id,
+        actorName: user.name,
+        actorEmail: user.email,
+        projectId: existing.project_id,
+        projectName: existing.project_name,
+        now,
+      })
+        .then((result) => result.mentionedUserIds)
+        .catch(() => [])
+      try {
+        waitUntil(mentions)
+      } catch {
+        // Already running outside a Worker request context; promise is handled above.
+      }
+    }
     await recordAuditEvent({
       workspaceId: workspace.id,
       actor: { id: user.id, name: user.name, email: user.email },
@@ -1216,7 +1347,7 @@ export async function createNoteMessage(request: Request, noteId: string): Promi
       targetType: 'note',
       targetId: noteId,
       summary: visibility === 'internal' ? 'Added an internal note' : 'Replied to a client note',
-      metadata: { visibility },
+      metadata: { visibility, mentionedUserIds },
       createdAt: now,
     })
     return jsonResponse({ message }, 201)

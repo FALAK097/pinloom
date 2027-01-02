@@ -1289,9 +1289,122 @@
   color: var(--ink-muted);
 }
 
+/* Password-protected review gate */
+.status-password-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  max-width: 360px;
+}
+
+.status-password-submit {
+  align-self: flex-start;
+}
+
+/* Page-grouped notes and note metadata badges */
+.status-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.status-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.status-group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.status-group-path {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  background: var(--surface-canvas);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.status-group-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-canvas);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  color: var(--ink-secondary);
+}
+
+.status-meta-badge {
+  display: inline-block;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: 22px;
+  color: var(--ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-page-badge {
+  min-width: 0;
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
+}
+
+.status-viewport-badge {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.status-shot-loading,
+.status-shot-fallback {
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  padding: var(--space-4);
+  border-style: dashed;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.status-shot-fallback {
+  color: var(--ink-secondary);
+}
+
 @media (max-width: 560px) {
   .status-refresh {
     margin-left: 0;
+  }
+
+  .status-password-form {
+    max-width: none;
+  }
+
+  .status-password-submit {
+    align-self: stretch;
   }
 }
 

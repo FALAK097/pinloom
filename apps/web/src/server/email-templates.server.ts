@@ -1065,3 +1065,166 @@ export function roundSummaryEmail(input: {
 
   return { subject, html, text }
 }
+
+// ---------------------------------------------------------------------------
+// 7. Team Mentions, Due Reminders & Studio Digest
+// ---------------------------------------------------------------------------
+
+export function noteMentionEmail(input: {
+  name?: string | null
+  actorName?: string | null
+  projectName?: string | null
+  noteText?: string | null
+  messageBody: string
+  appUrl: string
+}): EmailContent {
+  const actor = input.actorName?.trim() || 'A teammate'
+  const project = input.projectName?.trim() || 'Pinloom'
+  const subject = `${actor} mentioned you on ${project}`
+  const greeting = safeGreeting(input.name)
+  const noteExcerpt = input.noteText?.trim() ? input.noteText.trim().slice(0, 400) : null
+  const messageBody = input.messageBody.trim().slice(0, 2000)
+  const inboxUrl = `${input.appUrl}/app`
+
+  const text = [
+    greeting,
+    '',
+    `${actor} mentioned you on ${project}.`,
+    ...(noteExcerpt ? ['', `Note: ${noteExcerpt}`] : []),
+    '',
+    messageBody,
+    '',
+    `Open Pinloom: ${inboxUrl}`,
+  ].join('\n')
+
+  const html = renderLayout({
+    preheader: `${actor} mentioned you on ${project}.`,
+    eyebrow: 'Mention',
+    heading: `${actor} mentioned you`,
+    bodyHtml: `
+      ${p(escapeHtml(greeting))}
+      ${p(`<strong>${escapeHtml(actor)}</strong> mentioned you on <strong>${escapeHtml(project)}</strong>.`)}
+      ${noteExcerpt ? p(`<span style="font-size:13px;color:${BRAND_MUTED};">Note: ${escapeHtml(noteExcerpt)}</span>`) : ''}
+      <p style="margin:0 0 14px;padding:14px 16px;border-radius:8px;background:#FFFFFF;white-space:pre-wrap;">${escapeHtml(messageBody)}</p>
+      ${renderButton('Open Pinloom', inboxUrl)}
+    `,
+  })
+
+  return { subject, html, text }
+}
+
+export function noteDueReminderEmail(input: {
+  name?: string | null
+  projectName: string
+  noteOrdinal: number
+  noteText: string
+  dueAt: number
+  appUrl: string
+  projectId?: string | null
+}): EmailContent {
+  const due = shortDate(input.dueAt)
+  const subject = `Due ${due}: note #${input.noteOrdinal} on ${input.projectName}`
+  const greeting = safeGreeting(input.name)
+  const noteText = input.noteText.trim().slice(0, 1000) || 'Note'
+  const projectUrl = input.projectId
+    ? `${input.appUrl}/app/projects/${input.projectId}`
+    : `${input.appUrl}/app`
+
+  const text = [
+    greeting,
+    '',
+    `Note #${input.noteOrdinal} on ${input.projectName} was due ${due}.`,
+    '',
+    noteText,
+    '',
+    `Open the project: ${projectUrl}`,
+  ].join('\n')
+
+  const html = renderLayout({
+    preheader: `Note #${input.noteOrdinal} on ${input.projectName} was due ${due}.`,
+    eyebrow: 'Due date',
+    heading: `Note #${input.noteOrdinal} is due`,
+    bodyHtml: `
+      ${p(escapeHtml(greeting))}
+      ${p(`<strong>${escapeHtml(input.projectName)}</strong> &middot; due ${escapeHtml(due)}`)}
+      ${p(escapeHtml(noteText))}
+      ${renderButton('Open the project', projectUrl)}
+    `,
+  })
+
+  return { subject, html, text }
+}
+
+export function studioDigestEmail(input: {
+  name?: string | null
+  workspaceName: string
+  appUrl: string
+  projects: Array<{
+    name: string
+    openNotes: number
+    totalNotes: number
+    pendingVerification?: number
+    stillBroken?: number
+  }>
+  totalOpen: number
+  totalWaiting: number
+  unsubscribeUrl?: string | null
+}): EmailContent {
+  const greeting = safeGreeting(input.name)
+  const openLabel = `${input.totalOpen} open ${input.totalOpen === 1 ? 'note' : 'notes'}`
+  const waitingLabel = `${input.totalWaiting} waiting on client verification`
+  const subject = `Your Pinloom digest for ${input.workspaceName}: ${openLabel}`
+  const appUrl = input.appUrl
+  const inboxUrl = `${appUrl}/app`
+
+  const projectLines = input.projects.map((project) => {
+    const pending = Number(project.pendingVerification ?? 0)
+    const broken = Number(project.stillBroken ?? 0)
+    const extras: string[] = []
+    if (pending > 0) extras.push(`${pending} awaiting verification`)
+    if (broken > 0) extras.push(`${broken} still broken`)
+    return `${project.name}: ${project.openNotes} open / ${project.totalNotes} total${extras.length ? ` (${extras.join(', ')})` : ''}`
+  })
+
+  const text = [
+    greeting,
+    '',
+    `Here is what is happening in ${input.workspaceName}.`,
+    '',
+    `${openLabel} across ${input.projects.length} ${input.projects.length === 1 ? 'project' : 'projects'}. ${waitingLabel}.`,
+    '',
+    ...projectLines,
+    '',
+    `Open Pinloom: ${inboxUrl}`,
+    ...(input.unsubscribeUrl ? [`Unsubscribe: ${input.unsubscribeUrl}`] : []),
+  ].join('\n')
+
+  const projectItems = input.projects
+    .map((project) => {
+      const pending = Number(project.pendingVerification ?? 0)
+      const broken = Number(project.stillBroken ?? 0)
+      const details: string[] = []
+      if (pending > 0) details.push(`${pending} awaiting verification`)
+      if (broken > 0) details.push(`${broken} still broken`)
+      return `<li style="margin:0 0 12px;">
+        <p style="margin:0;font-size:15px;font-weight:600;color:${BRAND_INK};">${escapeHtml(project.name)}</p>
+        <p style="margin:2px 0 0;font-size:13px;color:${BRAND_MUTED};">${project.openNotes} open / ${project.totalNotes} total${details.length ? ` &middot; ${escapeHtml(details.join(' · '))}` : ''}</p>
+      </li>`
+    })
+    .join('')
+
+  const html = renderLayout({
+    preheader: `${openLabel} in ${input.workspaceName}.`,
+    eyebrow: 'Studio digest',
+    heading: `Your digest for ${input.workspaceName}`,
+    bodyHtml: `
+      ${p(escapeHtml(greeting))}
+      ${p(`<strong>${escapeHtml(openLabel)}</strong> across ${input.projects.length} ${input.projects.length === 1 ? 'project' : 'projects'}. ${escapeHtml(waitingLabel)}.`)}
+      <ul style="margin:20px 0 0;padding:0;list-style:none;">${projectItems}</ul>
+      ${renderButton('Open Pinloom', inboxUrl)}
+    `,
+    unsubscribeUrl: input.unsubscribeUrl ?? undefined,
+  })
+
+  return { subject, html, text }
+}

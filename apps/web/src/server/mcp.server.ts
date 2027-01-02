@@ -9,9 +9,10 @@ import {
   recordRoundSignoff,
   serializeSignoff,
 } from './client-loop.server'
+import { notifyInternalMentions } from './mentions.server'
 import { exportWorkspaceData, importNotesForProject } from './migration.server'
 import { validateWebhookTargetUrl } from './webhooks.server'
-import { randomId, randomPublicKey, randomToken } from './crypto.server'
+import { hashPassword, randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
   dbAll,
   dbFirst,
@@ -208,6 +209,7 @@ const createReviewLinkArgsSchema = z.strictObject({
   clientName: z.string().trim().max(80, 'Client name must be 80 characters or fewer.').nullish(),
   targetUrl: z.string().trim().max(2000, 'targetUrl is too long.').nullish(),
   expiresInDays: z.number().int().min(1).max(3650).nullish(),
+  password: z.string().trim().min(4).max(100).nullish(),
 })
 
 const revokeReviewLinkArgsSchema = z.strictObject({ reviewLinkId: idSchema })
@@ -470,6 +472,7 @@ const MCP_TOOLS: ToolDefinition[] = [
         clientName: { type: 'string', maxLength: 80, description: 'Optional client name shown on notes from this link.' },
         targetUrl: { type: 'string', maxLength: 2000, description: 'Optional page URL to open instead of the project site URL.' },
         expiresInDays: { type: 'integer', minimum: 1, maximum: 3650, description: 'Optional expiry in days from now.' },
+        password: { type: 'string', minLength: 4, maxLength: 100, description: 'Optional password protecting the review link.' },
       },
       required: ['projectId'],
       additionalProperties: false,
@@ -974,6 +977,7 @@ function reviewLinkPayload(row: ReviewLinkCountsRow) {
     expiresAt: row.expires_at ?? null,
     revokedAt: row.revoked_at ?? null,
     createdAt: row.created_at,
+    passwordProtected: Boolean(row.password_hash),
     viewCount: Number(row.view_count ?? 0),
     firstViewedAt: row.first_viewed_at ?? null,
     lastViewedAt: row.last_viewed_at ?? null,
@@ -1391,6 +1395,25 @@ async function toolReplyToNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
     .bind(messageId, note.id, 'studio', authorName, args.body, visibility, ctx.now)
     .run()
   await invalidateReviewCacheForProject(note.project_id)
+  if (visibility === 'internal') {
+    const mentionPromise = notifyInternalMentions({
+      workspaceId: ctx.auth.workspace.id,
+      noteId: note.id,
+      messageId,
+      body: args.body,
+      actorUserId: ctx.auth.user.id,
+      actorName: authorName,
+      actorEmail: ctx.auth.user.email,
+      projectId: note.project_id,
+      projectName: note.project_name,
+      now: ctx.now,
+    }).catch(() => ({ mentionedUserIds: [] }))
+    try {
+      waitUntil(mentionPromise.then(() => undefined))
+    } catch {
+      // Already running outside a Worker request context.
+    }
+  }
 
   return textResult(
     visibility === 'internal'
@@ -1656,11 +1679,12 @@ async function toolCreateReviewLink(rawArgs: unknown, ctx: McpContext): Promise<
     targetUrl = parsedUrl.toString()
   }
   const expiresAt = args.expiresInDays ? ctx.now + args.expiresInDays * 86_400_000 : null
+  const passwordHash = args.password ? await hashPassword(args.password) : null
   const linkId = randomId('rl')
   const token = randomToken(24)
   await dbRun(
-    `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)`,
+    `INSERT INTO review_links (id, project_id, token, label, client_name, target_url, expires_at, revoked_at, created_at, password_hash)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
     linkId,
     project.id,
     token,
@@ -1669,6 +1693,7 @@ async function toolCreateReviewLink(rawArgs: unknown, ctx: McpContext): Promise<
     targetUrl,
     expiresAt,
     ctx.now,
+    passwordHash,
   )
   const row = await loadReviewLinkCounts(linkId)
   if (!row) throw new Error('Review link was not created.')

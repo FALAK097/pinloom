@@ -5,6 +5,7 @@ import { clientSignoffEmail, clientVerificationEmail } from './email-templates.s
 import { sendPlatformEmail } from './email.server'
 import { env, getAppUrl } from './env.server'
 import { invalidateReviewCacheByToken } from './review-cache.server'
+import { createRoundSnapshot } from './rounds.server'
 
 export type SignoffDecision = 'approved' | 'changes_requested'
 export type NoteVerificationState = 'fixed' | 'still_broken'
@@ -26,6 +27,8 @@ export type RoundReceiptRow = {
   verified_fixed_count: number
   device: string | null
   user_agent: string | null
+  round_version?: number | null
+  snapshot_id?: string | null
   created_at: number
 }
 
@@ -192,6 +195,15 @@ export async function recordRoundSignoff(input: {
   )
   const reviewerName = cleanText(input.reviewerName, 80)
   const comment = cleanText(input.comment, 2000)
+  const snapshot = await createRoundSnapshot({
+    workspaceId: input.workspaceId,
+    projectId: input.projectId,
+    reviewLinkId: input.reviewLinkId,
+    roundId: latestRound?.id ?? null,
+    decision: input.decision,
+    reviewerName,
+    now,
+  })
   const id = randomId('rcpt')
   const receipt: RoundReceiptRow = {
     id,
@@ -210,10 +222,12 @@ export async function recordRoundSignoff(input: {
     verified_fixed_count: counts.verifiedFixed,
     device: describeDevice(input.userAgent),
     user_agent: cleanText(input.userAgent, 400),
+    round_version: snapshot.version,
+    snapshot_id: snapshot.snapshotId,
     created_at: now,
   }
   await dbRun(
-    'INSERT INTO round_receipts (id, workspace_id, project_id, review_link_id, round_id, decision, reviewer_name, reviewer_email, comment, target_url, open_note_count, total_note_count, resolved_note_count, verified_fixed_count, device, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO round_receipts (id, workspace_id, project_id, review_link_id, round_id, decision, reviewer_name, reviewer_email, comment, target_url, open_note_count, total_note_count, resolved_note_count, verified_fixed_count, device, user_agent, round_version, snapshot_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     receipt.id,
     receipt.workspace_id,
     receipt.project_id,
@@ -230,6 +244,8 @@ export async function recordRoundSignoff(input: {
     receipt.verified_fixed_count,
     receipt.device,
     receipt.user_agent,
+    receipt.round_version ?? null,
+    receipt.snapshot_id ?? null,
     receipt.created_at,
   )
   await invalidateReviewCacheByToken(input.token)

@@ -1,4 +1,5 @@
 import { button, clear, h, icon, mascotSvg, safeColor, setText } from './dom'
+import type { Child } from './dom'
 import { CSS } from './styles'
 import { buildSelector, pickTarget, snapshotTarget } from './selector'
 import { fetchReview, newRoundKey, pageUrl, requestScreenshot, sendNotes, sortNotesNewestFirst, writeReviewerName } from './api'
@@ -10,6 +11,7 @@ type Mode = 'closed' | 'panel' | 'inspect' | 'composer' | 'tray'
 export interface WidgetInit {
   apiBase: string
   token: string
+  password?: string
   review: ReviewInfo
   notes: PublicNote[]
   reviewerName: string
@@ -66,7 +68,7 @@ function plural(n: number, word: string): string {
   return n + ' ' + word + (n === 1 ? '' : 's')
 }
 
-const HOST_STYLE = [
+export const HOST_STYLE = [
   'all: initial !important',
   'display: block !important',
   'position: fixed !important',
@@ -93,6 +95,7 @@ export class Widget {
   private readonly shadow: ShadowRoot
   private readonly apiBase: string
   private readonly token: string
+  private readonly password: string
   private readonly ui: Ui
   private review: ReviewInfo
   private notes: PublicNote[]
@@ -122,6 +125,7 @@ export class Widget {
   constructor(init: WidgetInit) {
     this.apiBase = init.apiBase
     this.token = init.token
+    this.password = init.password || ''
     this.review = init.review
     this.notes = init.notes
     this.reviewerName = init.reviewerName
@@ -483,7 +487,7 @@ export class Widget {
       this.capturing = true
       this.ui.pinBtn.disabled = true
       this.updatePinLabel()
-      const uploaded = await requestScreenshot(this.apiBase, this.token)
+      const uploaded = await requestScreenshot(this.apiBase, this.token, this.password)
       if (uploaded) screenshotKey = uploaded
       this.capturing = false
       this.ui.pinBtn.disabled = !this.ui.textarea.value.trim()
@@ -599,6 +603,8 @@ export class Widget {
     )
     if (note.text) card.append(h('p', { cls: 'pl-note-text', text: note.text }))
     if (note.selector) card.append(h('code', { cls: 'pl-sel', attrs: { title: note.selector }, text: note.selector }))
+    const meta = this.noteMeta(note)
+    if (meta) card.append(meta)
     for (const msg of note.messages) {
       if (msg.authorKind !== 'studio' || !msg.body) continue
       card.append(
@@ -609,6 +615,24 @@ export class Widget {
       )
     }
     return card
+  }
+
+  private noteMeta(note: PublicNote): HTMLElement | null {
+    const children: Child[] = []
+    const vp = note.viewport
+    if (vp && vp.width && vp.height) {
+      children.push(h('span', { cls: 'pl-badge', text: vp.width + ' × ' + vp.height }))
+    }
+    if (note.url) {
+      let path = ''
+      try {
+        path = new URL(note.url, location.href).pathname || '/'
+      } catch {
+        path = note.url.split(/[?#]/)[0] || ''
+      }
+      if (path) children.push(h('span', { cls: 'pl-path', attrs: { title: note.url }, text: path }))
+    }
+    return children.length ? h('div', { cls: 'pl-note-meta' }, children) : null
   }
 
   private renderTray(): void {
@@ -742,7 +766,7 @@ export class Widget {
       })),
     }
 
-    const result = await sendNotes(this.apiBase, payload)
+    const result = await sendNotes(this.apiBase, payload, this.password)
     this.sending = false
     if (this.destroyed) return
 
@@ -757,6 +781,8 @@ export class Widget {
         text: d.text,
         status: 'OPEN',
         selector: d.selector,
+        url: payload.url,
+        viewport: payload.viewport,
         createdAt: now,
         messages: [],
       }))
@@ -788,8 +814,9 @@ export class Widget {
   }
 
   private async refresh(): Promise<void> {
-    const data = await fetchReview(this.apiBase, this.token)
-    if (!data || this.destroyed) return
+    const result = await fetchReview(this.apiBase, this.token, this.password)
+    if (result.status !== 'ok' || this.destroyed) return
+    const data = result.data
     const seen = new Set<string>()
     for (const n of data.notes) seen.add(n.id)
     this.optimistic = this.optimistic.filter((n) => !seen.has(n.id))
