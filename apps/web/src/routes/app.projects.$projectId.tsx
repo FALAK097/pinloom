@@ -499,7 +499,7 @@ function ProjectDetailPage() {
                 <pre>
                   <code>{snippet}</code>
                 </pre>
-                <CopyButton value={snippet} label="Copy script" copiedLabel="Copied" variant="dark" size="sm" />
+                <CopyButton value={snippet} label="Copy script" copiedLabel="Copied" variant="secondary" size="sm" />
               </div>
               <div className="d-setup-tools">
                 <button

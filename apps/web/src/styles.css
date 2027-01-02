@@ -270,14 +270,14 @@ blockquote {
 }
 
 .btn-graphite {
-  background: var(--graphite-solid);
-  color: #ffffff;
-  border-color: var(--graphite-solid);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
 }
 
 .btn-graphite:hover:not(:disabled) {
-  background: var(--graphite-hover);
-  border-color: var(--graphite-hover);
+  background: var(--surface-muted);
+  border-color: var(--ink-muted);
 }
 
 .btn-secondary {
@@ -292,14 +292,14 @@ blockquote {
 }
 
 .btn-dark {
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
-  border-color: var(--surface-inverse);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
 }
 
 .btn-dark:hover:not(:disabled) {
-  background: var(--graphite-solid);
-  border-color: var(--graphite-solid);
+  background: var(--surface-muted);
+  border-color: var(--ink-muted);
 }
 
 .btn-paper {
@@ -360,11 +360,13 @@ blockquote {
   left: var(--space-3);
   z-index: 200;
   padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
   font-size: var(--text-ui);
   font-weight: 500;
+  box-shadow: var(--elev-2);
   transform: translateY(-200%);
   transition: transform var(--dur-fast) var(--ease-out);
 }

@@ -20,6 +20,8 @@ Recorded locally against the real app (Cloud paywall mode) for the onboarding PR
 8. Locked workspace state after a simulated refund/churn
 9. Mobile layout of the first onboarding step
 
+All surfaces use Pinloom's light Warm Stone + Pin Vermilion design tokens. There are no dark theme surfaces in the flow.
+
 ## Screenshots
 
 | Screen | Image |
