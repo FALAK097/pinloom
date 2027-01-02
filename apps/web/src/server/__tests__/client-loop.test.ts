@@ -42,7 +42,6 @@ describe('serializeSignoff', () => {
       id: 'rcpt_1',
       decision: 'changes_requested',
       reviewerName: 'Maya',
-      reviewerEmail: 'maya@example.com',
       comment: 'Fix the mobile nav',
       targetUrl: 'https://kova.co',
       openNoteCount: 2,

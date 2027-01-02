@@ -155,10 +155,13 @@ const INTEGRATION_LABELS: Record<IntegrationKind, string> = {
   email: 'Email',
   slack: 'Slack',
   google_chat: 'Google Chat',
+  webhook: 'Webhook',
 }
 
 export function integrationLabel(kind: string): string {
-  if (kind === 'email' || kind === 'slack' || kind === 'google_chat') return INTEGRATION_LABELS[kind]
+  if (kind === 'email' || kind === 'slack' || kind === 'google_chat' || kind === 'webhook') {
+    return INTEGRATION_LABELS[kind]
+  }
   return kind
     .split(/[_\s-]+/)
     .map((part) => (part ? part[0]!.toUpperCase() + part.slice(1) : part))

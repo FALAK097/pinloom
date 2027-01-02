@@ -33,7 +33,6 @@ export type PublicSignoff = {
   id: string
   decision: SignoffDecision
   reviewerName: string | null
-  reviewerEmail: string | null
   comment: string | null
   targetUrl: string | null
   openNoteCount: number
@@ -103,7 +102,6 @@ export function serializeSignoff(row: RoundReceiptRow): PublicSignoff {
     id: row.id,
     decision: row.decision === 'changes_requested' ? 'changes_requested' : 'approved',
     reviewerName: row.reviewer_name ?? null,
-    reviewerEmail: row.reviewer_email ?? null,
     comment: row.comment ?? null,
     targetUrl: row.target_url ?? null,
     openNoteCount: Number(row.open_note_count ?? 0),
@@ -215,7 +213,7 @@ export async function recordRoundSignoff(input: {
     created_at: now,
   }
   await dbRun(
-    'INSERT INTO round_receipts (id, workspace_id, project_id, review_link_id, round_id, decision, reviewer_name, reviewer_email, comment, target_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    'INSERT INTO round_receipts (id, workspace_id, project_id, review_link_id, round_id, decision, reviewer_name, reviewer_email, comment, target_url, open_note_count, total_note_count, resolved_note_count, verified_fixed_count, device, user_agent, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
     receipt.id,
     receipt.workspace_id,
     receipt.project_id,
@@ -226,16 +224,13 @@ export async function recordRoundSignoff(input: {
     receipt.reviewer_email,
     receipt.comment,
     receipt.target_url,
-  )
-  await dbRun(
-    'UPDATE round_receipts SET open_note_count = ?, total_note_count = ?, resolved_note_count = ?, verified_fixed_count = ?, device = ?, user_agent = ? WHERE id = ?',
     receipt.open_note_count,
     receipt.total_note_count,
     receipt.resolved_note_count,
     receipt.verified_fixed_count,
     receipt.device,
     receipt.user_agent,
-    receipt.id,
+    receipt.created_at,
   )
   await invalidateReviewCacheByToken(input.token)
   const approved = input.decision === 'approved'

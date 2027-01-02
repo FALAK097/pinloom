@@ -1095,6 +1095,341 @@ export const comparisons: Array<Comparison> = [
     themLinkLabel: 'Try the Pinloom live demo',
     checked,
   },
+  {
+    slug: 'atarim',
+    name: 'Atarim',
+    category: 'visual',
+    summary: 'Focused live-site feedback and client sign-off without a full agency collaboration suite.',
+    priceSummary: 'Atarim pricing varies by plan',
+    metaTitle: 'Pinloom vs Atarim (2026): Focused Website Feedback',
+    metaDescription:
+      'Compare Pinloom vs Atarim: $19 one-time or $5/month Cloud Pro or $0 MIT self-host, zero client logins, client sign-off, fix verification, and MCP.',
+    answerSummary:
+      'Choose Pinloom over Atarim for a lighter, MIT open-source loop focused on live client sites: $0 self-hosted, or Cloud Pro at $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy. Every pin captures the exact selector and element text, clients sign off without an account, and fixes are verified before closing. Atarim fits agencies wanting a broader visual collaboration suite with task workflows and white-label options, at pricing that varies by plan.',
+    title: 'Pinloom vs Atarim',
+    lede: 'Atarim is a visual website collaboration platform built for agencies, with feedback pins, task workflows, and client approval features. Pinloom is deliberately narrower and open source: one script tag on the live site, a calm studio inbox, client sign-off, fix verification, and an agent-ready fix packet.',
+    rows: [
+      {
+        label: 'Best for',
+        pinloom: 'Studios that want live-site pins, sign-off, and fix verification',
+        them: 'Agencies wanting a broader website collaboration suite',
+      },
+      {
+        label: 'Client review without an account',
+        pinloom: 'Yes, unlimited reviewers',
+        them: 'Guest commenting available; limits vary by plan',
+      },
+      {
+        label: 'Works on a live client site',
+        pinloom: 'Yes, one 15.2 KB script tag',
+        them: 'Yes',
+      },
+      {
+        label: 'Client sign-off',
+        pinloom: 'Built in, no login required',
+        them: 'Approval workflows available',
+      },
+      {
+        label: 'Fix verification',
+        pinloom: 'Per-note verified fixed or still broken',
+        them: 'Not a core listed feature',
+      },
+      {
+        label: 'Page screenshots',
+        pinloom: 'Automatic with every note on Pro',
+        them: 'Screenshots and visual annotations',
+      },
+      {
+        label: 'Email, Slack, and Google Chat',
+        pinloom: 'Built in, one summary per round',
+        them: 'Notifications and integrations available',
+      },
+      {
+        label: 'AI agent handoff',
+        pinloom: 'Markdown fix packets & 28-tool MCP server (Cloud Pro / self-hosted)',
+        them: 'AI features and integrations vary by plan',
+      },
+      {
+        label: 'Open source',
+        pinloom: 'Yes, MIT licensed',
+        them: 'No, closed source',
+      },
+      {
+        label: 'Self-hostable',
+        pinloom: 'Yes, one curl command or Cloudflare',
+        them: 'No',
+      },
+      {
+        label: 'Price',
+        pinloom: 'Pro $19 one-time (launch price locked for life) or $5/month (7-day refund), or $0 MIT self-hosted',
+        them: 'Pricing varies by plan',
+      },
+    ],
+    reasons: [
+      {
+        title: 'Built for the whole handoff, not just comments',
+        body: 'Pinloom turns every pin into a fix packet with its selector, element text, and your client’s words, then lets clients sign off and verify fixes without chasing a separate tracker.',
+      },
+      {
+        title: 'Open source and self-hostable',
+        body: 'Pinloom is MIT licensed. Run Pinloom Cloud or host the entire stack yourself with one curl command or on your own Cloudflare account. Atarim is closed source.',
+      },
+      {
+        title: 'Client sign-off without accounts',
+        body: 'Clients open a private review link with no login, pin notes on the live site, and can approve the round or request changes directly. No extra seats or client onboarding.',
+      },
+      {
+        title: 'Flat, predictable studio pricing',
+        body: 'Cloud Pro is $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy, covering unlimited sites, notes, screenshots, and teammates. Atarim pricing varies by plan.',
+      },
+    ],
+    fairTake:
+      'If you want a full agency collaboration suite with broader project workflows and white-label options, Atarim is worth evaluating. Pick Pinloom when your work is live client-site review and you want open-source control, upfront pricing, client sign-off, and fix verification in one light loop.',
+    faqs: [
+      {
+        q: 'Is Pinloom a cheaper alternative to Atarim for live website reviews?',
+        a: 'Pinloom has a flat, upfront price: Cloud Pro is $19 one-time (launch price locked for life) or $5/month backed by a 7-day full refund policy, and the MIT codebase self-hosts free with one curl command or on Cloudflare. Atarim pricing varies by plan, so compare against your current tier.',
+      },
+      {
+        q: 'Do clients need an account to leave feedback or sign off in Pinloom?',
+        a: 'No. Clients open a private review link without logging in, pin notes on the live site, and can approve the round or request changes directly. Every note also records the exact CSS selector, element text, URL, and viewport.',
+      },
+      {
+        q: 'Does Pinloom include MCP and AI agent handoff like Atarim?',
+        a: 'Pinloom is MIT licensed and self-hostable, while Atarim is closed source with AI and integration features that vary by plan. Pinloom Cloud Pro and self-hosted instances include markdown fix packets and a 28-tool remote MCP server at https://pinloom.morrowoodstudio.dev/api/mcp, including approve_round, request_changes, and get_verification_status.',
+      },
+    ],
+    quickFacts: {
+      freeForever: 'Free plan available',
+      startingPaid: 'Paid plans priced by tier',
+      openSource: 'No, closed source',
+      mcpReady: 'Varies by plan and integrations',
+    },
+    relatedSlugs: ['pastel', 'ruttl', 'feedbucket'],
+    themUrl: 'https://atarim.io/pricing/',
+    themLinkLabel: 'See Atarim pricing',
+    checked,
+  },
+  {
+    slug: 'jam-dev',
+    name: 'Jam.dev',
+    category: 'qa',
+    summary: 'Client-facing live-site feedback and sign-off instead of developer-first screen recordings.',
+    priceSummary: 'Jam.dev pricing varies by plan',
+    metaTitle: 'Pinloom vs Jam.dev (2026): Client Feedback vs Recordings',
+    metaDescription:
+      'Compare Pinloom vs Jam.dev: client review links with no logins, $19 one-time or $5/month Pro or $0 MIT self-host, sign-off, fix verification, and MCP.',
+    answerSummary:
+      'Choose Pinloom over Jam.dev when non-technical clients need to leave feedback on live websites, not record developer bug reports. Pinloom is MIT open source ($0 self-hosted) and Cloud Pro is $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy, adding client sign-off, fix verification, and a 28-tool MCP server. Choose Jam.dev for rich bug reports with video replay, console logs, and network traces.',
+    title: 'Pinloom vs Jam.dev',
+    lede: 'Jam.dev is a favorite bug-reporting tool for developers, capturing screen recordings, console logs, and network requests in one report. Pinloom covers the other half of the loop: non-technical clients pinning notes on the live site, signing off on a round, and verifying fixes without an account.',
+    rows: [
+      {
+        label: 'Best for',
+        pinloom: 'Client review, sign-off, and fix verification on live sites',
+        them: 'Developer-friendly bug reports with video and technical logs',
+      },
+      {
+        label: 'Client review without an account',
+        pinloom: 'Yes, unlimited reviewers',
+        them: 'Public reporting links available; limits vary by plan',
+      },
+      {
+        label: 'Works on a live client site',
+        pinloom: 'Yes, one 15.2 KB script tag',
+        them: 'Recorder, extensions, and SDKs capture bugs',
+      },
+      {
+        label: 'Screen recording and console logs',
+        pinloom: 'Not the focus',
+        them: 'Yes, core features',
+      },
+      {
+        label: 'Client sign-off',
+        pinloom: 'Built in, no login required',
+        them: 'Not a listed core workflow',
+      },
+      {
+        label: 'Fix verification',
+        pinloom: 'Per-note verified fixed or still broken',
+        them: 'Not a listed core workflow',
+      },
+      {
+        label: 'AI agent handoff',
+        pinloom: 'Markdown fix packets & 28-tool MCP server (Cloud Pro / self-hosted)',
+        them: 'Reports built for debugging; integrations vary',
+      },
+      {
+        label: 'Open source',
+        pinloom: 'Yes, MIT licensed',
+        them: 'No, closed source',
+      },
+      {
+        label: 'Self-hostable',
+        pinloom: 'Yes, one curl command or Cloudflare',
+        them: 'No',
+      },
+      {
+        label: 'Price',
+        pinloom: 'Pro $19 one-time (launch price locked for life) or $5/month (7-day refund), or $0 MIT self-hosted',
+        them: 'Pricing varies by plan',
+      },
+    ],
+    reasons: [
+      {
+        title: 'Made for clients, not just engineers',
+        body: 'Clients open a private link, click the element they mean, and type one sentence. No recording, no extension, no account, and no developer jargon.',
+      },
+      {
+        title: 'Sign-off and verification close the loop',
+        body: 'A round ends with a clear approval or change request, and each fix can be verified as confirmed fixed or still broken before you close the note.',
+      },
+      {
+        title: 'Open source and self-hostable',
+        body: 'Pinloom is MIT licensed. Run it on Pinloom Cloud or host the whole stack with one curl command or on your own Cloudflare account. Jam.dev is closed source.',
+      },
+      {
+        title: 'Simple flat pricing',
+        body: 'Cloud Pro is $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy, covering unlimited sites, notes, screenshots, and teammates. Jam.dev pricing varies by plan.',
+      },
+    ],
+    fairTake:
+      'If you need rich technical bug reports with video, console logs, and network traces, Jam.dev is excellent. Choose Pinloom when the reporter is a client on a live website and you want open-source control, no logins, client sign-off, and fix verification.',
+    faqs: [
+      {
+        q: 'How does Pinloom pricing compare to Jam.dev?',
+        a: 'Pinloom Cloud Pro is $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy, and MIT self-hosting is free with one curl command or on Cloudflare. Jam.dev pricing varies by plan, so check its current tiers for your team size.',
+      },
+      {
+        q: 'Do clients need an account or browser extension in Pinloom or Jam.dev?',
+        a: 'Pinloom clients open one private link and pin notes on the live site without logging in or installing anything. Jam.dev is built around bug capture tools such as recordings, extensions, and SDKs for developers and testers.',
+      },
+      {
+        q: 'Does Pinloom support AI coding agents like Jam.dev?',
+        a: 'Pinloom is MIT licensed and self-hostable, while Jam.dev is closed source. Pinloom Cloud Pro and self-hosted instances include markdown fix packets and 28 MCP tools - including approve_round, request_changes, and get_verification_status - at https://pinloom.morrowoodstudio.dev/api/mcp.',
+      },
+    ],
+    quickFacts: {
+      freeForever: 'Free plan available',
+      startingPaid: 'Paid plans priced by tier',
+      openSource: 'No, closed source',
+      mcpReady: 'Check current integrations',
+    },
+    relatedSlugs: ['marker-io', 'bugherd', 'userback'],
+    themUrl: 'https://jam.dev/pricing',
+    themLinkLabel: 'See Jam.dev pricing',
+    checked,
+  },
+  {
+    slug: 'clickup',
+    name: 'ClickUp',
+    category: 'workflow',
+    summary: 'Purpose-built client website review instead of configuring a general work-management workspace.',
+    priceSummary: 'ClickUp pricing varies by plan and seat',
+    metaTitle: 'Pinloom vs ClickUp (2026): Client Review vs Work OS',
+    metaDescription:
+      'Compare Pinloom vs ClickUp: dedicated live-site feedback, $19 one-time or $5/month Pro or $0 MIT self-host, no client logins, sign-off, and 28 MCP tools.',
+    answerSummary:
+      'Choose Pinloom over ClickUp when you need client website feedback and sign-off, not a general work-management workspace. Pinloom is MIT open source with free self-hosting and Cloud Pro at $19 one-time (launch price locked for life) or $5/month backed by a 7-day refund policy, with 28 MCP tools for AI agents. ClickUp fits teams that want tasks, docs, goals, and dashboards across the business, with pricing that varies by plan and seat count.',
+    title: 'Pinloom vs ClickUp',
+    lede: 'ClickUp is a broad work-management platform for tasks, docs, goals, and dashboards. Pinloom is a focused review layer that sits on the live client site: one script tag, no client logins, client sign-off, fix verification, and a clean fix packet. Many studios run both - ClickUp for internal project management, Pinloom for the client review round.',
+    rows: [
+      {
+        label: 'Best for',
+        pinloom: 'Client review on live websites, sign-off, and fix verification',
+        them: 'All-in-one work management: tasks, docs, goals, dashboards',
+      },
+      {
+        label: 'Client review on a live site without an account',
+        pinloom: 'Yes, unlimited reviewers',
+        them: 'Guest access for tasks; live-site pinning not built in',
+      },
+      {
+        label: 'Setup on a client website',
+        pinloom: 'One 15.2 KB script tag and a private link',
+        them: 'Requires a configured workspace, lists, and views',
+      },
+      {
+        label: 'Client sign-off',
+        pinloom: 'Built in, no login required',
+        them: 'Not a core website workflow',
+      },
+      {
+        label: 'Fix verification',
+        pinloom: 'Per-note verified fixed or still broken',
+        them: 'Not a core website workflow',
+      },
+      {
+        label: 'Inbox and notifications',
+        pinloom: 'Built in: email, Slack, and Google Chat',
+        them: 'Tasks, docs, dashboards, and notifications',
+      },
+      {
+        label: 'AI agent handoff',
+        pinloom: 'Markdown fix packets & 28-tool MCP server (Cloud Pro / self-hosted)',
+        them: 'AI features and integrations vary by plan',
+      },
+      {
+        label: 'Open source',
+        pinloom: 'Yes, MIT licensed',
+        them: 'No, closed source',
+      },
+      {
+        label: 'Self-hostable',
+        pinloom: 'Yes, one curl command or Cloudflare',
+        them: 'No',
+      },
+      {
+        label: 'Price',
+        pinloom: 'Pro $19 one-time (launch price locked for life) or $5/month (7-day refund), or $0 MIT self-hosted',
+        them: 'Pricing varies by plan and per-seat tier',
+      },
+    ],
+    reasons: [
+      {
+        title: 'Built for client sites, not sprints',
+        body: 'Pinloom skips workspace configuration. Add one script tag, share a private link, and clients are pinning notes on the live site in minutes.',
+      },
+      {
+        title: 'Sign-off and verification built in',
+        body: 'Clients approve a round or request changes without logging in, and resolved notes carry a verified fixed or still broken status so nothing closes on a guess.',
+      },
+      {
+        title: 'Open source and self-hostable',
+        body: 'Pinloom is MIT licensed. Run Pinloom Cloud or host the whole stack with one curl command or on your own Cloudflare account. ClickUp is closed source.',
+      },
+      {
+        title: 'Flat pricing without per-seat creep',
+        body: 'Cloud Pro is $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy, covering unlimited sites, notes, screenshots, and teammates. ClickUp pricing varies by plan and seat count.',
+      },
+    ],
+    fairTake:
+      'ClickUp is a strong choice for managing studio projects, tasks, and docs, and Pinloom does not try to replace it. Use ClickUp for internal operations and Pinloom for the client-facing review round on live websites, with no client logins and a clean fix packet for your team or AI agent.',
+    faqs: [
+      {
+        q: 'Is Pinloom a replacement for ClickUp?',
+        a: 'Not usually. ClickUp manages tasks, docs, goals, and internal operations, while Pinloom handles client reviews on live websites with no client logins, client sign-off, and fix verification. Many studios pair Pinloom with ClickUp for project management.',
+      },
+      {
+        q: 'How does Pinloom pricing compare to ClickUp?',
+        a: 'Pinloom Cloud Pro is $19 one-time (launch price locked for life) or $5/month with a 7-day full refund policy, and MIT self-hosting is free with one curl command or on Cloudflare. ClickUp pricing varies by plan and per-seat tier, so costs scale as you add users.',
+      },
+      {
+        q: 'Does Pinloom connect with AI coding agents through MCP?',
+        a: 'Yes. Pinloom is MIT licensed and self-hostable, and Cloud Pro plus self-hosted instances include markdown fix packets and 28 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp, including approve_round, request_changes, get_verification_status, and get_fix_packet.',
+      },
+    ],
+    quickFacts: {
+      freeForever: 'Free plan available',
+      startingPaid: 'Paid plans priced per user',
+      openSource: 'No, closed source',
+      mcpReady: 'AI features and integrations by plan',
+    },
+    relatedSlugs: ['loom-and-email', 'agentation', 'feedbucket'],
+    themUrl: 'https://clickup.com/pricing',
+    themLinkLabel: 'See ClickUp pricing',
+    checked,
+  },
 ]
 
 export function getComparison(slug: string) {

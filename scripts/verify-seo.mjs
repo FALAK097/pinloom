@@ -28,6 +28,9 @@ const COMPARE_SLUGS = [
   'userback',
   'usersnap',
   'loom-and-email',
+  'atarim',
+  'jam-dev',
+  'clickup',
 ]
 
 const USE_CASE_SLUGS = [

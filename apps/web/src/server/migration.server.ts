@@ -1,7 +1,8 @@
 import { trackEvent } from './analytics.server'
 import { recordAuditEvent } from './audit.server'
 import { randomId } from './crypto.server'
-import { dbAll, dbFirst } from './db.server'
+import { dbAll, dbFirst, type WorkspaceRow } from './db.server'
+import { effectivePlan, getUsage, limitsForPlan } from './entitlements.server'
 import { env } from './env.server'
 import { invalidateReviewCacheForProject } from './review-cache.server'
 
@@ -40,6 +41,20 @@ function parseTimestamp(raw: string | null | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
+function safeImportUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  const value = raw.trim().slice(0, 2000)
+  if (!value) return null
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+    if (!url.hostname) return null
+    return value
+  } catch {
+    return null
+  }
+}
+
 export function parseCsvRows(input: string): string[][] {
   const rows: string[][] = []
   let row: string[] = []
@@ -62,7 +77,8 @@ export function parseCsvRows(input: string): string[][] {
       continue
     }
     if (ch === '"') {
-      inQuotes = true
+      if (cell === '') inQuotes = true
+      else cell += ch
     } else if (ch === ',') {
       row.push(cell)
       cell = ''
@@ -122,7 +138,7 @@ export function parseImportNotes(format: ImportFormat, content: string): Importe
       text: noteText.slice(0, 2000),
       type: normalizeType(typeIdx >= 0 ? row[typeIdx] : ''),
       selector: selectorIdx >= 0 && row[selectorIdx]?.trim() ? row[selectorIdx].trim().slice(0, 240) : null,
-      url: urlIdx >= 0 && row[urlIdx]?.trim() ? row[urlIdx].trim().slice(0, 2000) : null,
+      url: urlIdx >= 0 ? safeImportUrl(row[urlIdx]) : null,
       author: authorIdx >= 0 && row[authorIdx]?.trim() ? row[authorIdx].trim().slice(0, 80) : null,
       createdAt: parseTimestamp(createdIdx >= 0 ? row[createdIdx] : null),
     })
@@ -151,6 +167,20 @@ export async function importNotesForProject(input: {
   if (parsed.length === 0) {
     throw new Error('No notes were found in the import. Check the format and try again.')
   }
+  const now = input.now ?? Date.now()
+  const workspaceRow = await dbFirst<WorkspaceRow>('SELECT * FROM workspaces WHERE id = ? LIMIT 1', input.workspaceId)
+  if (!workspaceRow) throw new Error('Workspace not found.')
+  const plan = effectivePlan(workspaceRow, now)
+  const limits = limitsForPlan(plan)
+  if (!limits.active) {
+    throw new Error('An active paid Pinloom workspace is required to import notes.')
+  }
+  if (limits.notesPerMonth !== null) {
+    const usage = await getUsage(input.workspaceId, now)
+    if (usage.notesThisMonth + parsed.length > limits.notesPerMonth) {
+      throw new Error(`This workspace has reached its monthly note limit of ${limits.notesPerMonth}.`)
+    }
+  }
   let linkId: string | null = null
   if (input.reviewLinkId) {
     const link = await dbFirst<{ id: string }>(
@@ -167,7 +197,6 @@ export async function importNotesForProject(input: {
     )
     linkId = link?.id ?? null
   }
-  const now = input.now ?? Date.now()
   const roundId = randomId('rnd')
   const maxRow = await dbFirst<{ max_ordinal: number | null }>(
     'SELECT MAX(ordinal) AS max_ordinal FROM notes WHERE project_id = ?',
@@ -258,7 +287,7 @@ export async function exportWorkspaceData(workspaceId: string, projectId?: strin
     projectIds.length === 0
       ? empty()
       : dbAll<Record<string, unknown>>(
-          `SELECT m.id, m.note_id, m.author_kind, m.author_name, m.body, m.created_at
+          `SELECT m.id, m.note_id, m.author_kind, m.author_name, m.body, COALESCE(m.visibility, 'client') AS visibility, m.created_at
            FROM note_messages m JOIN notes n ON n.id = m.note_id
            WHERE n.project_id IN (${projectIds.map(() => '?').join(',')}) ORDER BY m.created_at ASC`,
           ...projectIds,
@@ -267,6 +296,28 @@ export async function exportWorkspaceData(workspaceId: string, projectId?: strin
     dbAll<Record<string, unknown>>(
       `SELECT id, kind, name, config_json, enabled, created_at, updated_at FROM integrations WHERE workspace_id = ? ORDER BY created_at ASC`,
       workspaceId,
+    ).then((rows) =>
+      rows.map((row) => {
+        let config: Record<string, unknown> = {}
+        try {
+          const parsed = JSON.parse(String(row.config_json ?? '{}')) as unknown
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const { signingSecret: _signingSecret, ...safeConfig } = parsed as Record<string, unknown>
+            config = safeConfig
+          }
+        } catch {
+          config = {}
+        }
+        return {
+          id: row.id,
+          kind: row.kind,
+          name: row.name,
+          config,
+          enabled: row.enabled,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        }
+      }),
     ),
   ])
   return {
@@ -279,6 +330,6 @@ export async function exportWorkspaceData(workspaceId: string, projectId?: strin
     notes,
     noteMessages,
     roundReceipts: receipts,
-    integrations,
+    integrations: projectId ? [] : integrations,
   }
 }

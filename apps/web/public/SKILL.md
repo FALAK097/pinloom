@@ -93,13 +93,13 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 | `delete_project` | `{ projectId }` | Permanently delete a project and all its links, notes, and screenshots. |
 | `create_review_link` | `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` | Create a private `/r/<token>` review link for a client. |
 | `revoke_review_link` | `{ reviewLinkId }` | Revoke a review link (idempotent). |
-| `reply_to_note` | `{ noteId, body }` | Post a studio reply visible to client and team. |
+| `reply_to_note` | `{ noteId, body, visibility?: "client" \| "internal" }` | Post a studio reply visible to the client, or an internal team-only note. |
 | `resolve_note` | `{ noteId, summary? }` | Mark a note resolved (idempotent). |
 | `reopen_note` | `{ noteId }` | Reopen a resolved note (idempotent). |
 | `approve_round` | `{ projectId, reviewLinkId?, reviewerName?, comment? }` | Record a client approval receipt with counts, target URL, and device. |
 | `request_changes` | `{ projectId, reviewLinkId?, reviewerName?, comment }` | Record a client changes-requested receipt. |
 | `import_notes` | `{ projectId, format: "csv" \| "markdown", content, reviewLinkId?, reviewerName? }` | Import notes from another tool into a project. |
-| `create_integration` | `{ kind: "email" \| "slack" \| "google_chat", email?, webhookUrl? }` | Connect a delivery channel. |
+| `create_integration` | `{ kind: "email" \| "slack" \| "google_chat" \| "webhook", email?, webhookUrl?, signingSecret? }` | Connect a delivery channel. Webhook endpoints receive signed JSON (`X-Pinloom-Signature`). |
 | `delete_integration` | `{ integrationId }` | Remove an integration. |
 | `test_integration` | `{ integrationId }` | Send a test message. |
 | `invite_team_member` | `{ email, role?: "ADMIN" \| "MEMBER" }` | Invite a teammate; returns invite URL. |

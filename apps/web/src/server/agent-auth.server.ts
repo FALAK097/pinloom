@@ -51,14 +51,17 @@ export function tokenHasScope(scopes: string[] | null, required: string): boolea
 }
 
 function parseScopes(raw: unknown): string[] | null {
-  if (typeof raw !== 'string' || !raw.trim()) return null
+  if (raw === null || raw === undefined) return null
+  if (typeof raw !== 'string') return []
+  if (!raw.trim()) return []
   const parsed = raw
     .split(',')
     .map((item) => item.trim())
     .filter((item): item is (typeof SUPPORTED_OAUTH_SCOPES)[number] =>
       (SUPPORTED_OAUTH_SCOPES as readonly string[]).includes(item),
     )
-  return parsed.length > 0 ? parsed : null
+  // A stored but unrecognized scope list must deny access, never fall back to full access.
+  return Array.from(new Set(parsed))
 }
 
 export type AgentAuthResult =

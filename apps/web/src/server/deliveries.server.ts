@@ -11,8 +11,9 @@ import {
   type ComposioActionToolkit,
   type WorkspaceConnection,
 } from './composio.server'
+import { sendSignedWebhook, validateWebhookTargetUrl } from './webhooks.server'
 
-type IntegrationConfig = { to?: string }
+type IntegrationConfig = { to?: string; signingSecret?: string }
 
 type SendResult = {
   ok: boolean
@@ -181,6 +182,59 @@ function buildTestSlackPayload() {
   }
 }
 
+function buildWebhookRoundPayload(
+  project: ProjectRow,
+  round: RoundRow,
+  notes: NoteRow[],
+  workspaceId: string,
+) {
+  const clientName = round.reviewer_name ?? null
+  return {
+    event: 'review.round',
+    workspaceId,
+    project: {
+      id: project.id,
+      name: project.name,
+      siteUrl: project.site_url,
+    },
+    round: {
+      id: round.id,
+      reviewerName: round.reviewer_name ?? null,
+      createdAt: round.created_at,
+    },
+    notes: notes.map((note) => ({
+      id: note.id,
+      ordinal: note.ordinal,
+      type: note.type,
+      text: note.text,
+      url: note.url ?? null,
+      selector: note.selector ?? null,
+      viewport: note.viewport ?? null,
+      clientName,
+      createdAt: note.created_at,
+    })),
+  }
+}
+
+function buildWebhookTestPayload(projectName: string) {
+  return {
+    event: 'integration.test',
+    projectName,
+    message: 'Pinloom test: your webhook integration is connected. New client feedback will arrive here.',
+  }
+}
+
+async function sendWebhook(
+  url: string,
+  payload: unknown,
+  signingSecret: string,
+  event: string,
+): Promise<SendResult> {
+  const result = await sendSignedWebhook(url, payload, signingSecret, event)
+  if (!result.ok) return { ok: false, errorCode: result.errorCode ?? 'send_failed' }
+  return { ok: true, providerRef: null }
+}
+
 async function sendSlack(url: string, payload: unknown): Promise<SendResult> {
   const result = await postJson(url, payload)
   if ('networkError' in result) return { ok: false, errorCode: 'network_error' }
@@ -201,6 +255,7 @@ async function dispatchIntegration(
     email: (to: string) => Promise<SendResult>
     slack: (url: string) => Promise<SendResult>
     googleChat: (url: string) => Promise<SendResult>
+    webhook: (url: string, signingSecret: string) => Promise<SendResult>
   },
 ): Promise<SendResult> {
   try {
@@ -217,6 +272,14 @@ async function dispatchIntegration(
     if (integration.kind === 'google_chat') {
       if (!isGoogleChatWebhook(integration.secret)) return { ok: false, errorCode: 'invalid_integration' }
       return await build.googleChat(integration.secret)
+    }
+    if (integration.kind === 'webhook') {
+      const url = validateWebhookTargetUrl(integration.secret ?? '')
+      if (!url) return { ok: false, errorCode: 'invalid_integration' }
+      const config = parseJson<IntegrationConfig>(integration.config_json, {})
+      const signingSecret = typeof config.signingSecret === 'string' ? config.signingSecret.trim() : ''
+      if (!signingSecret) return { ok: false, errorCode: 'invalid_integration' }
+      return await build.webhook(url, signingSecret)
     }
     return { ok: false, errorCode: 'unsupported_channel' }
   } catch {
@@ -371,6 +434,13 @@ export async function deliverRound(api: AppEnv, projectId: string, workspaceId: 
           }),
         slack: (url) => sendSlack(url, buildRoundSlackPayload(project.name, notes, appUrl)),
         googleChat: (url) => sendGoogleChat(url, buildRoundGoogleChatText(project.name, notes, appUrl)),
+        webhook: (url, signingSecret) =>
+          sendWebhook(
+            url,
+            buildWebhookRoundPayload(project, round, notes, workspaceId),
+            signingSecret,
+            'review.round',
+          ),
       })
 
       try {
@@ -472,6 +542,8 @@ export async function sendTestIntegration(api: AppEnv, integration: IntegrationR
     slack: (url) => sendSlack(url, buildTestSlackPayload()),
     googleChat: (url) =>
       sendGoogleChat(url, `Pinloom test: your Google Chat integration is connected. New client feedback will arrive here.\n\nOpen Pinloom: ${appUrl}/app`),
+    webhook: (url, signingSecret) =>
+      sendWebhook(url, buildWebhookTestPayload(projectName), signingSecret, 'integration.test'),
   })
 
   const now = Date.now()

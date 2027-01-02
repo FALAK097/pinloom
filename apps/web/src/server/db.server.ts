@@ -105,6 +105,7 @@ export type NoteMessageRow = {
   author_name: string | null
   body: string
   created_at: number
+  visibility?: string | null
 }
 
 export type IntegrationRow = {

@@ -136,7 +136,7 @@ All tools are strictly scoped to the workspace that owns the bearer token. Schem
 17. `reopen_note` - `{ noteId }` → reopens a resolved note (idempotent).
 18. `approve_round` - `{ projectId, reviewLinkId?, reviewerName?, comment? }` → records a client approval receipt with note counts, target URL, and device.
 19. `request_changes` - `{ projectId, reviewLinkId?, reviewerName?, comment }` → records a client changes-requested receipt.
-20. `create_integration` - `{ kind: "email" | "slack" | "google_chat", email?, webhookUrl? }` → connects a delivery channel; email defaults to the owner email.
+20. `create_integration` - `{ kind: "email" | "slack" | "google_chat" | "webhook", email?, webhookUrl?, signingSecret? }` → connects a delivery channel; email defaults to the owner email; webhook endpoints receive HMAC-signed JSON (`X-Pinloom-Signature: sha256=<hex>`).
 21. `delete_integration` - `{ integrationId }` → removes an integration (destructive).
 22. `test_integration` - `{ integrationId }` → sends a test delivery.
 23. `invite_team_member` - `{ email, role?: "ADMIN" | "MEMBER" }` → creates/updates a pending invite and returns its invite URL plus `emailSent`.

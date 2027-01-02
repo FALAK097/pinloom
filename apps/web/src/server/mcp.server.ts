@@ -10,6 +10,7 @@ import {
   serializeSignoff,
 } from './client-loop.server'
 import { exportWorkspaceData, importNotesForProject } from './migration.server'
+import { validateWebhookTargetUrl } from './webhooks.server'
 import { randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
   dbAll,
@@ -175,6 +176,7 @@ const replyToNoteArgsSchema = z.strictObject({
     .trim()
     .min(1, 'Reply text is required.')
     .max(4000, 'Replies must be 4000 characters or fewer.'),
+  visibility: z.enum(['client', 'internal']).optional(),
 })
 
 const resolveNoteArgsSchema = z.strictObject({
@@ -244,9 +246,10 @@ const exportWorkspaceArgsSchema = z.strictObject({
 })
 
 const createIntegrationArgsSchema = z.strictObject({
-  kind: z.enum(['email', 'slack', 'google_chat']),
+  kind: z.enum(['email', 'slack', 'google_chat', 'webhook']),
   email: z.string().trim().max(254, 'Email must be 254 characters or fewer.').nullish(),
-  webhookUrl: z.string().trim().max(1000, 'Webhook URL is too long.').nullish(),
+  webhookUrl: z.string().trim().max(2048, 'Webhook URL is too long.').nullish(),
+  signingSecret: z.string().trim().min(16).max(200).nullish(),
 })
 
 const integrationIdArgsSchema = z.strictObject({ integrationId: idSchema })
@@ -356,6 +359,12 @@ const MCP_TOOLS: ToolDefinition[] = [
       properties: {
         noteId: { type: 'string', description: 'The note id from list_notes.' },
         body: { type: 'string', minLength: 1, maxLength: 4000, description: 'Reply text, up to 4000 characters.' },
+        visibility: {
+          type: 'string',
+          enum: ['client', 'internal'],
+          default: 'client',
+          description: 'Use "internal" for a team-only note hidden from the client.',
+        },
       },
       required: ['noteId', 'body'],
       additionalProperties: false,
@@ -598,13 +607,14 @@ const MCP_TOOLS: ToolDefinition[] = [
     name: 'create_integration',
     title: 'Create integration',
     description:
-      'Connect a delivery integration: kind "email" with an email address, or kind "slack" / "google_chat" with a webhookUrl. New review rounds are delivered there automatically.',
+      'Connect a delivery integration: kind "email" with an email address, kind "slack" / "google_chat" with a webhookUrl, or kind "webhook" with a public https webhookUrl and signingSecret. New review rounds are delivered there automatically.',
     inputSchema: {
       type: 'object',
       properties: {
-        kind: { type: 'string', enum: ['email', 'slack', 'google_chat'] },
+        kind: { type: 'string', enum: ['email', 'slack', 'google_chat', 'webhook'] },
         email: { type: 'string', maxLength: 254, description: 'Destination email for kind "email". Defaults to the workspace owner email.' },
-        webhookUrl: { type: 'string', maxLength: 1000, description: 'Incoming webhook URL for kind "slack" or "google_chat".' },
+        webhookUrl: { type: 'string', maxLength: 2048, description: 'Incoming webhook URL for kind "slack", "google_chat", or "webhook".' },
+        signingSecret: { type: 'string', maxLength: 200, description: 'Optional HMAC signing secret for kind "webhook" (min 16 chars). Generated if omitted.' },
       },
       required: ['kind'],
       additionalProperties: false,
@@ -725,6 +735,7 @@ type McpMessage = {
   authorKind: 'client' | 'studio' | 'system'
   authorName: string | null
   body: string
+  visibility: 'client' | 'internal'
   createdAt: number
 }
 
@@ -748,6 +759,7 @@ async function loadMessagesByNoteIds(noteIds: string[]): Promise<Map<string, Mcp
         authorKind: authorKindOf(row.author_kind),
         authorName: row.author_name ?? null,
         body: row.body.slice(0, 4000),
+        visibility: row.visibility === 'internal' ? 'internal' : 'client',
         createdAt: row.created_at,
       }
       const list = grouped.get(row.note_id)
@@ -1034,11 +1046,17 @@ function integrationPayload(row: McpIntegrationRow) {
     detail = 'Slack webhook connected'
   } else if (row.kind === 'google_chat') {
     detail = 'Google Chat webhook connected'
+  } else if (row.kind === 'webhook') {
+    try {
+      detail = row.secret ? `Signed webhook to ${new URL(row.secret).hostname}` : 'Signed webhook connected'
+    } catch {
+      detail = 'Signed webhook connected'
+    }
   }
   return {
     id: row.id,
     kind: row.kind,
-    name: row.name || (row.kind === 'google_chat' ? 'Google Chat' : row.kind === 'email' ? 'Email' : row.kind === 'slack' ? 'Slack' : 'Integration'),
+    name: row.name || (row.kind === 'google_chat' ? 'Google Chat' : row.kind === 'email' ? 'Email' : row.kind === 'slack' ? 'Slack' : row.kind === 'webhook' ? 'Webhook' : 'Integration'),
     enabled: Boolean(row.enabled),
     detail,
     createdAt: row.created_at,
@@ -1365,24 +1383,31 @@ async function toolReplyToNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
   if (!note) return toolError('Note not found in this workspace. Call list_notes for valid note ids.')
 
   const authorName = ctx.auth.tokenName ? `Pinloom agent (${ctx.auth.tokenName})` : 'Pinloom agent'
+  const visibility = args.visibility === 'internal' ? 'internal' : 'client'
   const messageId = randomId('msg')
   await env.DB.prepare(
-    'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, visibility, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
-    .bind(messageId, note.id, 'studio', authorName, args.body, ctx.now)
+    .bind(messageId, note.id, 'studio', authorName, args.body, visibility, ctx.now)
     .run()
   await invalidateReviewCacheForProject(note.project_id)
 
-  return textResult(`Reply added to note #${note.ordinal} (${note.project_name}).`, {
-    message: {
-      id: messageId,
-      noteId: note.id,
-      authorKind: 'studio',
-      authorName,
-      body: args.body,
-      createdAt: ctx.now,
+  return textResult(
+    visibility === 'internal'
+      ? `Internal note added to note #${note.ordinal} (${note.project_name}).`
+      : `Reply added to note #${note.ordinal} (${note.project_name}).`,
+    {
+      message: {
+        id: messageId,
+        noteId: note.id,
+        authorKind: 'studio',
+        authorName,
+        body: args.body,
+        visibility,
+        createdAt: ctx.now,
+      },
     },
-  })
+  )
 }
 
 async function toolResolveNote(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
@@ -1978,7 +2003,8 @@ async function toolCreateIntegration(rawArgs: unknown, ctx: McpContext): Promise
   }
 
   let secret: string | null = null
-  let config: { to?: string } = {}
+  let config: { to?: string; signingSecret?: string } = {}
+  let generatedSigningSecret: string | null = null
   if (args.kind === 'slack') {
     const webhook = validateSlackWebhook(args.webhookUrl ?? '')
     if (!webhook) return toolError('Slack webhooks must be a https://hooks.slack.com/services/... URL.')
@@ -1987,6 +2013,13 @@ async function toolCreateIntegration(rawArgs: unknown, ctx: McpContext): Promise
     const webhook = validateGoogleChatWebhook(args.webhookUrl ?? '')
     if (!webhook) return toolError('Google Chat webhooks must be a chat.googleapis.com space webhook URL that includes /messages.')
     secret = webhook
+  } else if (args.kind === 'webhook') {
+    const webhook = validateWebhookTargetUrl(args.webhookUrl ?? '')
+    if (!webhook) return toolError('Webhook URL must be a public https:// URL (no localhost or private IP addresses).')
+    secret = webhook
+    const signingSecret = args.signingSecret?.trim() || randomToken(32)
+    if (!args.signingSecret) generatedSigningSecret = signingSecret
+    config = { signingSecret }
   } else {
     const email = (args.email?.trim().toLowerCase() || ctx.auth.user.email.trim().toLowerCase()).slice(0, 254)
     if (!EMAIL_RE.test(email)) return toolError('Enter a valid email address.')
@@ -2011,7 +2044,7 @@ async function toolCreateIntegration(rawArgs: unknown, ctx: McpContext): Promise
   if (duplicate) return toolError('That integration is already connected.')
 
   const integrationId = randomId('int')
-  const label = args.kind === 'google_chat' ? 'Google Chat' : args.kind === 'slack' ? 'Slack' : 'Email'
+  const label = args.kind === 'google_chat' ? 'Google Chat' : args.kind === 'slack' ? 'Slack' : args.kind === 'webhook' ? 'Webhook' : 'Email'
   await dbRun(
     `INSERT INTO integrations (id, workspace_id, kind, name, config_json, secret, enabled, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
@@ -2027,7 +2060,10 @@ async function toolCreateIntegration(rawArgs: unknown, ctx: McpContext): Promise
   const row = await dbFirst<IntegrationRow>('SELECT * FROM integrations WHERE id = ?', integrationId)
   if (!row) throw new Error('Integration was not created.')
   const integration = integrationPayload(row)
-  return textResult(`Connected ${integration.name} (${integration.id}) - ${integration.detail}.`, { integration })
+  return textResult(`Connected ${integration.name} (${integration.id}) - ${integration.detail}.`, {
+    integration,
+    ...(generatedSigningSecret ? { signingSecret: generatedSigningSecret } : {}),
+  })
 }
 
 async function toolDeleteIntegration(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
@@ -2593,6 +2629,9 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
     case 'resources/templates/list':
       return serializedRpcResult(id, MCP_RESOURCE_TEMPLATES_LIST_RESULT_JSON)
     case 'resources/read': {
+      if (!tokenHasScope(ctx.auth.scopes, 'read')) {
+        return rpcError(id, -32003, 'This token is missing the "read" scope required to read resources.')
+      }
       const uri = isPlainObject(params) && typeof params.uri === 'string' ? params.uri : ''
       if (!uri) return rpcError(id, -32602, 'Invalid params: resources/read requires a uri.')
       const resource = await readMcpResource(uri, ctx)
@@ -2602,6 +2641,9 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
     case 'prompts/list':
       return serializedRpcResult(id, MCP_PROMPTS_LIST_RESULT_JSON)
     case 'prompts/get': {
+      if (!tokenHasScope(ctx.auth.scopes, 'read')) {
+        return rpcError(id, -32003, 'This token is missing the "read" scope required to load prompts.')
+      }
       if (!isPlainObject(params) || typeof params.name !== 'string' || !params.name.trim()) {
         return rpcError(id, -32602, 'Invalid params: prompts/get requires a prompt name.')
       }

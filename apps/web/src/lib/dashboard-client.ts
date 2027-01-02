@@ -8,7 +8,7 @@ export type BillingInterval = 'lifetime' | 'monthly'
 export type NoteStatus = 'OPEN' | 'RESOLVED'
 export type NoteType = 'change' | 'copy' | 'bug' | 'question'
 type MessageAuthorKind = 'client' | 'studio' | 'system'
-export type IntegrationKind = 'email' | 'slack' | 'google_chat'
+export type IntegrationKind = 'email' | 'slack' | 'google_chat' | 'webhook'
 export type Timestamp = string | number | null | undefined
 
 type Subscription = {
@@ -136,6 +136,7 @@ export type Message = {
   authorKind: MessageAuthorKind
   authorName: string | null
   body: string
+  visibility: 'client' | 'internal'
   createdAt: Timestamp
 }
 
@@ -313,6 +314,7 @@ function normalizeMessage(raw: Partial<Message> | null | undefined, index: numbe
     authorKind: kind,
     authorName: typeof raw?.authorName === 'string' && raw.authorName ? raw.authorName : null,
     body: asString(raw?.body),
+    visibility: raw?.visibility === 'internal' ? 'internal' : 'client',
     createdAt: raw?.createdAt ?? null,
   }
 }
@@ -932,10 +934,14 @@ export async function updateNote(id: string, status: NoteStatus): Promise<Note> 
   return normalizeNote(unwrap<Partial<Note>>(data, 'note'))
 }
 
-export async function addNoteMessage(id: string, body: string): Promise<Message> {
+export async function addNoteMessage(
+  id: string,
+  body: string,
+  visibility: 'client' | 'internal' = 'client',
+): Promise<Message> {
   const data = await apiRequest<unknown>(`/api/app/notes/${encodeURIComponent(id)}/messages`, {
     method: 'POST',
-    body: { body },
+    body: { body, visibility },
   })
   const raw = unwrap<Partial<Message>>(data, 'message')
   return normalizeMessage(raw, 0)
@@ -953,7 +959,12 @@ export async function listIntegrations(): Promise<IntegrationsResult> {
   }
 }
 
-export async function createIntegration(input: { kind: IntegrationKind; webhookUrl?: string; email?: string }): Promise<Integration> {
+export async function createIntegration(input: {
+  kind: IntegrationKind
+  webhookUrl?: string
+  email?: string
+  signingSecret?: string
+}): Promise<Integration> {
   const data = await apiRequest<unknown>('/api/app/integrations', { method: 'POST', body: input })
   return normalizeIntegration(unwrap<Partial<Integration>>(data, 'integration'))
 }

@@ -219,7 +219,7 @@ const MCP_TOOLS = [
     name: 'export_workspace',
     access: 'Read-only',
     params: 'projectId?',
-    desc: 'Export workspace JSON: projects, review links, rounds, notes, messages, receipts, and integration settings without secrets.',
+    desc: 'Export workspace JSON: projects, review links, rounds, notes, messages, receipts, and integration settings without API tokens or signing secrets.',
   },
   {
     name: 'list_integrations',

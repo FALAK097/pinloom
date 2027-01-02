@@ -490,7 +490,8 @@ export async function requireSession(request: Request): Promise<SessionContext> 
           if (
             path.startsWith('/api/app/projects/') ||
             path.startsWith('/api/app/integrations/') ||
-            path.startsWith('/api/app/team/members/')
+            path.startsWith('/api/app/team/members/') ||
+            path.startsWith('/api/app/team/invites/')
           ) {
             required = 'destructive'
           } else {

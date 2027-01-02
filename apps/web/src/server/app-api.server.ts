@@ -6,6 +6,7 @@ import { recordAuditEvent } from './audit.server'
 import { EMAIL_RE, requireSession, type SessionUser } from './auth.server'
 import { loadLatestSignoff, loadVerificationSummary, serializeSignoff } from './client-loop.server'
 import { exportWorkspaceData, importNotesForProject } from './migration.server'
+import { validateWebhookTargetUrl } from './webhooks.server'
 import { randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
   dbAll,
@@ -52,7 +53,7 @@ import { invalidateReviewCacheByToken, invalidateReviewCacheForProject } from '.
 
 const DAY_MS = 86_400_000
 const COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
-const INTEGRATION_KINDS = ['email', 'slack', 'google_chat'] as const
+const INTEGRATION_KINDS = ['email', 'slack', 'google_chat', 'webhook'] as const
 type IntegrationKind = (typeof INTEGRATION_KINDS)[number]
 
 type AppContext = {
@@ -769,6 +770,8 @@ export async function revokeReviewLink(request: Request, linkId: string): Promis
 const MAX_INSTALL_CHECK_BYTES = 1_500_000
 const INSTALL_CHECK_TIMEOUT_MS = 8_000
 const allowInstallCheck = createRateLimiter(60_000, 10)
+const allowWorkspaceExport = createRateLimiter(60_000, 10)
+const allowImport = createRateLimiter(60_000, 20)
 
 async function queryDoh(hostname: string, type: 'A' | 'AAAA'): Promise<string[]> {
   const controller = new AbortController()
@@ -920,6 +923,9 @@ const importNotesSchema = z.strictObject({
 
 export async function importProjectNotes(request: Request, projectId: string): Promise<Response> {
   return withApp(request, async ({ workspace, user, now }) => {
+    if (!allowImport(workspace.id)) {
+      throw new HttpError(429, 'rate_limited', 'Too many imports. Try again in a minute.')
+    }
     const body = parseWith(importNotesSchema, await readJson(request, 512 * 1024))
     try {
       const result = await importNotesForProject({
@@ -942,6 +948,9 @@ export async function importProjectNotes(request: Request, projectId: string): P
 
 export async function exportWorkspace(request: Request): Promise<Response> {
   return withApp(request, async ({ workspace }) => {
+    if (!allowWorkspaceExport(workspace.id)) {
+      throw new HttpError(429, 'rate_limited', 'Too many exports. Try again in a minute.')
+    }
     const url = new URL(request.url)
     const projectId = url.searchParams.get('projectId')?.trim() || null
     try {
@@ -976,6 +985,7 @@ type MessageShape = {
   authorKind: 'client' | 'studio' | 'system'
   authorName: string | null
   body: string
+  visibility: 'client' | 'internal'
   createdAt: number
 }
 
@@ -989,6 +999,7 @@ function toMessage(row: NoteMessageRow): MessageShape {
     authorKind: authorKindOf(row.author_kind),
     authorName: row.author_name ?? null,
     body: row.body,
+    visibility: row.visibility === 'internal' ? 'internal' : 'client',
     createdAt: row.created_at,
   }
 }
@@ -1164,6 +1175,7 @@ export async function updateNote(request: Request, noteId: string): Promise<Resp
 
 const createMessageSchema = z.object({
   body: z.string().trim().min(1, 'Write a message first.').max(4000, 'Messages must be 4000 characters or fewer.'),
+  visibility: z.enum(['client', 'internal']).optional(),
 })
 
 export async function createNoteMessage(request: Request, noteId: string): Promise<Response> {
@@ -1177,30 +1189,34 @@ export async function createNoteMessage(request: Request, noteId: string): Promi
     if (!existing) throw new HttpError(404, 'not_found', 'Note not found.')
 
     const body = parseWith(createMessageSchema, await readJson(request, 16 * 1024))
+    const visibility = body.visibility === 'internal' ? 'internal' : 'client'
     const message: MessageShape = {
       id: randomId('msg'),
       authorKind: 'studio',
       authorName: user.name,
       body: body.body,
+      visibility,
       createdAt: now,
     }
     await dbRun(
-      'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, visibility, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       message.id,
       noteId,
       'studio',
       user.name,
       message.body,
+      visibility,
       now,
     )
     await invalidateReviewCacheForProject(existing.project_id)
     await recordAuditEvent({
       workspaceId: workspace.id,
       actor: { id: user.id, name: user.name, email: user.email },
-      action: 'note.replied',
+      action: visibility === 'internal' ? 'note.internal_note_added' : 'note.replied',
       targetType: 'note',
       targetId: noteId,
-      summary: 'Replied to a client note',
+      summary: visibility === 'internal' ? 'Added an internal note' : 'Replied to a client note',
+      metadata: { visibility },
       createdAt: now,
     })
     return jsonResponse({ message }, 201)
@@ -1211,12 +1227,13 @@ export async function createNoteMessage(request: Request, noteId: string): Promi
 // Integrations
 // ---------------------------------------------------------------------------
 
-type IntegrationConfig = { to?: string }
+type IntegrationConfig = { to?: string; signingSecret?: string }
 
 function integrationKindLabel(kind: string): string {
   if (kind === 'email') return 'Email'
   if (kind === 'slack') return 'Slack'
   if (kind === 'google_chat') return 'Google Chat'
+  if (kind === 'webhook') return 'Webhook'
   return 'Integration'
 }
 
@@ -1227,6 +1244,13 @@ function integrationDetail(row: IntegrationRow): string {
   }
   if (row.kind === 'slack') return 'Slack webhook connected'
   if (row.kind === 'google_chat') return 'Google Chat webhook connected'
+  if (row.kind === 'webhook') {
+    try {
+      return row.secret ? `Signed webhook to ${new URL(row.secret).hostname}` : 'Signed webhook connected'
+    } catch {
+      return 'Signed webhook connected'
+    }
+  }
   return 'Connected'
 }
 
@@ -1243,8 +1267,14 @@ function toIntegration(row: IntegrationRow) {
 
 const createIntegrationSchema = z.object({
   kind: z.enum(INTEGRATION_KINDS),
-  webhookUrl: z.string().trim().max(1000, 'Webhook URL is too long.').nullish(),
+  webhookUrl: z.string().trim().max(2048, 'Webhook URL is too long.').nullish(),
   email: z.string().trim().max(254, 'Email must be 254 characters or fewer.').nullish(),
+  signingSecret: z
+    .string()
+    .trim()
+    .min(16, 'Signing secret must be at least 16 characters.')
+    .max(200, 'Signing secret is too long.')
+    .nullish(),
 })
 
 function validateSlackWebhook(raw: string): string {
@@ -1303,10 +1333,20 @@ export async function createIntegration(request: Request): Promise<Response> {
     let secret: string | null = null
     let config: IntegrationConfig = {}
 
+    let generatedSigningSecret: string | null = null
     if (kind === 'slack') {
       secret = validateSlackWebhook(body.webhookUrl ?? '')
     } else if (kind === 'google_chat') {
       secret = validateGoogleChatWebhook(body.webhookUrl ?? '')
+    } else if (kind === 'webhook') {
+      const url = validateWebhookTargetUrl(body.webhookUrl ?? '')
+      if (!url) {
+        throw new HttpError(400, 'invalid_request', 'Enter a valid public https:// webhook URL.')
+      }
+      secret = url
+      const signingSecret = body.signingSecret?.trim() || randomToken(32)
+      if (!body.signingSecret) generatedSigningSecret = signingSecret
+      config = { signingSecret }
     } else {
       const email = (body.email?.trim().toLowerCase() || user.email.trim().toLowerCase()).slice(0, 254)
       if (!EMAIL_RE.test(email)) throw new HttpError(400, 'invalid_request', 'Enter a valid email address.')
@@ -1356,7 +1396,10 @@ export async function createIntegration(request: Request): Promise<Response> {
       summary: `Connected ${integrationKindLabel(kind)}`,
       createdAt: now,
     })
-    return jsonResponse({ integration: toIntegration(row) }, 201)
+    return jsonResponse(
+      { integration: toIntegration(row), ...(generatedSigningSecret ? { signingSecret: generatedSigningSecret } : {}) },
+      201,
+    )
   })
 }
 

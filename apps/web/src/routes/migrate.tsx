@@ -86,9 +86,9 @@ function MigrateHubPage() {
               <Link to="/app/migrate" className="text-link">
                 Import &amp; export
               </Link>
-              : projects, review links, rounds, notes, note messages, round receipts, and integration settings (tokens
-              and secrets are excluded). The REST API also exposes <code>GET /api/app/export</code> and the{' '}
-              <code>export_workspace</code> MCP tool.
+              : projects, review links, rounds, notes, note messages, round receipts, and integration settings (API
+              tokens and signing secrets are excluded). The REST API also exposes <code>GET /api/app/export</code> and
+              the <code>export_workspace</code> MCP tool.
             </p>
 
             <h2>Need help moving?</h2>

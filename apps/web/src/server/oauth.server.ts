@@ -7,8 +7,11 @@ import { randomId, randomToken, sha256Base64Url, sha256Hex } from './crypto.serv
 import { dbFirst, dbRun } from './db.server'
 import { effectivePlan, limitsForPlan } from './entitlements.server'
 import { getAppUrl, isSelfHosted } from './env.server'
+import { createRateLimiter } from './http.server'
 
 const CODE_TTL_MS = 10 * 60 * 1000
+const allowOAuthRegister = createRateLimiter(60_000, 30)
+const allowOAuthToken = createRateLimiter(60_000, 60)
 const MAX_CLIENT_NAME = 100
 const MAX_REDIRECT_URIS = 10
 
@@ -121,7 +124,17 @@ function redirectWith(uri: string, params: Record<string, string>): Response {
 function htmlPage(status: number, title: string, body: string): Response {
   return new Response(
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${escapeHtml(title)}</title><style>body{margin:0;padding:48px 20px;background:#FAF8F6;color:#141312;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:560px;margin:0 auto;padding:32px;background:#fff;border:1px solid #E5E2DF;border-radius:16px}h1{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 14px;color:#4B4641}a{color:#E54D2E}.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid #E5E2DF;background:#fff;color:#141312;font-weight:600;text-decoration:none;cursor:pointer}.btn-primary{background:#E54D2E;border-color:#E54D2E;color:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.scopes{list-style:none;padding:0;margin:12px 0}.scopes li{padding:8px 0;border-top:1px solid #EFECE9}.scope-meta{display:block;font-size:12px;color:#78716B}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}</style></head><body><main>${body}</main></body></html>`,
-    { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
+    {
+      status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'Content-Security-Policy':
+          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'no-referrer',
+      },
+    },
   )
 }
 
@@ -168,6 +181,8 @@ async function loadOAuthClient(clientId: string): Promise<OAuthClientRow | null>
 
 export async function handleOAuthRegister(request: Request): Promise<Response> {
   if (request.method !== 'POST') return oauthError(405, 'invalid_request', 'Use POST to register a client.')
+  const ip = request.headers.get('cf-connecting-ip') || 'local'
+  if (!allowOAuthRegister(ip)) return oauthError(429, 'invalid_request', 'Too many client registrations. Try again in a minute.')
   let raw: unknown
   try {
     raw = await request.json()
@@ -406,7 +421,7 @@ export async function handleOAuthAuthorize(request: Request): Promise<Response> 
         params,
         session,
         allowedScopes,
-        selectedScopes: requestedScopes.length > 0 ? requestedScopes : allowedScopes,
+        selectedScopes: requestedScopes.length > 0 ? requestedScopes : ['read'],
       }),
     )
   }
@@ -425,6 +440,9 @@ export async function handleOAuthAuthorize(request: Request): Promise<Response> 
     const origin = requestUrl.origin
     const secFetchSite = request.headers.get('sec-fetch-site')
     const originHeader = request.headers.get('origin')
+    if (!secFetchSite && !originHeader) {
+      return htmlPage(403, 'Invalid origin', '<h1>Invalid request origin</h1><p>Reload the consent page and try again.</p>')
+    }
     if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
       return htmlPage(403, 'Invalid origin', '<h1>Invalid request origin</h1><p>Reload the consent page and try again.</p>')
     }
@@ -471,6 +489,11 @@ export async function handleOAuthAuthorize(request: Request): Promise<Response> 
     now + CODE_TTL_MS,
     now,
   )
+  try {
+    await dbRun('DELETE FROM oauth_codes WHERE expires_at < ?', now - CODE_TTL_MS)
+  } catch {
+    // Cleanup is best effort.
+  }
   await recordAuditEvent({
     workspaceId: session.workspace.id,
     actor: { id: session.user.id, name: session.user.name, email: session.user.email },
@@ -510,6 +533,8 @@ async function readTokenBody(request: Request): Promise<Record<string, string>> 
 
 export async function handleOAuthToken(request: Request): Promise<Response> {
   if (request.method !== 'POST') return oauthError(405, 'invalid_request', 'Use POST to exchange a code.')
+  const ip = request.headers.get('cf-connecting-ip') || 'local'
+  if (!allowOAuthToken(ip)) return oauthError(429, 'invalid_request', 'Too many token requests. Try again in a minute.')
   const body = await readTokenBody(request)
   if (body.grant_type !== 'authorization_code') {
     return oauthError(400, 'unsupported_grant_type', 'Only grant_type=authorization_code is supported.')

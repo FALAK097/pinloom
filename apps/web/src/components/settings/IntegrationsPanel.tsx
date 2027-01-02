@@ -51,16 +51,25 @@ const DIRECT_KINDS: DirectMeta[] = [
     icon: '/integrations/google-chat.svg',
     footHint: 'Webhook URL',
   },
+  {
+    kind: 'webhook',
+    title: 'Webhook',
+    blurb: 'Send signed JSON to Zapier, Make, or your own endpoint.',
+    tag: 'Signed',
+    icon: '/integrations/webhook.svg',
+    footHint: 'HTTPS endpoint',
+  },
 ]
 
 const DIRECT_BY_KIND: Record<IntegrationKind, DirectMeta> = {
   email: DIRECT_KINDS[0]!,
   slack: DIRECT_KINDS[1]!,
   google_chat: DIRECT_KINDS[2]!,
+  webhook: DIRECT_KINDS[3]!,
 }
 
 function normalizeKind(kind: string): IntegrationKind | null {
-  return kind === 'email' || kind === 'slack' || kind === 'google_chat' ? kind : null
+  return kind === 'email' || kind === 'slack' || kind === 'google_chat' || kind === 'webhook' ? kind : null
 }
 
 type ComposioApp = {
@@ -504,24 +513,35 @@ function ConnectForm({
   const inputId = useId()
   const meta = DIRECT_BY_KIND[kind]
   const [value, setValue] = useState(kind === 'email' ? defaultEmail : '')
+  const [signingSecret, setSigningSecret] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [upgrade, setUpgrade] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const label =
-    kind === 'email' ? 'Destination email' : kind === 'slack' ? 'Slack webhook URL' : 'Google Chat webhook URL'
+    kind === 'email'
+      ? 'Destination email'
+      : kind === 'slack'
+        ? 'Slack webhook URL'
+        : kind === 'webhook'
+          ? 'Webhook URL'
+          : 'Google Chat webhook URL'
   const placeholder =
     kind === 'email'
       ? 'you@studio.com'
       : kind === 'slack'
         ? 'https://hooks.slack.com/services/...'
-        : 'https://chat.googleapis.com/v1/spaces/...'
+        : kind === 'webhook'
+          ? 'https://hooks.example.com/pinloom'
+          : 'https://chat.googleapis.com/v1/spaces/...'
   const hint =
     kind === 'email'
       ? 'Each new round arrives here as one summary.'
       : kind === 'slack'
         ? 'In Slack, create an Incoming Webhook for the channel, then paste its URL.'
-        : 'In Google Chat, add a Webhook to the space, then paste its URL.'
+        : kind === 'webhook'
+          ? 'Pinloom POSTs signed JSON (review.round and integration.test events). Verify X-Pinloom-Signature with your signing secret.'
+          : 'In Google Chat, add a Webhook to the space, then paste its URL.'
   const buttonLabel = busy ? 'Connecting...' : `Connect ${meta.title}`
 
   function validate(raw: string): string | null {
@@ -532,6 +552,13 @@ function ConnectForm({
       return /^https:\/\/hooks\.slack\.com\/\S+$/i.test(trimmed)
         ? null
         : 'Use a Slack webhook URL that starts with https://hooks.slack.com/'
+    }
+    if (kind === 'webhook') {
+      if (!/^https:\/\//i.test(trimmed)) return 'Use a public https:// webhook URL.'
+      if (/^https:\/\/(localhost|127\.|10\.|192\.168\.|169\.254\.)/i.test(trimmed)) {
+        return 'Use a public webhook URL, not a local or private address.'
+      }
+      return null
     }
     return /^https:\/\/chat\.googleapis\.com\/\S+$/i.test(trimmed)
       ? null
@@ -547,13 +574,20 @@ function ConnectForm({
       setUpgrade(false)
       return
     }
+    if (kind === 'webhook' && signingSecret.trim().length < 16) {
+      setError('Signing secret must be at least 16 characters.')
+      setUpgrade(false)
+      return
+    }
     setBusy(true)
     setError(null)
     setUpgrade(false)
     try {
       const trimmed = value.trim()
       if (kind === 'email') await createIntegration({ kind, email: trimmed })
-      else await createIntegration({ kind, webhookUrl: trimmed })
+      else if (kind === 'webhook') {
+        await createIntegration({ kind, webhookUrl: trimmed, signingSecret: signingSecret.trim() })
+      } else await createIntegration({ kind, webhookUrl: trimmed })
       await onCreated(`${meta.title} connected.`)
     } catch (err) {
       const isLimit = err instanceof ApiError && (err.status === 402 || err.upgrade)
@@ -596,6 +630,26 @@ function ConnectForm({
             <span>{buttonLabel}</span>
           </button>
         </div>
+        {kind === 'webhook' ? (
+          <div className="d-settings-inline-field" style={{ marginTop: 'var(--space-3)' }}>
+            <label className="d-settings-label" htmlFor={`${inputId}-secret`}>
+              Signing secret
+            </label>
+            <input
+              id={`${inputId}-secret`}
+              className="d-input"
+              type="password"
+              value={signingSecret}
+              onChange={(event) => setSigningSecret(event.target.value)}
+              placeholder="At least 16 characters"
+              minLength={16}
+              maxLength={200}
+              disabled={busy}
+              autoComplete="new-password"
+            />
+            <p className="d-settings-hint">Pinloom signs timestamp + body with HMAC-SHA256 in X-Pinloom-Signature.</p>
+          </div>
+        ) : null}
         {error ? (
           upgrade ? (
             <InlineNotice

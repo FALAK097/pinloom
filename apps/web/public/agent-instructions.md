@@ -59,7 +59,7 @@ Read:
 - `get_note` - one note with full element HTML, context, viewport, screenshot URL, verification state, and messages.
 - `get_fix_packet` - structured Markdown fix packet by `noteIds` or `projectId` + `status`.
 - `get_verification_status` - `{ projectId? }`; confirmed-fixed, still-broken, and pending-verification counts plus the latest client sign-off receipt.
-- `export_workspace` - `{ projectId? }`; export workspace JSON (projects, links, rounds, notes, messages, receipts, integration settings without secrets).
+- `export_workspace` - `{ projectId? }`; export workspace JSON (projects, links, rounds, notes, messages, receipts, integration settings without API tokens or signing secrets).
 - `list_integrations` - Email, Slack, and Google Chat delivery integrations.
 - `list_team` - workspace members and invites (including pending invite URLs).
 
@@ -69,13 +69,13 @@ Write:
 - `delete_project` - `{ projectId }` (destructive; removes links, notes, messages, screenshots).
 - `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }`; returns private `/r/<token>` URL and `/status/<token>` status URL.
 - `revoke_review_link` - `{ reviewLinkId }` (idempotent).
-- `reply_to_note` - `{ noteId, body }` (studio reply visible to client and team).
+- `reply_to_note` - `{ noteId, body, visibility? }` (`client` reply visible to client and team, or `internal` team-only note).
 - `resolve_note` - `{ noteId, summary? }` (idempotent).
 - `reopen_note` - `{ noteId }` (idempotent).
 - `approve_round` - `{ projectId, reviewLinkId?, reviewerName?, comment? }`; records a client approval receipt with open/resolved counts, target URL, and device.
 - `request_changes` - `{ projectId, reviewLinkId?, reviewerName?, comment }`; records a client changes-requested receipt.
 - `import_notes` - `{ projectId, format: "csv"|"markdown", content, reviewLinkId?, reviewerName? }`; import notes into a project.
-- `create_integration` - `{ kind: "email"|"slack"|"google_chat", email?, webhookUrl? }`.
+- `create_integration` - `{ kind: "email"|"slack"|"google_chat"|"webhook", email?, webhookUrl?, signingSecret? }`; webhook endpoints receive signed JSON with `X-Pinloom-Signature`.
 - `delete_integration` - `{ integrationId }` (destructive).
 - `test_integration` - `{ integrationId }`; sends a test message.
 - `invite_team_member` - `{ email, role?: "ADMIN"|"MEMBER" }`; returns invite URL.

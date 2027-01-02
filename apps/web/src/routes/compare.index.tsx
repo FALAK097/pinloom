@@ -25,7 +25,7 @@ import { site } from '../lib/site'
 
 const COMPARE_INDEX_TITLE = 'Compare Pinloom · Visual Website Feedback Alternatives'
 const COMPARE_INDEX_DESCRIPTION =
-  'Compare Pinloom against Pastel, Marker.io, BugHerd, Markup.io, Ruttl, Userback, Usersnap, Feedbucket, Agentation, and Loom & Email on price, features, and MCP.'
+  'Compare Pinloom against Pastel, Marker.io, BugHerd, Markup.io, Ruttl, Userback, Usersnap, Feedbucket, Agentation, Atarim, Jam.dev, ClickUp, and Loom & Email on price, features, and MCP.'
 
 const highlights = [
   'MIT open source · $0 self-hosted',

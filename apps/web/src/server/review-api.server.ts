@@ -191,7 +191,9 @@ async function loadMessagesByNoteIds(noteIds: string[]): Promise<Map<string, Pub
     if (chunk.length === 0) continue
     const placeholders = chunk.map(() => '?').join(', ')
     const rows = await dbAll<NoteMessageRow>(
-      `SELECT id, note_id, author_kind, author_name, body, created_at FROM note_messages WHERE note_id IN (${placeholders}) ORDER BY created_at ASC, rowid ASC`,
+      `SELECT id, note_id, author_kind, author_name, body, created_at FROM note_messages
+       WHERE note_id IN (${placeholders}) AND COALESCE(visibility, 'client') != 'internal'
+       ORDER BY created_at ASC, rowid ASC`,
       ...chunk,
     )
     for (const row of rows) {

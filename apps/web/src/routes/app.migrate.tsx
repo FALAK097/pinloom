@@ -214,7 +214,7 @@ function MigratePage() {
           <div className="d-panel-head">
             <div>
               <h2 id="export-title">Export workspace</h2>
-              <p>Download a JSON backup of projects, links, notes, messages, sign-off receipts, and integration settings. Tokens and secrets are excluded.</p>
+              <p>Download a JSON backup of projects, links, notes, messages, sign-off receipts, and integration settings. API tokens and signing secrets are excluded.</p>
             </div>
           </div>
           <div className="d-migrate-export">
