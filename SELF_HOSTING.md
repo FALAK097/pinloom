@@ -150,7 +150,7 @@ Manual Cloudflare setup is documented in [`apps/web/cloudflare.selfhost.example.
 
 Every self-hosted instance exposes the same agent surface as Pinloom Cloud:
 
-- MCP: `POST http://localhost:3000/api/mcp` - Streamable HTTP, 23 tools, 3 resources, 3 prompts
+- MCP: `POST http://localhost:3000/api/mcp` - Streamable HTTP, 28 tools, 3 resources, 3 prompts
 - REST API: `/api/app/*` with `Authorization: Bearer plm_*`
 - Discovery: `/agent-instructions.md`, `/openapi.json`, `/api/agent`, `/SKILL.md`, `/llms.txt`, `/llms-full.txt`, `/.well-known/mcp.json`
 - Installer itself: `https://pinloom.morrowoodstudio.dev/install.sh`

@@ -58,6 +58,16 @@ const PUBLIC_ROUTES = [
   { path: '/refund-policy', canonical: `${CANONICAL_ORIGIN}/refund-policy`, requiredSchemas: ['WebPage', 'FAQPage', 'BreadcrumbList'] },
   { path: '/privacy', canonical: `${CANONICAL_ORIGIN}/privacy`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
   { path: '/terms', canonical: `${CANONICAL_ORIGIN}/terms`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/mcp', canonical: `${CANONICAL_ORIGIN}/mcp`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/migrate', canonical: `${CANONICAL_ORIGIN}/migrate`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/blog', canonical: `${CANONICAL_ORIGIN}/blog`, requiredSchemas: ['CollectionPage', 'ItemList', 'BreadcrumbList'] },
+  { path: '/tools', canonical: `${CANONICAL_ORIGIN}/tools`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/guides', canonical: `${CANONICAL_ORIGIN}/guides`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/security', canonical: `${CANONICAL_ORIGIN}/security`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/fair-use', canonical: `${CANONICAL_ORIGIN}/fair-use`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/changelog', canonical: `${CANONICAL_ORIGIN}/changelog`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/support', canonical: `${CANONICAL_ORIGIN}/support`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
+  { path: '/about', canonical: `${CANONICAL_ORIGIN}/about`, requiredSchemas: ['WebPage', 'BreadcrumbList'] },
 ]
 
 const NOINDEX_ROUTES = [

@@ -71,8 +71,8 @@ function TermsPage() {
             <h2>Plans, billing and cancellation</h2>
             <ul>
               <li>
-                <strong>Pro:</strong> $19 one-time (USD, regularly $29) for lifetime Cloud access, or
-                $5/month (USD, regularly $10) billed monthly. Includes unlimited sites, notes,
+                <strong>Pro:</strong> $19 one-time (USD, launch price locked for life) for lifetime Cloud access, or
+                $5/month (USD) billed monthly. Includes unlimited sites, notes,
                 screenshots, team members, Composio apps, badge removal, and MCP. The one-time plan
                 has no renewals; monthly plans renew each month until cancelled and can be cancelled
                 anytime from the billing portal.

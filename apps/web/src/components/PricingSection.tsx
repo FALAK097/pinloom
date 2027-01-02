@@ -44,7 +44,7 @@ export function PricingSection() {
           Simple pricing. Pay once or monthly. Free when you self-host.
         </h2>
         <p className="section-lede">
-          Managed Pinloom Cloud Pro is $19 one-time (regularly $29) or $5/month (regularly $10),
+          Managed Pinloom Cloud Pro is $19 one-time (launch price, locked for life) or $5/month,
           both backed by a 7-day full refund policy. Or self-host the full MIT source with one curl
           command for $0.
         </p>
@@ -73,7 +73,6 @@ export function PricingSection() {
           const isPro = plan.id === 'pro'
           const isMonthly = isPro && billingInterval === 'monthly'
           const price = isPro ? (isMonthly ? PRO_PRICE.monthly : plan.oneTime) : null
-          const compareAt = isPro ? (isMonthly ? PRO_PRICE.monthlyCompareAt : plan.compareAt) : null
           const billed = isPro
             ? isMonthly
               ? 'Billed monthly · cancel anytime · 7-day refund'
@@ -110,11 +109,6 @@ export function PricingSection() {
                 <p className="plan-tagline">{plan.tagline}</p>
 
                 <div className="plan-price">
-                  {isPro && compareAt ? (
-                    <s className="plan-compare" aria-label={`Regular price ${formatPrice(compareAt)}`}>
-                      {formatPrice(compareAt)}
-                    </s>
-                  ) : null}
                   <span className="plan-amount">{price !== null ? formatPrice(price) : 'Custom'}</span>
                   <span className="plan-period">
                     {isPro ? (isMonthly ? '/ month' : 'one-time') : 'for your organization'}

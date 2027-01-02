@@ -151,7 +151,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Does Pinloom support open-source self-hosting and MCP like Pastel?',
-        a: 'Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, whereas Pastel is closed source. Both offer MCP support; on Pro, Pinloom exposes 23 tools across projects, review links, notes, fix packets, integrations, and team at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, whereas Pastel is closed source. Both offer MCP support; on Pro, Pinloom exposes 28 tools across projects, review links, notes, fix packets, integrations, and team at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -261,7 +261,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Is Pinloom open source and compatible with AI coding agents via MCP?',
-        a: 'Yes. Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, while Marker.io is closed source. Both offer MCP support-Marker.io on every plan, and Pinloom on Pro via https://pinloom.morrowoodstudio.dev/api/mcp with 23 tools including get_fix_packet and reply_to_note.',
+        a: 'Yes. Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, while Marker.io is closed source. Both offer MCP support-Marker.io on every plan, and Pinloom on Pro via https://pinloom.morrowoodstudio.dev/api/mcp with 28 tools including get_fix_packet and reply_to_note.',
       },
     ],
     quickFacts: {
@@ -371,7 +371,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'How do open source and MCP support compare between Pinloom and BugHerd?',
-        a: 'Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, whereas BugHerd is closed source. BugHerd lists its MCP server in beta; Pinloom Pro includes a live MCP server at https://pinloom.morrowoodstudio.dev/api/mcp with 23 tools across projects, review links, notes, fix packets, integrations, and team.',
+        a: 'Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, whereas BugHerd is closed source. BugHerd lists its MCP server in beta; Pinloom Pro includes a live MCP server at https://pinloom.morrowoodstudio.dev/api/mcp with 28 tools across projects, review links, notes, fix packets, integrations, and team.',
       },
     ],
     quickFacts: {
@@ -476,7 +476,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Can I self-host Pinloom and connect AI coding agents?',
-        a: 'Yes. Unlike closed-source Markup.io, Pinloom is MIT licensed and runs on Cloudflare Workers, D1, R2, and KV. Cloud Pro and self-hosted MIT instances include markdown fix packets and 23 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Unlike closed-source Markup.io, Pinloom is MIT licensed and runs on Cloudflare Workers, D1, R2, and KV. Cloud Pro and self-hosted MIT instances include markdown fix packets and 28 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -576,7 +576,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Is Pinloom open source and ready for AI agent workflows?',
-        a: 'Yes. Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, whereas Ruttl is closed source with standard ticket exports. Pinloom builds markdown fix packets and offers 23 MCP tools on Cloud Pro and self-hosted MIT at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account, whereas Ruttl is closed source with standard ticket exports. Pinloom builds markdown fix packets and offers 28 MCP tools on Cloud Pro and self-hosted MIT at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -676,7 +676,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'How do open-source licensing and MCP access compare?',
-        a: 'Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account; Agentation is free for internal use with a commercial license to redistribute. Both support MCP and markdown-Pinloom Pro exposes 23 tools including get_fix_packet, resolve_note, and create_review_link at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account; Agentation is free for internal use with a commercial license to redistribute. Both support MCP and markdown-Pinloom Pro exposes 28 tools including get_fix_packet, resolve_note, and create_review_link at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -891,7 +891,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Is Pinloom open source with MCP support for AI agents?',
-        a: 'Yes. Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account; Userback is closed source. Userback offers MCP connectors from Team, while Pinloom Pro provides 23 tools-including reply_to_note, get_fix_packet, and create_review_link-at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account; Userback is closed source. Userback offers MCP connectors from Team, while Pinloom Pro provides 28 tools-including reply_to_note, get_fix_packet, and create_review_link-at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -991,7 +991,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'Can I self-host Pinloom or connect coding agents via MCP?',
-        a: 'Yes. Unlike closed-source Usersnap, Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account. Instead of only webhooks or tracker routing, Pinloom builds markdown fix packets and runs 23 MCP tools on Cloud Pro and self-hosted MIT at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Yes. Unlike closed-source Usersnap, Pinloom is MIT licensed and self-hostable with one curl command or on your own Cloudflare account. Instead of only webhooks or tracker routing, Pinloom builds markdown fix packets and runs 28 MCP tools on Cloud Pro and self-hosted MIT at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {
@@ -1081,7 +1081,7 @@ export const comparisons: Array<Comparison> = [
       },
       {
         q: 'How does Pinloom help AI coding agents replace manual note transcription?',
-        a: 'Every open pin is structured data exported as one markdown fix packet on Cloud Pro ($19 one-time or $5/month, 7-day refund) and MIT self-hosted ($0), eliminating manual video transcription. Agents agents read and resolve notes directly via 23 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
+        a: 'Every open pin is structured data exported as one markdown fix packet on Cloud Pro ($19 one-time or $5/month, 7-day refund) and MIT self-hosted ($0), eliminating manual video transcription. Agents agents read and resolve notes directly via 28 MCP tools at https://pinloom.morrowoodstudio.dev/api/mcp.',
       },
     ],
     quickFacts: {

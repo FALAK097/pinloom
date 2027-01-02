@@ -17,7 +17,7 @@ import {
   NoteDrawer,
   NoteListSkeleton,
 } from '../components/dashboard/notes'
-import { CopyButton, PageHeader, useMediaQuery } from '../components/dashboard/ui'
+import { CopyButton, PageHeader, StatusPill, useMediaQuery } from '../components/dashboard/ui'
 import {
   errorMessage,
   getMe,
@@ -281,6 +281,9 @@ function InboxPage() {
   const filterProject = projects.find((project) => project.id === projectFilter) ?? null
   const openPacketNotes = visibleNotes.filter((note) => note.status === 'OPEN')
   const fixPacket = openPacketNotes.length > 0 ? buildProjectFixPacket(openPacketNotes, filterProject?.name ?? 'All projects') : ''
+  const verifiedFixed = projects.reduce((sum, project) => sum + project.verifiedFixed, 0)
+  const stillBroken = projects.reduce((sum, project) => sum + project.stillBroken, 0)
+  const pendingVerification = projects.reduce((sum, project) => sum + project.pendingVerification, 0)
 
   return (
     <div className="d-page d-inbox-page">
@@ -299,6 +302,26 @@ function InboxPage() {
           ) : undefined
         }
       />
+
+      {verifiedFixed + stillBroken + pendingVerification > 0 ? (
+        <div className="d-inbox-verification" aria-label="Client verification summary">
+          {verifiedFixed > 0 ? (
+            <StatusPill tone="mint" dot>
+              {verifiedFixed} confirmed fixed
+            </StatusPill>
+          ) : null}
+          {pendingVerification > 0 ? (
+            <StatusPill tone="butter" dot>
+              {pendingVerification} waiting on client
+            </StatusPill>
+          ) : null}
+          {stillBroken > 0 ? (
+            <StatusPill tone="coral" dot>
+              {stillBroken} reported still broken
+            </StatusPill>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="d-toolbar">
         <div className="d-tabs" role="tablist" aria-label="Filter notes by status">

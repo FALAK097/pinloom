@@ -71,6 +71,21 @@ export function SiteFooter() {
                 <Link to="/agents">AI agents</Link>
               </li>
               <li>
+                <Link to="/mcp">Connect MCP</Link>
+              </li>
+              <li>
+                <Link to="/migrate">Migrate to Pinloom</Link>
+              </li>
+              <li>
+                <Link to="/guides">Install guides</Link>
+              </li>
+              <li>
+                <Link to="/blog">Blog</Link>
+              </li>
+              <li>
+                <Link to="/tools">Free tools</Link>
+              </li>
+              <li>
                 <Link to="/use-cases">Use cases</Link>
               </li>
               <li>
@@ -129,15 +144,13 @@ export function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a
-                  href={site.community.changelog}
-                  target="_blank"
-                  rel="noopener"
-                  className="footer-ext-link"
-                >
-                  Changelog
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+                <Link to="/changelog">Changelog</Link>
+              </li>
+              <li>
+                <Link to="/about">About</Link>
+              </li>
+              <li>
+                <Link to="/support">Support</Link>
               </li>
             </ul>
           </div>
@@ -180,6 +193,12 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link to="/refund-policy">Refund policy</Link>
+              </li>
+              <li>
+                <Link to="/fair-use">Lifetime &amp; fair use</Link>
+              </li>
+              <li>
+                <Link to="/security">Security &amp; data</Link>
               </li>
               <li>
                 <Link to="/privacy">Privacy</Link>

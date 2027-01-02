@@ -7,7 +7,8 @@ Built by Morrowood Studio. MIT licensed and free forever when self-hosted with o
 ## Core Pages
 
 - [Home](https://pinloom.morrowoodstudio.dev/): Product overview, interactive live demo, workflow breakdown, pricing, Ask-AI section, and FAQ.
-- [Pinloom for AI Agents](https://pinloom.morrowoodstudio.dev/agents): Full-product MCP server setup, 23 tools, resources, prompts, REST API, fix packet sample, and discovery links for Claude Code, Cursor, and Codex.
+- [Pinloom for AI Agents](https://pinloom.morrowoodstudio.dev/agents): Full-product MCP server setup, 28 tools, resources, prompts, REST API, fix packet sample, and discovery links for Claude Code, Cursor, and Codex.
+- [Connect MCP](https://pinloom.morrowoodstudio.dev/mcp): Copy-ready setup for Claude Code, Claude Desktop, Cursor, Codex, and any Streamable HTTP MCP client.
 - [Self-Hosting Guide](https://pinloom.morrowoodstudio.dev/self-host): One curl command (persistent volume, every Pro feature unlocked) plus optional Cloudflare deploy.
 - [Compare Pinloom](https://pinloom.morrowoodstudio.dev/compare): Directory of honest side-by-side comparisons against visual review tools, QA trackers, and manual video/email workflows.
 - [Use Cases](https://pinloom.morrowoodstudio.dev/use-cases): Guides and embed snippets for web agencies, freelancers, Webflow, Shopify, WordPress, and Next.js.
@@ -25,8 +26,8 @@ Built by Morrowood Studio. MIT licensed and free forever when self-hosted with o
 
 - MCP endpoint: `POST https://pinloom.morrowoodstudio.dev/api/mcp` - Streamable HTTP (stateless JSON-RPC 2.0), protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`.
 - Authentication: `Authorization: Bearer plm_<token>` - workspace-scoped token created in Settings → API keys or `POST /api/app/tokens`. The same token authenticates every REST route under `/api/app/*` and `GET /api/auth/me`.
-- MCP capabilities: **23 tools**, **3 resources** (`pinloom://workspace/overview`, `pinloom://projects`, `pinloom://guide`), **3 prompts** (`fix_open_notes`, `triage_inbox`, `draft_client_reply`).
-- Tools: `get_workspace`, `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project`, `create_review_link`, `revoke_review_link`, `list_notes`, `get_note`, `get_fix_packet`, `reply_to_note`, `resolve_note`, `reopen_note`, `list_integrations`, `create_integration`, `delete_integration`, `test_integration`, `list_team`, `invite_team_member`, `revoke_team_invite`, `update_team_member_role`, `remove_team_member`.
+- MCP capabilities: **28 tools**, **3 resources** (`pinloom://workspace/overview`, `pinloom://projects`, `pinloom://guide`), **3 prompts** (`fix_open_notes`, `triage_inbox`, `draft_client_reply`).
+- Tools: `get_workspace`, `list_projects`, `get_project`, `create_project`, `update_project`, `delete_project`, `create_review_link`, `revoke_review_link`, `list_notes`, `get_note`, `get_fix_packet`, `reply_to_note`, `resolve_note`, `reopen_note`, `approve_round`, `request_changes`, `get_verification_status`, `import_notes`, `export_workspace`, `list_integrations`, `create_integration`, `delete_integration`, `test_integration`, `list_team`, `invite_team_member`, `revoke_team_invite`, `update_team_member_role`, `remove_team_member`.
 - Full REST access: projects, review links, notes and messages, integrations, Composio, team, tokens, and screenshots - see `/openapi.json`.
 
 ## Self-Hosting (MIT, $0)
@@ -40,7 +41,7 @@ No Docker or git clone required. Installs natively into `~/.pinloom`; data persi
 ## Pricing & Refund Policy
 
 - Pinloom Cloud has **no free plan**.
-- **Pro (Cloud)**: $19 one-time (regularly $29) or $5/month (regularly $10) - unlimited sites, notes, automatic page screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, full MCP server + REST API, badge removal. Monthly plans can be cancelled anytime.
+- **Pro (Cloud)**: $19 one-time (launch price, locked for life) or $5/month  - unlimited sites, notes, automatic page screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, full MCP server + REST API, badge removal. Monthly plans can be cancelled anytime.
 - **Onboarding & paywall (Cloud)**: after signup and email verification, studios complete a short onboarding (optional profile questions, workspace setup, provisional API/MCP key) and choose $19 one-time or $5/month. Payment is verified server-side before the dashboard, real review links, and agent access unlock. Unpaid and churned workspaces stay locked until a plan is active; every payment includes the 7-day full refund policy.
 - **Enterprise (Cloud)**: Custom pricing - dedicated Cloudflare deployment, data residency, SLAs, custom invoicing, and SSO/security assistance.
 - **7-Day Refund Policy**: Full refund within 7 calendar days of any Pinloom Cloud payment via Dodo Payments (Merchant of Record). See https://pinloom.morrowoodstudio.dev/refund-policy.

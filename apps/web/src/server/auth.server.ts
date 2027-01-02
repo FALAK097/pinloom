@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { authenticateAgentToken, hasBearerAuth } from './agent-auth.server'
+import { authenticateAgentToken, hasBearerAuth, tokenHasScope } from './agent-auth.server'
 import {
   DUMMY_PASSWORD_HASH,
   base64ToBytes,
@@ -134,6 +134,7 @@ export type SessionContext = {
   workspace: WorkspaceRow
   role: string
   tokenHash: string
+  scopes?: string[] | null
 }
 
 type WorkspaceSummary = {
@@ -479,11 +480,44 @@ export async function requireSession(request: Request): Promise<SessionContext> 
     if (!result.ok) {
       throw new HttpError(result.status, result.code, result.message, result.upgrade ? { upgrade: true } : undefined)
     }
+    const scopes = result.auth.scopes
+    if (scopes !== null) {
+      const method = request.method.toUpperCase()
+      const path = new URL(request.url).pathname
+      let required = 'read'
+      if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+        if (method === 'DELETE') {
+          if (
+            path.startsWith('/api/app/projects/') ||
+            path.startsWith('/api/app/integrations/') ||
+            path.startsWith('/api/app/team/members/')
+          ) {
+            required = 'destructive'
+          } else {
+            required = 'admin'
+          }
+        } else if (path.startsWith('/api/app/notes') && path.endsWith('/messages')) {
+          required = 'client:reply'
+        } else if (path.startsWith('/api/app/notes')) {
+          required = 'notes:write'
+        } else {
+          required = 'admin'
+        }
+      }
+      if (!tokenHasScope(scopes, required)) {
+        throw new HttpError(
+          403,
+          'insufficient_scope',
+          `This token is missing the ${required} scope needed for this request. Reconnect the client and grant the scope.`,
+        )
+      }
+    }
     return {
       user: result.auth.user,
       workspace: result.auth.workspace,
       role: result.auth.role,
       tokenHash: `agent-token:${result.auth.tokenId}`,
+      scopes,
     }
   }
   throw new HttpError(401, 'unauthorized', 'Sign in to continue.')
@@ -1147,9 +1181,17 @@ type OAuthStatePayload = {
   codeVerifier: string
   mode: 'login' | 'signup'
   invite?: string
+  next?: string
   plan?: 'pro'
   interval?: 'lifetime' | 'monthly'
   createdAt: number
+}
+
+function safeNextPath(raw: string | null | undefined): string | undefined {
+  const value = (raw ?? '').trim()
+  if (!value || value.length > 2000) return undefined
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return undefined
+  return value
 }
 
 function redirectResponse(location: string, cookies: string[] = []): Response {
@@ -1169,6 +1211,7 @@ export async function handleGoogleStart(request: Request): Promise<Response> {
   const mode: 'login' | 'signup' = url.searchParams.get('mode') === 'signup' ? 'signup' : 'login'
   const rawInvite = url.searchParams.get('invite')?.trim() || ''
   const invite = rawInvite && rawInvite.length <= 200 ? rawInvite : undefined
+  const next = safeNextPath(url.searchParams.get('next'))
   const rawPlan = url.searchParams.get('plan')?.toLowerCase() || ''
   const plan = rawPlan === 'pro' || rawPlan === 'studio' || rawPlan === 'agency' ? ('pro' as const) : undefined
   const rawInterval = url.searchParams.get('interval')
@@ -1189,6 +1232,7 @@ export async function handleGoogleStart(request: Request): Promise<Response> {
     codeVerifier,
     mode,
     ...(invite ? { invite } : {}),
+    ...(next ? { next } : {}),
     ...(plan ? { plan } : {}),
     ...(interval ? { interval } : {}),
     createdAt: Date.now(),
@@ -1423,7 +1467,9 @@ export async function handleGoogleCallback(request: Request): Promise<Response> 
 
     const activePlan = targetWorkspace ? effectivePlan(targetWorkspace, now) : 'NONE'
     let destination = `${base}/app`
-    if (saved.invite && !inviteApplied) {
+    if (saved.next) {
+      destination = `${base}${saved.next}`
+    } else if (saved.invite && !inviteApplied) {
       destination = `${base}/invite/${encodeURIComponent(saved.invite)}`
     } else if (!isPlanActive(activePlan) && !isSelfHosted()) {
       destination = `${base}/onboarding`

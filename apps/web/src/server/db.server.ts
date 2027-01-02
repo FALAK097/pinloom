@@ -58,6 +58,9 @@ export type ReviewLinkRow = {
   expires_at: number | null
   revoked_at: number | null
   created_at: number
+  view_count?: number | null
+  first_viewed_at?: number | null
+  last_viewed_at?: number | null
 }
 
 export type RoundRow = {
@@ -91,6 +94,8 @@ export type NoteRow = {
   screenshot_key: string | null
   created_at: number
   resolved_at: number | null
+  client_verification?: string | null
+  client_verified_at?: number | null
 }
 
 export type NoteMessageRow = {

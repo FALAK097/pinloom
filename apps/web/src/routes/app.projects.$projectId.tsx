@@ -20,6 +20,7 @@ import { useEffect, useId, useMemo, useState, useSyncExternalStore, type FormEve
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, formatShortDate, initials, prettyUrl, projectTileColor, reviewLinkState } from '../components/dashboard/format'
 import { buildProjectFixPacket } from '../components/dashboard/fix-packet'
+import { FirstReviewChecklist } from '../components/dashboard/FirstReviewChecklist'
 import { NoteCard, NoteDrawer, NoteListSkeleton } from '../components/dashboard/notes'
 import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
 import { SendClientModal } from '../components/dashboard/SendClientModal'
@@ -101,6 +102,7 @@ function ProjectDetailPage() {
 
   const [label, setLabel] = useState('')
   const [clientName, setClientName] = useState('')
+  const [expiresDays, setExpiresDays] = useState('')
   const [creating, setCreating] = useState(false)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [linkUpgrade, setLinkUpgrade] = useState(false)
@@ -121,8 +123,17 @@ function ProjectDetailPage() {
   const [checkBusy, setCheckBusy] = useState(false)
   const [checkResult, setCheckResult] = useState<InstallCheck | null>(null)
   const [checkError, setCheckError] = useState<string | null>(null)
+  const [installVerified, setInstallVerified] = useState(false)
   const [showRecipes, setShowRecipes] = useState(false)
   const [recipePlatform, setRecipePlatform] = useState('wordpress')
+
+  useEffect(() => {
+    try {
+      setInstallVerified(window.localStorage.getItem(`pinloom_install_ok:${projectId}`) === '1')
+    } catch {
+      setInstallVerified(false)
+    }
+  }, [projectId])
 
   useEffect(() => {
     let cancelled = false
@@ -209,9 +220,11 @@ function ProjectDetailPage() {
     setLinkError(null)
     setLinkUpgrade(false)
     try {
+      const daysNum = expiresDays.trim() ? Math.trunc(Number(expiresDays)) : undefined
       const link = await createReviewLink(projectId, {
         label: label.trim() || undefined,
         clientName: clientName.trim() || undefined,
+        expiresInDays: daysNum && Number.isFinite(daysNum) && daysNum > 0 ? Math.min(3650, daysNum) : undefined,
       })
       const ready: ReviewLink = { ...link, url: resolveLinkUrl(link, origin) || link.url }
       setDetail((current) =>
@@ -227,6 +240,7 @@ function ProjectDetailPage() {
       setRevokeConfirmId(null)
       setLabel('')
       setClientName('')
+      setExpiresDays('')
       notify('Review link created. Copy it and send it to your client.', 'success')
     } catch (err) {
       setLinkUpgrade(err instanceof ApiError && (err.status === 402 || err.upgrade))
@@ -269,6 +283,14 @@ function ProjectDetailPage() {
     try {
       const result = await checkProjectInstall(projectId)
       setCheckResult(result)
+      if (result.ok) {
+        setInstallVerified(true)
+        try {
+          window.localStorage.setItem(`pinloom_install_ok:${projectId}`, '1')
+        } catch {
+          // localStorage may be unavailable
+        }
+      }
       if (result.platform && result.platform !== 'custom') setRecipePlatform(result.platform)
     } catch (err) {
       setCheckError(errorMessage(err, 'We could not check installation. Try again in a moment.'))
@@ -411,6 +433,20 @@ function ProjectDetailPage() {
           autoComplete="off"
         />
       </Field>
+      <Field label="Expires in" htmlFor={`${labelId}-expiry`} optional hint="Leave blank to keep the link active until you revoke it.">
+        <input
+          id={`${labelId}-expiry`}
+          className="d-input"
+          type="number"
+          min={1}
+          max={3650}
+          inputMode="numeric"
+          value={expiresDays}
+          onChange={(event) => setExpiresDays(event.target.value)}
+          placeholder="30"
+          disabled={creating}
+        />
+      </Field>
       <button type="submit" className="d-btn d-btn-primary d-link-submit" disabled={creating}>
         {creating ? <Spinner size={15} /> : <Plus size={16} aria-hidden="true" />}
         <span>{creating ? 'Creating...' : 'Create review link'}</span>
@@ -445,6 +481,18 @@ function ProjectDetailPage() {
               <span>{project.openNotes} open</span>
               <span className="d-meta-dot" aria-hidden="true" />
               <span>{project.totalNotes} total notes</span>
+              {detail.verification.verifiedFixed > 0 ? (
+                <>
+                  <span className="d-meta-dot" aria-hidden="true" />
+                  <span>{detail.verification.verifiedFixed} confirmed fixed</span>
+                </>
+              ) : null}
+              {detail.verification.stillBroken > 0 ? (
+                <>
+                  <span className="d-meta-dot" aria-hidden="true" />
+                  <span>{detail.verification.stillBroken} still broken</span>
+                </>
+              ) : null}
             </div>
           </div>
         </div>
@@ -479,6 +527,53 @@ function ProjectDetailPage() {
           </button>
         </div>
       </header>
+
+      {detail.signoff ? (
+        <div
+          className={cx(
+            'd-signoff-banner',
+            detail.signoff.decision === 'approved' ? 'is-approved' : 'is-changes',
+          )}
+          role="status"
+        >
+          <div className="d-signoff-banner-main">
+            <strong>
+              {detail.signoff.decision === 'approved'
+                ? 'Client approved this round'
+                : 'Client requested changes'}
+            </strong>
+            <span>
+              {detail.signoff.reviewerName || 'Client'}
+              {detail.signoff.createdAt ? ` · ${formatShortDate(detail.signoff.createdAt)}` : ''}
+              {` · ${detail.signoff.resolvedNoteCount} of ${detail.signoff.totalNoteCount} resolved at sign-off`}
+              {detail.signoff.device ? ` · ${detail.signoff.device}` : ''}
+            </span>
+          </div>
+          {detail.signoff.comment ? <p>{detail.signoff.comment}</p> : null}
+        </div>
+      ) : detail.verification.pendingVerification > 0 ? (
+        <div className="d-signoff-banner" role="status">
+          <div className="d-signoff-banner-main">
+            <strong>Waiting on client verification</strong>
+            <span>
+              {detail.verification.pendingVerification}{' '}
+              {detail.verification.pendingVerification === 1 ? 'resolved note needs' : 'resolved notes need'} a quick
+              client check. Send the status link so they can confirm.
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      <FirstReviewChecklist
+        hasNotes={project.totalNotes > 0}
+        installVerified={installVerified}
+        checkBusy={checkBusy}
+        onCheckInstall={() => void handleCheckInstall()}
+        onSend={() => {
+          setCheckoutError(null)
+          setSendOpen(true)
+        }}
+      />
 
       <section className="d-setup" aria-labelledby="setup-title">
         <div className="d-setup-head">
@@ -846,6 +941,7 @@ function ReviewLinkRow({
   const origin = useClientOrigin()
   const state = reviewLinkState(link)
   const url = resolveLinkUrl(link, origin)
+  const statusUrl = link.statusUrl?.trim() || (url ? url.replace('/r/', '/status/') : '')
   const tone = state === 'active' ? 'mint' : state === 'expired' ? 'butter' : 'neutral'
 
   return (
@@ -875,6 +971,16 @@ function ReviewLinkRow({
           <span>
             <strong>{link.totalNotes}</strong> total
           </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <strong>{link.viewCount}</strong> {link.viewCount === 1 ? 'view' : 'views'}
+          </span>
+          {link.lastViewedAt ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Last opened {formatShortDate(link.lastViewedAt)}</span>
+            </>
+          ) : null}
           {link.createdAt ? (
             <>
               <span aria-hidden="true">·</span>
@@ -923,6 +1029,12 @@ function ReviewLinkRow({
               <a href={url} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
                 <ExternalLink size={14} aria-hidden="true" />
                 Open
+              </a>
+            ) : null}
+            {statusUrl ? (
+              <a href={statusUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
+                <ExternalLink size={14} aria-hidden="true" />
+                Status
               </a>
             ) : null}
             <button

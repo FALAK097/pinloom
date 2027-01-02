@@ -101,7 +101,7 @@ function initialNotice(code: CheckoutCode | undefined, welcome?: string): Billin
         return {
           tone: 'info',
           title: 'Activate Pro to open your workspace',
-          body: 'Pay $19 once (regularly $29) for lifetime access, or $5/month (regularly $10). Includes a 7-day full refund.',
+          body: 'Pay $19 once (launch price, locked for life) for lifetime access, or $5/month. Includes a 7-day full refund.',
         }
       }
       return null
@@ -479,9 +479,6 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                   onClick={() => chooseCheckoutInterval('lifetime')}
                 >
                   One-time
-                  <s aria-label={`Regular price ${formatPrice(PRO_PRICE.compareAt)}`}>
-                    {formatPrice(PRO_PRICE.compareAt)}
-                  </s>
                   <strong>{formatPrice(PRO_PRICE.oneTime)}</strong>
                 </button>
                 <button
@@ -491,21 +488,10 @@ export function BillingPanel({ search }: { search: BillingSearch }) {
                   onClick={() => chooseCheckoutInterval('monthly')}
                 >
                   Monthly
-                  <s aria-label={`Regular price ${formatPrice(PRO_PRICE.monthlyCompareAt)}`}>
-                    {formatPrice(PRO_PRICE.monthlyCompareAt)}
-                  </s>
                   <strong>{formatPrice(PRO_PRICE.monthly)}/mo</strong>
                 </button>
               </div>
               <div className="d-plan-price">
-                <s
-                  className="d-plan-compare"
-                  aria-label={`Regular price ${formatPrice(
-                    checkoutInterval === 'monthly' ? PRO_PRICE.monthlyCompareAt : PRO_PRICE.compareAt,
-                  )}`}
-                >
-                  {formatPrice(checkoutInterval === 'monthly' ? PRO_PRICE.monthlyCompareAt : PRO_PRICE.compareAt)}
-                </s>
                 <span className="d-plan-amount">
                   {formatPrice(checkoutInterval === 'monthly' ? PRO_PRICE.monthly : PRO_PRICE.oneTime)}
                 </span>

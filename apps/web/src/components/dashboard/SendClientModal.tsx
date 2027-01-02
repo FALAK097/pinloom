@@ -22,6 +22,33 @@ function cleanName(value: string): string {
   return value.trim()
 }
 
+const REVIEW_TEMPLATES = [
+  {
+    id: 'first',
+    label: 'First review',
+    build: (projectName: string) =>
+      `Please review ${projectName} on desktop and mobile. Click anything that looks off and leave a note - no account or login needed.`,
+  },
+  {
+    id: 'design',
+    label: 'Design QA',
+    build: (projectName: string) =>
+      `Please check ${projectName} against the latest design. Flag spacing, typography, color, or layout issues on any page.`,
+  },
+  {
+    id: 'copy',
+    label: 'Copy proof',
+    build: (projectName: string) =>
+      `Please proof the copy on ${projectName}. Flag wording, typos, or anything that sounds off by clicking the text.`,
+  },
+  {
+    id: 'launch',
+    label: 'Pre-launch',
+    build: (projectName: string) =>
+      `Final check before launch on ${projectName}. Look for broken links, mobile issues, missing images, and anything that feels unfinished.`,
+  },
+] as const
+
 export function SendClientModal({
   open,
   onClose,
@@ -39,11 +66,13 @@ export function SendClientModal({
   const [clientName, setClientName] = useState(initialClientName ?? '')
   const [clientEmail, setClientEmail] = useState('')
   const [brief, setBrief] = useState('')
+  const [templateId, setTemplateId] = useState<string>('first')
   const [billingInterval, setBillingInterval] = useState<BillingInterval>('lifetime')
 
   useEffect(() => {
     if (!open) return
     setClientName(initialClientName ?? '')
+    setTemplateId('first')
     setBrief(
       `Please review ${projectName} on desktop and mobile. Click anything that looks off and leave a note - no account or login needed.`,
     )
@@ -153,6 +182,22 @@ export function SendClientModal({
             <label className="d-label" htmlFor={messageId}>
               Review brief
             </label>
+            <div className="d-send-templates" role="group" aria-label="Review brief templates">
+              {REVIEW_TEMPLATES.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  className={cx('d-send-template', templateId === template.id && 'is-active')}
+                  aria-pressed={templateId === template.id}
+                  onClick={() => {
+                    setTemplateId(template.id)
+                    setBrief(template.build(projectName))
+                  }}
+                >
+                  {template.label}
+                </button>
+              ))}
+            </div>
             <textarea
               id={messageId}
               className="d-input d-textarea"
@@ -240,7 +285,6 @@ export function SendClientModal({
               onClick={() => chooseBillingInterval('lifetime')}
             >
               <span>
-                <s aria-label={`Regular price ${formatPrice(PRO_PRICE.compareAt)}`}>{formatPrice(PRO_PRICE.compareAt)}</s>
                 <strong>{formatPrice(PRO_PRICE.oneTime)}</strong>
               </span>
               <small>one-time · lifetime access</small>
@@ -252,7 +296,6 @@ export function SendClientModal({
               onClick={() => chooseBillingInterval('monthly')}
             >
               <span>
-                <s aria-label={`Regular price ${formatPrice(PRO_PRICE.monthlyCompareAt)}`}>{formatPrice(PRO_PRICE.monthlyCompareAt)}</s>
                 <strong>{formatPrice(PRO_PRICE.monthly)}</strong>
               </span>
               <small>/ month · cancel anytime</small>

@@ -11,12 +11,14 @@ export function GoogleAuthButton({
   invite,
   plan,
   interval,
+  next,
   disabled = false,
 }: {
   mode: 'login' | 'signup'
   invite?: string
   plan?: 'pro'
   interval?: 'lifetime' | 'monthly'
+  next?: string
   disabled?: boolean
 }) {
   const params = new URLSearchParams()
@@ -24,6 +26,7 @@ export function GoogleAuthButton({
   if (invite) params.set('invite', invite)
   if (plan) params.set('plan', plan)
   if (interval) params.set('interval', interval)
+  if (next) params.set('next', next)
   const href = `/api/auth/google?${params.toString()}`
 
   return (

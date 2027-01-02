@@ -64,6 +64,32 @@ export type ProjectSummary = {
   openNotes: number
   totalNotes: number
   reviewLinksCount: number
+  verifiedFixed: number
+  stillBroken: number
+  pendingVerification: number
+}
+
+export type Signoff = {
+  id: string
+  decision: 'approved' | 'changes_requested'
+  reviewerName: string | null
+  comment: string | null
+  targetUrl: string | null
+  openNoteCount: number
+  totalNoteCount: number
+  resolvedNoteCount: number
+  verifiedFixedCount: number
+  device: string | null
+  createdAt: Timestamp
+}
+
+export type VerificationSummary = {
+  totalNotes: number
+  openNotes: number
+  resolvedNotes: number
+  verifiedFixed: number
+  stillBroken: number
+  pendingVerification: number
 }
 
 export type InstallCheck = {
@@ -85,10 +111,14 @@ export type ReviewLink = {
   label: string | null
   clientName: string | null
   url: string | null
+  statusUrl: string | null
   token?: string | null
   expiresAt: Timestamp
   revokedAt: Timestamp
   createdAt: Timestamp
+  viewCount: number
+  firstViewedAt: Timestamp
+  lastViewedAt: Timestamp
   openNotes: number
   totalNotes: number
 }
@@ -97,6 +127,8 @@ export type ProjectDetail = {
   project: ProjectSummary
   reviewLinks: ReviewLink[]
   usage: { notesThisMonth: number }
+  signoff: Signoff | null
+  verification: VerificationSummary
 }
 
 export type Message = {
@@ -131,6 +163,8 @@ export type Note = {
   reviewLinkLabel: string | null
   createdAt: Timestamp
   resolvedAt: Timestamp
+  clientVerification: 'fixed' | 'still_broken' | null
+  clientVerifiedAt: Timestamp
   messages: Message[]
 }
 
@@ -309,6 +343,11 @@ function normalizeNote(raw: Partial<Note> | null | undefined): Note {
     reviewLinkLabel: typeof raw?.reviewLinkLabel === 'string' && raw.reviewLinkLabel ? raw.reviewLinkLabel : null,
     createdAt: raw?.createdAt ?? null,
     resolvedAt: raw?.resolvedAt ?? null,
+    clientVerification:
+      raw?.clientVerification === 'fixed' || raw?.clientVerification === 'still_broken'
+        ? raw.clientVerification
+        : null,
+    clientVerifiedAt: raw?.clientVerifiedAt ?? null,
     messages,
   }
 }
@@ -326,6 +365,37 @@ function normalizeProject(raw: Partial<ProjectSummary> | null | undefined): Proj
     openNotes: asNumber(raw?.openNotes),
     totalNotes: asNumber(raw?.totalNotes),
     reviewLinksCount: asNumber(raw?.reviewLinksCount),
+    verifiedFixed: asNumber(raw?.verifiedFixed),
+    stillBroken: asNumber(raw?.stillBroken),
+    pendingVerification: asNumber(raw?.pendingVerification),
+  }
+}
+
+function normalizeSignoff(raw: Partial<Signoff> | null | undefined): Signoff | null {
+  if (!raw || typeof raw !== 'object') return null
+  return {
+    id: asString(raw.id),
+    decision: raw.decision === 'changes_requested' ? 'changes_requested' : 'approved',
+    reviewerName: typeof raw.reviewerName === 'string' && raw.reviewerName ? raw.reviewerName : null,
+    comment: typeof raw.comment === 'string' && raw.comment ? raw.comment : null,
+    targetUrl: typeof raw.targetUrl === 'string' && raw.targetUrl ? raw.targetUrl : null,
+    openNoteCount: asNumber(raw.openNoteCount),
+    totalNoteCount: asNumber(raw.totalNoteCount),
+    resolvedNoteCount: asNumber(raw.resolvedNoteCount),
+    verifiedFixedCount: asNumber(raw.verifiedFixedCount),
+    device: typeof raw.device === 'string' && raw.device ? raw.device : null,
+    createdAt: raw.createdAt ?? null,
+  }
+}
+
+function normalizeVerificationSummary(raw: Partial<VerificationSummary> | null | undefined): VerificationSummary {
+  return {
+    totalNotes: asNumber(raw?.totalNotes),
+    openNotes: asNumber(raw?.openNotes),
+    resolvedNotes: asNumber(raw?.resolvedNotes),
+    verifiedFixed: asNumber(raw?.verifiedFixed),
+    stillBroken: asNumber(raw?.stillBroken),
+    pendingVerification: asNumber(raw?.pendingVerification),
   }
 }
 
@@ -335,10 +405,14 @@ function normalizeReviewLink(raw: Partial<ReviewLink> | null | undefined): Revie
     label: typeof raw?.label === 'string' && raw.label ? raw.label : null,
     clientName: typeof raw?.clientName === 'string' && raw.clientName ? raw.clientName : null,
     url: typeof raw?.url === 'string' && raw.url ? raw.url : null,
+    statusUrl: typeof raw?.statusUrl === 'string' && raw.statusUrl ? raw.statusUrl : null,
     token: typeof raw?.token === 'string' && raw.token ? raw.token : null,
     expiresAt: raw?.expiresAt ?? null,
     revokedAt: raw?.revokedAt ?? null,
     createdAt: raw?.createdAt ?? null,
+    viewCount: asNumber(raw?.viewCount),
+    firstViewedAt: raw?.firstViewedAt ?? null,
+    lastViewedAt: raw?.lastViewedAt ?? null,
     openNotes: asNumber(raw?.openNotes),
     totalNotes: asNumber(raw?.totalNotes),
   }
@@ -773,11 +847,30 @@ export async function getProject(id: string): Promise<ProjectDetail> {
     project?: Partial<ProjectSummary>
     reviewLinks?: Partial<ReviewLink>[]
     usage?: { notesThisMonth?: number }
+    signoff?: Partial<Signoff> | null
+    verification?: Partial<VerificationSummary> | null
   }>(`/api/app/projects/${encodeURIComponent(id)}`)
   return {
     project: normalizeProject(data?.project),
     reviewLinks: Array.isArray(data?.reviewLinks) ? data.reviewLinks.map(normalizeReviewLink) : [],
     usage: { notesThisMonth: asNumber(data?.usage?.notesThisMonth) },
+    signoff: normalizeSignoff(data?.signoff),
+    verification: normalizeVerificationSummary(data?.verification),
+  }
+}
+
+export async function importProjectNotes(
+  projectId: string,
+  input: { format: 'csv' | 'markdown'; content: string; reviewLinkId?: string; reviewerName?: string },
+): Promise<{ imported: number; roundId: string; noteIds: string[] }> {
+  const data = await apiRequest<{ imported?: number; roundId?: string; noteIds?: string[] }>(
+    `/api/app/projects/${encodeURIComponent(projectId)}/import`,
+    { method: 'POST', body: input },
+  )
+  return {
+    imported: asNumber(data?.imported),
+    roundId: asString(data?.roundId),
+    noteIds: Array.isArray(data?.noteIds) ? data.noteIds.filter((id): id is string => typeof id === 'string') : [],
   }
 }
 
@@ -799,7 +892,7 @@ export async function deleteProject(id: string): Promise<void> {
 
 export async function createReviewLink(
   projectId: string,
-  input: { label?: string; clientName?: string; targetUrl?: string },
+  input: { label?: string; clientName?: string; targetUrl?: string; expiresInDays?: number },
 ): Promise<ReviewLink> {
   const data = await apiRequest<unknown>(`/api/app/projects/${encodeURIComponent(projectId)}/review-links`, {
     method: 'POST',

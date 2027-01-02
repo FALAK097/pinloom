@@ -489,7 +489,7 @@ export function FaqSection() {
 }
 
 const finalPillars = [
-  'Pro Cloud is $19 one-time (regularly $29) or $5/month (regularly $10), with a 7-day full refund policy.',
+  'Pro Cloud is $19 one-time (launch price, locked for life) or $5/month, with a 7-day full refund policy.',
   'No client accounts or training needed.',
   'MIT open source. Self-host free with one curl command.',
 ] as const

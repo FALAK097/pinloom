@@ -390,7 +390,7 @@ export function ApiKeysPanel({ plan }: { plan: PlanId }) {
         </details>
 
         <p className="d-settings-hint">
-          23 MCP tools plus the REST API. Discovery:{' '}
+          28 MCP tools plus the REST API. Discovery:{' '}
           <a href={openapiUrl} target="_blank" rel="noopener" className="d-textlink">
             OpenAPI spec
           </a>{' '}

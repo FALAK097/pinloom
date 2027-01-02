@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import {
   CheckCircle2,
   ChevronDown,
+  Download,
   FolderKanban,
   Inbox,
   Info,
@@ -119,13 +120,14 @@ function ToastViewport({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id:
 
 type NavItem = {
   label: string
-  to: '/app' | '/app/projects' | '/app/settings'
+  to: '/app' | '/app/projects' | '/app/migrate' | '/app/settings'
   icon: LucideIcon
 }
 
 const PRIMARY_NAV: NavItem[] = [
   { label: 'Inbox', to: '/app', icon: Inbox },
   { label: 'Projects', to: '/app/projects', icon: FolderKanban },
+  { label: 'Import & export', to: '/app/migrate', icon: Download },
 ]
 
 const ACCOUNT_NAV: NavItem[] = [{ label: 'Settings', to: '/app/settings', icon: Settings }]

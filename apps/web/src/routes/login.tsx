@@ -27,11 +27,21 @@ type AuthSearch = {
   invite?: string
   email?: string
   oauth_error?: string
+  next?: string
   plan?: 'pro'
   interval?: 'lifetime' | 'monthly'
 }
 
+function safeNext(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const value = raw.trim()
+  if (!value || value.length > 2000) return undefined
+  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return undefined
+  return value
+}
+
 function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
+  const next = safeNext(search.next)
   const invite =
     typeof search.invite === 'string' && search.invite.trim() && search.invite.trim().length <= 200
       ? search.invite.trim()
@@ -47,7 +57,7 @@ function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
   const plan = search.plan === 'pro' ? ('pro' as const) : undefined
   const interval =
     search.interval === 'lifetime' || search.interval === 'monthly' ? search.interval : undefined
-  return { invite, email, oauth_error, plan, interval }
+  return { invite, email, oauth_error, next, plan, interval }
 }
 
 export const Route = createFileRoute('/login')({
@@ -89,6 +99,10 @@ function LoginPage() {
     getMe()
       .then((me) => {
         if (cancelled || !me) return
+        if (search.next) {
+          window.location.assign(search.next)
+          return
+        }
         if (search.invite) {
           navigate({ to: '/invite/$token', params: { token: search.invite }, replace: true })
         } else {
@@ -105,7 +119,7 @@ function LoginPage() {
     return () => {
       cancelled = true
     }
-  }, [navigate, search.invite])
+  }, [navigate, search.invite, search.next])
 
   useEffect(() => {
     if (search.email) setEmail(search.email)
@@ -125,6 +139,10 @@ function LoginPage() {
   const inviteToken = search.invite
 
   function finishSignIn() {
+    if (search.next) {
+      window.location.assign(search.next)
+      return
+    }
     if (inviteToken) {
       navigate({ to: '/invite/$token', params: { token: inviteToken }, replace: true })
     } else {
@@ -218,7 +236,9 @@ function LoginPage() {
         purpose: otpStep,
         ...(inviteToken ? { inviteToken } : {}),
       })
-      if (inviteToken) {
+      if (search.next) {
+        window.location.assign(search.next)
+      } else if (inviteToken) {
         navigate({ to: '/invite/$token', params: { token: inviteToken }, replace: true })
       } else if (otpStep === 'signup_verify' && !result.isSelfHosted) {
         navigate({ to: '/onboarding', replace: true })
@@ -247,6 +267,7 @@ function LoginPage() {
   const switchSearch = {
     ...(inviteToken ? { invite: inviteToken } : {}),
     ...(search.email ? { email: search.email } : {}),
+    ...(search.next ? { next: search.next } : {}),
   }
 
   if (otpStep) {
@@ -345,6 +366,7 @@ function LoginPage() {
           invite={inviteToken}
           plan={search.plan}
           interval={search.interval}
+          next={search.next}
           disabled={submitting}
         />
         <AuthDivider label="or sign in with email" />

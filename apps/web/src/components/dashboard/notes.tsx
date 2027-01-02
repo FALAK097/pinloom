@@ -122,6 +122,12 @@ export function NoteCard({
 
         <span className="d-note-text">{note.text || 'No note text'}</span>
 
+        {note.clientVerification ? (
+          <span className={cx('d-verify-inline', note.clientVerification === 'fixed' ? 'is-fixed' : 'is-broken')}>
+            {note.clientVerification === 'fixed' ? 'Client confirmed fixed' : 'Client reported still broken'}
+          </span>
+        ) : null}
+
         <span className="d-note-meta">
           <span className="d-meta-item d-meta-selector" title={selector || undefined}>
             <Code2 size={14} aria-hidden="true" />
@@ -308,6 +314,17 @@ export function NoteDetail({
           </p>
           <p className="d-detail-text">{note.text || 'No note text'}</p>
         </div>
+
+        {note.clientVerification ? (
+          <div className={cx('d-verify-banner', note.clientVerification === 'fixed' ? 'is-fixed' : 'is-broken')}>
+            <strong>{note.clientVerification === 'fixed' ? 'Client confirmed this looks fixed' : 'Client reported this is still broken'}</strong>
+            {note.clientVerifiedAt ? (
+              <span>
+                {formatDateTime(note.clientVerifiedAt)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
         {actionError ? (
           <p className="d-inline-error" role="alert">

@@ -29,6 +29,36 @@ export type AgentAuth = {
     email: string
   }
   role: string
+  /** Null for manually created tokens (full access), or the granted OAuth scopes. */
+  scopes: string[] | null
+}
+
+export const SUPPORTED_OAUTH_SCOPES = [
+  'read',
+  'notes:write',
+  'client:reply',
+  'admin',
+  'destructive',
+] as const
+
+export function tokenHasScope(scopes: string[] | null, required: string): boolean {
+  if (scopes === null) return true
+  if (scopes.includes(required)) return true
+  if (scopes.includes('admin') && (required === 'read' || required === 'notes:write' || required === 'client:reply')) {
+    return true
+  }
+  return false
+}
+
+function parseScopes(raw: unknown): string[] | null {
+  if (typeof raw !== 'string' || !raw.trim()) return null
+  const parsed = raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item): item is (typeof SUPPORTED_OAUTH_SCOPES)[number] =>
+      (SUPPORTED_OAUTH_SCOPES as readonly string[]).includes(item),
+    )
+  return parsed.length > 0 ? parsed : null
 }
 
 export type AgentAuthResult =
@@ -38,6 +68,7 @@ export type AgentAuthResult =
 type AgentTokenLookupRow = WorkspaceRow & {
   t_id: string
   t_name: string | null
+  t_scopes: string | null
   t_last_used_at: number | null
   u_id: string | null
   u_name: string | null
@@ -98,7 +129,7 @@ export async function authenticateAgentToken(
 
   const tokenHash = await sha256Hex(rawToken)
   const row = await dbFirst<AgentTokenLookupRow>(
-    `SELECT t.id AS t_id, t.name AS t_name, t.last_used_at AS t_last_used_at,
+    `SELECT t.id AS t_id, t.name AS t_name, t.scopes AS t_scopes, t.last_used_at AS t_last_used_at,
        w.*,
        COALESCE(cu.id, u.id) AS u_id,
        COALESCE(cu.name, u.name) AS u_name,
@@ -156,6 +187,7 @@ export async function authenticateAgentToken(
         email: row.u_email ?? 'agent@pinloom.local',
       },
       role: (row.m_role || 'OWNER').toUpperCase(),
+      scopes: parseScopes(row.t_scopes),
     },
   }
 }

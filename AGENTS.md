@@ -50,7 +50,7 @@ Do not reintroduce Docker or `git clone` as the primary self-hosting path in doc
 ## Agent-first contract (keep this true)
 
 - **One token, whole product.** Workspace-scoped `plm_*` tokens authenticate:
-  - `POST /api/mcp` (Streamable HTTP MCP, 23 tools + 3 resources + 3 prompts)
+  - `POST /api/mcp` (Streamable HTTP MCP, 28 tools + 3 resources + 3 prompts)
   - every authenticated route under `/api/app/*` and `GET /api/auth/me` (via `requireSession` fallback in `auth.server.ts` → `agent-auth.server.ts`)
   - private screenshots at `/api/app/screenshots?key=...`
 - **Bearer tokens act as the workspace owner** and are bound to one workspace. Mutating routes must keep `isSameOrigin` checks for cookie requests, while allowing bearer requests without an `Origin` header (`hasBearerAuth`).

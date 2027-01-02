@@ -1,5 +1,15 @@
+import { waitUntil } from 'cloudflare:workers'
 import { z } from 'zod'
 
+import { tokenHasScope } from './agent-auth.server'
+import {
+  deliverSignoffNotification,
+  loadLatestSignoff,
+  loadVerificationSummary,
+  recordRoundSignoff,
+  serializeSignoff,
+} from './client-loop.server'
+import { exportWorkspaceData, importNotesForProject } from './migration.server'
 import { randomId, randomPublicKey, randomToken } from './crypto.server'
 import {
   dbAll,
@@ -202,6 +212,36 @@ const revokeReviewLinkArgsSchema = z.strictObject({ reviewLinkId: idSchema })
 
 const getNoteArgsSchema = z.strictObject({ noteId: idSchema })
 const reopenNoteArgsSchema = z.strictObject({ noteId: idSchema })
+
+const approveRoundArgsSchema = z.strictObject({
+  projectId: idSchema,
+  reviewLinkId: idSchema.optional(),
+  reviewerName: z.string().trim().max(80).optional(),
+  comment: z.string().trim().max(2000).optional(),
+})
+
+const requestChangesArgsSchema = z.strictObject({
+  projectId: idSchema,
+  reviewLinkId: idSchema.optional(),
+  reviewerName: z.string().trim().max(80).optional(),
+  comment: z.string().trim().min(1, 'Describe what needs to change.').max(2000),
+})
+
+const getVerificationStatusArgsSchema = z.strictObject({
+  projectId: idSchema.optional(),
+})
+
+const importNotesArgsSchema = z.strictObject({
+  projectId: idSchema,
+  format: z.enum(['csv', 'markdown']),
+  content: z.string().min(1, 'Import content is required.').max(500_000, 'Import content is too large (500 KB max).'),
+  reviewLinkId: idSchema.optional(),
+  reviewerName: z.string().trim().max(80).optional(),
+})
+
+const exportWorkspaceArgsSchema = z.strictObject({
+  projectId: idSchema.optional(),
+})
 
 const createIntegrationArgsSchema = z.strictObject({
   kind: z.enum(['email', 'slack', 'google_chat']),
@@ -465,6 +505,89 @@ const MCP_TOOLS: ToolDefinition[] = [
     annotations: toolAnnotations('Reopen a note', { readOnly: false, idempotent: true }),
   },
   {
+    name: 'approve_round',
+    title: 'Approve round',
+    description:
+      'Record a client approval for a project review round. Captures the reviewer name, comment, open/resolved note counts, target URL, and device in a stored receipt. Use this when a client approved the round by email or another channel.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string', description: 'Project id from list_projects.' },
+        reviewLinkId: { type: 'string', description: 'Optional review link id from get_project. Defaults to the most recent active link.' },
+        reviewerName: { type: 'string', maxLength: 80, description: 'Optional client name recorded on the receipt.' },
+        comment: { type: 'string', maxLength: 2000, description: 'Optional approval note from the client.' },
+      },
+      required: ['projectId'],
+      additionalProperties: false,
+    },
+    annotations: toolAnnotations('Approve round', { readOnly: false, idempotent: false }),
+  },
+  {
+    name: 'request_changes',
+    title: 'Request changes',
+    description:
+      'Record a client request for changes on a project review round. Captures the note, open/resolved note counts, target URL, and device in a stored receipt.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string', description: 'Project id from list_projects.' },
+        reviewLinkId: { type: 'string', description: 'Optional review link id from get_project. Defaults to the most recent active link.' },
+        reviewerName: { type: 'string', maxLength: 80, description: 'Optional client name recorded on the receipt.' },
+        comment: { type: 'string', minLength: 1, maxLength: 2000, description: 'What the client wants changed.' },
+      },
+      required: ['projectId', 'comment'],
+      additionalProperties: false,
+    },
+    annotations: toolAnnotations('Request changes', { readOnly: false, idempotent: false }),
+  },
+  {
+    name: 'get_verification_status',
+    title: 'Get verification status',
+    description:
+      'Read client sign-off and fix verification status. Pass projectId for one project, or omit it for all active projects in the workspace. Returns confirmed-fixed, still-broken, pending-verification counts and the latest sign-off receipt.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string', description: 'Optional project id from list_projects.' },
+      },
+      additionalProperties: false,
+    },
+    annotations: toolAnnotations('Get verification status', { readOnly: true }),
+  },
+  {
+    name: 'import_notes',
+    title: 'Import notes',
+    description:
+      'Import notes from another feedback tool into a project. Accepts CSV (columns: text, type?, selector?, url?, author?, created_at?) or Markdown bullet lists. Creates one import round and preserves optional timestamps and selectors.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string', description: 'Project id from list_projects.' },
+        format: { type: 'string', enum: ['csv', 'markdown'], description: 'Import content format.' },
+        content: { type: 'string', minLength: 1, maxLength: 500000, description: 'CSV or Markdown note content.' },
+        reviewLinkId: { type: 'string', description: 'Optional review link id to associate imported notes with.' },
+        reviewerName: { type: 'string', maxLength: 80, description: 'Optional reviewer name for the import round.' },
+      },
+      required: ['projectId', 'format', 'content'],
+      additionalProperties: false,
+    },
+    annotations: toolAnnotations('Import notes', { readOnly: false, idempotent: false }),
+  },
+  {
+    name: 'export_workspace',
+    title: 'Export workspace',
+    description:
+      'Export workspace data as JSON: projects, review links, rounds, notes, note messages, sign-off receipts, and integration settings (without secrets). Pass projectId to export one project.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        projectId: { type: 'string', description: 'Optional project id from list_projects.' },
+      },
+      additionalProperties: false,
+    },
+    annotations: toolAnnotations('Export workspace', { readOnly: true }),
+  },
+  {
     name: 'list_integrations',
     title: 'List integrations',
     description: 'List delivery integrations in this workspace (email, Slack, Google Chat) with ids and details.',
@@ -656,6 +779,8 @@ type McpListNote = {
   clientName: string | null
   createdAt: number
   resolvedAt: number | null
+  clientVerification: 'fixed' | 'still_broken' | null
+  clientVerifiedAt: number | null
   messages: McpMessage[]
   screenshotUrl: string | null
 }
@@ -682,6 +807,11 @@ function toMcpListNote(row: McpNoteRow, messages: McpMessage[]): McpListNote {
     clientName: row.link_client_name ?? row.reviewer_name ?? null,
     createdAt: row.created_at,
     resolvedAt: row.resolved_at ?? null,
+    clientVerification:
+      row.client_verification === 'fixed' || row.client_verification === 'still_broken'
+        ? row.client_verification
+        : null,
+    clientVerifiedAt: row.client_verified_at ?? null,
     messages,
     screenshotUrl: row.screenshot_key
       ? `${getAppUrl()}/api/app/screenshots?key=${encodeURIComponent(row.screenshot_key)}`
@@ -832,6 +962,9 @@ function reviewLinkPayload(row: ReviewLinkCountsRow) {
     expiresAt: row.expires_at ?? null,
     revokedAt: row.revoked_at ?? null,
     createdAt: row.created_at,
+    viewCount: Number(row.view_count ?? 0),
+    firstViewedAt: row.first_viewed_at ?? null,
+    lastViewedAt: row.last_viewed_at ?? null,
     openNotes: Number(row.open_notes ?? 0),
     totalNotes: Number(row.total_notes ?? 0),
   }
@@ -1279,7 +1412,9 @@ async function toolResolveNote(rawArgs: unknown, ctx: McpContext): Promise<CallT
 
   const messageBody = summary ? `Resolved by agent: ${summary}` : 'Resolved by agent'
   await env.DB.batch([
-    env.DB.prepare(`UPDATE notes SET status = 'RESOLVED', resolved_at = ? WHERE id = ?`).bind(ctx.now, note.id),
+    env.DB.prepare(
+      `UPDATE notes SET status = 'RESOLVED', resolved_at = ?, client_verification = NULL, client_verified_at = NULL WHERE id = ?`,
+    ).bind(ctx.now, note.id),
     env.DB.prepare(
       'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     ).bind(randomId('msg'), note.id, 'system', null, messageBody, ctx.now),
@@ -1465,6 +1600,7 @@ async function toolDeleteProject(rawArgs: unknown, ctx: McpContext): Promise<Cal
   await env.DB.batch([
     env.DB.prepare('DELETE FROM note_messages WHERE note_id IN (SELECT id FROM notes WHERE project_id = ?)').bind(existing.id),
     env.DB.prepare('DELETE FROM notes WHERE project_id = ?').bind(existing.id),
+    env.DB.prepare('DELETE FROM round_receipts WHERE project_id = ?').bind(existing.id),
     env.DB.prepare('DELETE FROM rounds WHERE project_id = ?').bind(existing.id),
     env.DB.prepare('DELETE FROM review_links WHERE project_id = ?').bind(existing.id),
     env.DB.prepare('DELETE FROM projects WHERE id = ? AND workspace_id = ?').bind(existing.id, ctx.auth.workspace.id),
@@ -1588,7 +1724,9 @@ async function toolReopenNote(rawArgs: unknown, ctx: McpContext): Promise<CallTo
     })
   }
   await env.DB.batch([
-    env.DB.prepare(`UPDATE notes SET status = 'OPEN', resolved_at = NULL WHERE id = ?`).bind(note.id),
+    env.DB.prepare(
+      `UPDATE notes SET status = 'OPEN', resolved_at = NULL, client_verification = NULL, client_verified_at = NULL WHERE id = ?`,
+    ).bind(note.id),
     env.DB.prepare(
       'INSERT INTO note_messages (id, note_id, author_kind, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?)',
     ).bind(randomId('msg'), note.id, 'system', null, 'Reopened by agent', ctx.now),
@@ -1599,6 +1737,204 @@ async function toolReopenNote(rawArgs: unknown, ctx: McpContext): Promise<CallTo
     status: 'OPEN',
     alreadyOpen: false,
   })
+}
+
+type SignoffTarget = {
+  projectId: string
+  projectName: string
+  siteUrl: string
+  linkId: string
+  linkToken: string
+  linkTargetUrl: string | null
+}
+
+async function resolveSignoffTarget(
+  projectId: string,
+  reviewLinkId: string | undefined,
+  workspaceId: string,
+): Promise<SignoffTarget | string> {
+  const project = await dbFirst<{ id: string; name: string; site_url: string }>(
+    'SELECT id, name, site_url FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL LIMIT 1',
+    projectId,
+    workspaceId,
+  )
+  if (!project) return 'Project not found in this workspace. Call list_projects for valid project ids.'
+  const link = reviewLinkId
+    ? await dbFirst<{ id: string; token: string; target_url: string | null }>(
+        'SELECT id, token, target_url FROM review_links WHERE id = ? AND project_id = ? AND revoked_at IS NULL LIMIT 1',
+        reviewLinkId,
+        projectId,
+      )
+    : await dbFirst<{ id: string; token: string; target_url: string | null }>(
+        'SELECT id, token, target_url FROM review_links WHERE project_id = ? AND revoked_at IS NULL ORDER BY created_at DESC LIMIT 1',
+        projectId,
+      )
+  if (!link) return 'No active review link found for this project. Create a review link first.'
+  return {
+    projectId: project.id,
+    projectName: project.name,
+    siteUrl: project.site_url,
+    linkId: link.id,
+    linkToken: link.token,
+    linkTargetUrl: link.target_url,
+  }
+}
+
+async function toolRecordRoundDecision(
+  args: { projectId: string; reviewLinkId?: string; reviewerName?: string; comment?: string },
+  decision: 'approved' | 'changes_requested',
+  ctx: McpContext,
+): Promise<CallToolResult> {
+  const target = await resolveSignoffTarget(args.projectId, args.reviewLinkId, ctx.auth.workspace.id)
+  if (typeof target === 'string') return toolError(target)
+  const fallbackName = ctx.auth.tokenName ? `Agent (${ctx.auth.tokenName})` : 'Studio agent'
+  try {
+    const result = await recordRoundSignoff({
+      workspaceId: ctx.auth.workspace.id,
+      projectId: target.projectId,
+      projectName: target.projectName,
+      reviewLinkId: target.linkId,
+      token: target.linkToken,
+      decision,
+      reviewerName: args.reviewerName ?? fallbackName,
+      comment: args.comment ?? null,
+      targetUrl: target.linkTargetUrl || target.siteUrl,
+      userAgent: 'MCP agent',
+      actorName: fallbackName,
+      now: ctx.now,
+    })
+    const notification = deliverSignoffNotification(result.receipt.id).catch((error) => {
+      console.error('mcp_signoff_notify_failed', { name: error instanceof Error ? error.name : 'unknown' })
+    })
+    try {
+      waitUntil(notification)
+    } catch {
+      // Already running outside a Worker request context.
+    }
+    const label = decision === 'approved' ? 'Approved' : 'Requested changes on'
+    return textResult(`${label} ${target.projectName}.`, { signoff: result.signoff })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Could not record the decision.'
+    return toolError(message)
+  }
+}
+
+async function toolApproveRound(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
+  const parsed = approveRoundArgsSchema.safeParse(rawArgs ?? {})
+  if (!parsed.success) return toolError(formatZodIssues(parsed.error))
+  return toolRecordRoundDecision(parsed.data, 'approved', ctx)
+}
+
+async function toolRequestChanges(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
+  const parsed = requestChangesArgsSchema.safeParse(rawArgs ?? {})
+  if (!parsed.success) return toolError(formatZodIssues(parsed.error))
+  return toolRecordRoundDecision(parsed.data, 'changes_requested', ctx)
+}
+
+async function toolGetVerificationStatus(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
+  const parsed = getVerificationStatusArgsSchema.safeParse(rawArgs ?? {})
+  if (!parsed.success) return toolError(formatZodIssues(parsed.error))
+  if (parsed.data.projectId) {
+    const project = await dbFirst<{ id: string; name: string }>(
+      'SELECT id, name FROM projects WHERE id = ? AND workspace_id = ? AND archived_at IS NULL LIMIT 1',
+      parsed.data.projectId,
+      ctx.auth.workspace.id,
+    )
+    if (!project) return toolError('Project not found in this workspace. Call list_projects for valid project ids.')
+    const [verification, latest] = await Promise.all([
+      loadVerificationSummary(project.id),
+      loadLatestSignoff(project.id),
+    ])
+    const payload = {
+      projectId: project.id,
+      projectName: project.name,
+      verification,
+      signoff: latest ? serializeSignoff(latest) : null,
+    }
+    return textResult(JSON.stringify(payload, null, 2), payload)
+  }
+  const rows = await dbAll<{
+    project_id: string
+    name: string
+    total_notes: number
+    open_notes: number
+    resolved_notes: number
+    verified_fixed: number
+    still_broken: number
+    pending_verification: number
+  }>(
+    `SELECT p.id AS project_id, p.name AS name,
+       COUNT(n.id) AS total_notes,
+       SUM(CASE WHEN n.status = 'OPEN' THEN 1 ELSE 0 END) AS open_notes,
+       SUM(CASE WHEN n.status = 'RESOLVED' THEN 1 ELSE 0 END) AS resolved_notes,
+       SUM(CASE WHEN n.client_verification = 'fixed' THEN 1 ELSE 0 END) AS verified_fixed,
+       SUM(CASE WHEN n.client_verification = 'still_broken' THEN 1 ELSE 0 END) AS still_broken,
+       SUM(CASE WHEN n.status = 'RESOLVED' AND (n.client_verification IS NULL OR n.client_verification = '') THEN 1 ELSE 0 END) AS pending_verification
+     FROM projects p
+     LEFT JOIN notes n ON n.project_id = p.id
+     WHERE p.workspace_id = ? AND p.archived_at IS NULL
+     GROUP BY p.id
+     ORDER BY p.created_at DESC`,
+    ctx.auth.workspace.id,
+  )
+  const projects = rows.map((row) => ({
+    projectId: row.project_id,
+    projectName: row.name,
+    verification: {
+      totalNotes: Number(row.total_notes ?? 0),
+      openNotes: Number(row.open_notes ?? 0),
+      resolvedNotes: Number(row.resolved_notes ?? 0),
+      verifiedFixed: Number(row.verified_fixed ?? 0),
+      stillBroken: Number(row.still_broken ?? 0),
+      pendingVerification: Number(row.pending_verification ?? 0),
+    },
+  }))
+  const payload = {
+    projects,
+    totals: {
+      verifiedFixed: projects.reduce((sum, p) => sum + p.verification.verifiedFixed, 0),
+      stillBroken: projects.reduce((sum, p) => sum + p.verification.stillBroken, 0),
+      pendingVerification: projects.reduce((sum, p) => sum + p.verification.pendingVerification, 0),
+    },
+  }
+  return textResult(JSON.stringify(payload, null, 2), payload)
+}
+
+async function toolImportNotes(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
+  const parsed = importNotesArgsSchema.safeParse(rawArgs ?? {})
+  if (!parsed.success) return toolError(formatZodIssues(parsed.error))
+  try {
+    const result = await importNotesForProject({
+      workspaceId: ctx.auth.workspace.id,
+      projectId: parsed.data.projectId,
+      format: parsed.data.format,
+      content: parsed.data.content,
+      reviewLinkId: parsed.data.reviewLinkId ?? null,
+      reviewerName: parsed.data.reviewerName ?? ctx.auth.user.name,
+      actor: { id: ctx.auth.user.id, name: ctx.auth.user.name, email: ctx.auth.user.email },
+      now: ctx.now,
+    })
+    return textResult(`Imported ${result.imported} ${result.imported === 1 ? 'note' : 'notes'}.`, {
+      ...result,
+    })
+  } catch (error) {
+    return toolError(error instanceof Error ? error.message : 'Could not import notes.')
+  }
+}
+
+async function toolExportWorkspace(rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
+  const parsed = exportWorkspaceArgsSchema.safeParse(rawArgs ?? {})
+  if (!parsed.success) return toolError(formatZodIssues(parsed.error))
+  if (parsed.data.projectId) {
+    const project = await projectBelongsToWorkspace(parsed.data.projectId, ctx.auth.workspace.id)
+    if (!project) return toolError('Project not found in this workspace. Call list_projects for valid project ids.')
+  }
+  try {
+    const data = await exportWorkspaceData(ctx.auth.workspace.id, parsed.data.projectId ?? null)
+    return textResult(JSON.stringify(data, null, 2), { export: data })
+  } catch (error) {
+    return toolError(error instanceof Error ? error.message : 'Could not export workspace.')
+  }
 }
 
 async function toolListIntegrations(_rawArgs: unknown, ctx: McpContext): Promise<CallToolResult> {
@@ -1943,6 +2279,30 @@ async function toolRemoveTeamMember(rawArgs: unknown, ctx: McpContext): Promise<
 
 type ToolHandler = (rawArgs: unknown, ctx: McpContext) => Promise<CallToolResult>
 
+const READ_TOOLS = new Set([
+  'get_workspace',
+  'list_projects',
+  'get_project',
+  'list_notes',
+  'get_note',
+  'get_fix_packet',
+  'get_verification_status',
+  'export_workspace',
+  'list_integrations',
+  'list_team',
+])
+const DESTRUCTIVE_TOOLS = new Set(['delete_project', 'delete_integration', 'remove_team_member'])
+const NOTE_WRITE_TOOLS = new Set(['resolve_note', 'reopen_note'])
+const CLIENT_REPLY_TOOLS = new Set(['reply_to_note', 'approve_round', 'request_changes'])
+
+function requiredScopeForTool(toolName: string): string {
+  if (READ_TOOLS.has(toolName)) return 'read'
+  if (DESTRUCTIVE_TOOLS.has(toolName)) return 'destructive'
+  if (NOTE_WRITE_TOOLS.has(toolName)) return 'notes:write'
+  if (CLIENT_REPLY_TOOLS.has(toolName)) return 'client:reply'
+  return 'admin'
+}
+
 const TOOL_HANDLERS: Record<string, ToolHandler> = {
   get_workspace: toolGetWorkspace,
   list_projects: (rawArgs, ctx) => {
@@ -1962,6 +2322,11 @@ const TOOL_HANDLERS: Record<string, ToolHandler> = {
   reply_to_note: toolReplyToNote,
   resolve_note: toolResolveNote,
   reopen_note: toolReopenNote,
+  approve_round: toolApproveRound,
+  request_changes: toolRequestChanges,
+  get_verification_status: toolGetVerificationStatus,
+  import_notes: toolImportNotes,
+  export_workspace: toolExportWorkspace,
   list_integrations: toolListIntegrations,
   create_integration: toolCreateIntegration,
   delete_integration: toolDeleteIntegration,
@@ -2216,7 +2581,7 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
         },
         serverInfo: MCP_SERVER_INFO,
         instructions:
-          'Pinloom holds client website feedback for this workspace and exposes the whole studio workflow. Read with get_workspace, list_projects, get_project, list_notes, get_note, get_fix_packet, list_integrations, and list_team. Create and manage projects, review links, notes, deliveries, and team members with create_project, update_project, delete_project, create_review_link, revoke_review_link, reply_to_note, resolve_note, reopen_note, create_integration, delete_integration, test_integration, invite_team_member, revoke_team_invite, update_team_member_role, and remove_team_member. Resources and prompts are also available. Every action is scoped to the workspace that owns this token.',
+          'Pinloom holds client website feedback for this workspace and exposes the whole studio workflow. Read with get_workspace, list_projects, get_project, list_notes, get_note, get_fix_packet, get_verification_status, export_workspace, list_integrations, and list_team. Create and manage projects, review links, notes, sign-offs, imports, deliveries, and team members with create_project, update_project, delete_project, create_review_link, revoke_review_link, reply_to_note, resolve_note, reopen_note, approve_round, request_changes, import_notes, create_integration, delete_integration, test_integration, invite_team_member, revoke_team_invite, update_team_member_role, and remove_team_member. Resources and prompts are also available. Every action is scoped to the workspace that owns this token.',
       })
     }
     case 'ping':
@@ -2260,6 +2625,14 @@ async function handleMcpRpcMessage(message: unknown, ctx: McpContext): Promise<J
       if (!isPlainObject(rawArgs)) {
         return rpcError(id, -32602, 'Invalid params: tool arguments must be an object.')
       }
+      const requiredScope = requiredScopeForTool(toolName)
+      if (!tokenHasScope(ctx.auth.scopes, requiredScope)) {
+        return rpcError(
+          id,
+          -32003,
+          `This token is missing the "${requiredScope}" scope required for ${toolName}. Reconnect the client and grant the scope.`,
+        )
+      }
       const result = await executeMcpTool(toolName, rawArgs, ctx)
       return rpcResult(id, result)
     }
@@ -2284,8 +2657,17 @@ export async function handleMcpRequest(request: Request, now: number = Date.now(
 
   const authResult = await authenticateMcpBearer(request, now)
   if (!authResult.ok) {
+    let resourceMetadata = 'https://pinloom.morrowoodstudio.dev/.well-known/oauth-protected-resource'
+    try {
+      resourceMetadata = `${new URL(request.url).origin}/.well-known/oauth-protected-resource`
+    } catch {
+      // fall back to canonical origin
+    }
     return errorHttpResponse(authResult.status, authResult.upgrade ? -32003 : -32001, authResult.message, {
-      extraHeaders: authResult.status === 401 ? { 'WWW-Authenticate': 'Bearer realm="pinloom"' } : undefined,
+      extraHeaders:
+        authResult.status === 401
+          ? { 'WWW-Authenticate': `Bearer realm="pinloom", resource_metadata="${resourceMetadata}"` }
+          : undefined,
       data: authResult.upgrade ? { upgrade: true } : undefined,
     })
   }

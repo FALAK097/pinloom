@@ -192,6 +192,36 @@ const MCP_TOOLS = [
     desc: 'Reopen a resolved note when a regression or follow-up needs another pass.',
   },
   {
+    name: 'approve_round',
+    access: 'Write',
+    params: 'projectId, reviewLinkId?, reviewerName?, comment?',
+    desc: 'Record a client approval receipt with reviewer name, note counts, target URL, and device.',
+  },
+  {
+    name: 'request_changes',
+    access: 'Write',
+    params: 'projectId, reviewLinkId?, reviewerName?, comment',
+    desc: 'Record a client request for changes with the comment, note counts, target URL, and device.',
+  },
+  {
+    name: 'get_verification_status',
+    access: 'Read-only',
+    params: 'projectId?',
+    desc: 'Read confirmed-fixed, still-broken, and pending-verification counts plus the latest sign-off receipt.',
+  },
+  {
+    name: 'import_notes',
+    access: 'Write',
+    params: 'projectId, format (csv | markdown), content, reviewLinkId?, reviewerName?',
+    desc: 'Import notes from another feedback tool. Creates one import round; preserves selectors, URLs, authors, and timestamps when supplied.',
+  },
+  {
+    name: 'export_workspace',
+    access: 'Read-only',
+    params: 'projectId?',
+    desc: 'Export workspace JSON: projects, review links, rounds, notes, messages, receipts, and integration settings without secrets.',
+  },
+  {
     name: 'list_integrations',
     access: 'Read-only',
     params: 'No parameters',
@@ -626,7 +656,7 @@ function AgentsPage() {
               MCP tool reference &amp; agent discovery
             </h2>
             <p className="section-lede">
-              All 23 workspace-scoped Streamable HTTP tools exposed by Pinloom, with exact parameter
+              All {MCP_TOOLS.length} workspace-scoped Streamable HTTP tools exposed by Pinloom, with exact parameter
               names, read/write annotations, plus 3 resources, 3 prompts, and a full REST API.
             </p>
           </div>

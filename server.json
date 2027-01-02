@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.morrowoodstudio/pinloom",
+  "description": "Pinloom remote MCP server for visual client website feedback: projects, review links, notes, fix packets, client sign-off and verification, deliveries, and team.",
+  "version": "1.1.0",
+  "websiteUrl": "https://pinloom.morrowoodstudio.dev",
+  "repository": {
+    "url": "https://github.com/FALAK097/pinloom",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://pinloom.morrowoodstudio.dev/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer workspace-scoped Pinloom token beginning with plm_",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "homepage": "https://pinloom.morrowoodstudio.dev/mcp",
+  "documentation": "https://pinloom.morrowoodstudio.dev/agent-instructions.md",
+  "icon": "https://pinloom.morrowoodstudio.dev/icon-512.png"
+}

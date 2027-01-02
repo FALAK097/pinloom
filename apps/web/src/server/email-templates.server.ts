@@ -890,6 +890,106 @@ export function enterpriseConfirmationEmail(input: {
 // 6. Client Review Digest & Integration Test
 // ---------------------------------------------------------------------------
 
+export function clientSignoffEmail(input: {
+  projectName: string
+  workspaceName: string
+  projectId: string
+  decision: 'approved' | 'changes_requested'
+  reviewerName: string | null
+  comment: string | null
+  openNoteCount: number
+  totalNoteCount: number
+  resolvedNoteCount: number
+  verifiedFixedCount: number
+  device: string | null
+  targetUrl: string | null
+  appUrl: string
+}): EmailContent {
+  const reviewer = input.reviewerName?.trim() || 'Your client'
+  const approved = input.decision === 'approved'
+  const subject = approved
+    ? `${reviewer} approved ${input.projectName}`
+    : `${reviewer} requested changes on ${input.projectName}`
+  const projectUrl = `${input.appUrl}/app/projects/${input.projectId}`
+  const counts = `${input.totalNoteCount} ${input.totalNoteCount === 1 ? 'note' : 'notes'}: ${input.openNoteCount} open, ${input.resolvedNoteCount} resolved, ${input.verifiedFixedCount} confirmed fixed.`
+  const text = [
+    approved ? `${reviewer} approved the review round for ${input.projectName}.` : `${reviewer} requested changes on ${input.projectName}.`,
+    '',
+    counts,
+    ...(input.comment ? ['', `Comment: ${input.comment}`] : []),
+    '',
+    ...(input.targetUrl ? [`Page: ${input.targetUrl}`] : []),
+    ...(input.device ? [`Device: ${input.device}`] : []),
+    '',
+    `Open the project: ${projectUrl}`,
+  ]
+    .filter((line, index, lines) => !(line === '' && lines[index - 1] === ''))
+    .join('\n')
+
+  const html = renderLayout({
+    preheader: approved
+      ? `${reviewer} approved ${input.projectName}.`
+      : `${reviewer} requested changes on ${input.projectName}.`,
+    eyebrow: approved ? 'Client approval' : 'Changes requested',
+    heading: approved ? `${escapeHtml(reviewer)} approved the round` : `${escapeHtml(reviewer)} requested changes`,
+    bodyHtml: `
+      ${p(`<strong>${escapeHtml(input.projectName)}</strong> in ${escapeHtml(input.workspaceName)}.`)}
+      ${p(escapeHtml(counts))}
+      ${input.comment ? p(`<strong>Comment:</strong> ${escapeHtml(input.comment)}`) : ''}
+      ${input.targetUrl ? p(`<span style="font-size:13px;color:${BRAND_MUTED};">Page: ${escapeHtml(input.targetUrl)}</span>`) : ''}
+      ${input.device ? p(`<span style="font-size:13px;color:${BRAND_MUTED};">Device: ${escapeHtml(input.device)}</span>`) : ''}
+      ${renderButton('Open the project', projectUrl)}
+    `,
+  })
+
+  return { subject, html, text }
+}
+
+export function clientVerificationEmail(input: {
+  projectName: string
+  workspaceName: string
+  projectId: string
+  noteOrdinal: number
+  noteText: string
+  state: 'fixed' | 'still_broken'
+  reviewerName: string | null
+  comment: string | null
+  appUrl: string
+}): EmailContent {
+  const reviewer = input.reviewerName?.trim() || 'Your client'
+  const fixed = input.state === 'fixed'
+  const subject = fixed
+    ? `${reviewer} confirmed a fix on ${input.projectName}`
+    : `${reviewer} says note #${input.noteOrdinal} is still broken`
+  const projectUrl = `${input.appUrl}/app/projects/${input.projectId}`
+  const text = [
+    fixed
+      ? `${reviewer} confirmed note #${input.noteOrdinal} looks fixed on ${input.projectName}.`
+      : `${reviewer} says note #${input.noteOrdinal} on ${input.projectName} is still broken. It was reopened.`,
+    '',
+    `Note #${input.noteOrdinal}: ${input.noteText}`,
+    ...(input.comment ? ['', `Comment: ${input.comment}`] : []),
+    '',
+    `Open the project: ${projectUrl}`,
+  ].join('\n')
+
+  const html = renderLayout({
+    preheader: fixed
+      ? `${reviewer} confirmed note #${input.noteOrdinal} looks fixed.`
+      : `${reviewer} says note #${input.noteOrdinal} is still broken.`,
+    eyebrow: fixed ? 'Fix confirmed' : 'Still broken',
+    heading: fixed ? `${escapeHtml(reviewer)} confirmed a fix` : `${escapeHtml(reviewer)} says it is still broken`,
+    bodyHtml: `
+      ${p(`<strong>${escapeHtml(input.projectName)}</strong> in ${escapeHtml(input.workspaceName)}.`)}
+      ${p(`Note #${input.noteOrdinal}: ${escapeHtml(input.noteText)}`)}
+      ${input.comment ? p(`<strong>Comment:</strong> ${escapeHtml(input.comment)}`) : ''}
+      ${renderButton('Open the project', projectUrl)}
+    `,
+  })
+
+  return { subject, html, text }
+}
+
 export function roundSummaryEmail(input: {
   projectName: string
   notes: Array<{
