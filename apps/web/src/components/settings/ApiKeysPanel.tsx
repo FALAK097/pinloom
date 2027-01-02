@@ -202,7 +202,7 @@ export function ApiKeysPanel({ plan }: { plan: PlanId }) {
                 <strong>New key: {created.name}</strong>
                 <p>Copy this key now. You will not see it again.</p>
               </div>
-              <CopyButton value={created.rawToken} label="Copy key" copiedLabel="Key copied" variant="dark" size="sm" />
+              <CopyButton value={created.rawToken} label="Copy key" copiedLabel="Key copied" variant="secondary" size="sm" />
             </div>
             <code className="d-agent-secret-value">{created.rawToken}</code>
           </div>

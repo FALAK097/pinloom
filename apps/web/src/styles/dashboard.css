@@ -225,14 +225,14 @@
 }
 
 .d-btn-dark {
-  background: var(--surface-inverse);
-  border-color: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
 }
 
 .d-btn-dark:hover:not(:disabled) {
-  background: var(--graphite-solid);
-  border-color: var(--graphite-solid);
+  background: var(--surface-muted);
+  border-color: var(--ink-muted);
 }
 
 .d-btn-ghost {
@@ -396,9 +396,9 @@
 }
 
 .d-pill-ink {
-  background: var(--surface-inverse);
-  border-color: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-text);
 }
 
 .d-plan-tag {
@@ -1015,11 +1015,13 @@
   left: var(--space-3);
   z-index: 200;
   padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
   font-size: var(--text-ui);
   font-weight: 500;
+  box-shadow: var(--elev-2);
   transform: translateY(-200%);
   transition: transform var(--dur-fast) var(--ease-out);
 }
@@ -2126,9 +2128,10 @@
 .d-codeblock {
   margin: var(--space-1) 0 0;
   padding: var(--space-3);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   line-height: 1.5;
@@ -2606,9 +2609,10 @@ a.d-project-url:hover {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
 }
 
 .d-snippet pre {
@@ -3291,9 +3295,10 @@ a.d-project-url:hover {
 .d-settings-snippet-code {
   margin: 0;
   padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-subtle);
+  color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   line-height: 1.5;
@@ -3358,9 +3363,10 @@ a.d-project-url:hover {
 .d-agent-secret-value {
   display: block;
   padding: var(--space-3);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   overflow-x: auto;
@@ -3800,9 +3806,10 @@ a.d-project-url:hover {
   align-items: center;
   height: 24px;
   padding: 0 var(--space-2);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-pill);
-  background: var(--accent-deep);
-  color: var(--ink-on-inverse);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: var(--text-mono);
   font-weight: 600;
   letter-spacing: 0.02em;

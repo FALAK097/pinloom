@@ -125,9 +125,9 @@ button.ob-rail-button:hover {
 }
 
 .ob-rail-item.is-current .ob-rail-marker {
-  border-color: var(--ink-primary);
-  background: var(--ink-primary);
-  color: var(--ink-on-inverse);
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: #ffffff;
 }
 
 .ob-rail-item.is-current .ob-rail-text strong {
@@ -220,9 +220,9 @@ button.ob-rail-button:hover {
 
 .ob-option.is-selected,
 .ob-channel.is-selected {
-  border-color: var(--ink-primary);
+  border-color: var(--accent-solid);
   background: var(--surface-canvas);
-  box-shadow: inset 0 0 0 1px var(--ink-primary);
+  box-shadow: inset 0 0 0 1px var(--accent-solid);
 }
 
 .ob-option:has(.ob-control:focus-visible),
@@ -291,9 +291,9 @@ button.ob-rail-button:hover {
 
 .ob-option.is-selected .ob-option-check,
 .ob-channel.is-selected .ob-option-check {
-  border-color: var(--ink-primary);
-  background: var(--ink-primary);
-  color: var(--ink-on-inverse);
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: #ffffff;
 }
 
 .ob-channel {
@@ -633,9 +633,10 @@ button.ob-choice {
   align-items: center;
   height: 20px;
   padding: 0 var(--space-2);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-pill);
-  background: var(--accent-deep);
-  color: var(--ink-on-inverse);
+  background: var(--accent-soft);
+  color: var(--accent-text);
   font-size: var(--text-mono);
   font-weight: 600;
   letter-spacing: 0;
@@ -1044,9 +1045,10 @@ button.ob-choice {
   display: block;
   margin-top: var(--space-3);
   padding: var(--space-3);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
-  background: var(--surface-inverse);
-  color: var(--ink-on-inverse);
+  background: var(--surface-canvas);
+  color: var(--ink-primary);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   line-height: 1.5;
@@ -1156,7 +1158,7 @@ button.ob-choice {
   margin-top: var(--space-3);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  background: var(--surface-inverse);
+  background: var(--surface-subtle);
   overflow: hidden;
   min-width: 0;
 }
@@ -1167,27 +1169,15 @@ button.ob-choice {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  border-bottom: 1px solid var(--border-default);
   font-size: var(--text-caption);
   font-weight: 500;
-  color: var(--ink-on-inverse);
+  color: var(--ink-secondary);
 }
 
 .ob-code-head .d-btn {
-  height: 30px;
+  height: 32px;
   padding: 0 var(--space-3);
-  border-color: rgb(255 255 255 / 0.2);
-  background: transparent;
-  color: var(--ink-on-inverse);
-}
-
-.ob-code-head .d-btn:hover:not(:disabled) {
-  border-color: rgb(255 255 255 / 0.36);
-  background: rgb(255 255 255 / 0.08);
-}
-
-.ob-code-head .d-btn:focus-visible {
-  box-shadow: 0 0 0 2px var(--surface-inverse), 0 0 0 4px var(--accent-solid);
 }
 
 .ob-code-block pre {
@@ -1197,7 +1187,7 @@ button.ob-choice {
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   line-height: 1.65;
-  color: var(--ink-on-inverse);
+  color: var(--ink-primary);
   tab-size: 2;
 }
 

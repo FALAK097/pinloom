@@ -550,7 +550,7 @@ export function AgentStep({
                 value={created.rawToken}
                 label="Copy key"
                 copiedLabel="Key copied"
-                variant="dark"
+                variant="secondary"
                 size="sm"
               />
             </div>
@@ -814,7 +814,7 @@ export function PlanStep({
           </ul>
           <button
             type="button"
-            className="ob-btn ob-btn-primary ob-plan-cta"
+            className="ob-btn ob-btn-secondary ob-plan-cta"
             onClick={() => choose('monthly')}
             disabled={busy}
             aria-busy={busyInterval === 'monthly' || undefined}
