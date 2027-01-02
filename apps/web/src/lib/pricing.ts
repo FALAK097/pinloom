@@ -6,7 +6,6 @@ export type Plan = {
   name: string
   tagline: string
   oneTime: number | null
-  compareAt?: number | null
   cta: string
   featured?: boolean
   features: Array<string>
@@ -17,9 +16,7 @@ export const REFUND_POLICY_DAYS = 7
 
 export const PRO_PRICE = {
   oneTime: 19,
-  compareAt: 29,
   monthly: 5,
-  monthlyCompareAt: 10,
 } as const
 
 export const plans: Array<Plan> = [
@@ -28,7 +25,6 @@ export const plans: Array<Plan> = [
     name: 'Pro',
     tagline: 'Everything a web studio needs for client reviews.',
     oneTime: PRO_PRICE.oneTime,
-    compareAt: PRO_PRICE.compareAt,
     cta: 'Get Pro',
     featured: true,
     features: [

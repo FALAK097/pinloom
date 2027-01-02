@@ -5,6 +5,9 @@ import {
   ArrowUpRight,
   CheckCircle2,
   ExternalLink,
+  FileText,
+  Globe,
+  History,
   Link2,
   MessageSquare,
   Pencil,
@@ -20,6 +23,9 @@ import { useEffect, useId, useMemo, useState, useSyncExternalStore, type FormEve
 import { useDashboard } from '../components/dashboard/DashboardShell'
 import { cx, formatShortDate, initials, prettyUrl, projectTileColor, reviewLinkState } from '../components/dashboard/format'
 import { buildProjectFixPacket } from '../components/dashboard/fix-packet'
+import { FirstReviewChecklist } from '../components/dashboard/FirstReviewChecklist'
+import { MobileReviewKit } from '../components/dashboard/MobileReviewKit'
+import { groupNotesByPage } from '../components/dashboard/note-groups'
 import { NoteCard, NoteDrawer, NoteListSkeleton } from '../components/dashboard/notes'
 import { ProjectFormModal } from '../components/dashboard/ProjectFormModal'
 import { SendClientModal } from '../components/dashboard/SendClientModal'
@@ -101,6 +107,8 @@ function ProjectDetailPage() {
 
   const [label, setLabel] = useState('')
   const [clientName, setClientName] = useState('')
+  const [expiresDays, setExpiresDays] = useState('')
+  const [password, setPassword] = useState('')
   const [creating, setCreating] = useState(false)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [linkUpgrade, setLinkUpgrade] = useState(false)
@@ -114,6 +122,7 @@ function ProjectDetailPage() {
   const [notesError, setNotesError] = useState<string | null>(null)
   const [notesKey, setNotesKey] = useState(0)
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null)
+  const [groupByPage, setGroupByPage] = useState(false)
 
   const [sendOpen, setSendOpen] = useState(false)
   const [checkoutBusy, setCheckoutBusy] = useState(false)
@@ -121,8 +130,17 @@ function ProjectDetailPage() {
   const [checkBusy, setCheckBusy] = useState(false)
   const [checkResult, setCheckResult] = useState<InstallCheck | null>(null)
   const [checkError, setCheckError] = useState<string | null>(null)
+  const [installVerified, setInstallVerified] = useState(false)
   const [showRecipes, setShowRecipes] = useState(false)
   const [recipePlatform, setRecipePlatform] = useState('wordpress')
+
+  useEffect(() => {
+    try {
+      setInstallVerified(window.localStorage.getItem(`pinloom_install_ok:${projectId}`) === '1')
+    } catch {
+      setInstallVerified(false)
+    }
+  }, [projectId])
 
   useEffect(() => {
     let cancelled = false
@@ -209,9 +227,12 @@ function ProjectDetailPage() {
     setLinkError(null)
     setLinkUpgrade(false)
     try {
+      const daysNum = expiresDays.trim() ? Math.trunc(Number(expiresDays)) : undefined
       const link = await createReviewLink(projectId, {
         label: label.trim() || undefined,
         clientName: clientName.trim() || undefined,
+        expiresInDays: daysNum && Number.isFinite(daysNum) && daysNum > 0 ? Math.min(3650, daysNum) : undefined,
+        password: password.trim() || undefined,
       })
       const ready: ReviewLink = { ...link, url: resolveLinkUrl(link, origin) || link.url }
       setDetail((current) =>
@@ -227,6 +248,8 @@ function ProjectDetailPage() {
       setRevokeConfirmId(null)
       setLabel('')
       setClientName('')
+      setExpiresDays('')
+      setPassword('')
       notify('Review link created. Copy it and send it to your client.', 'success')
     } catch (err) {
       setLinkUpgrade(err instanceof ApiError && (err.status === 402 || err.upgrade))
@@ -269,6 +292,14 @@ function ProjectDetailPage() {
     try {
       const result = await checkProjectInstall(projectId)
       setCheckResult(result)
+      if (result.ok) {
+        setInstallVerified(true)
+        try {
+          window.localStorage.setItem(`pinloom_install_ok:${projectId}`, '1')
+        } catch {
+          // localStorage may be unavailable
+        }
+      }
       if (result.platform && result.platform !== 'custom') setRecipePlatform(result.platform)
     } catch (err) {
       setCheckError(errorMessage(err, 'We could not check installation. Try again in a moment.'))
@@ -411,6 +442,34 @@ function ProjectDetailPage() {
           autoComplete="off"
         />
       </Field>
+      <Field label="Expires in" htmlFor={`${labelId}-expiry`} optional hint="Leave blank to keep the link active until you revoke it.">
+        <input
+          id={`${labelId}-expiry`}
+          className="d-input"
+          type="number"
+          min={1}
+          max={3650}
+          inputMode="numeric"
+          value={expiresDays}
+          onChange={(event) => setExpiresDays(event.target.value)}
+          placeholder="30"
+          disabled={creating}
+        />
+      </Field>
+      <Field label="Password" htmlFor={`${labelId}-password`} optional hint="Clients must enter this password before opening the review.">
+        <input
+          id={`${labelId}-password`}
+          className="d-input"
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Optional"
+          minLength={4}
+          maxLength={100}
+          autoComplete="new-password"
+          disabled={creating}
+        />
+      </Field>
       <button type="submit" className="d-btn d-btn-primary d-link-submit" disabled={creating}>
         {creating ? <Spinner size={15} /> : <Plus size={16} aria-hidden="true" />}
         <span>{creating ? 'Creating...' : 'Create review link'}</span>
@@ -445,6 +504,18 @@ function ProjectDetailPage() {
               <span>{project.openNotes} open</span>
               <span className="d-meta-dot" aria-hidden="true" />
               <span>{project.totalNotes} total notes</span>
+              {detail.verification.verifiedFixed > 0 ? (
+                <>
+                  <span className="d-meta-dot" aria-hidden="true" />
+                  <span>{detail.verification.verifiedFixed} confirmed fixed</span>
+                </>
+              ) : null}
+              {detail.verification.stillBroken > 0 ? (
+                <>
+                  <span className="d-meta-dot" aria-hidden="true" />
+                  <span>{detail.verification.stillBroken} still broken</span>
+                </>
+              ) : null}
             </div>
           </div>
         </div>
@@ -479,6 +550,116 @@ function ProjectDetailPage() {
           </button>
         </div>
       </header>
+
+      {detail.signoff ? (
+        <div
+          className={cx(
+            'd-signoff-banner',
+            detail.signoff.decision === 'approved' ? 'is-approved' : 'is-changes',
+          )}
+          role="status"
+        >
+          <div className="d-signoff-banner-main">
+            <strong>
+              {detail.signoff.decision === 'approved'
+                ? 'Client approved this round'
+                : 'Client requested changes'}
+            </strong>
+            <span>
+              {detail.signoff.reviewerName || 'Client'}
+              {detail.signoff.createdAt ? ` · ${formatShortDate(detail.signoff.createdAt)}` : ''}
+              {` · ${detail.signoff.resolvedNoteCount} of ${detail.signoff.totalNoteCount} resolved at sign-off`}
+              {detail.signoff.device ? ` · ${detail.signoff.device}` : ''}
+            </span>
+          </div>
+          {detail.signoff.comment ? <p>{detail.signoff.comment}</p> : null}
+          {detail.signoff.id ? (
+            <div className="d-signoff-export">
+              <a
+                className="d-btn d-btn-secondary d-btn-xs"
+                href={`/api/app/projects/${encodeURIComponent(project.id)}/receipts/${encodeURIComponent(detail.signoff.id)}?format=md`}
+                download
+              >
+                <FileText size={13} aria-hidden="true" />
+                Export Markdown
+              </a>
+              <a
+                className="d-btn d-btn-ghost d-btn-xs"
+                href={`/receipt/${encodeURIComponent(project.id)}/${encodeURIComponent(detail.signoff.id)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <FileText size={13} aria-hidden="true" />
+                Print / Save PDF
+              </a>
+            </div>
+          ) : null}
+        </div>
+      ) : detail.verification.pendingVerification > 0 ? (
+        <div className="d-signoff-banner" role="status">
+          <div className="d-signoff-banner-main">
+            <strong>Waiting on client verification</strong>
+            <span>
+              {detail.verification.pendingVerification}{' '}
+              {detail.verification.pendingVerification === 1 ? 'resolved note needs' : 'resolved notes need'} a quick
+              client check. Send the status link so they can confirm.
+            </span>
+          </div>
+        </div>
+      ) : null}
+
+      {detail.roundHistory.length > 0 ? (
+        <section className="d-round-history" aria-labelledby="round-history-title">
+          <div className="d-round-history-head">
+            <History size={16} aria-hidden="true" />
+            <div>
+              <h2 id="round-history-title">Round history</h2>
+              <p>Versioned snapshots captured at each client sign-off.</p>
+            </div>
+          </div>
+          <ol className="d-round-history-list">
+            {detail.roundHistory.slice(0, 5).map((entry) => (
+              <li key={entry.id} className="d-round-history-item">
+                <div className="d-round-history-title">
+                  <strong>v{entry.version}</strong>
+                  <StatusPill tone={entry.decision === 'approved' ? 'resolved' : 'coral'}>
+                    {entry.decision === 'approved' ? 'Approved' : 'Changes requested'}
+                  </StatusPill>
+                  <span>{entry.reviewerName || 'Client'}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{formatShortDate(entry.createdAt)}</span>
+                </div>
+                <div className="d-round-history-diff">
+                  <span>{entry.noteCount} notes</span>
+                  {entry.diff.added > 0 ? <span className="is-added">+{entry.diff.added} added</span> : null}
+                  {entry.diff.resolved > 0 ? <span className="is-fixed">{entry.diff.resolved} resolved</span> : null}
+                  {entry.diff.reopened > 0 ? <span className="is-broken">{entry.diff.reopened} reopened</span> : null}
+                  {entry.diff.verifiedFixed > 0 ? <span className="is-fixed">{entry.diff.verifiedFixed} verified</span> : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {latestActiveUrl ? (
+        <MobileReviewKit
+          projectName={project.name}
+          reviewUrl={latestActiveUrl}
+          statusUrl={latestActive?.statusUrl ?? latestActiveUrl.replace('/r/', '/status/')}
+        />
+      ) : null}
+
+      <FirstReviewChecklist
+        hasNotes={project.totalNotes > 0}
+        installVerified={installVerified}
+        checkBusy={checkBusy}
+        onCheckInstall={() => void handleCheckInstall()}
+        onSend={() => {
+          setCheckoutError(null)
+          setSendOpen(true)
+        }}
+      />
 
       <section className="d-setup" aria-labelledby="setup-title">
         <div className="d-setup-head">
@@ -702,6 +883,15 @@ function ProjectDetailPage() {
             <p>Notes pinned on this site, newest first.</p>
           </div>
           <div className="d-panel-head-actions">
+            <button
+              type="button"
+              className={cx('d-btn d-btn-ghost d-btn-sm', groupByPage && 'is-active')}
+              aria-pressed={groupByPage}
+              onClick={() => setGroupByPage((value) => !value)}
+            >
+              <Globe size={14} aria-hidden="true" />
+              Group by page
+            </button>
             {fixPacket ? (
               <CopyButton
                 value={fixPacket}
@@ -740,6 +930,29 @@ function ProjectDetailPage() {
               <strong>No notes yet</strong>
               <p>Share an active review link above. Client notes will show up here and in your inbox.</p>
             </div>
+          </div>
+        ) : groupByPage ? (
+          <div className="d-page-groups" aria-label="Project notes grouped by page">
+            {groupNotesByPage(notes).map((group) => (
+              <section key={group.key} className="d-page-group">
+                <div className="d-page-group-head">
+                  <Globe size={14} aria-hidden="true" />
+                  <span title={group.key}>{group.label}</span>
+                  <span className="d-page-group-count">{group.notes.length}</span>
+                </div>
+                <ul className="d-note-list">
+                  {group.notes.map((note) => (
+                    <NoteCard
+                      key={note.id}
+                      note={note}
+                      showProject={false}
+                      active={note.id === selectedNoteId}
+                      onOpen={(next) => setSelectedNoteId(next.id)}
+                    />
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
         ) : (
           <ul className="d-note-list" aria-label="Project notes">
@@ -846,6 +1059,7 @@ function ReviewLinkRow({
   const origin = useClientOrigin()
   const state = reviewLinkState(link)
   const url = resolveLinkUrl(link, origin)
+  const statusUrl = link.statusUrl?.trim() || (url ? url.replace('/r/', '/status/') : '')
   const tone = state === 'active' ? 'mint' : state === 'expired' ? 'butter' : 'neutral'
 
   return (
@@ -862,6 +1076,7 @@ function ReviewLinkRow({
           <StatusPill tone={tone} dot>
             {highlighted ? 'Just created' : state === 'active' ? 'Active' : state === 'expired' ? 'Expired' : 'Revoked'}
           </StatusPill>
+          {link.passwordProtected ? <StatusPill tone="butter">Password</StatusPill> : null}
         </div>
         <div className="d-link-row-url">
           <Link2 size={13} aria-hidden="true" />
@@ -875,6 +1090,16 @@ function ReviewLinkRow({
           <span>
             <strong>{link.totalNotes}</strong> total
           </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            <strong>{link.viewCount}</strong> {link.viewCount === 1 ? 'view' : 'views'}
+          </span>
+          {link.lastViewedAt ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Last opened {formatShortDate(link.lastViewedAt)}</span>
+            </>
+          ) : null}
           {link.createdAt ? (
             <>
               <span aria-hidden="true">·</span>
@@ -923,6 +1148,12 @@ function ReviewLinkRow({
               <a href={url} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
                 <ExternalLink size={14} aria-hidden="true" />
                 Open
+              </a>
+            ) : null}
+            {statusUrl ? (
+              <a href={statusUrl} target="_blank" rel="noreferrer" className="d-btn d-btn-ghost d-btn-sm">
+                <ExternalLink size={14} aria-hidden="true" />
+                Status
               </a>
             ) : null}
             <button

@@ -77,7 +77,7 @@ function RefundPolicyPage() {
               <ShieldCheck size={13} aria-hidden="true" /> Summary
             </span>
             <p>
-              Every Pinloom Cloud payment ($19 one-time, regularly $29, or $5/month, regularly $10)
+              Every Pinloom Cloud payment ($19 one-time, launch price locked for life, or $5/month)
               is backed by a <strong>7-day full refund policy</strong> starting from the date of
               payment. Refunds are processed through <strong>Dodo Payments</strong> (our merchant of
               record) back to your original payment method.

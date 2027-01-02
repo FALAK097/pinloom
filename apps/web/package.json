@@ -21,6 +21,7 @@
     "@winkfold/avatars": "^2.8.2",
     "dodopayments": "2.68.0",
     "lucide-react": "1.96.0",
+    "qrcode-generator": "^2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5",

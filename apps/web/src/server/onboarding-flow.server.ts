@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { trackEvent } from './analytics.server'
 import { recordAuditEvent } from './audit.server'
 import { requireCookieSession, type SessionContext } from './auth.server'
 import { dbFirst, dbRun } from './db.server'
@@ -352,6 +353,9 @@ export async function completeOnboarding(request: Request): Promise<Response> {
         targetId: session.workspace.id,
         summary: 'Completed onboarding and unlocked workspace access',
         createdAt: now,
+      })
+      void trackEvent(session.workspace.id, 'onboarding.completed', {
+        plan: access.state,
       })
     }
 

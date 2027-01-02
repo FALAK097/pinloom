@@ -145,7 +145,7 @@ API routes live under:
 
 Every workspace exposes a full-product, stateless Streamable HTTP MCP server at `POST https://pinloom.morrowoodstudio.dev/api/mcp` (protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`), authenticated with one workspace-scoped `Authorization: Bearer plm_*` token created in Settings → API keys. The **same token** authenticates every authenticated REST route under `/api/app/*` and `GET /api/auth/me`, so agents can do everything the dashboard can do.
 
-MCP capabilities: **23 tools**, **3 resources**, **3 prompts** - all workspace-scoped (tool schemas never accept a `workspaceId`):
+MCP capabilities: **28 tools**, **3 resources**, **3 prompts** - all workspace-scoped (tool schemas never accept a `workspaceId`):
 
 - Read: `get_workspace`, `list_projects`, `get_project`, `list_notes`, `get_note`, `get_fix_packet`, `list_integrations`, `list_team`
 - Write: `create_project`, `update_project`, `delete_project`, `create_review_link`, `revoke_review_link`, `reply_to_note`, `resolve_note`, `reopen_note`, `create_integration`, `delete_integration`, `test_integration`, `invite_team_member`, `revoke_team_invite`, `update_team_member_role`, `remove_team_member`

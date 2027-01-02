@@ -5,7 +5,12 @@ export const DEFAULT_API = 'https://pinloom.morrowoodstudio.dev'
 
 const SESSION_TOKEN = 'pinloom_review'
 const SESSION_NAME = 'pinloom_reviewer_name'
+const SESSION_PASSWORD = 'pinloom_review_password'
+const PASSWORD_HEADER = 'X-Pinloom-Review-Password'
 const TIMEOUT_MS = 15000
+
+// In-memory fallback for browsers or hosts where sessionStorage is blocked.
+let memoryPassword = ''
 
 export function debug(...args: unknown[]): void {
   try {
@@ -79,6 +84,32 @@ export function writeReviewerName(name: string): void {
   const clean = name.slice(0, 80)
   if (clean) writeSession(SESSION_NAME, clean)
   else removeSession(SESSION_NAME)
+}
+
+/** Password-protected review links. Stored per-tab in sessionStorage, never in the URL or logs. */
+export function readReviewPassword(): string {
+  try {
+    return window.sessionStorage.getItem(SESSION_PASSWORD) || ''
+  } catch {
+    return memoryPassword
+  }
+}
+
+export function writeReviewPassword(value: string): void {
+  const clean = (value || '').slice(0, 200)
+  memoryPassword = clean
+  try {
+    if (clean) window.sessionStorage.setItem(SESSION_PASSWORD, clean)
+    else window.sessionStorage.removeItem(SESSION_PASSWORD)
+  } catch {
+    /* storage blocked, keep the in-memory fallback */
+  }
+}
+
+function reviewHeaders(password?: string, extra?: Record<string, string>): Record<string, string> {
+  const headers: Record<string, string> = { ...extra }
+  if (password) headers[PASSWORD_HEADER] = password
+  return headers
 }
 
 export function pageUrl(): string {
@@ -190,6 +221,12 @@ function sanitizeReview(raw: unknown): ReviewData | null {
         createdAt: asString(m.createdAt, 40),
       })
     }
+    const url = asString(n.url, 2000)
+    const rawVp = asRecord(n.viewport)
+    const vp = {
+      ...(typeof rawVp.width === 'number' && isFinite(rawVp.width) && rawVp.width > 0 ? { width: Math.round(rawVp.width) } : {}),
+      ...(typeof rawVp.height === 'number' && isFinite(rawVp.height) && rawVp.height > 0 ? { height: Math.round(rawVp.height) } : {}),
+    }
     notes.push({
       id: asString(n.id, 80) || 'n-' + notes.length,
       ordinal: typeof n.ordinal === 'number' && isFinite(n.ordinal) ? n.ordinal : notes.length + 1,
@@ -197,6 +234,8 @@ function sanitizeReview(raw: unknown): ReviewData | null {
       text: asString(n.text, 4000),
       status: n.status === 'RESOLVED' ? 'RESOLVED' : 'OPEN',
       selector: asString(n.selector, 400),
+      ...(url ? { url } : {}),
+      viewport: vp.width || vp.height ? vp : null,
       createdAt: asString(n.createdAt, 40),
       messages,
     })
@@ -204,13 +243,33 @@ function sanitizeReview(raw: unknown): ReviewData | null {
   return { review, notes: sortNotesNewestFirst(notes) }
 }
 
-/** Returns null for any failure. Callers treat null as "stay invisible". */
-export async function fetchReview(apiBase: string, token: string): Promise<ReviewData | null> {
+export type ReviewFetchResult =
+  | { status: 'ok'; data: ReviewData }
+  | { status: 'password' }
+  | { status: 'hidden' }
+  | { status: 'error' }
+
+/** Callers stay invisible for hidden/error, and show the password gate for password. */
+export async function fetchReview(apiBase: string, token: string, password?: string): Promise<ReviewFetchResult> {
   try {
-    const res = await request(apiBase + '/api/v1/review?token=' + encodeURIComponent(token), { method: 'GET' })
+    const res = await request(apiBase + '/api/v1/review?token=' + encodeURIComponent(token), {
+      method: 'GET',
+      headers: reviewHeaders(password),
+    })
+    if (res.status === 401) {
+      let code = ''
+      try {
+        code = asString(asRecord(await res.json()).error, 60)
+      } catch {
+        code = ''
+      }
+      if (code === 'password_required') return { status: 'password' }
+      debug('review lookup unauthorized')
+      return { status: 'hidden' }
+    }
     if (!res.ok) {
       debug('review lookup failed', res.status)
-      return null
+      return res.status === 404 ? { status: 'hidden' } : { status: 'error' }
     }
     let body: unknown = null
     try {
@@ -219,19 +278,22 @@ export async function fetchReview(apiBase: string, token: string): Promise<Revie
       body = null
     }
     const data = sanitizeReview(body)
-    if (!data) debug('review response was not in the expected shape')
-    return data
+    if (!data) {
+      debug('review response was not in the expected shape')
+      return { status: 'hidden' }
+    }
+    return { status: 'ok', data }
   } catch (err) {
     debug('review lookup error', err)
-    return null
+    return { status: 'error' }
   }
 }
 
-export async function sendNotes(apiBase: string, payload: SendPayload): Promise<SendResult> {
+export async function sendNotes(apiBase: string, payload: SendPayload, password?: string): Promise<SendResult> {
   try {
     const res = await request(apiBase + '/api/v1/review/notes', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: reviewHeaders(password, { 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload),
     })
     if (res.ok) {
@@ -257,9 +319,9 @@ export async function sendNotes(apiBase: string, payload: SendPayload): Promise<
 
 
 
-export async function requestScreenshot(apiBase: string, token: string): Promise<string | null> {
+export async function requestScreenshot(apiBase: string, token: string, password?: string): Promise<string | null> {
   try {
-    const w = window as unknown as { __pinloomScreenshot?: (base: string, token: string) => Promise<string | null> }
+    const w = window as unknown as { __pinloomScreenshot?: (base: string, token: string, password?: string) => Promise<string | null> }
     if (!w.__pinloomScreenshot) {
       await new Promise<void>((ok, fail) => {
         const s = document.createElement('script')
@@ -270,7 +332,7 @@ export async function requestScreenshot(apiBase: string, token: string): Promise
         document.head.appendChild(s)
       })
     }
-    return w.__pinloomScreenshot ? await w.__pinloomScreenshot(apiBase, token) : null
+    return w.__pinloomScreenshot ? await w.__pinloomScreenshot(apiBase, token, password) : null
   } catch (err) {
     debug('capture error', err)
     return null

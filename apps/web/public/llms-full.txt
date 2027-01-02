@@ -52,7 +52,7 @@ Pinloom Cloud does **not** have a free plan. Every Cloud payment is covered by a
 
 | Edition | Price | What is included |
 |---|---|---|
-| **Cloud Pro** | $19 one-time (regularly $29) or $5/month (regularly $10) | Unlimited sites, notes, screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, remote MCP server, badge removal, 7-day full refund policy. Monthly plans can be cancelled anytime. |
+| **Cloud Pro** | $19 one-time (launch price, locked for life) or $5/month  | Unlimited sites, notes, screenshots, Email/Slack/Google Chat + Composio OAuth apps, unlimited team members, Markdown fix packets, remote MCP server, badge removal, 7-day full refund policy. Monthly plans can be cancelled anytime. |
 | **Cloud Enterprise** | Custom | Everything in Pro plus dedicated Cloudflare deployment, data residency, custom invoicing, SLAs, and SSO/security assistance |
 | **Self-Hosted (MIT)** | $0 forever | One curl command (`curl -fsSL https://pinloom.morrowoodstudio.dev/install.sh | bash`) or your own Cloudflare account; `SELF_HOSTED="true"` unlocks every Pro feature |
 
@@ -63,7 +63,7 @@ Pinloom Cloud does **not** have a free plan. Every Cloud payment is covered by a
 - **Endpoint**: `POST https://pinloom.morrowoodstudio.dev/api/mcp`
 - **Transport**: Streamable HTTP (stateless JSON-RPC 2.0). `OPTIONS` handles CORS preflight (`204`); non-`POST` methods return `405 Method Not Allowed`.
 - **Supported protocol versions**: `2025-06-18`, `2025-03-26`, `2024-11-05`
-- **Capabilities**: `tools` (23), `resources` (3), `prompts` (3)
+- **Capabilities**: `tools` (28), `resources` (3), `prompts` (3)
 - **Authentication**: `Authorization: Bearer plm_<token>` - workspace-scoped Pro API token created at `https://pinloom.morrowoodstudio.dev/app/settings` or `POST /api/app/tokens`. The same token also authenticates every REST route under `/api/app/*` and `GET /api/auth/me`. Missing/invalid tokens return `401` with `WWW-Authenticate: Bearer realm="pinloom"`. Free workspaces receive `403` indicating Pro upgrade is required.
 - **Limits**: 240 requests/minute per token (`429` with `Retry-After: 60`), 128 KB max request body (`413`), up to 20 messages per JSON-RPC batch, up to 50 notes per call, up to 48,000 characters per fix packet.
 - **Notifications**: JSON-RPC notifications (messages without `id`) return `202 Accepted` with no body.
@@ -108,7 +108,7 @@ url = "https://pinloom.morrowoodstudio.dev/api/mcp"
 http_headers = { Authorization = "Bearer plm_your_token" }
 ```
 
-### Full MCP Tool Reference (23 tools)
+### Full MCP Tool Reference (28 tools)
 
 All tools are strictly scoped to the workspace that owns the bearer token. Schemas never accept a `workspaceId`.
 
@@ -117,29 +117,34 @@ All tools are strictly scoped to the workspace that owns the bearer token. Schem
 1. `get_workspace` - `{}` → workspace id, name, plan, `selfHosted`, acting role, usage (`projects`, `notesThisMonth`, `integrations`), plan limits, and canonical API/MCP/OpenAPI URLs.
 2. `list_projects` - `{}` → active website projects with `{ id, name, siteUrl, openNotes, totalNotes }`. Call first to find a `projectId`.
 3. `get_project` - `{ projectId }` → project detail (public embed key, allowed origins, badge visibility, brand color, counts) plus `reviewLinks[]` with shareable `/r/<token>` URLs and note counts.
-4. `list_notes` - `{ projectId?, status?: "open" | "resolved" | "all", limit?: 1..50 }` → notes newest first with selector, target text, page URL, viewport, client, and conversation.
-5. `get_note` - `{ noteId }` → one note with full element HTML (up to 20,000 chars), selector, target rect, viewport, context, screenshot URL (fetchable with the same Bearer token), and full conversation.
+4. `list_notes` - `{ projectId?, status?: "open" | "resolved" | "all", limit?: 1..50 }` → notes newest first with selector, target text, page URL, viewport, client, verification state, and conversation.
+5. `get_note` - `{ noteId }` → one note with full element HTML (up to 20,000 chars), selector, target rect, viewport, context, screenshot URL (fetchable with the same Bearer token), verification state, and full conversation.
 6. `get_fix_packet` - `{ noteIds? (1–50), projectId?, status? }` → structured Markdown fix packet (up to 48,000 chars) with page, viewport, selector, element, type, status, conversation, `document.querySelector(...)` hint, and tailored fix instructions.
-7. `list_integrations` - `{}` → Email, Slack, and Google Chat delivery integrations with ids, kind, enabled flag, and detail.
-8. `list_team` - `{}` → workspace members and invites (roles, status, pending invite URLs).
+7. `get_verification_status` - `{ projectId? }` → confirmed-fixed, still-broken, and pending-verification counts plus the latest client sign-off receipt.
+8. `list_integrations` - `{}` → Email, Slack, and Google Chat delivery integrations with ids, kind, enabled flag, and detail.
+9. `list_team` - `{}` → workspace members and invites (roles, status, pending invite URLs).
 
 #### Write tools
 
-9. `create_project` - `{ name, siteUrl }` → creates a project and returns the project, public embed key, and ready-to-paste script tag.
-10. `update_project` - `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` → updates only provided fields.
-11. `delete_project` - `{ projectId }` → permanently deletes the project, review links, rounds, notes, messages, and screenshots (destructive).
-12. `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` → private client review link with shareable URL.
-13. `revoke_review_link` - `{ reviewLinkId }` → revokes a link (idempotent).
-14. `reply_to_note` - `{ noteId, body }` → posts a studio reply visible to client and team (same as REST message endpoint).
-15. `resolve_note` - `{ noteId, summary? }` → marks a note resolved with optional system summary (idempotent).
-16. `reopen_note` - `{ noteId }` → reopens a resolved note (idempotent).
-17. `create_integration` - `{ kind: "email" | "slack" | "google_chat", email?, webhookUrl? }` → connects a delivery channel; email defaults to the owner email.
-18. `delete_integration` - `{ integrationId }` → removes an integration (destructive).
-19. `test_integration` - `{ integrationId }` → sends a test delivery.
-20. `invite_team_member` - `{ email, role?: "ADMIN" | "MEMBER" }` → creates/updates a pending invite and returns its invite URL plus `emailSent`.
-21. `revoke_team_invite` - `{ inviteId }` → revokes a pending invite.
-22. `update_team_member_role` - `{ memberId, role: "ADMIN" | "MEMBER" }` → changes a non-owner member role.
-23. `remove_team_member` - `{ memberId }` → removes a non-owner member immediately (destructive).
+10. `create_project` - `{ name, siteUrl }` → creates a project and returns the project, public embed key, and ready-to-paste script tag.
+11. `update_project` - `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` → updates only provided fields.
+12. `delete_project` - `{ projectId }` → permanently deletes the project, review links, rounds, notes, messages, and screenshots (destructive).
+13. `create_review_link` - `{ projectId, label?, clientName?, targetUrl?, expiresInDays?, password? }` → private client review link with shareable URL and `/status/<token>` status page.
+14. `revoke_review_link` - `{ reviewLinkId }` → revokes a link (idempotent).
+15. `reply_to_note` - `{ noteId, body }` → posts a studio reply visible to client and team (same as REST message endpoint).
+16. `resolve_note` - `{ noteId, summary? }` → marks a note resolved with optional system summary (idempotent).
+17. `reopen_note` - `{ noteId }` → reopens a resolved note (idempotent).
+18. `approve_round` - `{ projectId, reviewLinkId?, reviewerName?, comment? }` → records a client approval receipt with note counts, target URL, and device.
+19. `request_changes` - `{ projectId, reviewLinkId?, reviewerName?, comment }` → records a client changes-requested receipt.
+20. `create_integration` - `{ kind: "email" | "slack" | "google_chat" | "webhook", email?, webhookUrl?, signingSecret? }` → connects a delivery channel; email defaults to the owner email; webhook endpoints receive HMAC-signed JSON (`X-Pinloom-Signature: sha256=<hex>`).
+21. `delete_integration` - `{ integrationId }` → removes an integration (destructive).
+22. `test_integration` - `{ integrationId }` → sends a test delivery.
+23. `invite_team_member` - `{ email, role?: "ADMIN" | "MEMBER" }` → creates/updates a pending invite and returns its invite URL plus `emailSent`.
+24. `revoke_team_invite` - `{ inviteId }` → revokes a pending invite.
+25. `update_team_member_role` - `{ memberId, role: "ADMIN" | "MEMBER" }` → changes a non-owner member role.
+26. `remove_team_member` - `{ memberId }` → removes a non-owner member immediately (destructive).
+27. `export_workspace` - `{ projectId? }` → export workspace/project JSON without token secrets.
+28. `import_notes` - `{ projectId, format: "csv" | "markdown", content, reviewLinkId?, reviewerName? }` → import notes from another feedback tool into a project.
 
 ### MCP Resources
 
@@ -315,7 +320,7 @@ Notes land in your Pinloom inbox. You can also send each review to email, Slack,
 Pinloom turns every open note into one structured Markdown packet with its CSS selector, element text, element HTML, page URL, viewport, status, and your client's words. Copy it into Claude Code, Codex, Cursor, or connect directly over remote MCP.
 
 **How do pricing, refunds, and free self-hosting work?**
-Pinloom Cloud has no free tier. Pro is $19 one-time (regularly $29) or $5/month (regularly $10), with a 7-day full refund policy from payment via Dodo Payments; monthly plans can be cancelled anytime. Enterprise offers custom SLAs and dedicated deployments. Want Pinloom for free? Self-host the MIT codebase with one curl command or on your own Cloudflare account (`SELF_HOSTED="true"`) with every Pro feature unlocked.
+Pinloom Cloud has no free tier. Pro is $19 one-time (launch price, locked for life) or $5/month, with a 7-day full refund policy from payment via Dodo Payments; monthly plans can be cancelled anytime. Enterprise offers custom SLAs and dedicated deployments. Want Pinloom for free? Self-host the MIT codebase with one curl command or on your own Cloudflare account (`SELF_HOSTED="true"`) with every Pro feature unlocked.
 
 **Is Pinloom open source?**
 Yes, under the MIT License (`https://github.com/FALAK097/pinloom`). Use Pinloom Cloud for the managed version, or self-host it for $0 with one curl command or on your own Cloudflare account (Workers, D1, R2, KV, Email Service).

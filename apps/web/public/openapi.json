@@ -4,7 +4,7 @@
     "title": "Pinloom Agent API",
     "version": "1.1.0",
     "summary": "Full-product REST API for Pinloom, authenticated with workspace-scoped agent tokens.",
-    "description": "Pinloom is an open-source visual client feedback tool for web studios. Every dashboard workflow is available programmatically with the same `plm_*` bearer token used by the remote MCP server at `/api/mcp`. Discover MCP tools, resources, and prompts at `/api/agent`, `.well-known/mcp.json`, and `/agent-instructions.md`.",
+    "description": "Pinloom is an open-source visual client feedback tool for web studios. Every dashboard workflow is available programmatically with the same `plm_*` bearer token used by the remote MCP server at `/api/mcp`. Discover MCP tools, resources, and prompts at `/api/agent`, `.well-known/mcp.json`, and `/agent-instructions.md`. Includes client sign-off and fix verification, MCP OAuth 2.1 discovery endpoints, CSV/Markdown note import, workspace JSON export, internal notes, and signed outbound webhooks.",
     "license": {
       "name": "MIT",
       "url": "https://github.com/FALAK097/pinloom"
@@ -338,6 +338,12 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 3650
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 100,
+                    "description": "Optional password protecting the review link."
                   }
                 }
               }
@@ -508,6 +514,14 @@
                       "open",
                       "resolved"
                     ]
+                  },
+                  "dueAt": {
+                    "type": [
+                      "integer",
+                      "string",
+                      "null"
+                    ],
+                    "description": "Optional due date (ISO string or epoch ms), or null to clear."
                   }
                 }
               }
@@ -557,6 +571,15 @@
                   "body": {
                     "type": "string",
                     "maxLength": 4000
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "client",
+                      "internal"
+                    ],
+                    "default": "client",
+                    "description": "Use internal for a team-only note hidden from clients."
                   }
                 }
               }
@@ -579,7 +602,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Post a client-visible reply or an internal team-only note. Internal notes are hidden from public review/status payloads."
       }
     },
     "/api/app/integrations": {
@@ -629,7 +653,8 @@
                     "enum": [
                       "email",
                       "slack",
-                      "google_chat"
+                      "google_chat",
+                      "webhook"
                     ]
                   },
                   "email": {
@@ -638,7 +663,14 @@
                   },
                   "webhookUrl": {
                     "type": "string",
-                    "format": "uri"
+                    "maxLength": 2048,
+                    "description": "Incoming webhook URL for slack, google_chat, or public https webhook."
+                  },
+                  "signingSecret": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 200,
+                    "description": "HMAC signing secret for kind webhook. Generated if omitted."
                   }
                 }
               }
@@ -1573,6 +1605,217 @@
           },
           "429": {
             "description": "Too many install checks"
+          }
+        }
+      }
+    },
+    "/api/app/projects/{id}/import": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Import notes into a project",
+        "description": "Import up to 500 notes from CSV (header row with text, type?, selector?, url?, author?, created_at?) or Markdown bullet/numbered lists. Creates one import round.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "format",
+                  "content"
+                ],
+                "properties": {
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "csv",
+                      "markdown"
+                    ]
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 500000
+                  },
+                  "reviewLinkId": {
+                    "type": "string"
+                  },
+                  "reviewerName": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Notes imported",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "roundId": {
+                      "type": "string"
+                    },
+                    "imported": {
+                      "type": "integer"
+                    },
+                    "noteIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/app/export": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Export workspace JSON",
+        "description": "Download projects, review links, rounds, notes, note messages, sign-off receipts, and integration settings. Token secrets and integration secrets are excluded.",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Optional project id to export one project."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Workspace export JSON",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/review/decision": {
+      "post": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Client sign-off decision",
+        "description": "Public review-token endpoint. Records approved or changes_requested with reviewer name and optional comment.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "decision"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "approved",
+                      "changes_requested"
+                    ]
+                  },
+                  "reviewerName": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "reviewerEmail": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored sign-off receipt"
+          }
+        }
+      }
+    },
+    "/api/v1/review/verify": {
+      "post": {
+        "tags": [
+          "Discovery"
+        ],
+        "summary": "Client fix verification",
+        "description": "Public review-token endpoint. fixed confirms the fix; still_broken reopens the note for the studio.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "noteId",
+                  "state"
+                ],
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "noteId": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "fixed",
+                      "still_broken"
+                    ]
+                  },
+                  "reviewerName": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 1000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Saved verification result"
           }
         }
       }

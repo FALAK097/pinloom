@@ -10,8 +10,8 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
 - **Remote MCP endpoint**: `POST https://pinloom.morrowoodstudio.dev/api/mcp`
 - **Transport**: Streamable HTTP (stateless JSON-RPC 2.0)
 - **Supported protocol versions**: `2025-06-18`, `2025-03-26`, `2024-11-05`
-- **Capabilities**: `tools` (23), `resources` (3), `prompts` (3)
-- **Authentication**: `Authorization: Bearer plm_<token>` - one workspace-scoped token works for MCP and every REST route under `/api/app/*`
+- **Capabilities**: `tools` (28), `resources` (3), `prompts` (3)
+- **Authentication**: `Authorization: Bearer plm_<token>` - one workspace-scoped token works for MCP and every REST route under `/api/app/*`; OAuth 2.1 + PKCE is also supported via `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`
 - **Discovery docs**:
   - Server card: `https://pinloom.morrowoodstudio.dev/.well-known/mcp.json`
   - Agent instructions: `https://pinloom.morrowoodstudio.dev/agent-instructions.md`
@@ -24,7 +24,7 @@ Pinloom stores visual client feedback pinned to exact DOM elements on live websi
 
 ## Setup
 
-Create a workspace-scoped API token (`plm_*`) in **Settings → API keys** at `https://pinloom.morrowoodstudio.dev/app/settings` (or `POST /api/app/tokens`). Available on Pinloom Cloud Pro at $19 one-time (regularly $29) or $5/month (regularly $10) with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments.
+Create a workspace-scoped API token (`plm_*`) in **Settings → API keys** at `https://pinloom.morrowoodstudio.dev/app/settings` (or `POST /api/app/tokens`). Available on Pinloom Cloud Pro at $19 one-time (launch price, locked for life) or $5/month  with a 7-day refund policy, and unlocked for $0 on MIT self-hosted deployments.
 
 ### Claude Code
 
@@ -65,7 +65,7 @@ curl -sS -X POST https://pinloom.morrowoodstudio.dev/api/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-## MCP Tools (23)
+## MCP Tools (28)
 
 All tools are strictly scoped to the workspace owning the bearer token. Never pass a `workspaceId`.
 
@@ -79,6 +79,8 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 | `list_notes` | `{ projectId?, status?: "open" \| "resolved" \| "all", limit?: 1..50 }` | Client feedback notes newest first. Includes selector, URL, viewport, client name, and conversation. |
 | `get_note` | `{ noteId }` | One note with full element HTML, context, viewport, screenshot URL, and complete conversation. |
 | `get_fix_packet` | `{ noteIds? , projectId?, status? }` | Structured Markdown fix packet with selectors, HTML, conversation, and fix instructions. |
+| `get_verification_status` | `{ projectId? }` | Confirmed-fixed, still-broken, and pending-verification counts plus latest client sign-off receipt. |
+| `export_workspace` | `{ projectId? }` | Export workspace JSON (projects, links, notes, messages, receipts, integration settings without secrets). |
 | `list_integrations` | `{}` | Email, Slack, and Google Chat delivery integrations. |
 | `list_team` | `{}` | Workspace members and invites (including pending invite URLs). |
 
@@ -89,12 +91,15 @@ All tools are strictly scoped to the workspace owning the bearer token. Never pa
 | `create_project` | `{ name, siteUrl }` | Create a project; returns public key and ready-to-paste embed snippet. |
 | `update_project` | `{ projectId, name?, siteUrl?, allowedOrigins?, badgeVisible?, brandColor? }` | Update project settings. |
 | `delete_project` | `{ projectId }` | Permanently delete a project and all its links, notes, and screenshots. |
-| `create_review_link` | `{ projectId, label?, clientName?, targetUrl?, expiresInDays? }` | Create a private `/r/<token>` review link for a client. |
+| `create_review_link` | `{ projectId, label?, clientName?, targetUrl?, expiresInDays?, password? }` | Create a private `/r/<token>` review link for a client. |
 | `revoke_review_link` | `{ reviewLinkId }` | Revoke a review link (idempotent). |
-| `reply_to_note` | `{ noteId, body }` | Post a studio reply visible to client and team. |
+| `reply_to_note` | `{ noteId, body, visibility?: "client" \| "internal" }` | Post a studio reply visible to the client, or an internal team-only note. |
 | `resolve_note` | `{ noteId, summary? }` | Mark a note resolved (idempotent). |
 | `reopen_note` | `{ noteId }` | Reopen a resolved note (idempotent). |
-| `create_integration` | `{ kind: "email" \| "slack" \| "google_chat", email?, webhookUrl? }` | Connect a delivery channel. |
+| `approve_round` | `{ projectId, reviewLinkId?, reviewerName?, comment? }` | Record a client approval receipt with counts, target URL, and device. |
+| `request_changes` | `{ projectId, reviewLinkId?, reviewerName?, comment }` | Record a client changes-requested receipt. |
+| `import_notes` | `{ projectId, format: "csv" \| "markdown", content, reviewLinkId?, reviewerName? }` | Import notes from another tool into a project. |
+| `create_integration` | `{ kind: "email" \| "slack" \| "google_chat" \| "webhook", email?, webhookUrl?, signingSecret? }` | Connect a delivery channel. Webhook endpoints receive signed JSON (`X-Pinloom-Signature`). |
 | `delete_integration` | `{ integrationId }` | Remove an integration. |
 | `test_integration` | `{ integrationId }` | Send a test message. |
 | `invite_team_member` | `{ email, role?: "ADMIN" \| "MEMBER" }` | Invite a teammate; returns invite URL. |

@@ -23,10 +23,13 @@ import { createPortal } from 'react-dom'
 import {
   addNoteMessage,
   errorMessage,
+  listTeam,
   updateNote,
+  updateNoteDueDate,
   type Message,
   type Note,
   type NoteType,
+  type TeamMember,
 } from '../../lib/dashboard-client'
 import {
   copyText,
@@ -122,6 +125,12 @@ export function NoteCard({
 
         <span className="d-note-text">{note.text || 'No note text'}</span>
 
+        {note.clientVerification ? (
+          <span className={cx('d-verify-inline', note.clientVerification === 'fixed' ? 'is-fixed' : 'is-broken')}>
+            {note.clientVerification === 'fixed' ? 'Client confirmed fixed' : 'Client reported still broken'}
+          </span>
+        ) : null}
+
         <span className="d-note-meta">
           <span className="d-meta-item d-meta-selector" title={selector || undefined}>
             <Code2 size={14} aria-hidden="true" />
@@ -205,9 +214,14 @@ export function NoteDetail({
 }) {
   const replyId = useId()
   const [reply, setReply] = useState('')
+  const [internalReply, setInternalReply] = useState(false)
+  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
   const [sending, setSending] = useState(false)
   const [replyError, setReplyError] = useState<string | null>(null)
   const [statusBusy, setStatusBusy] = useState(false)
+  const [dueBusy, setDueBusy] = useState(false)
+  const [dueError, setDueError] = useState<string | null>(null)
+  const [dueDate, setDueDate] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle')
   const copyTimer = useRef<number | null>(null)
@@ -217,6 +231,38 @@ export function NoteDetail({
       if (copyTimer.current) window.clearTimeout(copyTimer.current)
     }
   }, [])
+
+  useEffect(() => {
+    const value = note.dueAt
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      try {
+        const date = new Date(value)
+        const yyyy = date.getFullYear()
+        const mm = String(date.getMonth() + 1).padStart(2, '0')
+        const dd = String(date.getDate()).padStart(2, '0')
+        setDueDate(`${yyyy}-${mm}-${dd}`)
+        return
+      } catch {
+        // fall through
+      }
+    }
+    setDueDate('')
+  }, [note.id, note.dueAt])
+
+  useEffect(() => {
+    if (!internalReply || teamMembers.length > 0) return
+    let cancelled = false
+    listTeam()
+      .then((data) => {
+        if (!cancelled) setTeamMembers(data.members)
+      })
+      .catch(() => {
+        // mention suggestions are optional; the note can still be saved
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [internalReply, teamMembers.length])
 
   const resolved = note.status === 'RESOLVED'
   const replies = humanReplies(note.messages)
@@ -231,9 +277,10 @@ export function NoteDetail({
     setSending(true)
     setReplyError(null)
     try {
-      const message = await addNoteMessage(note.id, body)
+      const message = await addNoteMessage(note.id, body, internalReply ? 'internal' : 'client')
       onUpdate({ ...note, messages: [...note.messages, message] })
       setReply('')
+      setInternalReply(false)
     } catch (error) {
       setReplyError(errorMessage(error, 'Your reply did not send. Try again.'))
     } finally {
@@ -261,6 +308,7 @@ export function NoteDetail({
         authorKind: 'system',
         authorName: 'Pinloom',
         body: next === 'RESOLVED' ? 'Marked resolved' : 'Reopened',
+        visibility: 'client',
         createdAt: new Date().toISOString(),
       }
       const merged: Note = {
@@ -275,6 +323,35 @@ export function NoteDetail({
     } finally {
       setStatusBusy(false)
     }
+  }
+
+  async function saveDueDate(nextValue: string) {
+    if (dueBusy) return
+    setDueDate(nextValue)
+    setDueBusy(true)
+    setDueError(null)
+    try {
+      let dueAt: number | null = null
+      if (nextValue) {
+        const parsed = new Date(`${nextValue}T23:59:00`)
+        if (Number.isFinite(parsed.getTime())) dueAt = parsed.getTime()
+      }
+      const updated = await updateNoteDueDate(note.id, dueAt)
+      onUpdate({ ...note, ...updated })
+    } catch (error) {
+      setDueError(errorMessage(error, 'Could not update the due date. Try again.'))
+    } finally {
+      setDueBusy(false)
+    }
+  }
+
+  function insertMention(member: TeamMember) {
+    const token = member.name.trim().split(/\s+/)[0] || member.email.split('@')[0] || member.email
+    const mention = `@${token}`
+    setReply((current) => {
+      const needsSpace = current.length > 0 && !/\s$/.test(current)
+      return `${current}${needsSpace ? ' ' : ''}${mention} `
+    })
   }
 
   async function copyPacket() {
@@ -308,6 +385,17 @@ export function NoteDetail({
           </p>
           <p className="d-detail-text">{note.text || 'No note text'}</p>
         </div>
+
+        {note.clientVerification ? (
+          <div className={cx('d-verify-banner', note.clientVerification === 'fixed' ? 'is-fixed' : 'is-broken')}>
+            <strong>{note.clientVerification === 'fixed' ? 'Client confirmed this looks fixed' : 'Client reported this is still broken'}</strong>
+            {note.clientVerifiedAt ? (
+              <span>
+                {formatDateTime(note.clientVerifiedAt)}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
 
         {actionError ? (
           <p className="d-inline-error" role="alert">
@@ -374,6 +462,30 @@ export function NoteDetail({
             <ContextRow label="Captured">
               <time dateTime={String(note.createdAt ?? '')}>{formatDateTime(note.createdAt)}</time>
             </ContextRow>
+            <ContextRow label="Due date">
+              <div className="d-due-row">
+                <input
+                  type="date"
+                  className="d-input d-due-input"
+                  value={dueDate}
+                  onChange={(event) => void saveDueDate(event.target.value)}
+                  disabled={dueBusy}
+                  aria-label="Note due date"
+                />
+                {dueBusy ? <Spinner size={13} /> : null}
+                {dueDate ? (
+                  <button
+                    type="button"
+                    className="d-textlink d-due-clear"
+                    onClick={() => void saveDueDate('')}
+                    disabled={dueBusy}
+                  >
+                    Clear
+                  </button>
+                ) : null}
+                {dueError ? <span className="d-inline-error">{dueError}</span> : null}
+              </div>
+            </ContextRow>
           </dl>
 
           {note.targetHtml || note.userAgent || note.selectorQuality ? (
@@ -423,8 +535,16 @@ export function NoteDetail({
                   )
                 }
                 const isStudio = message.authorKind === 'studio'
+                const isInternal = message.visibility === 'internal'
                 return (
-                  <li key={message.id} className={cx('d-msg', isStudio ? 'd-msg-studio' : 'd-msg-client')}>
+                  <li
+                    key={message.id}
+                    className={cx(
+                      'd-msg',
+                      isStudio ? 'd-msg-studio' : 'd-msg-client',
+                      isInternal && 'd-msg-internal',
+                    )}
+                  >
                     <span className={cx('d-msg-avatar', isStudio ? 'd-msg-avatar-studio' : 'd-msg-avatar-client')} aria-hidden="true">
                       {isStudio ? <MessageCircle size={13} /> : <User size={13} />}
                     </span>
@@ -433,6 +553,7 @@ export function NoteDetail({
                         <strong>{message.authorName || (isStudio ? 'Studio' : note.clientName || 'Client')}</strong>
                         <span aria-hidden="true">·</span>
                         <span>{isStudio ? 'Studio' : 'Client'}</span>
+                        {isInternal ? <span className="d-msg-internal-badge">Internal</span> : null}
                         <time dateTime={String(message.createdAt ?? '')}>{formatShortDate(message.createdAt)}</time>
                       </p>
                       <div className="d-msg-bubble">{message.body}</div>
@@ -450,29 +571,64 @@ export function NoteDetail({
           ) : null}
 
           <form className="d-reply" onSubmit={submitReply}>
-            <label htmlFor={replyId} className="d-label">
-              Reply to client
-            </label>
+            <div className="d-reply-head">
+              <label htmlFor={replyId} className="d-label">
+                {internalReply ? 'Internal note' : 'Reply to client'}
+              </label>
+              <label className="d-reply-internal-toggle">
+                <input
+                  type="checkbox"
+                  checked={internalReply}
+                  onChange={(event) => setInternalReply(event.target.checked)}
+                  disabled={sending}
+                />
+                <span>Keep internal</span>
+              </label>
+            </div>
             <textarea
               id={replyId}
               className="d-textarea"
               rows={3}
-              placeholder="Answer the note or ask a quick follow-up..."
+              placeholder={
+                internalReply
+                  ? 'Write a team-only note. Your client will not see this.'
+                  : 'Answer the note or ask a quick follow-up...'
+              }
               value={reply}
               onChange={(event) => setReply(event.target.value)}
               onKeyDown={onReplyKeyDown}
               disabled={sending}
             />
+            {internalReply ? (
+              <div className="d-mention-row" aria-label="Mention a teammate">
+                {teamMembers.slice(0, 6).map((member) => (
+                  <button
+                    key={member.id}
+                    type="button"
+                    className="d-mention-chip"
+                    onClick={() => insertMention(member)}
+                    disabled={sending}
+                  >
+                    @{member.name.trim().split(/\s+/)[0] || member.email}
+                  </button>
+                ))}
+                <span className="d-hint">Type @name to notify a teammate.</span>
+              </div>
+            ) : null}
             {replyError ? (
               <p className="d-inline-error" role="alert">
                 {replyError}
               </p>
             ) : null}
             <div className="d-reply-foot">
-              <span className="d-hint">Shown in your client's review panel.</span>
+              <span className="d-hint">
+                {internalReply
+                  ? 'Visible to your team and agents only.'
+                  : "Shown in your client's review panel."}
+              </span>
               <button type="submit" className="d-btn d-btn-primary d-btn-sm" disabled={!canReply}>
                 {sending ? <Spinner size={14} /> : <Send size={14} aria-hidden="true" />}
-                <span>{sending ? 'Sending...' : 'Send reply'}</span>
+                <span>{sending ? 'Sending...' : internalReply ? 'Save internal note' : 'Send reply'}</span>
               </button>
             </div>
           </form>

@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as AgentsRouteImport } from './routes/agents'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as FairUseRouteImport } from './routes/fair-use'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as McpRouteImport } from './routes/mcp'
+import { Route as MigrateRouteImport } from './routes/migrate'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ReviewUnavailableRouteImport } from './routes/review-unavailable'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SelfHostRouteImport } from './routes/self-host'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiCheckoutRouteImport } from './routes/api/checkout'
@@ -27,18 +34,26 @@ import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiOnboardingRouteImport } from './routes/api/onboarding'
 import { Route as AppBillingRouteImport } from './routes/app.billing'
 import { Route as AppIntegrationsRouteImport } from './routes/app.integrations'
+import { Route as AppMigrateRouteImport } from './routes/app.migrate'
 import { Route as AppProjectsRouteImport } from './routes/app.projects'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as CompareIndexRouteImport } from './routes/compare.index'
 import { Route as CompareSlugRouteImport } from './routes/compare.$slug'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as RTokenRouteImport } from './routes/r.$token'
 import { Route as StatusTokenRouteImport } from './routes/status.$token'
+import { Route as ToolsIndexRouteImport } from './routes/tools.index'
+import { Route as ToolsWebsiteQaChecklistRouteImport } from './routes/tools.website-qa-checklist'
 import { Route as UseCasesIndexRouteImport } from './routes/use-cases.index'
 import { Route as UseCasesSlugRouteImport } from './routes/use-cases.$slug'
 import { Route as ApiAppAuditRouteImport } from './routes/api/app/audit'
 import { Route as ApiAppComposioRouteImport } from './routes/api/app/composio'
+import { Route as ApiAppExportRouteImport } from './routes/api/app/export'
 import { Route as ApiAppIntegrationsRouteImport } from './routes/api/app/integrations'
 import { Route as ApiAppNotesRouteImport } from './routes/api/app/notes'
 import { Route as ApiAppProfileRouteImport } from './routes/api/app/profile'
@@ -65,11 +80,15 @@ import { Route as ApiBillingSyncRouteImport } from './routes/api/billing/sync'
 import { Route as ApiContactEnterpriseRouteImport } from './routes/api/contact/enterprise'
 import { Route as ApiEmailsUnsubscribeRouteImport } from './routes/api/emails/unsubscribe'
 import { Route as ApiInvitesTokenRouteImport } from './routes/api/invites.$token'
+import { Route as ApiOauthAuthorizeRouteImport } from './routes/api/oauth/authorize'
+import { Route as ApiOauthRegisterRouteImport } from './routes/api/oauth/register'
+import { Route as ApiOauthTokenRouteImport } from './routes/api/oauth/token'
 import { Route as ApiOnboardingAbandonRouteImport } from './routes/api/onboarding/abandon'
 import { Route as ApiOnboardingCompleteRouteImport } from './routes/api/onboarding/complete'
 import { Route as ApiV1ReviewRouteImport } from './routes/api/v1/review'
 import { Route as ApiWebhooksDodoRouteImport } from './routes/api/webhooks/dodo'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/app.projects.$projectId'
+import { Route as ReceiptProjectIdReceiptIdRouteImport } from './routes/receipt.$projectId.$receiptId'
 import { Route as ApiAppIntegrationsIdRouteImport } from './routes/api/app/integrations.$id'
 import { Route as ApiAppNotesIdRouteImport } from './routes/api/app/notes.$id'
 import { Route as ApiAppProjectsIdRouteImport } from './routes/api/app/projects.$id'
@@ -80,18 +99,27 @@ import { Route as ApiAuthGoogleCallbackRouteImport } from './routes/api/auth/goo
 import { Route as ApiAuthOtpRequestRouteImport } from './routes/api/auth/otp.request'
 import { Route as ApiIntegrationsComposioCallbackRouteImport } from './routes/api/integrations/composio.callback'
 import { Route as ApiInvitesTokenAcceptRouteImport } from './routes/api/invites.$token.accept'
+import { Route as ApiV1ReviewDecisionRouteImport } from './routes/api/v1/review.decision'
 import { Route as ApiV1ReviewNotesRouteImport } from './routes/api/v1/review.notes'
 import { Route as ApiV1ReviewScreenshotRouteImport } from './routes/api/v1/review.screenshot'
+import { Route as ApiV1ReviewVerifyRouteImport } from './routes/api/v1/review.verify'
 import { Route as ApiAppIntegrationsIdTestRouteImport } from './routes/api/app/integrations.$id.test'
 import { Route as ApiAppNotesIdMessagesRouteImport } from './routes/api/app/notes.$id.messages'
 import { Route as ApiAppProjectsIdCheckInstallRouteImport } from './routes/api/app/projects.$id.check-install'
+import { Route as ApiAppProjectsIdImportRouteImport } from './routes/api/app/projects.$id.import'
 import { Route as ApiAppProjectsIdReviewLinksRouteImport } from './routes/api/app/projects.$id.review-links'
 import { Route as ApiAppTeamInvitesIdRouteImport } from './routes/api/app/team.invites.$id'
 import { Route as ApiAppTeamMembersIdRouteImport } from './routes/api/app/team.members.$id'
+import { Route as ApiAppProjectsIdReceiptsReceiptIdRouteImport } from './routes/api/app/projects.$id.receipts.$receiptId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AgentsRoute = AgentsRouteImport.update({
@@ -104,6 +132,16 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FairUseRoute = FairUseRouteImport.update({
+  id: '/fair-use',
+  path: '/fair-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -112,6 +150,16 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MigrateRoute = MigrateRouteImport.update({
+  id: '/migrate',
+  path: '/migrate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -134,6 +182,11 @@ const ReviewUnavailableRoute = ReviewUnavailableRouteImport.update({
   path: '/review-unavailable',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SelfHostRoute = SelfHostRouteImport.update({
   id: '/self-host',
   path: '/self-host',
@@ -142,6 +195,11 @@ const SelfHostRoute = SelfHostRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -179,6 +237,11 @@ const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
   path: '/integrations',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMigrateRoute = AppMigrateRouteImport.update({
+  id: '/migrate',
+  path: '/migrate',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProjectsRoute = AppProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
@@ -194,6 +257,16 @@ const AppTeamRoute = AppTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AppRoute,
 } as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareIndexRoute = CompareIndexRouteImport.update({
   id: '/compare/',
   path: '/compare/',
@@ -202,6 +275,16 @@ const CompareIndexRoute = CompareIndexRouteImport.update({
 const CompareSlugRoute = CompareSlugRouteImport.update({
   id: '/compare/$slug',
   path: '/compare/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesSlugRoute = GuidesSlugRouteImport.update({
+  id: '/guides/$slug',
+  path: '/guides/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
@@ -217,6 +300,16 @@ const RTokenRoute = RTokenRouteImport.update({
 const StatusTokenRoute = StatusTokenRouteImport.update({
   id: '/status/$token',
   path: '/status/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsIndexRoute = ToolsIndexRouteImport.update({
+  id: '/tools/',
+  path: '/tools/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsWebsiteQaChecklistRoute = ToolsWebsiteQaChecklistRouteImport.update({
+  id: '/tools/website-qa-checklist',
+  path: '/tools/website-qa-checklist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UseCasesIndexRoute = UseCasesIndexRouteImport.update({
@@ -237,6 +330,11 @@ const ApiAppAuditRoute = ApiAppAuditRouteImport.update({
 const ApiAppComposioRoute = ApiAppComposioRouteImport.update({
   id: '/api/app/composio',
   path: '/api/app/composio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAppExportRoute = ApiAppExportRouteImport.update({
+  id: '/api/app/export',
+  path: '/api/app/export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAppIntegrationsRoute = ApiAppIntegrationsRouteImport.update({
@@ -369,6 +467,21 @@ const ApiInvitesTokenRoute = ApiInvitesTokenRouteImport.update({
   path: '/api/invites/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOauthAuthorizeRoute = ApiOauthAuthorizeRouteImport.update({
+  id: '/api/oauth/authorize',
+  path: '/api/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOauthRegisterRoute = ApiOauthRegisterRouteImport.update({
+  id: '/api/oauth/register',
+  path: '/api/oauth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOauthTokenRoute = ApiOauthTokenRouteImport.update({
+  id: '/api/oauth/token',
+  path: '/api/oauth/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOnboardingAbandonRoute = ApiOnboardingAbandonRouteImport.update({
   id: '/abandon',
   path: '/abandon',
@@ -394,6 +507,12 @@ const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
   path: '/$projectId',
   getParentRoute: () => AppProjectsRoute,
 } as any)
+const ReceiptProjectIdReceiptIdRoute =
+  ReceiptProjectIdReceiptIdRouteImport.update({
+    id: '/receipt/$projectId/$receiptId',
+    path: '/receipt/$projectId/$receiptId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAppIntegrationsIdRoute = ApiAppIntegrationsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -445,6 +564,11 @@ const ApiInvitesTokenAcceptRoute = ApiInvitesTokenAcceptRouteImport.update({
   path: '/accept',
   getParentRoute: () => ApiInvitesTokenRoute,
 } as any)
+const ApiV1ReviewDecisionRoute = ApiV1ReviewDecisionRouteImport.update({
+  id: '/decision',
+  path: '/decision',
+  getParentRoute: () => ApiV1ReviewRoute,
+} as any)
 const ApiV1ReviewNotesRoute = ApiV1ReviewNotesRouteImport.update({
   id: '/notes',
   path: '/notes',
@@ -453,6 +577,11 @@ const ApiV1ReviewNotesRoute = ApiV1ReviewNotesRouteImport.update({
 const ApiV1ReviewScreenshotRoute = ApiV1ReviewScreenshotRouteImport.update({
   id: '/screenshot',
   path: '/screenshot',
+  getParentRoute: () => ApiV1ReviewRoute,
+} as any)
+const ApiV1ReviewVerifyRoute = ApiV1ReviewVerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
   getParentRoute: () => ApiV1ReviewRoute,
 } as any)
 const ApiAppIntegrationsIdTestRoute =
@@ -472,6 +601,11 @@ const ApiAppProjectsIdCheckInstallRoute =
     path: '/check-install',
     getParentRoute: () => ApiAppProjectsIdRoute,
   } as any)
+const ApiAppProjectsIdImportRoute = ApiAppProjectsIdImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => ApiAppProjectsIdRoute,
+} as any)
 const ApiAppProjectsIdReviewLinksRoute =
   ApiAppProjectsIdReviewLinksRouteImport.update({
     id: '/review-links',
@@ -488,19 +622,32 @@ const ApiAppTeamMembersIdRoute = ApiAppTeamMembersIdRouteImport.update({
   path: '/members/$id',
   getParentRoute: () => ApiAppTeamRoute,
 } as any)
+const ApiAppProjectsIdReceiptsReceiptIdRoute =
+  ApiAppProjectsIdReceiptsReceiptIdRouteImport.update({
+    id: '/receipts/$receiptId',
+    path: '/receipts/$receiptId',
+    getParentRoute: () => ApiAppProjectsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
+  '/changelog': typeof ChangelogRoute
+  '/fair-use': typeof FairUseRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
+  '/migrate': typeof MigrateRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
+  '/security': typeof SecurityRoute
   '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -508,18 +655,26 @@ export interface FileRoutesByFullPath {
   '/api/onboarding': typeof ApiOnboardingRouteWithChildren
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
+  '/app/migrate': typeof AppMigrateRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/compare/$slug': typeof CompareSlugRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/tools/website-qa-checklist': typeof ToolsWebsiteQaChecklistRoute
   '/use-cases/$slug': typeof UseCasesSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/compare/': typeof CompareIndexRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/tools/': typeof ToolsIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
   '/api/app/audit': typeof ApiAppAuditRoute
   '/api/app/composio': typeof ApiAppComposioRoute
+  '/api/app/export': typeof ApiAppExportRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/profile': typeof ApiAppProfileRoute
@@ -546,11 +701,15 @@ export interface FileRoutesByFullPath {
   '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
+  '/api/oauth/authorize': typeof ApiOauthAuthorizeRoute
+  '/api/oauth/register': typeof ApiOauthRegisterRoute
+  '/api/oauth/token': typeof ApiOauthTokenRoute
   '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
   '/api/onboarding/complete': typeof ApiOnboardingCompleteRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/receipt/$projectId/$receiptId': typeof ReceiptProjectIdReceiptIdRoute
   '/api/app/integrations/$id': typeof ApiAppIntegrationsIdRouteWithChildren
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
@@ -561,27 +720,38 @@ export interface FileRoutesByFullPath {
   '/api/auth/otp/request': typeof ApiAuthOtpRequestRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
+  '/api/v1/review/decision': typeof ApiV1ReviewDecisionRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
   '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
+  '/api/v1/review/verify': typeof ApiV1ReviewVerifyRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
   '/api/app/projects/$id/check-install': typeof ApiAppProjectsIdCheckInstallRoute
+  '/api/app/projects/$id/import': typeof ApiAppProjectsIdImportRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
+  '/api/app/projects/$id/receipts/$receiptId': typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
+  '/changelog': typeof ChangelogRoute
+  '/fair-use': typeof FairUseRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
+  '/migrate': typeof MigrateRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
+  '/security': typeof SecurityRoute
   '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -589,18 +759,26 @@ export interface FileRoutesByTo {
   '/api/onboarding': typeof ApiOnboardingRouteWithChildren
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
+  '/app/migrate': typeof AppMigrateRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/compare/$slug': typeof CompareSlugRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/tools/website-qa-checklist': typeof ToolsWebsiteQaChecklistRoute
   '/use-cases/$slug': typeof UseCasesSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/compare': typeof CompareIndexRoute
+  '/guides': typeof GuidesIndexRoute
+  '/tools': typeof ToolsIndexRoute
   '/use-cases': typeof UseCasesIndexRoute
   '/api/app/audit': typeof ApiAppAuditRoute
   '/api/app/composio': typeof ApiAppComposioRoute
+  '/api/app/export': typeof ApiAppExportRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/profile': typeof ApiAppProfileRoute
@@ -627,11 +805,15 @@ export interface FileRoutesByTo {
   '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
+  '/api/oauth/authorize': typeof ApiOauthAuthorizeRoute
+  '/api/oauth/register': typeof ApiOauthRegisterRoute
+  '/api/oauth/token': typeof ApiOauthTokenRoute
   '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
   '/api/onboarding/complete': typeof ApiOnboardingCompleteRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/receipt/$projectId/$receiptId': typeof ReceiptProjectIdReceiptIdRoute
   '/api/app/integrations/$id': typeof ApiAppIntegrationsIdRouteWithChildren
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
@@ -642,28 +824,39 @@ export interface FileRoutesByTo {
   '/api/auth/otp/request': typeof ApiAuthOtpRequestRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
+  '/api/v1/review/decision': typeof ApiV1ReviewDecisionRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
   '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
+  '/api/v1/review/verify': typeof ApiV1ReviewVerifyRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
   '/api/app/projects/$id/check-install': typeof ApiAppProjectsIdCheckInstallRoute
+  '/api/app/projects/$id/import': typeof ApiAppProjectsIdImportRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
+  '/api/app/projects/$id/receipts/$receiptId': typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/agents': typeof AgentsRoute
   '/app': typeof AppRouteWithChildren
+  '/changelog': typeof ChangelogRoute
+  '/fair-use': typeof FairUseRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
+  '/migrate': typeof MigrateRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/review-unavailable': typeof ReviewUnavailableRoute
+  '/security': typeof SecurityRoute
   '/self-host': typeof SelfHostRoute
   '/signup': typeof SignupRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/api/agent': typeof ApiAgentRoute
   '/api/checkout': typeof ApiCheckoutRoute
@@ -671,18 +864,26 @@ export interface FileRoutesById {
   '/api/onboarding': typeof ApiOnboardingRouteWithChildren
   '/app/billing': typeof AppBillingRoute
   '/app/integrations': typeof AppIntegrationsRoute
+  '/app/migrate': typeof AppMigrateRoute
   '/app/projects': typeof AppProjectsRouteWithChildren
   '/app/settings': typeof AppSettingsRoute
   '/app/team': typeof AppTeamRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/compare/$slug': typeof CompareSlugRoute
+  '/guides/$slug': typeof GuidesSlugRoute
   '/invite/$token': typeof InviteTokenRoute
   '/r/$token': typeof RTokenRoute
   '/status/$token': typeof StatusTokenRoute
+  '/tools/website-qa-checklist': typeof ToolsWebsiteQaChecklistRoute
   '/use-cases/$slug': typeof UseCasesSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/compare/': typeof CompareIndexRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/tools/': typeof ToolsIndexRoute
   '/use-cases/': typeof UseCasesIndexRoute
   '/api/app/audit': typeof ApiAppAuditRoute
   '/api/app/composio': typeof ApiAppComposioRoute
+  '/api/app/export': typeof ApiAppExportRoute
   '/api/app/integrations': typeof ApiAppIntegrationsRouteWithChildren
   '/api/app/notes': typeof ApiAppNotesRouteWithChildren
   '/api/app/profile': typeof ApiAppProfileRoute
@@ -709,11 +910,15 @@ export interface FileRoutesById {
   '/api/contact/enterprise': typeof ApiContactEnterpriseRoute
   '/api/emails/unsubscribe': typeof ApiEmailsUnsubscribeRoute
   '/api/invites/$token': typeof ApiInvitesTokenRouteWithChildren
+  '/api/oauth/authorize': typeof ApiOauthAuthorizeRoute
+  '/api/oauth/register': typeof ApiOauthRegisterRoute
+  '/api/oauth/token': typeof ApiOauthTokenRoute
   '/api/onboarding/abandon': typeof ApiOnboardingAbandonRoute
   '/api/onboarding/complete': typeof ApiOnboardingCompleteRoute
   '/api/v1/review': typeof ApiV1ReviewRouteWithChildren
   '/api/webhooks/dodo': typeof ApiWebhooksDodoRoute
   '/app/projects/$projectId': typeof AppProjectsProjectIdRoute
+  '/receipt/$projectId/$receiptId': typeof ReceiptProjectIdReceiptIdRoute
   '/api/app/integrations/$id': typeof ApiAppIntegrationsIdRouteWithChildren
   '/api/app/notes/$id': typeof ApiAppNotesIdRouteWithChildren
   '/api/app/projects/$id': typeof ApiAppProjectsIdRouteWithChildren
@@ -724,29 +929,40 @@ export interface FileRoutesById {
   '/api/auth/otp/request': typeof ApiAuthOtpRequestRoute
   '/api/integrations/composio/callback': typeof ApiIntegrationsComposioCallbackRoute
   '/api/invites/$token/accept': typeof ApiInvitesTokenAcceptRoute
+  '/api/v1/review/decision': typeof ApiV1ReviewDecisionRoute
   '/api/v1/review/notes': typeof ApiV1ReviewNotesRoute
   '/api/v1/review/screenshot': typeof ApiV1ReviewScreenshotRoute
+  '/api/v1/review/verify': typeof ApiV1ReviewVerifyRoute
   '/api/app/integrations/$id/test': typeof ApiAppIntegrationsIdTestRoute
   '/api/app/notes/$id/messages': typeof ApiAppNotesIdMessagesRoute
   '/api/app/projects/$id/check-install': typeof ApiAppProjectsIdCheckInstallRoute
+  '/api/app/projects/$id/import': typeof ApiAppProjectsIdImportRoute
   '/api/app/projects/$id/review-links': typeof ApiAppProjectsIdReviewLinksRoute
   '/api/app/team/invites/$id': typeof ApiAppTeamInvitesIdRoute
   '/api/app/team/members/$id': typeof ApiAppTeamMembersIdRoute
+  '/api/app/projects/$id/receipts/$receiptId': typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/agents'
     | '/app'
+    | '/changelog'
+    | '/fair-use'
     | '/forgot-password'
     | '/login'
+    | '/mcp'
+    | '/migrate'
     | '/onboarding'
     | '/privacy'
     | '/refund-policy'
     | '/review-unavailable'
+    | '/security'
     | '/self-host'
     | '/signup'
+    | '/support'
     | '/terms'
     | '/api/agent'
     | '/api/checkout'
@@ -754,18 +970,26 @@ export interface FileRouteTypes {
     | '/api/onboarding'
     | '/app/billing'
     | '/app/integrations'
+    | '/app/migrate'
     | '/app/projects'
     | '/app/settings'
     | '/app/team'
+    | '/blog/$slug'
     | '/compare/$slug'
+    | '/guides/$slug'
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/tools/website-qa-checklist'
     | '/use-cases/$slug'
+    | '/blog/'
     | '/compare/'
+    | '/guides/'
+    | '/tools/'
     | '/use-cases/'
     | '/api/app/audit'
     | '/api/app/composio'
+    | '/api/app/export'
     | '/api/app/integrations'
     | '/api/app/notes'
     | '/api/app/profile'
@@ -792,11 +1016,15 @@ export interface FileRouteTypes {
     | '/api/contact/enterprise'
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
+    | '/api/oauth/authorize'
+    | '/api/oauth/register'
+    | '/api/oauth/token'
     | '/api/onboarding/abandon'
     | '/api/onboarding/complete'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
+    | '/receipt/$projectId/$receiptId'
     | '/api/app/integrations/$id'
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
@@ -807,27 +1035,38 @@ export interface FileRouteTypes {
     | '/api/auth/otp/request'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
+    | '/api/v1/review/decision'
     | '/api/v1/review/notes'
     | '/api/v1/review/screenshot'
+    | '/api/v1/review/verify'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
     | '/api/app/projects/$id/check-install'
+    | '/api/app/projects/$id/import'
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
+    | '/api/app/projects/$id/receipts/$receiptId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/agents'
     | '/app'
+    | '/changelog'
+    | '/fair-use'
     | '/forgot-password'
     | '/login'
+    | '/mcp'
+    | '/migrate'
     | '/onboarding'
     | '/privacy'
     | '/refund-policy'
     | '/review-unavailable'
+    | '/security'
     | '/self-host'
     | '/signup'
+    | '/support'
     | '/terms'
     | '/api/agent'
     | '/api/checkout'
@@ -835,18 +1074,26 @@ export interface FileRouteTypes {
     | '/api/onboarding'
     | '/app/billing'
     | '/app/integrations'
+    | '/app/migrate'
     | '/app/projects'
     | '/app/settings'
     | '/app/team'
+    | '/blog/$slug'
     | '/compare/$slug'
+    | '/guides/$slug'
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/tools/website-qa-checklist'
     | '/use-cases/$slug'
+    | '/blog'
     | '/compare'
+    | '/guides'
+    | '/tools'
     | '/use-cases'
     | '/api/app/audit'
     | '/api/app/composio'
+    | '/api/app/export'
     | '/api/app/integrations'
     | '/api/app/notes'
     | '/api/app/profile'
@@ -873,11 +1120,15 @@ export interface FileRouteTypes {
     | '/api/contact/enterprise'
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
+    | '/api/oauth/authorize'
+    | '/api/oauth/register'
+    | '/api/oauth/token'
     | '/api/onboarding/abandon'
     | '/api/onboarding/complete'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
+    | '/receipt/$projectId/$receiptId'
     | '/api/app/integrations/$id'
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
@@ -888,27 +1139,38 @@ export interface FileRouteTypes {
     | '/api/auth/otp/request'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
+    | '/api/v1/review/decision'
     | '/api/v1/review/notes'
     | '/api/v1/review/screenshot'
+    | '/api/v1/review/verify'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
     | '/api/app/projects/$id/check-install'
+    | '/api/app/projects/$id/import'
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
+    | '/api/app/projects/$id/receipts/$receiptId'
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/agents'
     | '/app'
+    | '/changelog'
+    | '/fair-use'
     | '/forgot-password'
     | '/login'
+    | '/mcp'
+    | '/migrate'
     | '/onboarding'
     | '/privacy'
     | '/refund-policy'
     | '/review-unavailable'
+    | '/security'
     | '/self-host'
     | '/signup'
+    | '/support'
     | '/terms'
     | '/api/agent'
     | '/api/checkout'
@@ -916,18 +1178,26 @@ export interface FileRouteTypes {
     | '/api/onboarding'
     | '/app/billing'
     | '/app/integrations'
+    | '/app/migrate'
     | '/app/projects'
     | '/app/settings'
     | '/app/team'
+    | '/blog/$slug'
     | '/compare/$slug'
+    | '/guides/$slug'
     | '/invite/$token'
     | '/r/$token'
     | '/status/$token'
+    | '/tools/website-qa-checklist'
     | '/use-cases/$slug'
+    | '/blog/'
     | '/compare/'
+    | '/guides/'
+    | '/tools/'
     | '/use-cases/'
     | '/api/app/audit'
     | '/api/app/composio'
+    | '/api/app/export'
     | '/api/app/integrations'
     | '/api/app/notes'
     | '/api/app/profile'
@@ -954,11 +1224,15 @@ export interface FileRouteTypes {
     | '/api/contact/enterprise'
     | '/api/emails/unsubscribe'
     | '/api/invites/$token'
+    | '/api/oauth/authorize'
+    | '/api/oauth/register'
+    | '/api/oauth/token'
     | '/api/onboarding/abandon'
     | '/api/onboarding/complete'
     | '/api/v1/review'
     | '/api/webhooks/dodo'
     | '/app/projects/$projectId'
+    | '/receipt/$projectId/$receiptId'
     | '/api/app/integrations/$id'
     | '/api/app/notes/$id'
     | '/api/app/projects/$id'
@@ -969,42 +1243,60 @@ export interface FileRouteTypes {
     | '/api/auth/otp/request'
     | '/api/integrations/composio/callback'
     | '/api/invites/$token/accept'
+    | '/api/v1/review/decision'
     | '/api/v1/review/notes'
     | '/api/v1/review/screenshot'
+    | '/api/v1/review/verify'
     | '/api/app/integrations/$id/test'
     | '/api/app/notes/$id/messages'
     | '/api/app/projects/$id/check-install'
+    | '/api/app/projects/$id/import'
     | '/api/app/projects/$id/review-links'
     | '/api/app/team/invites/$id'
     | '/api/app/team/members/$id'
+    | '/api/app/projects/$id/receipts/$receiptId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   AgentsRoute: typeof AgentsRoute
   AppRoute: typeof AppRouteWithChildren
+  ChangelogRoute: typeof ChangelogRoute
+  FairUseRoute: typeof FairUseRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  McpRoute: typeof McpRoute
+  MigrateRoute: typeof MigrateRoute
   OnboardingRoute: typeof OnboardingRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ReviewUnavailableRoute: typeof ReviewUnavailableRoute
+  SecurityRoute: typeof SecurityRoute
   SelfHostRoute: typeof SelfHostRoute
   SignupRoute: typeof SignupRoute
+  SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   ApiAgentRoute: typeof ApiAgentRoute
   ApiCheckoutRoute: typeof ApiCheckoutRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiOnboardingRoute: typeof ApiOnboardingRouteWithChildren
+  BlogSlugRoute: typeof BlogSlugRoute
   CompareSlugRoute: typeof CompareSlugRoute
+  GuidesSlugRoute: typeof GuidesSlugRoute
   InviteTokenRoute: typeof InviteTokenRoute
   RTokenRoute: typeof RTokenRoute
   StatusTokenRoute: typeof StatusTokenRoute
+  ToolsWebsiteQaChecklistRoute: typeof ToolsWebsiteQaChecklistRoute
   UseCasesSlugRoute: typeof UseCasesSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   CompareIndexRoute: typeof CompareIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
+  ToolsIndexRoute: typeof ToolsIndexRoute
   UseCasesIndexRoute: typeof UseCasesIndexRoute
   ApiAppAuditRoute: typeof ApiAppAuditRoute
   ApiAppComposioRoute: typeof ApiAppComposioRoute
+  ApiAppExportRoute: typeof ApiAppExportRoute
   ApiAppIntegrationsRoute: typeof ApiAppIntegrationsRouteWithChildren
   ApiAppNotesRoute: typeof ApiAppNotesRouteWithChildren
   ApiAppProfileRoute: typeof ApiAppProfileRoute
@@ -1031,8 +1323,12 @@ export interface RootRouteChildren {
   ApiContactEnterpriseRoute: typeof ApiContactEnterpriseRoute
   ApiEmailsUnsubscribeRoute: typeof ApiEmailsUnsubscribeRoute
   ApiInvitesTokenRoute: typeof ApiInvitesTokenRouteWithChildren
+  ApiOauthAuthorizeRoute: typeof ApiOauthAuthorizeRoute
+  ApiOauthRegisterRoute: typeof ApiOauthRegisterRoute
+  ApiOauthTokenRoute: typeof ApiOauthTokenRoute
   ApiV1ReviewRoute: typeof ApiV1ReviewRouteWithChildren
   ApiWebhooksDodoRoute: typeof ApiWebhooksDodoRoute
+  ReceiptProjectIdReceiptIdRoute: typeof ReceiptProjectIdReceiptIdRoute
   ApiAppReviewLinksIdRoute: typeof ApiAppReviewLinksIdRoute
   ApiAuthOtpRequestRoute: typeof ApiAuthOtpRequestRoute
   ApiIntegrationsComposioCallbackRoute: typeof ApiIntegrationsComposioCallbackRoute
@@ -1045,6 +1341,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/agents': {
@@ -1061,6 +1364,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fair-use': {
+      id: '/fair-use'
+      path: '/fair-use'
+      fullPath: '/fair-use'
+      preLoaderRoute: typeof FairUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -1073,6 +1390,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/migrate': {
+      id: '/migrate'
+      path: '/migrate'
+      fullPath: '/migrate'
+      preLoaderRoute: typeof MigrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -1103,6 +1434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewUnavailableRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/self-host': {
       id: '/self-host'
       path: '/self-host'
@@ -1115,6 +1453,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1166,6 +1511,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIntegrationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/migrate': {
+      id: '/app/migrate'
+      path: '/migrate'
+      fullPath: '/app/migrate'
+      preLoaderRoute: typeof AppMigrateRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/projects': {
       id: '/app/projects'
       path: '/projects'
@@ -1187,6 +1539,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTeamRouteImport
       parentRoute: typeof AppRoute
     }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare/': {
       id: '/compare/'
       path: '/compare'
@@ -1199,6 +1565,20 @@ declare module '@tanstack/react-router' {
       path: '/compare/$slug'
       fullPath: '/compare/$slug'
       preLoaderRoute: typeof CompareSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/$slug': {
+      id: '/guides/$slug'
+      path: '/guides/$slug'
+      fullPath: '/guides/$slug'
+      preLoaderRoute: typeof GuidesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invite/$token': {
@@ -1220,6 +1600,20 @@ declare module '@tanstack/react-router' {
       path: '/status/$token'
       fullPath: '/status/$token'
       preLoaderRoute: typeof StatusTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/': {
+      id: '/tools/'
+      path: '/tools'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof ToolsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/website-qa-checklist': {
+      id: '/tools/website-qa-checklist'
+      path: '/tools/website-qa-checklist'
+      fullPath: '/tools/website-qa-checklist'
+      preLoaderRoute: typeof ToolsWebsiteQaChecklistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/use-cases/': {
@@ -1248,6 +1642,13 @@ declare module '@tanstack/react-router' {
       path: '/api/app/composio'
       fullPath: '/api/app/composio'
       preLoaderRoute: typeof ApiAppComposioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/app/export': {
+      id: '/api/app/export'
+      path: '/api/app/export'
+      fullPath: '/api/app/export'
+      preLoaderRoute: typeof ApiAppExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/app/integrations': {
@@ -1432,6 +1833,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInvitesTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/oauth/authorize': {
+      id: '/api/oauth/authorize'
+      path: '/api/oauth/authorize'
+      fullPath: '/api/oauth/authorize'
+      preLoaderRoute: typeof ApiOauthAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/oauth/register': {
+      id: '/api/oauth/register'
+      path: '/api/oauth/register'
+      fullPath: '/api/oauth/register'
+      preLoaderRoute: typeof ApiOauthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/oauth/token': {
+      id: '/api/oauth/token'
+      path: '/api/oauth/token'
+      fullPath: '/api/oauth/token'
+      preLoaderRoute: typeof ApiOauthTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/onboarding/abandon': {
       id: '/api/onboarding/abandon'
       path: '/abandon'
@@ -1466,6 +1888,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/projects/$projectId'
       preLoaderRoute: typeof AppProjectsProjectIdRouteImport
       parentRoute: typeof AppProjectsRoute
+    }
+    '/receipt/$projectId/$receiptId': {
+      id: '/receipt/$projectId/$receiptId'
+      path: '/receipt/$projectId/$receiptId'
+      fullPath: '/receipt/$projectId/$receiptId'
+      preLoaderRoute: typeof ReceiptProjectIdReceiptIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/app/integrations/$id': {
       id: '/api/app/integrations/$id'
@@ -1537,6 +1966,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiInvitesTokenAcceptRouteImport
       parentRoute: typeof ApiInvitesTokenRoute
     }
+    '/api/v1/review/decision': {
+      id: '/api/v1/review/decision'
+      path: '/decision'
+      fullPath: '/api/v1/review/decision'
+      preLoaderRoute: typeof ApiV1ReviewDecisionRouteImport
+      parentRoute: typeof ApiV1ReviewRoute
+    }
     '/api/v1/review/notes': {
       id: '/api/v1/review/notes'
       path: '/notes'
@@ -1549,6 +1985,13 @@ declare module '@tanstack/react-router' {
       path: '/screenshot'
       fullPath: '/api/v1/review/screenshot'
       preLoaderRoute: typeof ApiV1ReviewScreenshotRouteImport
+      parentRoute: typeof ApiV1ReviewRoute
+    }
+    '/api/v1/review/verify': {
+      id: '/api/v1/review/verify'
+      path: '/verify'
+      fullPath: '/api/v1/review/verify'
+      preLoaderRoute: typeof ApiV1ReviewVerifyRouteImport
       parentRoute: typeof ApiV1ReviewRoute
     }
     '/api/app/integrations/$id/test': {
@@ -1572,6 +2015,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppProjectsIdCheckInstallRouteImport
       parentRoute: typeof ApiAppProjectsIdRoute
     }
+    '/api/app/projects/$id/import': {
+      id: '/api/app/projects/$id/import'
+      path: '/import'
+      fullPath: '/api/app/projects/$id/import'
+      preLoaderRoute: typeof ApiAppProjectsIdImportRouteImport
+      parentRoute: typeof ApiAppProjectsIdRoute
+    }
     '/api/app/projects/$id/review-links': {
       id: '/api/app/projects/$id/review-links'
       path: '/review-links'
@@ -1593,6 +2043,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAppTeamMembersIdRouteImport
       parentRoute: typeof ApiAppTeamRoute
     }
+    '/api/app/projects/$id/receipts/$receiptId': {
+      id: '/api/app/projects/$id/receipts/$receiptId'
+      path: '/receipts/$receiptId'
+      fullPath: '/api/app/projects/$id/receipts/$receiptId'
+      preLoaderRoute: typeof ApiAppProjectsIdReceiptsReceiptIdRouteImport
+      parentRoute: typeof ApiAppProjectsIdRoute
+    }
   }
 }
 
@@ -1611,6 +2068,7 @@ const AppProjectsRouteWithChildren = AppProjectsRoute._addFileChildren(
 interface AppRouteChildren {
   AppBillingRoute: typeof AppBillingRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
+  AppMigrateRoute: typeof AppMigrateRoute
   AppProjectsRoute: typeof AppProjectsRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRoute
   AppTeamRoute: typeof AppTeamRoute
@@ -1619,6 +2077,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppBillingRoute: AppBillingRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
+  AppMigrateRoute: AppMigrateRoute,
   AppProjectsRoute: AppProjectsRouteWithChildren,
   AppSettingsRoute: AppSettingsRoute,
   AppTeamRoute: AppTeamRoute,
@@ -1688,12 +2147,17 @@ const ApiAppNotesRouteWithChildren = ApiAppNotesRoute._addFileChildren(
 
 interface ApiAppProjectsIdRouteChildren {
   ApiAppProjectsIdCheckInstallRoute: typeof ApiAppProjectsIdCheckInstallRoute
+  ApiAppProjectsIdImportRoute: typeof ApiAppProjectsIdImportRoute
   ApiAppProjectsIdReviewLinksRoute: typeof ApiAppProjectsIdReviewLinksRoute
+  ApiAppProjectsIdReceiptsReceiptIdRoute: typeof ApiAppProjectsIdReceiptsReceiptIdRoute
 }
 
 const ApiAppProjectsIdRouteChildren: ApiAppProjectsIdRouteChildren = {
   ApiAppProjectsIdCheckInstallRoute: ApiAppProjectsIdCheckInstallRoute,
+  ApiAppProjectsIdImportRoute: ApiAppProjectsIdImportRoute,
   ApiAppProjectsIdReviewLinksRoute: ApiAppProjectsIdReviewLinksRoute,
+  ApiAppProjectsIdReceiptsReceiptIdRoute:
+    ApiAppProjectsIdReceiptsReceiptIdRoute,
 }
 
 const ApiAppProjectsIdRouteWithChildren =
@@ -1764,13 +2228,17 @@ const ApiInvitesTokenRouteWithChildren = ApiInvitesTokenRoute._addFileChildren(
 )
 
 interface ApiV1ReviewRouteChildren {
+  ApiV1ReviewDecisionRoute: typeof ApiV1ReviewDecisionRoute
   ApiV1ReviewNotesRoute: typeof ApiV1ReviewNotesRoute
   ApiV1ReviewScreenshotRoute: typeof ApiV1ReviewScreenshotRoute
+  ApiV1ReviewVerifyRoute: typeof ApiV1ReviewVerifyRoute
 }
 
 const ApiV1ReviewRouteChildren: ApiV1ReviewRouteChildren = {
+  ApiV1ReviewDecisionRoute: ApiV1ReviewDecisionRoute,
   ApiV1ReviewNotesRoute: ApiV1ReviewNotesRoute,
   ApiV1ReviewScreenshotRoute: ApiV1ReviewScreenshotRoute,
+  ApiV1ReviewVerifyRoute: ApiV1ReviewVerifyRoute,
 }
 
 const ApiV1ReviewRouteWithChildren = ApiV1ReviewRoute._addFileChildren(
@@ -1779,30 +2247,44 @@ const ApiV1ReviewRouteWithChildren = ApiV1ReviewRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   AgentsRoute: AgentsRoute,
   AppRoute: AppRouteWithChildren,
+  ChangelogRoute: ChangelogRoute,
+  FairUseRoute: FairUseRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  McpRoute: McpRoute,
+  MigrateRoute: MigrateRoute,
   OnboardingRoute: OnboardingRoute,
   PrivacyRoute: PrivacyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ReviewUnavailableRoute: ReviewUnavailableRoute,
+  SecurityRoute: SecurityRoute,
   SelfHostRoute: SelfHostRoute,
   SignupRoute: SignupRoute,
+  SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   ApiAgentRoute: ApiAgentRoute,
   ApiCheckoutRoute: ApiCheckoutRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiOnboardingRoute: ApiOnboardingRouteWithChildren,
+  BlogSlugRoute: BlogSlugRoute,
   CompareSlugRoute: CompareSlugRoute,
+  GuidesSlugRoute: GuidesSlugRoute,
   InviteTokenRoute: InviteTokenRoute,
   RTokenRoute: RTokenRoute,
   StatusTokenRoute: StatusTokenRoute,
+  ToolsWebsiteQaChecklistRoute: ToolsWebsiteQaChecklistRoute,
   UseCasesSlugRoute: UseCasesSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   CompareIndexRoute: CompareIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
+  ToolsIndexRoute: ToolsIndexRoute,
   UseCasesIndexRoute: UseCasesIndexRoute,
   ApiAppAuditRoute: ApiAppAuditRoute,
   ApiAppComposioRoute: ApiAppComposioRoute,
+  ApiAppExportRoute: ApiAppExportRoute,
   ApiAppIntegrationsRoute: ApiAppIntegrationsRouteWithChildren,
   ApiAppNotesRoute: ApiAppNotesRouteWithChildren,
   ApiAppProfileRoute: ApiAppProfileRoute,
@@ -1829,8 +2311,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiContactEnterpriseRoute: ApiContactEnterpriseRoute,
   ApiEmailsUnsubscribeRoute: ApiEmailsUnsubscribeRoute,
   ApiInvitesTokenRoute: ApiInvitesTokenRouteWithChildren,
+  ApiOauthAuthorizeRoute: ApiOauthAuthorizeRoute,
+  ApiOauthRegisterRoute: ApiOauthRegisterRoute,
+  ApiOauthTokenRoute: ApiOauthTokenRoute,
   ApiV1ReviewRoute: ApiV1ReviewRouteWithChildren,
   ApiWebhooksDodoRoute: ApiWebhooksDodoRoute,
+  ReceiptProjectIdReceiptIdRoute: ReceiptProjectIdReceiptIdRoute,
   ApiAppReviewLinksIdRoute: ApiAppReviewLinksIdRoute,
   ApiAuthOtpRequestRoute: ApiAuthOtpRequestRoute,
   ApiIntegrationsComposioCallbackRoute: ApiIntegrationsComposioCallbackRoute,

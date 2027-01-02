@@ -3,7 +3,7 @@
     "name": "pinloom",
     "version": "1.1.0"
   },
-  "description": "Full-product remote MCP server for Pinloom client website feedback. Manage projects, review links, client notes, fix packets, deliveries, and team across 23 tools, 3 resources, and 3 prompts.",
+  "description": "Full-product remote MCP server for Pinloom client website feedback. Manage projects, review links, client notes, fix packets, sign-offs, deliveries, and team across 28 tools, 3 resources, and 3 prompts.",
   "protocolVersions": [
     "2025-06-18",
     "2025-03-26",
@@ -17,12 +17,27 @@
     "prefix": "Bearer",
     "tokenFormat": "plm_*",
     "manageUrl": "https://pinloom.morrowoodstudio.dev/app/settings",
-    "note": "The same workspace-scoped token also authenticates the full REST API under /api/app/* and GET /api/auth/me."
+    "note": "The same workspace-scoped token also authenticates the full REST API under /api/app/* and GET /api/auth/me.",
+    "oauth": {
+      "protectedResourceMetadata": "https://pinloom.morrowoodstudio.dev/.well-known/oauth-protected-resource",
+      "authorizationServerMetadata": "https://pinloom.morrowoodstudio.dev/.well-known/oauth-authorization-server",
+      "registrationEndpoint": "https://pinloom.morrowoodstudio.dev/api/oauth/register",
+      "authorizationEndpoint": "https://pinloom.morrowoodstudio.dev/api/oauth/authorize",
+      "tokenEndpoint": "https://pinloom.morrowoodstudio.dev/api/oauth/token",
+      "pkceRequired": true,
+      "scopes": [
+        "read",
+        "notes:write",
+        "client:reply",
+        "admin",
+        "destructive"
+      ]
+    }
   },
   "capabilities": {
     "tools": {
       "listChanged": false,
-      "count": 23
+      "count": 26
     },
     "resources": {
       "listChanged": false,
@@ -48,6 +63,11 @@
     "reply_to_note",
     "resolve_note",
     "reopen_note",
+    "approve_round",
+    "request_changes",
+    "get_verification_status",
+    "import_notes",
+    "export_workspace",
     "list_integrations",
     "create_integration",
     "delete_integration",

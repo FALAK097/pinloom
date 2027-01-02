@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
-import { ArrowRight, FolderPlus, MousePointerClick, Plus, Search, TriangleAlert, X } from 'lucide-react'
+import { ArrowRight, FolderPlus, Globe, MousePointerClick, Plus, Search, TriangleAlert, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import {
@@ -11,13 +11,14 @@ import {
 } from '../components/dashboard/DashboardShell'
 import { cx, normalizeNoteType } from '../components/dashboard/format'
 import { buildProjectFixPacket } from '../components/dashboard/fix-packet'
+import { groupNotesByPage } from '../components/dashboard/note-groups'
 import {
   NoteCard,
   NoteDetail,
   NoteDrawer,
   NoteListSkeleton,
 } from '../components/dashboard/notes'
-import { CopyButton, PageHeader, useMediaQuery } from '../components/dashboard/ui'
+import { CopyButton, PageHeader, StatusPill, useMediaQuery } from '../components/dashboard/ui'
 import {
   errorMessage,
   getMe,
@@ -160,6 +161,7 @@ function InboxPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [groupByPage, setGroupByPage] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -281,6 +283,9 @@ function InboxPage() {
   const filterProject = projects.find((project) => project.id === projectFilter) ?? null
   const openPacketNotes = visibleNotes.filter((note) => note.status === 'OPEN')
   const fixPacket = openPacketNotes.length > 0 ? buildProjectFixPacket(openPacketNotes, filterProject?.name ?? 'All projects') : ''
+  const verifiedFixed = projects.reduce((sum, project) => sum + project.verifiedFixed, 0)
+  const stillBroken = projects.reduce((sum, project) => sum + project.stillBroken, 0)
+  const pendingVerification = projects.reduce((sum, project) => sum + project.pendingVerification, 0)
 
   return (
     <div className="d-page d-inbox-page">
@@ -299,6 +304,26 @@ function InboxPage() {
           ) : undefined
         }
       />
+
+      {verifiedFixed + stillBroken + pendingVerification > 0 ? (
+        <div className="d-inbox-verification" aria-label="Client verification summary">
+          {verifiedFixed > 0 ? (
+            <StatusPill tone="mint" dot>
+              {verifiedFixed} confirmed fixed
+            </StatusPill>
+          ) : null}
+          {pendingVerification > 0 ? (
+            <StatusPill tone="butter" dot>
+              {pendingVerification} waiting on client
+            </StatusPill>
+          ) : null}
+          {stillBroken > 0 ? (
+            <StatusPill tone="coral" dot>
+              {stillBroken} reported still broken
+            </StatusPill>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="d-toolbar">
         <div className="d-tabs" role="tablist" aria-label="Filter notes by status">
@@ -370,6 +395,15 @@ function InboxPage() {
               {projectFilter && !filterProject ? <option value={projectFilter}>Selected project</option> : null}
             </select>
           </label>
+          <button
+            type="button"
+            className={cx('d-btn d-btn-ghost d-btn-sm', groupByPage && 'is-active')}
+            aria-pressed={groupByPage}
+            onClick={() => setGroupByPage((value) => !value)}
+          >
+            <Globe size={14} aria-hidden="true" />
+            Group by page
+          </button>
           {isFiltered ? (
             <button type="button" className="d-btn d-btn-ghost d-btn-sm" onClick={resetFilters}>
               Reset
@@ -418,6 +452,28 @@ function InboxPage() {
                   Clear search and filters
                 </button>
               </div>
+            </div>
+          ) : groupByPage ? (
+            <div className="d-page-groups" aria-label="Client notes grouped by page">
+              {groupNotesByPage(visibleNotes).map((group) => (
+                <section key={group.key} className="d-page-group">
+                  <div className="d-page-group-head">
+                    <Globe size={14} aria-hidden="true" />
+                    <span title={group.key}>{group.label}</span>
+                    <span className="d-page-group-count">{group.notes.length}</span>
+                  </div>
+                  <ul className="d-note-list">
+                    {group.notes.map((note) => (
+                      <NoteCard
+                        key={note.id}
+                        note={note}
+                        active={note.id === selectedId}
+                        onOpen={(next) => setSelectedId(next.id)}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           ) : (
             <ul className="d-note-list" aria-label="Client notes">

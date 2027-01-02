@@ -31,7 +31,7 @@ export const HOME_FAQS: FaqItem[] = [
   },
   {
     q: 'Can Claude Code, Cursor, or Codex fix client feedback automatically?',
-    a: 'Yes. Connect Claude Code, Cursor, or Codex to Pinloom’s remote Streamable HTTP MCP server at https://pinloom.morrowoodstudio.dev/api/mcp with a scoped token. Agents get 23 tools, 3 resources, and 3 prompts covering projects, review links, notes, fix packets, deliveries, and team - and the same bearer token unlocks the full REST API under /api/app/*. Discovery: /agent-instructions.md, /openapi.json, /api/agent.',
+    a: 'Yes. Connect Claude Code, Cursor, or Codex to Pinloom’s remote Streamable HTTP MCP server at https://pinloom.morrowoodstudio.dev/api/mcp with a scoped token. Agents get 28 tools, 3 resources, and 3 prompts covering projects, review links, notes, fix packets, deliveries, and team - and the same bearer token unlocks the full REST API under /api/app/*. Discovery: /agent-instructions.md, /openapi.json, /api/agent.',
   },
 ]
 

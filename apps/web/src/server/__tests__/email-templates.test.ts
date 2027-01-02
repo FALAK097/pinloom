@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  clientSignoffEmail,
+  clientVerificationEmail,
   enterpriseConfirmationEmail,
   enterpriseInquiryEmail,
   inviteAcceptedEmail,
@@ -44,6 +46,8 @@ describe('Branded platform email templates', () => {
     ['enterpriseInquiryEmail', enterpriseInquiryEmail({ name: 'Maya', email: 'maya@example.com', company: 'Kova', teamSize: '21-50', message: 'Need dedicated hosting', submittedAt: Date.now() })],
     ['enterpriseConfirmationEmail', enterpriseConfirmationEmail({ name: 'Maya', company: 'Kova', appUrl: APP_URL })],
     ['roundSummaryEmail', roundSummaryEmail({ projectName: 'Kova Site', notes: [{ ordinal: 1, type: 'bug', text: 'Header overlap', selector: 'header.nav', url: 'https://kova.co' }], workspaceName: 'Kova', appUrl: APP_URL, kind: 'email' })],
+    ['clientSignoffEmail', clientSignoffEmail({ projectName: 'Kova Site', workspaceName: 'Kova', projectId: 'prj_1', decision: 'approved', reviewerName: 'Maya', comment: 'Looks good', openNoteCount: 0, totalNoteCount: 3, resolvedNoteCount: 3, verifiedFixedCount: 2, device: 'macOS · Safari', targetUrl: 'https://kova.co', appUrl: APP_URL })],
+    ['clientVerificationEmail', clientVerificationEmail({ projectName: 'Kova Site', workspaceName: 'Kova', projectId: 'prj_1', noteOrdinal: 1, noteText: 'Header overlap', state: 'still_broken', reviewerName: 'Maya', comment: 'Still overlaps on mobile', appUrl: APP_URL })],
   ] as const
 
   it.each(cases)('%s includes Pinloom branding, non-empty subject/text/html', (_name, email) => {
